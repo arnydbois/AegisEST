@@ -1,95 +1,90 @@
 # Architecture
 
-> Design proposal, not yet validated. The module breakdown and technologies may change after the interoperability tests.
+> **Status: proposal, awaiting validation.** Nothing described here has been built. Development starts only after this architecture is validated and a second vendor has renewed a P-384 certificate over EST ([go/no-go criterion](../interoperability/README.md#gono-go-criterion)).
+
+## Documents
+
+| Document | Content |
+|---|---|
+| This page | Principles, overview, decisions |
+| [Modules and interfaces](modules-and-interfaces.md) | Modules, processes, authority abstraction, AD CS adapter |
+| [EST flows](est-flows.md) | Enrollment, renewal, deferred issuance, banning, CRL publication |
+| [Data model](data-model.md) | Entities, states, invariants |
+| [Security model](security-model.md) | Trust boundaries, identities, threats, audit |
+| [EST conformance matrix](est-conformance.md) | Each RFC requirement, the design that meets it and its planned test |
+| [Technology choices](technology-choices.md) | Choices, reasons, rejected options, sources |
+
+## Principles
+
+1. **The standard comes first.** The design starts from RFC 7030 and the RFCs that update it. Lab observations check interoperability. They never restrict or replace standard behavior.
+2. **A device adaptation is a profile option.** It must stay within what the RFCs allow, be off by default and be documented.
+3. **AegisEST never signs certificates.** The authority signs them, holds its private keys and checks each request again.
+4. **The process exposed to devices can neither revoke nor publish a CRL.**
+5. **Refuse when in doubt.** If a check cannot be completed, no certificate is delivered.
 
 ## Overview
 
 ```mermaid
 flowchart LR
-    E[Devices] -->|EST over HTTPS| G[AegisEST]
-    O[Operators] -->|Web interface| A[Administration API]
-    X[External tools] --> A
-    A --> G
-    G --> B[(Database)]
-    G -->|AD CS adapter| C[Certification authority]
-    C -->|Certificates| G
-    C -->|Publishes| L[CRL]
-    G -->|Retrieves and verifies| L
+    D[Devices] -->|"EST, HTTPS"| G
+    O[Operators] -->|"Web interface"| S
+    X[External tools] -->|"API"| S
+
+    subgraph H[AegisEST server]
+        G["Gateway process<br/>request identity"]
+        S["Control process<br/>revocation identity"]
+        DB[(Database)]
+        G -->|"Local named pipe"| S
+        S --- DB
+    end
+
+    subgraph C[Authority server]
+        CA[AD CS]
+        P["CRL publisher<br/>publication identity"]
+        P -->|"Publish"| CA
+    end
+
+    G -->|"Submit, retrieve"| CA
+    S -->|"Read, revoke"| CA
+    P -->|"Polls for publication requests"| S
+    CA -->|"Publishes"| L[CRL distribution point]
+    S -->|"Downloads and verifies"| L
 ```
 
-The authority signs, revokes and publishes CRLs. AegisEST authenticates the device, checks the request, forwards it and tracks the certificate.
+- The **gateway** terminates TLS, speaks EST and submits requests to the authority. It has no access to the database.
+- The **control process** owns the database. It decides whether a request may proceed, hosts the API and web interface, revokes certificates and verifies CRLs.
+- The **CRL publisher** is a small service on the authority server. It does one thing: ask AD CS to publish the CRL.
 
-## Modules
+## Decisions already taken
 
-| Module | Responsibility |
+| Subject | Decision |
 |---|---|
-| `AegisEST.Protocol` | EST protocol (RFC 7030) |
-| `AegisEST.Security` | Authentication and security checks |
-| `AegisEST.Enrollment` | Enrollment and renewal |
-| `AegisEST.CA` | Generic interface to authorities |
-| `AegisEST.CA.ADCS` | Microsoft AD CS adapter |
-| `AegisEST.Inventory` | Devices and authorized identities |
-| `AegisEST.Lifecycle` | Device and certificate states |
-| `AegisEST.Revocation` | Revocation, CRL publication and verification |
-| `AegisEST.Audit` | Logging and audit |
-| `AegisEST.API` | Versioned administration API |
-| `AegisEST.Web` | Graphical interface |
-| `AegisEST.Service` | Hosting and execution |
-| `AegisEST.CLI` | Command-line administration |
+| Language | C# on .NET 10 |
+| Technical identities | Three: request, revoke, publish |
+| Profiles | Web and 802.1X, kept separate |
+| Banning | Revokes every unexpired certificate of the device, including those issued outside EST |
+| Signature hash | SHA-256 accepted on the request, SHA-384 required on the certificate |
 
-Three rules govern the dependencies between modules:
+## Decisions to validate
 
-- only `AegisEST.CA.ADCS` may depend on AD CS and its Windows interfaces;
-- `AegisEST.Web` goes through the API and never accesses the authority directly;
-- authorization checks are enforced on the server, never in the interface alone.
+| No. | Question | Recommendation | Main cost |
+|---|---|---|---|
+| 1 | How are the three identities separated? | Two processes on the AegisEST server, plus a small publisher service on the authority server | One more component to install, on a sensitive server |
+| 2 | Which database? | SQLite, single instance | No automatic failover |
+| 3 | May a device renew with the same key? | Refused by default; allowed per profile, with a maximum key age | Departs from the initial rule of a new key for each renewal |
 
-## EST operations
+**On decision 1.** AD CS requires its administrator right to publish a CRL ([MS-CSRA permissions](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/509360cf-9797-491e-9dd1-795f63cb1538)). That right also allows the authority's configuration and access rights to be changed. It must therefore not be held by a server that devices can reach.
 
-| Operation | Plan |
-|---|---|
-| `/cacerts` | First release |
-| `/simpleenroll` | First release |
-| `/simplereenroll` | First release |
-| `/csrattrs` | First release |
-| `/serverkeygen` | Not a priority: the private key must stay on the device |
-| `/fullcmc` | Not a priority |
+**On decision 3.** RFC 7030, section 4.2.2, allows both cases: the same key is a renewal, a new key is a rekey. Refusing the same key is therefore an AegisEST policy, not a requirement of the standard. Some devices cannot change their key when they renew, so an absolute refusal would exclude them.
 
-## Renewal
+## Defaults that can change later
 
-Before forwarding a request, AegisEST must check:
+These choices apply unless the maintainer objects:
 
-1. the certificate presented, its validity and its revocation status;
-2. the device it belongs to and that device's state;
-3. the subject and SANs, which cannot change during renewal;
-4. the key, which must be new;
-5. the algorithm, curve and certificate profile.
+- An expired certificate is refused. The operator reopens enrollment for that device with a code.
+- Reinstating a device can require a second operator. Banning never does, because it must take effect immediately.
+- An existing RSA certificate can authenticate a move to P-384, through a profile option that is closed after the migration.
+- The web interface uses Blazor WebAssembly. This choice only becomes firm in phase 4.
+- The administration API is built in phase 3, because the phase 4 web interface depends on it. Phase 5 opens it to external tools.
 
-The authority must check the request as well: the checks made by AegisEST do not replace its own.
-
-Renewal is **autonomous** when the device triggers it, or **orchestrated** when an external tool triggers it on the device. AegisEST handles the request in the same way in both cases and does not include any vendor-specific driver.
-
-## Certificate profiles
-
-Two separate profiles are planned, because their uses and checks differ:
-
-- **Web**: the device's HTTPS administration interface;
-- **802.1X**: authentication of the device on the network.
-
-## Initial cryptographic policy
-
-- ECDSA on the P-384 curve (`secp384r1`), with SHA-384.
-- A new key for each renewal.
-- A proposed validity of two years, with renewal after two thirds of that period.
-
-This policy must remain configurable and must not be hard-coded in the protocol.
-
-## Persistent operations
-
-Revoking a certificate or banning a device involves several steps, some of which depend on the authority. Each operation must be recorded, be able to resume after an interruption, and never be reported as complete while a critical step has failed.
-
-## Proposed technologies
-
-- C#, .NET 10 and ASP.NET Core.
-- Windows Server as the first target, for integration with AD CS.
-- Protocol, generic checks, API and web interface with no dependency on Windows.
-- Database: to be chosen.
+The authority used in production is still to be chosen. An authority dedicated to devices is recommended, because it limits what a compromised AegisEST could reach.
