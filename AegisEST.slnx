@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AegisEST.Protocol/AegisEST.Protocol.csproj" />
+    <Project Path="src/AegisEST.Security/AegisEST.Security.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Protocol/AegisEST.Tests.Protocol.csproj" />
+    <Project Path="tests/Security/AegisEST.Tests.Security.csproj" />
+  </Folder>
+</Solution>

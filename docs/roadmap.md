@@ -12,7 +12,7 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** phase 0 is being prepared. The documentation and repository structure, which belong to phase 1, are being laid down now so that work can happen in public. This neither validates the architecture nor starts development.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. Development has started with the libraries that need neither a device nor an authority: message encodings and request checks. The EST service itself (phase 2) still waits for the exit criterion of phase 0.
 
 ## Still to be proven
 

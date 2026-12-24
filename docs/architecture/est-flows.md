@@ -1,6 +1,6 @@
 # EST flows
 
-> Proposal. The [conformance matrix](est-conformance.md) links these flows to the RFC requirements.
+> Validated design. The [conformance matrix](est-conformance.md) links these flows to the RFC requirements.
 
 ## Endpoints
 
