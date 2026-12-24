@@ -2,7 +2,13 @@
 
 ## Available
 
-- [Architecture](architecture/README.md): modules, flows and proposed choices.
+- [Architecture](architecture/README.md): overview and decisions to validate.
+  - [Modules and interfaces](architecture/modules-and-interfaces.md)
+  - [EST flows](architecture/est-flows.md)
+  - [Data model](architecture/data-model.md)
+  - [Security model](architecture/security-model.md)
+  - [EST conformance matrix](architecture/est-conformance.md)
+  - [Technology choices](architecture/technology-choices.md)
 - [Security](security/README.md): target security rules.
 - [Interoperability](interoperability/README.md): test method and RFCs.
 - [Roadmap](roadmap.md): phases and what is still to be proven.

@@ -1,6 +1,6 @@
 # Security
 
-> Rules targeted by the design. None of them has been implemented or tested yet.
+> Rules targeted by the design. None of them has been implemented or tested yet. The [security model](../architecture/security-model.md) details how they would be applied.
 
 To report a vulnerability, see the [security policy](../../SECURITY.md).
 
@@ -37,7 +37,8 @@ An expired certificate must follow a specific procedure that does not freely ope
 | Authorized | Accepted according to policy | Kept |
 | Disabled | Refused | Kept, with no automatic revocation |
 | Banned | Refused immediately | All unexpired certificates are to be revoked |
-| Reinstated | Accepted after a new enrollment | Revoked certificates are never restored |
+
+Reinstating a banned device returns it to the authorized state. It must enroll again, and its revoked certificates are never restored.
 
 ## Banning a device
 

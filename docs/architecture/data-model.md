@@ -1,0 +1,106 @@
+# Data model
+
+> Proposal. Column types and names will be settled during development.
+
+## Entities
+
+```mermaid
+erDiagram
+    AUTHORITY ||--o{ PROFILE : offers
+    PROFILE ||--o{ EST_LABEL : "selected by"
+    DEVICE ||--o{ DEVICE_PROFILE : "allowed on"
+    PROFILE ||--o{ DEVICE_PROFILE : ""
+    DEVICE_PROFILE ||--o{ AUTHORIZED_NAME : "limited to"
+    DEVICE_PROFILE ||--o{ ENROLLMENT_CODE : "opened by"
+    DEVICE_PROFILE ||--o{ ENROLLMENT : requests
+    ENROLLMENT_CODE |o--o| ENROLLMENT : authenticates
+    ENROLLMENT |o--o| CERTIFICATE : produces
+    AUTHORITY ||--o{ CERTIFICATE : signs
+    DEVICE |o--o{ CERTIFICATE : owns
+    DEVICE_KEY ||--o{ CERTIFICATE : "certified by"
+    CERTIFICATE |o--o| CERTIFICATE : replaces
+    DEVICE ||--o{ OPERATION : targets
+    OPERATION ||--|{ OPERATION_STEP : contains
+    AUTHORITY ||--o{ CRL : publishes
+    OPERATION }o--o| CRL : "verified by"
+```
+
+| Entity | Main content |
+|---|---|
+| `Authority` | Adapter, connection, accepted chains, last record read, publication settings |
+| `Profile` | Authority template, usage, algorithms and curves, request and certificate hashes, validity, key reuse rule, approval mode, channel binding rule |
+| `EstLabel` | Path segment, profile, default flag |
+| `Device` | Immutable identifier, name, vendor, model, allowed addresses, state, enrollment required flag, creator, date |
+| `DeviceProfile` | Profiles the device may use, enrollment and renewal switches, directory account for 802.1X |
+| `AuthorizedName` | Exact subject, or one exact SAN value and its type. No wildcards |
+| `EnrollmentCode` | Hash, expiry, state, reserved public key, creator. Never the code |
+| `Enrollment` | Operation, request, public key hash, decision, authority request number, state, dates |
+| `Certificate` | DER, serial number, thumbprint, subject, SAN, validity, public key hash, origin, link quality, state |
+| `DeviceKey` | Public key hash, device, first certificate date |
+| `Operation`, `OperationStep` | Type, author, reason, state, attempts, result of each step |
+| `Crl` | Number, base or delta, dates, verification result |
+| `AuditEvent` | See [audit log](security-model.md#audit-log) |
+| `Approval` | Sensitive action, requester, second operator, result |
+
+Operators, roles and API clients are also stored. Passwords are not: identities come from the directory.
+
+**Device addresses** are an additional restriction, never a proof of identity.
+
+## Device states
+
+```mermaid
+stateDiagram-v2
+    [*] --> Authorized
+    Authorized --> Disabled: disable
+    Disabled --> Authorized: re-enable
+    Authorized --> Banned: ban
+    Disabled --> Banned: ban
+    Banned --> Authorized: reinstate, enrollment required
+```
+
+There are three stored states. "Reinstated" is an action: it returns the device to `Authorized` with a flag that blocks renewals until a new enrollment succeeds.
+
+A new device is authorized, but its initial enrollment is closed. It can obtain nothing until an operator opens enrollment.
+
+## Certificate states
+
+| State | Meaning |
+|---|---|
+| `Pending` | Requested, not yet issued |
+| `Active` | Issued, unexpired, not revoked |
+| `Replaced` | A newer certificate exists for the same profile. Still valid until it expires or is revoked |
+| `Revoking` | Revocation requested. Already refused by AegisEST |
+| `Revoked` | Confirmed by the authority |
+| `Expired` | Computed from the dates, not stored |
+| `Withheld` | Issued by the authority but not delivered to the device |
+
+A replaced certificate is not revoked automatically: the device may not yet have installed the new one. A profile may ask for revocation after a delay.
+
+## Origin and link of a certificate
+
+| Origin | Link to the device |
+|---|---|
+| Issued through AegisEST | Certain |
+| Found in the authority's records | Confirmed by an operator, or suggested by name |
+
+The control process reads new records from the authority at regular intervals. This has two purposes: to know certificates issued outside EST, and to **detect a certificate issued with the request identity that AegisEST never approved**. The second case raises a security alert.
+
+## Invariants
+
+The database enforces these rules, in addition to the code:
+
+1. A serial number is unique for a given authority.
+2. A certificate issued through AegisEST has exactly one enrollment and one device.
+3. A public key belongs to one device only.
+4. A code is linked to one device and one profile, and is consumed at most once.
+5. Only one enrollment may be in progress for a device, profile and public key.
+6. The device state and its audit event are written in the same transaction.
+7. A revoked certificate never returns to another state.
+8. Restoring a backup never lifts a ban silently: after a restore, issuance stays stopped until the authority's records have been read again and an administrator confirms.
+
+## Retention and backup
+
+- Certificates and enrollments are kept for as long as the device exists, then for a configurable period.
+- Audit retention is configurable. One year is proposed.
+- Backups use the database's online copy mechanism, without stopping the service. They contain no private key and no code.
+- Updates apply versioned migrations after an automatic backup.

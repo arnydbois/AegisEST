@@ -1,0 +1,112 @@
+# Security model
+
+> Proposal. It details the [target security rules](../security/README.md). Nothing has been implemented or tested.
+
+## Trust boundaries
+
+| Zone | Trust | Contents |
+|---|---|---|
+| Device network | None | Devices, and anyone who can reach the EST listener |
+| Gateway process | Limited | TLS, HTTP and ASN.1 parsing, request identity |
+| Control process | High | Decisions, database, API, revocation identity |
+| Administration network | Limited | Operators and external tools, authenticated for each request |
+| Authority server | Highest | AD CS, authority keys, CRL publisher |
+
+All data that crosses a boundary is checked again on the more trusted side.
+
+## What each compromise allows
+
+| Compromised element | Possible | Not possible |
+|---|---|---|
+| A device | Renew its own identity | Obtain another identity |
+| Gateway | Request certificates within the authority's own policy; read codes in transit; stop the service | Revoke, publish a CRL, lift a ban, change the inventory or audit log |
+| Control process | Approve requests, revoke certificates, approve requests pending at the authority | Change the authority's configuration, obtain its keys |
+| CRL publisher | Administer the authority | Obtain a non-exportable authority key |
+| Reader account | Read the inventory | Change anything |
+
+Consequences for the design:
+
+- **The gateway can bypass AegisEST's decisions**, because it holds the right to submit requests. The authority's own policy is therefore mandatory in production, and unknown certificates are detected by [reading its records](data-model.md#origin-and-link-of-a-certificate).
+- **The publisher holds a high privilege**, because AD CS offers no lesser right to publish. It therefore runs on the authority server, which is already at that level, and opens no listening port. It polls the control process, and accepts only one instruction, "publish now", with an authority name and a CRL type taken from its own local configuration.
+- **The control process combines several responsibilities.** It is not reachable from the device network. Moving revocation to a fourth process remains possible, because the interfaces are already separate. The phase 6 security review will revisit this.
+
+## Technical identities
+
+| Identity | Granted on AD CS | Must not have |
+|---|---|---|
+| Request | Enroll on the device templates; Request Certificates on the authority | Officer, Administrator, other templates |
+| Revocation | Issue and Manage Certificates, limited to the device templates if the lab confirms it is possible | Administrator, Enroll |
+| Publication | Manage CA | Officer, Enroll, interactive logon |
+
+- An administrator creates the accounts, templates and rights through a separate procedure. AegisEST never grants itself a right.
+- At startup, each process checks its own rights as far as AD CS allows. The gateway refuses to start if its account can revoke or administer.
+- The accounts are not local administrators.
+
+## Authentication
+
+| Caller | Method |
+|---|---|
+| Device, initial enrollment | Device identifier and single-use code, HTTP Basic over TLS |
+| Device, renewal | TLS client certificate |
+| Operator | Windows integrated authentication (Kerberos). Roles come from directory groups |
+| External tool | Kerberos or client certificate, with explicit permissions. No long-lived shared token in the first release |
+| CRL publisher | Kerberos, with its own account |
+| Gateway to control process | Windows account, through the pipe's access list |
+
+An OpenID Connect provider can be added later behind the same interface. Outside Windows, client certificates replace integrated authentication until then.
+
+## Authorization
+
+Each API operation declares a permission, checked on the server. The web interface has no privilege of its own.
+
+| Permission | Reader | PKI operator | Administrator |
+|---|---|---|---|
+| Read devices, certificates, CRLs, audit log | Yes | Yes | Yes |
+| Manage devices, open enrollments | No | Yes | No |
+| Revoke, ban, resume operations | No | Yes | No |
+| Reinstate a device | No | Yes, with a second operator if required | No |
+| Force CRL publication | No | If granted | No |
+| Manage authorities, profiles, roles, settings | No | No | Yes |
+| Stop and restart issuance | No | Stop only | Yes |
+
+- One person may hold two roles, but this is visible in the audit log.
+- Where a second approval is required, the requester cannot approve their own request.
+- Banning never waits for a second approval.
+
+## Emergency operation
+
+- The **issuance stop** makes the gateway answer 503 to enrollments and renewals. Revocation, banning and CRL verification keep working.
+- Issuance also stops automatically when the last verified CRL has expired, when the audit log can no longer be written, or after a restore.
+- `AegisEST.CLI` provides local recovery commands on the server for when the web interface or directory is unavailable: ban, revoke, stop issuance. They require administrator rights on the server and are logged.
+
+## Threats and responses
+
+| Threat | Response |
+|---|---|
+| A device asks for another identity | Exact names from the inventory, checked by AegisEST and again by the authority |
+| Stolen enrollment code | Single use, short life, one device, one profile, optional source address |
+| Replayed request | Codes are consumed; the client proves possession of its key during TLS; a repeated request returns the same certificate |
+| Request relayed by an intermediary | TLS server authentication, `tls-unique` over TLS 1.2 |
+| Use of a revoked certificate to renew | Inventory checked before the CRL, so revocation applies at once |
+| Ban during an issuance | State checked again before delivery |
+| Malicious ASN.1 or HTTP input | Size limits before parsing, platform parsers, fuzz tests, isolated gateway |
+| Weak request signature | Accepted algorithms listed explicitly. .NET also loads SHA-1 requests, so the algorithm is read and checked separately |
+| Attack on the web interface | Same-origin API, anti-forgery protection, strict content security policy, short sessions |
+| Alteration of the audit log | Chained events, immediate export to an external collector |
+| Altered release | Signed binaries, SHA-256 hashes, software bill of materials |
+
+## Audit log
+
+Each event contains: UTC time, event identifier, author (operator, device or service), source address, action, result, reason, certificate serial number and operation identifier.
+
+- Events are append-only, and each one includes the hash of the previous one. This reveals a later change but does not prevent one by whoever controls the server. The copy exported by syslog over TLS is the reference.
+- If the collector is unreachable, events are queued and an alert is raised.
+- Codes, credentials, private keys and `Authorization` headers are never logged. Tests search the logs for secrets used during the test run.
+
+## Server certificates
+
+The EST listener and the administration listener use separate certificates. AegisEST warns 60, 30 and 7 days before they expire. Their renewal is documented as a server procedure and does not depend on AegisEST itself, to avoid a circular failure.
+
+## Clocks
+
+Every server must be synchronized. AegisEST compares its clock with the dates of the certificates and CRLs it receives, and raises an alert when the difference exceeds 2 minutes. The authority should start certificate validity slightly in the past.

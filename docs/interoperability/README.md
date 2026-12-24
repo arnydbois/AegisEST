@@ -46,4 +46,4 @@ Development of the gateway starts only if **at least two vendors renew an ECDSA 
 | [RFC 9266](https://www.rfc-editor.org/info/rfc9266) | Channel bindings for TLS 1.3 |
 | [RFC 9908](https://www.rfc-editor.org/info/rfc9908) | Clarification of the EST CSR attributes |
 
-A matrix will later link each applicable requirement to an automated test.
+The [conformance matrix](../architecture/est-conformance.md) links each applicable requirement to its design and to a planned automated test.
