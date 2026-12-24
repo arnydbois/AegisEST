@@ -424,3 +424,61 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+
+# ---------------------------------------------------------------------------
+# AegisEST: the repository is public. Keep secrets and site data out of it.
+# ---------------------------------------------------------------------------
+
+# Private keys and key stores
+*.key
+*.pem
+*.p8
+*.pk8
+*.p12
+*.pvk
+*.ppk
+*.snk
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+
+# Certificates, requests and revocation lists (tests must generate their own)
+*.cer
+*.crt
+*.der
+*.p7b
+*.p7c
+*.p7m
+*.p7s
+*.spc
+*.csr
+*.req
+*.p10
+*.crl
+
+# Local configuration and secrets
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Production.json
+appsettings.*.Local.json
+secrets.json
+*.local.json
+*.local.yml
+*.local.yaml
+/local/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Network captures
+*.pcap
+*.pcapng
