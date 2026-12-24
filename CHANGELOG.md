@@ -1,0 +1,12 @@
+# Changelog
+
+Notable changes to the project are recorded in this file.
+
+## Unreleased
+
+### Added
+
+- Public design documentation: architecture, security, interoperability and roadmap.
+- Repository structure, without any gateway code.
+- Contribution rules, security policy and code of conduct.
+- `.gitignore` rules that exclude keys, certificates, local configuration and network captures.
