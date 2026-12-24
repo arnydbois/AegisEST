@@ -1,3 +1,5 @@
+<img src="docs/images/aegisest-icon.svg" alt="AegisEST icon: a shield holding a certificate seal and two renewal arrows" width="128" height="128">
+
 # AegisEST
 
 Open source EST gateway (RFC 7030) for Microsoft AD CS: certificate enrollment, renewal and revocation.
