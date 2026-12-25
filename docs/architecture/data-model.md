@@ -87,7 +87,7 @@ The control process reads new records from the authority at regular intervals. T
 
 ## Invariants
 
-The database enforces these rules, in addition to the code:
+The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and 7 are in place, with unique indexes and triggers:
 
 1. A serial number is unique for a given authority.
 2. A certificate issued through AegisEST has exactly one enrollment and one device.
@@ -103,4 +103,5 @@ The database enforces these rules, in addition to the code:
 - Certificates and enrollments are kept for as long as the device exists, then for a configurable period.
 - Audit retention is configurable. One year is proposed.
 - Backups use the database's online copy mechanism, without stopping the service. They contain no private key and no code.
-- Updates apply versioned migrations after an automatic backup.
+- Updates apply versioned migrations after an automatic backup. A database already used by a newer version is refused.
+- Each transaction is written to disk before it is confirmed, so that a power failure cannot lift a ban.

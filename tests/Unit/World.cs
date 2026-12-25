@@ -34,7 +34,7 @@ internal sealed class World : IDisposable
 
     public Clock Clock { get; } = new();
 
-    public MemoryStore Store { get; } = new();
+    public ITestStore Store { get; } = TestStores.Create();
 
     public Revocations Revocation { get; } = new();
 
@@ -119,13 +119,17 @@ internal sealed class World : IDisposable
     public CertificateRecord Record(byte[] certificate) =>
         Store.Current.Certificates[Convert.ToHexString(SHA256.HashData(certificate))];
 
-    public void SetState(byte[] certificate, CertificateState state) => Store.Change(d => d with
+    public void SetState(byte[] certificate, CertificateState state)
     {
-        Certificates = d.Certificates.SetItem(
-            Record(certificate).Thumbprint, Record(certificate) with { State = state }),
-    });
+        var changed = Record(certificate) with { State = state };
+        Store.Change(d => d with { Certificates = d.Certificates.SetItem(changed.Thumbprint, changed) });
+    }
 
-    public void Dispose() => Authority.Dispose();
+    public void Dispose()
+    {
+        Authority.Dispose();
+        Store.Dispose();
+    }
 
     private static X509Extension Names(string dns)
     {

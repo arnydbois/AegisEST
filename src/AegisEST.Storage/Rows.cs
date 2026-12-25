@@ -1,0 +1,141 @@
+using AegisEST.Enrollment;
+using AegisEST.Inventory;
+using AegisEST.Protocol;
+
+namespace AegisEST.Storage;
+
+// One class for each table. The business modules never see them.
+internal sealed class LabelRow
+{
+    /// <summary>Label, or an empty text for the default one.</summary>
+    public required string Label { get; init; }
+
+    public required string Profile { get; set; }
+}
+
+internal sealed class ProfileRow
+{
+    public required string Name { get; init; }
+
+    /// <summary>Whole profile, in JSON.</summary>
+    public required string Definition { get; set; }
+}
+
+internal sealed class DeviceRow
+{
+    public required Guid Id { get; init; }
+
+    public required string Name { get; set; }
+
+    /// <summary>Name in upper case. SQLite only ignores the case of ASCII letters.</summary>
+    public required string NormalizedName { get; set; }
+
+    public required DeviceState State { get; set; }
+
+    public required bool EnrollmentRequired { get; set; }
+}
+
+internal sealed class DeviceProfileRow
+{
+    public required Guid DeviceId { get; init; }
+
+    public required string Profile { get; init; }
+
+    public required IReadOnlyList<byte[]> Subjects { get; set; }
+
+    public required IReadOnlyList<byte[]> AlternativeNames { get; set; }
+
+    public required bool RenewalAllowed { get; set; }
+}
+
+internal sealed class CodeRow
+{
+    public required Guid Id { get; init; }
+
+    public required Guid DeviceId { get; init; }
+
+    public required string Profile { get; init; }
+
+    public required byte[] Hash { get; init; }
+
+    public required DateTimeOffset ExpiresAt { get; init; }
+
+    public required EnrollmentCodeState State { get; set; }
+
+    public required string? PublicKeyHash { get; set; }
+}
+
+internal sealed class EnrollmentRow
+{
+    public required Guid Id { get; init; }
+
+    public required Guid DeviceId { get; init; }
+
+    public required string Profile { get; init; }
+
+    public required EstOperation Operation { get; init; }
+
+    public required string PublicKeyHash { get; init; }
+
+    public required byte[] Request { get; init; }
+
+    public required DateTimeOffset StartedAt { get; init; }
+
+    public required EnrollmentState State { get; set; }
+
+    public required Guid? CodeId { get; set; }
+
+    public required string? AuthorityRequest { get; set; }
+
+    public required string? CertificateThumbprint { get; set; }
+
+    public required DateTimeOffset? CompletedAt { get; set; }
+
+    public required string? Detail { get; set; }
+}
+
+internal sealed class CertificateRow
+{
+    public required string Thumbprint { get; init; }
+
+    public required byte[] Der { get; init; }
+
+    /// <summary>SHA-256 hash of the issuer name.</summary>
+    public required string IssuerHash { get; init; }
+
+    public required string SerialNumber { get; init; }
+
+    public required Guid DeviceId { get; init; }
+
+    public required string Profile { get; init; }
+
+    public required string PublicKeyHash { get; init; }
+
+    public required DateTimeOffset NotBefore { get; init; }
+
+    public required DateTimeOffset NotAfter { get; init; }
+
+    public required CertificateState State { get; set; }
+}
+
+internal sealed class KeyRow
+{
+    public required string PublicKeyHash { get; init; }
+
+    public required Guid DeviceId { get; init; }
+
+    public required DateTimeOffset FirstCertifiedAt { get; init; }
+}
+
+internal sealed class AlertRow
+{
+    public long Id { get; init; }
+
+    public required EnrollmentAlertKind Kind { get; init; }
+
+    public required Guid EnrollmentId { get; init; }
+
+    public required DateTimeOffset At { get; init; }
+
+    public required string? Detail { get; init; }
+}

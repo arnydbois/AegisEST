@@ -1,15 +1,19 @@
-using System.Collections.Immutable;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 
 namespace AegisEST.Tests.Unit;
 
+internal static class TestStores
+{
+    public static ITestStore Create() => new MemoryStore();
+}
+
 /// <summary>Store in memory, with one transaction at a time and a rollback when the work throws.</summary>
-internal sealed class MemoryStore : IEnrollmentStore
+internal sealed class MemoryStore : ITestStore
 {
     private readonly Lock _lock = new();
 
-    public Data Current { get; private set; } = new();
+    public StoreData Current { get; private set; } = new();
 
     public Task<T> TransactAsync<T>(Func<IEnrollmentSession, T> work, CancellationToken cancellationToken)
     {
@@ -22,38 +26,15 @@ internal sealed class MemoryStore : IEnrollmentStore
         }
     }
 
-    public void Change(Func<Data, Data> change) => Current = change(Current);
+    public void Change(Func<StoreData, StoreData> change) => Current = change(Current);
 
-    internal sealed record Data
+    public void Dispose()
     {
-        public ImmutableDictionary<string, string> Labels { get; init; } = ImmutableDictionary<string, string>.Empty;
-
-        public ImmutableDictionary<string, CertificateProfile> Profiles { get; init; } =
-            ImmutableDictionary<string, CertificateProfile>.Empty;
-
-        public ImmutableDictionary<Guid, Device> Devices { get; init; } = ImmutableDictionary<Guid, Device>.Empty;
-
-        public ImmutableDictionary<(Guid, string), DeviceProfile> DeviceProfiles { get; init; } =
-            ImmutableDictionary<(Guid, string), DeviceProfile>.Empty;
-
-        public ImmutableDictionary<Guid, EnrollmentCode> Codes { get; init; } =
-            ImmutableDictionary<Guid, EnrollmentCode>.Empty;
-
-        public ImmutableDictionary<Guid, EnrollmentRecord> Enrollments { get; init; } =
-            ImmutableDictionary<Guid, EnrollmentRecord>.Empty;
-
-        public ImmutableDictionary<string, CertificateRecord> Certificates { get; init; } =
-            ImmutableDictionary<string, CertificateRecord>.Empty;
-
-        public ImmutableDictionary<string, DeviceKey> Keys { get; init; } =
-            ImmutableDictionary<string, DeviceKey>.Empty;
-
-        public ImmutableList<EnrollmentAlert> Alerts { get; init; } = [];
     }
 
-    private sealed class Session(Data data) : IEnrollmentSession
+    private sealed class Session(StoreData data) : IEnrollmentSession
     {
-        public Data Data { get; private set; } = data;
+        public StoreData Data { get; private set; } = data;
 
         public CertificateProfile? FindProfileByLabel(string? label) =>
             Data.Labels.TryGetValue(label ?? "", out var name) ? FindProfile(name) : null;

@@ -1,0 +1,262 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using AegisEST.Enrollment;
+using AegisEST.Inventory;
+using Microsoft.EntityFrameworkCore;
+
+namespace AegisEST.Storage;
+
+/// <summary>Reads and writes inside one transaction. Each write is visible to the reads that follow.</summary>
+public sealed class StorageSession : IEnrollmentSession
+{
+    // An unknown member would mean a rule that this version cannot apply, so it is an error.
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    private readonly StorageContext _context;
+
+    internal StorageSession(StorageContext context) => _context = context;
+
+    // For tests.
+    internal StorageContext Context => _context;
+
+    /// <inheritdoc/>
+    public CertificateProfile? FindProfileByLabel(string? label) =>
+        _context.Labels.Find(label ?? "") is { } row ? FindProfile(row.Profile) : null;
+
+    /// <inheritdoc/>
+    public CertificateProfile? FindProfile(string name) => _context.Profiles.Find(name) is { } row
+        ? JsonSerializer.Deserialize<CertificateProfile>(row.Definition, Json)
+        : null;
+
+    /// <inheritdoc/>
+    public Device? FindDevice(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var normalized = name.ToUpperInvariant();
+        return Convert(_context.Devices.SingleOrDefault(d => d.NormalizedName == normalized));
+    }
+
+    /// <inheritdoc/>
+    public Device? FindDevice(Guid id) => Convert(_context.Devices.Find(id));
+
+    /// <inheritdoc/>
+    public DeviceProfile? FindDeviceProfile(Guid deviceId, string profile) =>
+        _context.DeviceProfiles.Find(deviceId, profile) is { } row
+            ? new(row.DeviceId, row.Profile)
+            {
+                Subjects = row.Subjects,
+                AlternativeNames = row.AlternativeNames,
+                RenewalAllowed = row.RenewalAllowed,
+            }
+            : null;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId, string profile) =>
+        [.. _context.Codes.Where(c => c.DeviceId == deviceId && c.Profile == profile).AsEnumerable().Select(Convert)];
+
+    /// <inheritdoc/>
+    public EnrollmentRecord? FindEnrollment(Guid id) =>
+        _context.Enrollments.Find(id) is { } row ? Convert(row) : null;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<EnrollmentRecord> ListEnrollments(string publicKeyHash) =>
+        [.. _context.Enrollments.Where(e => e.PublicKeyHash == publicKeyHash).AsEnumerable().Select(Convert)];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<EnrollmentRecord> ListEnrollments(Guid deviceId, string profile, DateTimeOffset after) =>
+        [.. _context.Enrollments
+            .Where(e => e.DeviceId == deviceId && e.Profile == profile && e.StartedAt > after)
+            .AsEnumerable().Select(Convert)];
+
+    /// <inheritdoc/>
+    public CertificateRecord? FindCertificate(string thumbprint) =>
+        _context.Certificates.Find(thumbprint) is { } row ? Convert(row) : null;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<CertificateRecord> ListCertificates(Guid deviceId) =>
+        [.. _context.Certificates.Where(c => c.DeviceId == deviceId).AsEnumerable().Select(Convert)];
+
+    /// <summary>Lists the current certificates of every device, for the search of late renewals.</summary>
+    public IReadOnlyList<CertificateRecord> ListActiveCertificates() =>
+        [.. _context.Certificates.Where(c => c.State == CertificateState.Active).AsEnumerable().Select(Convert)];
+
+    /// <inheritdoc/>
+    public DeviceKey? FindKey(string publicKeyHash) => _context.Keys.Find(publicKeyHash) is { } row
+        ? new(row.PublicKeyHash, row.DeviceId, row.FirstCertifiedAt)
+        : null;
+
+    /// <summary>Saves a profile.</summary>
+    public void Save(CertificateProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        var definition = JsonSerializer.Serialize(profile, Json);
+        Save(_context.Profiles.Find(profile.Name), new() { Name = profile.Name, Definition = definition });
+    }
+
+    /// <summary>Makes a label select a profile. <see langword="null"/> is the default label.</summary>
+    public void SaveLabel(string? label, string profile) =>
+        Save(_context.Labels.Find(label ?? ""), new() { Label = label ?? "", Profile = profile });
+
+    /// <summary>Saves what a device may request.</summary>
+    public void Save(DeviceProfile allowed)
+    {
+        ArgumentNullException.ThrowIfNull(allowed);
+        Save(_context.DeviceProfiles.Find(allowed.DeviceId, allowed.Profile), new()
+        {
+            DeviceId = allowed.DeviceId,
+            Profile = allowed.Profile,
+            Subjects = allowed.Subjects,
+            AlternativeNames = allowed.AlternativeNames,
+            RenewalAllowed = allowed.RenewalAllowed,
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Save(Device device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        Save(_context.Devices.Find(device.Id), new()
+        {
+            Id = device.Id,
+            Name = device.Name,
+            NormalizedName = device.Name.ToUpperInvariant(),
+            State = device.State,
+            EnrollmentRequired = device.EnrollmentRequired,
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Save(EnrollmentCode code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        Save(_context.Codes.Find(code.Id), new()
+        {
+            Id = code.Id,
+            DeviceId = code.DeviceId,
+            Profile = code.Profile,
+            Hash = code.Hash,
+            ExpiresAt = code.ExpiresAt,
+            State = code.State,
+            PublicKeyHash = code.PublicKeyHash,
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Save(EnrollmentRecord enrollment)
+    {
+        ArgumentNullException.ThrowIfNull(enrollment);
+        Save(_context.Enrollments.Find(enrollment.Id), new()
+        {
+            Id = enrollment.Id,
+            DeviceId = enrollment.DeviceId,
+            Profile = enrollment.Profile,
+            Operation = enrollment.Operation,
+            PublicKeyHash = enrollment.PublicKeyHash,
+            Request = enrollment.Request,
+            StartedAt = enrollment.StartedAt,
+            State = enrollment.State,
+            CodeId = enrollment.CodeId,
+            AuthorityRequest = enrollment.AuthorityRequest?.Value,
+            CertificateThumbprint = enrollment.CertificateThumbprint,
+            CompletedAt = enrollment.CompletedAt,
+            Detail = enrollment.Detail,
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Save(CertificateRecord certificate)
+    {
+        ArgumentNullException.ThrowIfNull(certificate);
+        using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
+        Save(_context.Certificates.Find(certificate.Thumbprint), new()
+        {
+            Thumbprint = certificate.Thumbprint,
+            Der = certificate.Der,
+            IssuerHash = System.Convert.ToHexString(SHA256.HashData(parsed.IssuerName.RawData)),
+            SerialNumber = parsed.SerialNumber,
+            DeviceId = certificate.DeviceId,
+            Profile = certificate.Profile,
+            PublicKeyHash = certificate.PublicKeyHash,
+            NotBefore = certificate.NotBefore,
+            NotAfter = certificate.NotAfter,
+            State = certificate.State,
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Save(DeviceKey key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        Save(_context.Keys.Find(key.PublicKeyHash), new()
+        {
+            PublicKeyHash = key.PublicKeyHash,
+            DeviceId = key.DeviceId,
+            FirstCertifiedAt = key.FirstCertifiedAt,
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Add(EnrollmentAlert alert)
+    {
+        ArgumentNullException.ThrowIfNull(alert);
+        _context.Alerts.Add(new()
+        {
+            Kind = alert.Kind,
+            EnrollmentId = alert.EnrollmentId,
+            At = alert.At,
+            Detail = alert.Detail,
+        });
+        _context.SaveChanges();
+    }
+
+    /// <summary>Lists the alerts, oldest first.</summary>
+    public IReadOnlyList<EnrollmentAlert> ListAlerts() =>
+        [.. _context.Alerts.OrderBy(a => a.Id).AsEnumerable()
+            .Select(a => new EnrollmentAlert(a.Kind, a.EnrollmentId, a.At, a.Detail))];
+
+    private static Device? Convert(DeviceRow? row) => row is null
+        ? null
+        : new(row.Id, row.Name) { State = row.State, EnrollmentRequired = row.EnrollmentRequired };
+
+    private static EnrollmentCode Convert(CodeRow row) =>
+        new(row.Id, row.DeviceId, row.Profile, row.Hash, row.ExpiresAt)
+        {
+            State = row.State,
+            PublicKeyHash = row.PublicKeyHash,
+        };
+
+    private static EnrollmentRecord Convert(EnrollmentRow row) =>
+        new(row.Id, row.DeviceId, row.Profile, row.Operation, row.PublicKeyHash, row.Request, row.StartedAt)
+        {
+            State = row.State,
+            CodeId = row.CodeId,
+            AuthorityRequest = row.AuthorityRequest is null ? null : new(row.AuthorityRequest),
+            CertificateThumbprint = row.CertificateThumbprint,
+            CompletedAt = row.CompletedAt,
+            Detail = row.Detail,
+        };
+
+    private static CertificateRecord Convert(CertificateRow row) => new(
+        row.Thumbprint, row.Der, row.DeviceId, row.Profile, row.PublicKeyHash, row.NotBefore, row.NotAfter, row.State);
+
+    private void Save<T>(T? existing, T row)
+        where T : class
+    {
+        if (existing is null)
+        {
+            _context.Add(row);
+        }
+        else
+        {
+            _context.Entry(existing).CurrentValues.SetValues(row);
+        }
+
+        _context.SaveChanges();
+    }
+}

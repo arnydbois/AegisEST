@@ -1,3 +1,3 @@
 # Source code
 
-This folder sets the location of the modules described in the [architecture](../docs/architecture/README.md). `AegisEST.Protocol`, `AegisEST.Security`, `AegisEST.CA`, `AegisEST.Inventory` and `AegisEST.Enrollment` contain code so far. The other folders are placeholders.
+This folder sets the location of the modules described in the [architecture](../docs/architecture/README.md). `AegisEST.Protocol`, `AegisEST.Security`, `AegisEST.CA`, `AegisEST.Inventory`, `AegisEST.Enrollment` and `AegisEST.Storage` contain code so far. The other folders are placeholders.
