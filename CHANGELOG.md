@@ -12,6 +12,8 @@ Notable changes to the project are recorded in this file.
 - Build, automated tests on Linux and Windows.
 - `AegisEST.Protocol`: request paths, base64 bodies, certs-only responses and request attributes.
 - `AegisEST.Security`: request reading, request policy, renewal name comparison and channel binding check.
+- `AegisEST.CA`, `AegisEST.Inventory` and `AegisEST.Enrollment`: enrollment and renewal decisions, single-use codes, certificate checks before delivery, attempt limits and search for late renewals.
+- First interoperability results, for two vendors.
 - Contribution rules, security policy and code of conduct.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.
 - Project icon, with a simplified version for sizes of 32 px and below.

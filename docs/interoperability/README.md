@@ -1,6 +1,6 @@
 # Interoperability
 
-> No test has been published yet. No device should be considered compatible on the basis of this document.
+> The first tests used an independent EST server and a disposable authority, not AegisEST. They show what these devices can do. They do not show that a device is compatible with AegisEST.
 
 ## Goal
 
@@ -34,7 +34,24 @@ Development of the gateway starts only if **at least two vendors renew an ECDSA 
 
 | Vendor | Model | Version | P-384 enrollment | P-384 renewal | Trigger |
 |---|---|---|---|---|---|
-| No published result | | | | | |
+| Allied Telesis | Managed switch | Not published | Yes | Yes, with the same key | Autonomous |
+| Cisco | Managed switch | Not published | Yes | Yes, with a new key | Autonomous, at the percentage of validity set on the switch |
+
+These results date from December 24 and 25, 2026. Models and versions are not published because the devices belong to a real network. With these two vendors, the criterion is met.
+
+### Behavior to know
+
+These observations guide the interoperability tests. They do not change what the standard requires.
+
+| Observation | Vendor | Consequence for AegisEST |
+|---|---|---|
+| Sends an RSA request, then a P-384 one, with the same code | Allied Telesis | A request refused by policy does not consume the code |
+| Tries each key three times after a refusal | Allied Telesis | Limits slow requests down and do not lock the device |
+| Treats a pending response (202) as a failure | Allied Telesis | Approve the device before opening enrollment, or repeat the command |
+| Keeps the same key when it renews | Allied Telesis | Needs the key reuse option of the profile. A new key needs a new enrollment |
+| Can add its host name and serial number to the subject | Cisco | The inventory must contain the subject exactly as the device sends it |
+| Factory certificate not usable over TLS 1.3 | Cisco | The first enrollment used a certificate imported by hand. An enrollment code has not been tested with this vendor |
+| Renewal attempted once while the server was stopped, with no later attempt seen | Cisco | AegisEST finds late renewals [from dates](../architecture/est-flows.md#renewal-timing), without waiting for an attempt |
 
 ## Target RFCs
 

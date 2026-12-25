@@ -1,6 +1,6 @@
 # Security
 
-> Rules targeted by the design. None of them has been implemented or tested yet. The [security model](../architecture/security-model.md) details how they would be applied.
+> Rules targeted by the design. Only the enrollment and renewal rules are implemented, in a library without a service. The [security model](../architecture/security-model.md) details how they would be applied.
 
 To report a vulnerability, see the [security policy](../../SECURITY.md).
 

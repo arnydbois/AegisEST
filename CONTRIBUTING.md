@@ -2,7 +2,7 @@
 
 Development is starting. The most useful contributions today are device test reports and reviews of the first libraries.
 
-**Code of the EST service is not accepted yet.** It will come after a second vendor has renewed a certificate, as explained in the [roadmap](docs/roadmap.md).
+Development of the EST service has started. Open an issue before a large change, so that the work can follow the [architecture](docs/architecture/README.md).
 
 ## Building
 

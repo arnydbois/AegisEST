@@ -31,7 +31,7 @@ erDiagram
 | `Profile` | Authority template, usage, algorithms and curves, request and certificate hashes, validity, key reuse rule, approval mode, channel binding rule |
 | `EstLabel` | Path segment, profile, default flag |
 | `Device` | Immutable identifier, name, vendor, model, allowed addresses, state, enrollment required flag, creator, date |
-| `DeviceProfile` | Profiles the device may use, enrollment and renewal switches, directory account for 802.1X |
+| `DeviceProfile` | Profiles the device may use, renewal switch, directory account for 802.1X |
 | `AuthorizedName` | Exact subject, or one exact SAN value and its type. No wildcards |
 | `EnrollmentCode` | Hash, expiry, state, reserved public key, creator. Never the code |
 | `Enrollment` | Operation, request, public key hash, decision, authority request number, state, dates |

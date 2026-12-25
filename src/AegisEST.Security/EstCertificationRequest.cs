@@ -143,8 +143,12 @@ public sealed class EstCertificationRequest
             algorithm.ThrowIfNotEmpty();
         }
 
-        key.ReadBitString(out _);
+        var point = key.ReadBitString(out _);
         key.ThrowIfNotEmpty();
+
+        // Keys are recognized by the hash of their encoding. A point can also be compressed, which would give the same
+        // key a second hash, so only the usual form is accepted.
+        Require(KeyAlgorithm != Oids.EcPublicKey || point is [4, ..]);
     }
 
     private void ParseAttributes(AsnReader attributes)

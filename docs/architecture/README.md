@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: validated on December 24, 2026.** Development has started with the libraries that need neither a device nor an authority. The EST service waits until a second vendor has renewed a P-384 certificate over EST ([exit criterion](../roadmap.md)).
+> **Status: validated on December 24, 2026.** Two vendors have since renewed a P-384 certificate over EST ([results](../interoperability/README.md#results)), so development of the EST service has started.
 
 ## Documents
 

@@ -73,7 +73,7 @@ public interface IEnrollmentDecisions
 
 `EnrollmentAttempt` carries the operation, label, request (DER), certificate presented, enrollment credentials if any, source address, TLS version and channel binding result. The credentials exist only in memory and must never appear in a log, trace or exception.
 
-`EnrollmentDecision` is one of `Approved`, `Deferred` (with a delay), `AlreadyIssued` (with the certificate) or `Refused` (with an HTTP status and a reason that is safe to show to the client).
+`EnrollmentDecision` is one of `Approved` (with the authority request number if the result must be retrieved rather than submitted), `Deferred` (with a delay), `AlreadyIssued` (with the certificate) or `Refused` (with an HTTP status and a reason that is safe to show to the client).
 
 ## Authority abstraction
 
@@ -111,7 +111,7 @@ public interface ICrlPublisher
 | Type | Content |
 |---|---|
 | `IssuanceRequest` | Request (DER, unchanged), authority profile name, correlation identifier |
-| `AuthorityOutcome` | `Issued` (certificate, request number), `Pending` (request number), `Denied` (reason) or `Unavailable` |
+| `AuthorityOutcome` | `Issued` (certificate, request number), `Pending` (request number), `Denied` (reason) or `Unavailable` (with whether the request may have been received) |
 | `AuthorityDescription` | CA certificates and rollover certificates, supported features (delta CRL, pending requests), CRL locations |
 | `AuthorityRecord` | Request number, state, template, requester, certificate, revocation data |
 | `RevocationReason` | RFC 5280 reasons, **without** `certificateHold` |

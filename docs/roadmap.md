@@ -12,15 +12,16 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** the architecture of phase 1 was validated on December 24, 2026. Development has started with the libraries that need neither a device nor an authority: message encodings and request checks. The EST service itself (phase 2) still waits for the exit criterion of phase 0.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The enrollment and renewal decisions exist and are tested, but there is no service to run yet.
 
 ## Still to be proven
 
-Nothing in this list is established:
+Items that are not checked are not established:
 
-- [ ] Actual device compatibility with EST.
-- [ ] Automatic renewal on Cisco and Allied Telesis devices.
-- [ ] P-384 requests from the clients concerned.
+- [ ] Device compatibility with AegisEST itself. The first tests used another EST server.
+- [x] Automatic renewal on one Cisco and one Allied Telesis model.
+- [ ] Behavior of these devices after a long outage of the service.
+- [x] P-384 requests from these two models.
 - [ ] Operation of the AD CS adapter with a gMSA.
 - [ ] Compatibility of TameMyCerts, a request control module, with the target AD CS version.
 - [ ] Effective identity checks by AD CS.

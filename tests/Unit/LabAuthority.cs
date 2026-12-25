@@ -1,0 +1,96 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using AegisEST.CA;
+using AegisEST.Security;
+
+namespace AegisEST.Tests.Unit;
+
+/// <summary>Disposable authority: a root and an issuing authority, created for each test. Its mistakes are chosen.</summary>
+internal sealed class LabAuthority : ICertificateIssuer, IDisposable
+{
+    private readonly TimeProvider _clock;
+    private readonly ECDsa _rootKey = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+    private readonly X509Certificate2 _root;
+    private readonly X509Certificate2 _issuer;
+
+    public LabAuthority(TimeProvider clock)
+    {
+        _clock = clock;
+        var now = clock.GetUtcNow();
+        _root = AuthorityRequest("CN=Lab root", _rootKey).CreateSelfSigned(now.AddYears(-1), now.AddYears(20));
+        _issuer = AuthorityRequest("CN=Lab issuing authority", _key)
+            .Create(_root, now.AddDays(-30), now.AddYears(15), [1]);
+    }
+
+    public IReadOnlyList<byte[]> Chain => [_issuer.RawData, _root.RawData];
+
+    public int Submissions { get; private set; }
+
+    /// <summary>Answer to give instead of a certificate.</summary>
+    public AuthorityOutcome? Answer { get; set; }
+
+    public HashAlgorithmName Hash { get; set; } = HashAlgorithmName.SHA384;
+
+    public string? Subject { get; set; }
+
+    public bool KeepNames { get; set; } = true;
+
+    public bool OtherKey { get; set; }
+
+    public bool AsAuthority { get; set; }
+
+    public string[] Usages { get; set; } = [Oids.ServerAuthentication, Oids.ClientAuthentication];
+
+    public TimeSpan Backdating { get; set; } = TimeSpan.FromMinutes(10);
+
+    public TimeSpan Validity { get; set; } = TimeSpan.FromDays(730);
+
+    public Task<AuthorityOutcome> SubmitAsync(IssuanceRequest request, CancellationToken cancellationToken)
+    {
+        Submissions++;
+        return Task.FromResult(Answer ?? Issue(request.Request));
+    }
+
+    public Task<AuthorityOutcome> RetrieveAsync(AuthorityRequestId id, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public AuthorityOutcome.Issued Issue(byte[] der)
+    {
+        var request = CertificateRequest.LoadSigningRequest(
+            der, Hash, CertificateRequestLoadOptions.UnsafeLoadCertificateExtensions);
+        using var other = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+        var issued = new CertificateRequest(
+            Subject is null ? request.SubjectName : new X500DistinguishedName(Subject),
+            OtherKey ? new PublicKey(other) : request.PublicKey,
+            Hash);
+        foreach (var extension in request.CertificateExtensions.Where(
+            e => KeepNames && e.Oid!.Value == Oids.SubjectAlternativeName))
+        {
+            issued.CertificateExtensions.Add(extension);
+        }
+
+        issued.CertificateExtensions.Add(new X509BasicConstraintsExtension(AsAuthority, false, 0, true));
+        issued.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([.. Usages.Select(u => new Oid(u))], false));
+        var start = _clock.GetUtcNow() - Backdating;
+        using var certificate = issued.Create(
+            _issuer.SubjectName, X509SignatureGenerator.CreateForECDsa(_key), start, start + Validity,
+            RandomNumberGenerator.GetBytes(16));
+        return new(certificate.RawData, new("7"));
+    }
+
+    public void Dispose()
+    {
+        _root.Dispose();
+        _issuer.Dispose();
+        _rootKey.Dispose();
+        _key.Dispose();
+    }
+
+    private static CertificateRequest AuthorityRequest(string subject, ECDsa key)
+    {
+        var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA384);
+        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+        return request;
+    }
+}
