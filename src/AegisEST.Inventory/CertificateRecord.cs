@@ -36,7 +36,23 @@ public sealed record CertificateRecord(
     string PublicKeyHash,
     DateTimeOffset NotBefore,
     DateTimeOffset NotAfter,
-    CertificateState State);
+    CertificateState State)
+{
+    /// <summary>Date on which the authority confirmed the revocation.</summary>
+    public DateTimeOffset? RevokedAt { get; init; }
+
+    /// <summary>Date on which the certificate was first seen in a verified CRL.</summary>
+    public DateTimeOffset? PublishedAt { get; init; }
+
+    /// <summary>Number of times that the revocation was asked for.</summary>
+    public int RevocationAttempts { get; init; }
+
+    /// <summary>Date of the last attempt.</summary>
+    public DateTimeOffset? RevocationAttemptedAt { get; init; }
+
+    /// <summary>Reason of the last failure.</summary>
+    public string? RevocationError { get; init; }
+}
 
 /// <summary>A key that has been certified. It belongs to one device only.</summary>
 /// <param name="PublicKeyHash">SHA-256 hash of the public key, in hexadecimal.</param>

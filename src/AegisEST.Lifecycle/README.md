@@ -2,4 +2,4 @@
 
 Device and certificate states.
 
-This module has not been developed. See the [architecture](../../docs/architecture/README.md).
+Available: ban, reinstatement, disabling and enabling of a device. Not yet: persistent operations with their own records. See the [architecture](../../docs/architecture/README.md).

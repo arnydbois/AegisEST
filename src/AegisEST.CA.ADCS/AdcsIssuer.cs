@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +13,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
     private const int Base64 = 0x1;
     private const int Pkcs10 = 0x100;
 
-    private static readonly Guid RequestClass = new("98AFF3F0-5524-11D0-8812-00A0C903B83C");
+    private const string RequestClass = "98AFF3F0-5524-11D0-8812-00A0C903B83C";
 
     private readonly string _config;
     private readonly Func<ICertRequest> _connect;
@@ -28,18 +27,13 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
     /// <param name="logger">Log.</param>
     [SupportedOSPlatform("windows")]
     public AdcsIssuer(string config, ILogger<AdcsIssuer> logger)
-        : this(config, () => (ICertRequest)Activator.CreateInstance(Type.GetTypeFromCLSID(RequestClass)!)!, logger)
+        : this(config, () => Adcs.Create<ICertRequest>(RequestClass), logger)
     {
     }
 
     internal AdcsIssuer(string config, Func<ICertRequest> connect, ILogger logger)
     {
-        if (config?.Split('\\') is not [{ Length: > 0 }, { Length: > 0 }])
-        {
-            throw new InvalidDataException("The AD CS authority must be written as server\\name.");
-        }
-
-        (_config, _connect, _logger) = (config, connect, logger);
+        (_config, _connect, _logger) = (Adcs.CheckConfig(config), connect, logger);
     }
 
     private enum Disposition
@@ -75,7 +69,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
                     Base64 | Pkcs10, Convert.ToBase64String(request.Request), attributes, _config, out var disposition);
                 if (error < 0)
                 {
-                    LogFailure(_config, Describe(error));
+                    LogFailure(_config, Adcs.Describe(error));
                     return new AuthorityOutcome.Unavailable(!IsConnectionRefused(error));
                 }
 
@@ -97,7 +91,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
                 var error = com.RetrievePending(number, _config, out var disposition);
                 if (error < 0)
                 {
-                    LogFailure(_config, Describe(error));
+                    LogFailure(_config, Adcs.Describe(error));
                     return new AuthorityOutcome.Unavailable(MayHaveBeenSubmitted: true);
                 }
 
@@ -119,9 +113,6 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
         or 0x800706D9 // EPT_S_NOT_REGISTERED
         or 0x80070005; // E_ACCESSDENIED
 
-    private static string Describe(int error) =>
-        $"0x{error:X8} {Marshal.GetExceptionForHR(error, new IntPtr(-1))?.Message}";
-
     private static AuthorityOutcome Read(ICertRequest com, Disposition disposition, int number)
     {
         var id = new AuthorityRequestId(number.ToString(CultureInfo.InvariantCulture));
@@ -136,7 +127,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
                 return new AuthorityOutcome.Pending(id);
             case Disposition.Denied or Disposition.Error:
                 var message = com.GetDispositionMessage(out var text) >= 0 ? text?.Trim() : null;
-                var status = com.GetLastStatus(out var code) >= 0 ? Describe(code) : null;
+                var status = com.GetLastStatus(out var code) >= 0 ? Adcs.Describe(code) : null;
                 return new AuthorityOutcome.Denied($"Request {id.Value}: {message} {status}");
             default:
                 return new AuthorityOutcome.Unavailable(MayHaveBeenSubmitted: true);
@@ -154,25 +145,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
 
         try
         {
-            return await Task.Factory.StartNew(
-                () =>
-                {
-                    var com = _connect();
-                    try
-                    {
-                        return call(com);
-                    }
-                    finally
-                    {
-                        if (OperatingSystem.IsWindows() && Marshal.IsComObject(com))
-                        {
-                            Marshal.FinalReleaseComObject(com);
-                        }
-                    }
-                },
-                CancellationToken.None,
-                TaskCreationOptions.LongRunning,
-                TaskScheduler.Default).ConfigureAwait(false);
+            return await Adcs.CallAsync(_connect, call).ConfigureAwait(false);
         }
         finally
         {

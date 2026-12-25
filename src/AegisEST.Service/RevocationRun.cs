@@ -1,0 +1,153 @@
+using System.Security.Cryptography.X509Certificates;
+using AegisEST.CA;
+using AegisEST.Enrollment;
+using AegisEST.Inventory;
+using AegisEST.Revocation;
+using AegisEST.Storage;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace AegisEST.Service;
+
+/// <summary>
+/// Revokes the certificates that the inventory marks as to be revoked, then watches for them in the CRL. The database
+/// holds all the work to do, so that a stop or a failure loses nothing.
+/// </summary>
+/// <param name="store">Database.</param>
+/// <param name="lists">Verified CRLs.</param>
+/// <param name="clock">Clock.</param>
+/// <param name="logger">Log.</param>
+/// <param name="revoker">Authority, or <see langword="null"/> if none is configured.</param>
+internal sealed partial class RevocationRun(
+    SqliteStore store, RevocationLists lists, TimeProvider clock, ILogger<RevocationRun> logger,
+    ICertificateRevoker? revoker = null)
+    : BackgroundService
+{
+    private static readonly TimeSpan Period = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan LongestDelay = TimeSpan.FromHours(1);
+
+    /// <summary>Does everything that can be done now.</summary>
+    public async Task RunOnceAsync(CancellationToken cancellationToken)
+    {
+        var waiting = await store.ChangeAsync(
+            s => s.ListUnfinishedRevocations(clock.GetUtcNow()), cancellationToken).ConfigureAwait(false);
+        foreach (var certificate in waiting)
+        {
+            if (certificate.State == CertificateState.Revoked)
+            {
+                await LookInCrlAsync(certificate, cancellationToken).ConfigureAwait(false);
+            }
+            else if (revoker is not null && IsDue(certificate))
+            {
+                await RevokeAsync(revoker, certificate, cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        if (revoker is null)
+        {
+            LogNoAuthority();
+        }
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await RunOnceAsync(stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+#pragma warning disable CA1031 // Whatever fails here, the work stays in the database and is tried again.
+            catch (Exception e)
+#pragma warning restore CA1031
+            {
+                LogRunFailure(e);
+            }
+
+            await Task.Delay(Period, clock, stoppingToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    private bool IsDue(CertificateRecord certificate)
+    {
+        // 1, 2, 4 minutes and so on, up to an hour. Never abandoned.
+        var delay = TimeSpan.FromMinutes(1 << Math.Clamp(certificate.RevocationAttempts - 1, 0, 6));
+        return certificate.RevocationAttemptedAt is not { } last
+            || clock.GetUtcNow() >= last + (delay < LongestDelay ? delay : LongestDelay);
+    }
+
+    private async Task RevokeAsync(
+        ICertificateRevoker authority, CertificateRecord certificate, CancellationToken cancellationToken)
+    {
+        string? error;
+        try
+        {
+            error = await authority.RevokeAsync(certificate.Der, cancellationToken).ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // One certificate must not block the others.
+        catch (Exception e) when (e is not OperationCanceledException)
+#pragma warning restore CA1031
+        {
+            error = e.Message;
+        }
+
+        // Not cancelled: the authority has answered.
+        var now = clock.GetUtcNow();
+        await UpdateAsync(
+            certificate,
+            c => c with
+            {
+                State = error is null ? CertificateState.Revoked : c.State,
+                RevokedAt = error is null ? now : null,
+                RevocationAttempts = c.RevocationAttempts + 1,
+                RevocationAttemptedAt = now,
+                RevocationError = error,
+            },
+            CancellationToken.None).ConfigureAwait(false);
+        if (error is null)
+        {
+            LogRevoked(certificate.Thumbprint);
+        }
+        else
+        {
+            LogRevocationFailure(certificate.Thumbprint, error);
+        }
+    }
+
+    private async Task LookInCrlAsync(CertificateRecord certificate, CancellationToken cancellationToken)
+    {
+        using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
+        if (lists.Check(parsed) == RevocationAnswer.Revoked)
+        {
+            var now = clock.GetUtcNow();
+            await UpdateAsync(certificate, c => c with { PublishedAt = now }, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private Task<bool> UpdateAsync(
+        CertificateRecord certificate, Func<CertificateRecord, CertificateRecord> change,
+        CancellationToken cancellationToken) => store.ChangeAsync(
+            session =>
+            {
+                // Read again: it may have changed during the call.
+                session.Save(change(session.FindCertificate(certificate.Thumbprint)!));
+                return true;
+            },
+            cancellationToken);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No authority is configured: certificates cannot be revoked")]
+    private partial void LogNoAuthority();
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The authority has revoked the certificate {Thumbprint}")]
+    private partial void LogRevoked(string thumbprint);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The certificate {Thumbprint} is not revoked yet: {Error}")]
+    private partial void LogRevocationFailure(string thumbprint, string error);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The pending revocations cannot be processed")]
+    private partial void LogRunFailure(Exception exception);
+}

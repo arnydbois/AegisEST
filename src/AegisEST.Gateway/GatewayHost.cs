@@ -28,13 +28,6 @@ public sealed record GatewayOptions
     public required ChannelOptions Channel { get; init; }
 }
 
-/// <summary>Authority that receives the requests.</summary>
-public sealed record AuthorityOptions
-{
-    /// <summary>AD CS authority, as <c>server\name of the authority</c>.</summary>
-    public required string Adcs { get; init; }
-}
-
 /// <summary>Where to find the certificate of the server: in the Windows store, or in two PEM files.</summary>
 public sealed record ServerCertificateOptions
 {

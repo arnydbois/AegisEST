@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using AegisEST.CA;
 using AegisEST.Channel;
 using AegisEST.CLI;
 using AegisEST.Gateway;
@@ -80,8 +81,13 @@ internal sealed class Programs : IAsyncDisposable
         return output.Split('\n').Single(l => l.StartsWith("Code:", StringComparison.Ordinal))["Code:".Length..].Trim();
     }
 
-    public Task<WebApplication> StartControl(params string[] crls) =>
-        Start(ControlHost.Build(new() { Database = Database, Channel = Channel, Crls = crls }));
+    /// <summary>Authority of the control program, simulated or real.</summary>
+    public ICertificateRevoker? Revoker { get; set; }
+
+    public AuthorityOptions? Revoking { get; set; }
+
+    public Task<WebApplication> StartControl(params string[] crls) => Start(ControlHost.Build(
+        new() { Database = Database, Channel = Channel, Crls = crls, Authority = Revoking }, Revoker));
 
     public async Task<Uri> StartGateway(ChannelOptions? channel = null, string? adcs = null)
     {

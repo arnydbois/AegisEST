@@ -147,6 +147,13 @@
           "AegisEST.Security": "[0.1.0-dev, )"
         }
       },
+      "aegisest.lifecycle": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Inventory": "[0.1.0-dev, )"
+        }
+      },
       "aegisest.protocol": {
         "type": "Project"
       },

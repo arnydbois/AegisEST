@@ -98,8 +98,8 @@ public interface IAuthorityReader
 // Loaded by the control process. Revocation identity.
 public interface ICertificateRevoker
 {
-    Task<RevocationOutcome> RevokeAsync(
-        SerialNumber serial, RevocationReason reason, CancellationToken ct);
+    // Null once the authority has confirmed, otherwise the reason of the failure.
+    Task<string?> RevokeAsync(byte[] certificate, CancellationToken ct);
 }
 
 // Loaded by the publisher only. Publication identity.
@@ -115,14 +115,13 @@ public interface ICrlPublisher
 | `AuthorityOutcome` | `Issued` (certificate, request number), `Pending` (request number), `Denied` (reason) or `Unavailable` (with whether the request may have been received) |
 | `AuthorityDescription` | CA certificates and rollover certificates, supported features (delta CRL, pending requests), CRL locations |
 | `AuthorityRecord` | Request number, state, template, requester, certificate, revocation data |
-| `RevocationReason` | RFC 5280 reasons, **without** `certificateHold` |
 
 Rules that apply to any adapter:
 
 - `Unavailable` never means `Denied`. The outcome of a submission that timed out is unknown, and is settled by reading the authority's records.
 - `RevokeAsync` is idempotent: revoking an already revoked certificate succeeds.
 - The adapter returns the authority's own message to the operator, never to the device.
-- `certificateHold` is excluded because it is reversible, whereas a revoked certificate must never be restored.
+- The reason sent to the authority is always `unspecified`; the reason given by the operator stays in AegisEST. `certificateHold` is excluded because it is reversible, whereas a revoked certificate must never be restored.
 
 A second adapter, a disposable lab authority, is planned for automated tests. It verifies that the abstraction does not hide AD CS assumptions, and lets protocol tests run on any system. It is never shipped in a release.
 
@@ -134,7 +133,7 @@ A second adapter, a disposable lab authority, is planned for automated tests. It
 | `RetrieveAsync` | `ICertRequest3::RetrievePending`, `GetCertificate` | Enroll |
 | `DescribeAsync` | `GetCAProperty` | Read |
 | `ReadSinceAsync` | `ICertView2`, restricted by request number | Read |
-| `RevokeAsync` | `ICertAdmin2::RevokeCertificate` | Officer |
+| `RevokeAsync` | `ICertAdmin::RevokeCertificate` | Officer |
 | `PublishAsync` | `ICertAdmin2::PublishCRLs`, then the publication status with `GetCAProperty` | Administrator |
 
 The rights come from [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/509360cf-9797-491e-9dd1-795f63cb1538). "Officer" is shown in the console as *Issue and Manage Certificates*, and "Administrator" as *Manage CA*. Enroll and Officer both imply Read.

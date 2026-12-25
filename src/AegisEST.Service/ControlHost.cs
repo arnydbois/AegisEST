@@ -1,3 +1,5 @@
+using AegisEST.CA;
+using AegisEST.CA.ADCS;
 using AegisEST.Channel;
 using AegisEST.Enrollment;
 using AegisEST.Revocation;
@@ -16,6 +18,9 @@ public sealed record ControlOptions
     /// <summary>Channel on which the gateway asks its questions.</summary>
     public required ChannelOptions Channel { get; init; }
 
+    /// <summary>Authority that revokes the certificates. Without it, revocations wait in the database.</summary>
+    public AuthorityOptions? Authority { get; init; }
+
     /// <summary>
     /// Addresses of the CRLs: HTTP, HTTPS or the absolute path of a file. Without them, every renewal is refused.
     /// </summary>
@@ -27,7 +32,8 @@ public static class ControlHost
 {
     /// <summary>Prepares the program without starting it.</summary>
     /// <param name="options">Configuration.</param>
-    public static WebApplication Build(ControlOptions options)
+    /// <param name="revoker">Authority to use instead of the configured one, for tests.</param>
+    public static WebApplication Build(ControlOptions options, ICertificateRevoker? revoker = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (options.Crls.FirstOrDefault(a => !CrlReader.IsSupported(a)) is { } address)
@@ -45,7 +51,13 @@ public static class ControlHost
             .AddSingleton(_ => SqliteStore.Open(options.Database, TimeProvider.System))
             .AddSingleton<IEnrollmentStore>(s => s.GetRequiredService<SqliteStore>())
             .AddHostedService<CrlRefresh>()
+            .AddHostedService<RevocationRun>()
             .AddSingleton<IEnrollmentDecisions, EnrollmentService>();
+        if ((revoker ?? CreateRevoker(options.Authority)) is { } authority)
+        {
+            builder.Services.AddSingleton(authority);
+        }
+
         builder.AddDecisionsServer(options.Channel);
         var application = builder.Build();
 
@@ -55,4 +67,8 @@ public static class ControlHost
         application.Lifetime.ApplicationStarted.Register(() => LocalTransport.ProtectSocket(options.Channel));
         return application;
     }
+
+    private static AdcsRevoker? CreateRevoker(AuthorityOptions? options) => options is null ? null
+        : OperatingSystem.IsWindows() ? new(options.Adcs)
+        : throw new InvalidDataException("AD CS can only be reached from Windows.");
 }

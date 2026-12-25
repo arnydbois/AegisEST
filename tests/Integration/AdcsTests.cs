@@ -127,6 +127,62 @@ public sealed class AdcsTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.Forbidden, await Programs.Renew(revoked, Request(lastKey)));
     }
 
+    [Fact]
+    public async Task Banned_device_has_its_certificate_revoked_by_the_authority_and_published()
+    {
+        await Decide(Decision.Issue);
+        await Certutil("-f", "-ca.cert", _programs.In("ca.der"));
+        using var authority = X509CertificateLoader.LoadCertificateFromFile(_programs.In("ca.der"));
+        await File.WriteAllTextAsync(_programs.In("ca.pem"), authority.ExportCertificatePem(), Cancellation);
+        await PublishCrl();
+        Assert.Equal(0, (await _programs.Import(Programs.Inventory)).Code);
+        _programs.Revoking = new() { Adcs = Authority! };
+        var control = await _programs.StartControl(_programs.In("ca.crl"));
+        using var client = _programs.Client(await _programs.StartGateway(adcs: Authority));
+        var response = await client.SendAsync(
+            Programs.Post("simpleenroll", Request(_key), await _programs.Open()), Cancellation);
+        Assert.True(response.StatusCode == HttpStatusCode.OK, await Explain());
+        using var identity = await _programs.Identity(_key);
+
+        Assert.Equal(0, (await Programs.Command("ban", _programs.Database, "sw-lab-01", "stolen")).Code);
+        await WaitForStatus("revoked, not seen in a CRL yet");
+        var row = await Certutil("-view", "-restrict", $"SerialNumber={identity.SerialNumber}", "-out", "Disposition");
+        Assert.Contains("0x15", row, StringComparison.Ordinal); // Revoked
+
+        // Seen as soon as the program has read the next CRL.
+        await PublishCrl();
+        await control.DisposeAsync();
+        await _programs.StartControl(_programs.In("ca.crl"));
+        await WaitForStatus("revoked, seen in the CRL");
+
+        // The same revocation can be asked for again, after a lost answer for example.
+        Assert.Null(await new AdcsRevoker(Authority!).RevokeAsync(identity.RawData, Cancellation));
+
+        // An authority that does not know the certificate, or does not answer, is a failure.
+        using var lab = new LabAuthority(TimeProvider.System);
+        TestContext.Current.TestOutputHelper!.WriteLine(
+            Assert.IsType<string>(await new AdcsRevoker(Authority!).RevokeAsync(lab.Chain[0], Cancellation)));
+        TestContext.Current.TestOutputHelper!.WriteLine(Assert.IsType<string>(
+            await new AdcsRevoker("missing.invalid\\Lab").RevokeAsync(identity.RawData, Cancellation)));
+    }
+
+    private async Task WaitForStatus(string expected)
+    {
+        var output = "";
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            (_, output, _) = await Programs.Command("status", _programs.Database, "sw-lab-01");
+            if (output.Contains(expected, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            await Task.Delay(500, Cancellation);
+        }
+
+        Assert.Fail(output);
+    }
+
     private async Task<string> Explain() => string.Join('\n', await _programs.Read(
         s => s.ListAlerts().Select(a => a.ToString()).Concat(
             s.Context.Enrollments.Select(e => $"{e.State} {e.Detail}").AsEnumerable()).ToList()));

@@ -6,6 +6,8 @@
     // Account of the gateway.
     "peerAccount": "EXAMPLE\\est-gateway$"
   },
+  // Revokes the certificates of banned devices: server, then common name of the authority.
+  "authority": { "adcs": "ca.example.com\\Example CA" },
   // Published by the authorities named in the profiles.
   "crls": ["http://pki.example.com/example-ca.crl"]
 }

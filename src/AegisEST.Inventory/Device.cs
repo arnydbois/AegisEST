@@ -21,6 +21,9 @@ public sealed record Device(Guid Id, string Name)
     /// <summary>State of the device.</summary>
     public DeviceState State { get; init; } = DeviceState.Authorized;
 
+    /// <summary>Reason given by the operator who banned the device.</summary>
+    public string? StateReason { get; init; }
+
     /// <summary>Renewals are refused until a new enrollment succeeds. Set when a device is reinstated.</summary>
     public bool EnrollmentRequired { get; init; }
 }

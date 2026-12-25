@@ -32,6 +32,9 @@ public interface IEnrollmentSession
     /// <summary>Lists the codes of a device for a profile.</summary>
     IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId, string profile);
 
+    /// <summary>Lists the codes of a device.</summary>
+    IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId);
+
     /// <summary>Finds an enrollment.</summary>
     EnrollmentRecord? FindEnrollment(Guid id);
 

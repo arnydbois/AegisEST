@@ -11,7 +11,12 @@ An unknown or missing setting stops the program with a message that names it. Th
 | `database` | Path of the database. It is created if it does not exist |
 | `channel.address` | Name of the pipe on Windows, path of the socket elsewhere |
 | `channel.peerAccount` | Windows only: account of the gateway, the only other account admitted. Without it, both programs must run under the same account |
+| `authority.adcs` | AD CS authority that revokes the certificates, written as for the gateway. Windows only. Without it, revocations stay pending |
 | `crls` | Addresses of the CRLs, see below. Without them, every renewal is refused |
+
+### Revocation
+
+The control program revokes certificates under its own account, which needs the right *Issue and Manage Certificates* on the authority. This right also allows pending requests to be approved: never give it to the account of the gateway. The control program does not need *Manage CA*.
 
 ### CRLs
 
