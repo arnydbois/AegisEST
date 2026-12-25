@@ -204,6 +204,8 @@ A reinstated device returns to the authorized state with enrollment required. It
 
 ## Persistent operations
 
+For now, there is no separate operation: the state of each certificate in the database is the work to do (`Revoking`, then `Revoked`, then seen in the CRL), and retries never stop before it expires. The records of the authority are not read, and no publisher exists. The states below are the target.
+
 | State | Meaning |
 |---|---|
 | `Pending` | Recorded, not started |

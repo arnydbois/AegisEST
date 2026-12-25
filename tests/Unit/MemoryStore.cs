@@ -52,6 +52,9 @@ internal sealed class MemoryStore : ITestStore
         public IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId, string profile) =>
             [.. Data.Codes.Values.Where(c => c.DeviceId == deviceId && c.Profile == profile)];
 
+        public IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId) =>
+            [.. Data.Codes.Values.Where(c => c.DeviceId == deviceId)];
+
         public EnrollmentRecord? FindEnrollment(Guid id) => Data.Enrollments.GetValueOrDefault(id);
 
         public IReadOnlyList<EnrollmentRecord> ListEnrollments(string publicKeyHash) =>

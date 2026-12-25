@@ -39,6 +39,43 @@ aegisest enroll <database> <device> <profile>
 
 Shows the user name and the code to enter on the device. The code works once, for 24 hours, and cannot be shown again. Clear the terminal afterwards.
 
+## Ban a device
+
+```
+aegisest ban <database> <device> <reason>
+aegisest status <database> <device>
+aegisest reinstate <database> <device>
+```
+
+AegisEST refuses a banned device at once, even if the authority is stopped, and cancels its open codes. The control program then asks the authority to revoke each unexpired certificate of the device. After a failure, it tries again after 1, 2, 4 minutes and so on, up to every hour, also after a restart. It never gives up before the certificate expires.
+
+`status` shows how far each certificate is:
+
+| Status | Meaning |
+|---|---|
+| `NOT REVOKED` | Still to be done, with the number of attempts and the last error |
+| `revoked, not seen in a CRL yet` | The authority has confirmed. Other systems may still accept the certificate |
+| `revoked, seen in the CRL` | A CRL read and verified by AegisEST contains the certificate |
+
+What a ban does not do:
+
+- It does not disconnect the device from the network. A certificate may be accepted until each system reads the next CRL. Close the port or disable the account as well.
+- It does not publish the CRL. AegisEST waits for the next publication by the authority.
+- It does not revoke certificates obtained without AegisEST. Look for them in the records of the authority.
+
+`reinstate` lifts the ban. The old certificates stay revoked, so the device needs a new code to enroll.
+
+A certificate that was issued but not delivered, because it did not match the request for example, is revoked in the same way.
+
+## Disable a device for a time
+
+```
+aegisest disable <database> <device>
+aegisest enable <database> <device>
+```
+
+A disabled device can neither enroll nor renew. Its certificates are not revoked.
+
 ## Find late renewals
 
 ```

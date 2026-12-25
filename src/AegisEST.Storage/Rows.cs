@@ -33,6 +33,8 @@ internal sealed class DeviceRow
     public required DeviceState State { get; set; }
 
     public required bool EnrollmentRequired { get; set; }
+
+    public required string? StateReason { get; set; }
 }
 
 internal sealed class DeviceProfileRow
@@ -116,6 +118,16 @@ internal sealed class CertificateRow
     public required DateTimeOffset NotAfter { get; init; }
 
     public required CertificateState State { get; set; }
+
+    public required DateTimeOffset? RevokedAt { get; set; }
+
+    public required DateTimeOffset? PublishedAt { get; set; }
+
+    public required int RevocationAttempts { get; set; }
+
+    public required DateTimeOffset? RevocationAttemptedAt { get; set; }
+
+    public required string? RevocationError { get; set; }
 }
 
 internal sealed class KeyRow

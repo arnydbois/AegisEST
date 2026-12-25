@@ -230,6 +230,7 @@
         "dependencies": {
           "AegisEST.Channel": "[0.1.0-dev, )",
           "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Lifecycle": "[0.1.0-dev, )",
           "AegisEST.Storage": "[0.1.0-dev, )"
         }
       },
@@ -278,6 +279,13 @@
           "AegisEST.Security": "[0.1.0-dev, )"
         }
       },
+      "aegisest.lifecycle": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Inventory": "[0.1.0-dev, )"
+        }
+      },
       "aegisest.protocol": {
         "type": "Project"
       },
@@ -294,6 +302,7 @@
       "aegisest.service": {
         "type": "Project",
         "dependencies": {
+          "AegisEST.CA.ADCS": "[0.1.0-dev, )",
           "AegisEST.Channel": "[0.1.0-dev, )",
           "AegisEST.Enrollment": "[0.1.0-dev, )",
           "AegisEST.Revocation": "[0.1.0-dev, )",

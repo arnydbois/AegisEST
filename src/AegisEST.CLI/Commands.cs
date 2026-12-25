@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Channel;
 using AegisEST.Enrollment;
+using AegisEST.Inventory;
+using AegisEST.Lifecycle;
 using AegisEST.Storage;
 
 namespace AegisEST.CLI;
@@ -14,6 +16,11 @@ internal static class Commands
         Usage:
           aegisest import <database> <file>            Adds or updates profiles and devices.
           aegisest enroll <database> <device> <profile>  Opens enrollment and shows the code, once.
+          aegisest disable <database> <device>         Refuses a device for a time.
+          aegisest enable <database> <device>          Accepts a disabled device again.
+          aegisest ban <database> <device> <reason>    Refuses a device and revokes its certificates.
+          aegisest reinstate <database> <device>       Lifts a ban. The device must enroll again.
+          aegisest status <database> <device>          Shows a device and its certificates.
           aegisest late <database>                     Lists the certificates that should have been renewed.
           aegisest backup <database> <file>            Copies the database.
         """;
@@ -29,6 +36,21 @@ internal static class Commands
                     return 0;
                 case ["enroll", var database, var device, var profile]:
                     return await EnrollAsync(database, device, profile, output, error).ConfigureAwait(false);
+                case ["disable", var database, var device]:
+                    await ChangeAsync(database, device, DeviceLifecycle.Disable, output).ConfigureAwait(false);
+                    return 0;
+                case ["enable", var database, var device]:
+                    await ChangeAsync(database, device, DeviceLifecycle.Enable, output).ConfigureAwait(false);
+                    return 0;
+                case ["ban", var database, var device, var reason] when !string.IsNullOrWhiteSpace(reason):
+                    await BanAsync(database, device, reason, output).ConfigureAwait(false);
+                    return 0;
+                case ["reinstate", var database, var device]:
+                    await ChangeAsync(database, device, DeviceLifecycle.Reinstate, output).ConfigureAwait(false);
+                    return 0;
+                case ["status", var database, var device]:
+                    await ShowAsync(database, device, output).ConfigureAwait(false);
+                    return 0;
                 case ["late", var database]:
                     await ListLateAsync(database, output).ConfigureAwait(false);
                     return 0;
@@ -88,6 +110,70 @@ internal static class Commands
         return 0;
     }
 
+    private static Device Find(StorageSession session, string name) =>
+        session.FindDevice(name) ?? throw new InvalidDataException($"The device {name} does not exist.");
+
+    private static async Task ChangeAsync(
+        string database, string name, Action<IEnrollmentSession, Guid> change, TextWriter output)
+    {
+        using var store = OpenExisting(database);
+        var device = await store.ChangeAsync(
+            session =>
+            {
+                change(session, Find(session, name).Id);
+                return Find(session, name);
+            },
+            default).ConfigureAwait(false);
+        await output.WriteLineAsync(
+            $"{device.Name}: {device.State}{(device.EnrollmentRequired ? ", new enrollment required" : "")}")
+            .ConfigureAwait(false);
+    }
+
+    private static async Task BanAsync(string database, string name, string reason, TextWriter output)
+    {
+        using var store = OpenExisting(database);
+        var count = await store.ChangeAsync(
+            session => DeviceLifecycle.Ban(session, Find(session, name).Id, reason, TimeProvider.System.GetUtcNow()),
+            default).ConfigureAwait(false);
+        await output.WriteLineAsync($"""
+            {name} is banned: AegisEST refuses it from now on.
+            Certificates to revoke: {count}. The control program does it. Follow it with "aegisest status".
+            This does not disconnect the device: its certificates may be accepted until each system reads the next CRL.
+            Certificates obtained without AegisEST are not known here, and are not revoked.
+            """).ConfigureAwait(false);
+    }
+
+    private static async Task ShowAsync(string database, string name, TextWriter output)
+    {
+        using var store = OpenExisting(database);
+        var now = TimeProvider.System.GetUtcNow();
+        var (device, certificates) = await store.ChangeAsync(
+            session => (Find(session, name), session.ListCertificates(Find(session, name).Id)), default)
+            .ConfigureAwait(false);
+        await output.WriteLineAsync($"{device.Name}: {device.State}{(device.StateReason is { } r ? $" ({r})" : "")}")
+            .ConfigureAwait(false);
+        foreach (var certificate in certificates.Where(c => c.NotAfter > now).OrderBy(c => c.NotBefore))
+        {
+            using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
+            await output.WriteLineAsync(
+                $"{certificate.Profile}\t{parsed.SerialNumber}\texpires {Format(certificate.NotAfter)}\t{Describe(certificate)}")
+                .ConfigureAwait(false);
+        }
+    }
+
+    private static string Describe(CertificateRecord certificate) => certificate switch
+    {
+        { State: CertificateState.Active } => "active",
+        { State: CertificateState.Replaced } => "replaced, still valid",
+        { State: CertificateState.Revoked, PublishedAt: { } seen } => $"revoked, seen in the CRL {Format(seen)}",
+        { State: CertificateState.Revoked } => "revoked, not seen in a CRL yet",
+        { RevocationError: { } error } => $"NOT REVOKED, {certificate.RevocationAttempts} attempts: {error}",
+        _ => "NOT REVOKED, waiting for the control program",
+    };
+
+    private static string Format(DateTimeOffset date) =>
+        date.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
+
     private static async Task ListLateAsync(string database, TextWriter output)
     {
         using var store = OpenExisting(database);
@@ -98,8 +184,7 @@ internal static class Commands
             default).ConfigureAwait(false);
         foreach (var (name, profile, end) in late)
         {
-            var date = end.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
-            await output.WriteLineAsync($"{name}\t{profile}\t{(end <= now ? "expired" : "expires")} {date}")
+            await output.WriteLineAsync($"{name}\t{profile}\t{(end <= now ? "expired" : "expires")} {Format(end)}")
                 .ConfigureAwait(false);
         }
     }

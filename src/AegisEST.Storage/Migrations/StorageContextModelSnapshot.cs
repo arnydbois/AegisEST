@@ -73,6 +73,21 @@ namespace AegisEST.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("PublishedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("RevocationAttemptedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RevocationAttempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RevocationError")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("RevokedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("SerialNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -172,6 +187,9 @@ namespace AegisEST.Storage.Migrations
 
                     b.Property<string>("State")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StateReason")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

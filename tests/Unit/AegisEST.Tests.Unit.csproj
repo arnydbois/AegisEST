@@ -7,6 +7,7 @@
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\AegisEST.Enrollment\AegisEST.Enrollment.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.Lifecycle\AegisEST.Lifecycle.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Revocation\AegisEST.Revocation.csproj" />
   </ItemGroup>
 </Project>

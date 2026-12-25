@@ -67,6 +67,10 @@ public sealed class StorageSession : IEnrollmentSession
         [.. _context.Codes.Where(c => c.DeviceId == deviceId && c.Profile == profile).AsEnumerable().Select(Convert)];
 
     /// <inheritdoc/>
+    public IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId) =>
+        [.. _context.Codes.Where(c => c.DeviceId == deviceId).AsEnumerable().Select(Convert)];
+
+    /// <inheritdoc/>
     public EnrollmentRecord? FindEnrollment(Guid id) =>
         _context.Enrollments.Find(id) is { } row ? Convert(row) : null;
 
@@ -91,6 +95,16 @@ public sealed class StorageSession : IEnrollmentSession
     /// <summary>Lists the current certificates of every device, for the search of late renewals.</summary>
     public IReadOnlyList<CertificateRecord> ListActiveCertificates() =>
         [.. _context.Certificates.Where(c => c.State == CertificateState.Active).AsEnumerable().Select(Convert)];
+
+    /// <summary>
+    /// Lists the unexpired certificates that are to be revoked, or that are revoked but not yet seen in a CRL.
+    /// </summary>
+    public IReadOnlyList<CertificateRecord> ListUnfinishedRevocations(DateTimeOffset now) =>
+        [.. _context.Certificates
+            .Where(c => c.NotAfter > now
+                && (c.State == CertificateState.Revoking || c.State == CertificateState.Withheld
+                    || (c.State == CertificateState.Revoked && c.PublishedAt == null)))
+            .AsEnumerable().Select(Convert)];
 
     /// <inheritdoc/>
     public DeviceKey? FindKey(string publicKeyHash) => _context.Keys.Find(publicKeyHash) is { } row
@@ -134,6 +148,7 @@ public sealed class StorageSession : IEnrollmentSession
             NormalizedName = device.Name.ToUpperInvariant(),
             State = device.State,
             EnrollmentRequired = device.EnrollmentRequired,
+            StateReason = device.StateReason,
         });
     }
 
@@ -192,6 +207,11 @@ public sealed class StorageSession : IEnrollmentSession
             NotBefore = certificate.NotBefore,
             NotAfter = certificate.NotAfter,
             State = certificate.State,
+            RevokedAt = certificate.RevokedAt,
+            PublishedAt = certificate.PublishedAt,
+            RevocationAttempts = certificate.RevocationAttempts,
+            RevocationAttemptedAt = certificate.RevocationAttemptedAt,
+            RevocationError = certificate.RevocationError,
         });
     }
 
@@ -228,7 +248,12 @@ public sealed class StorageSession : IEnrollmentSession
 
     private static Device? Convert(DeviceRow? row) => row is null
         ? null
-        : new(row.Id, row.Name) { State = row.State, EnrollmentRequired = row.EnrollmentRequired };
+        : new(row.Id, row.Name)
+        {
+            State = row.State,
+            EnrollmentRequired = row.EnrollmentRequired,
+            StateReason = row.StateReason,
+        };
 
     private static EnrollmentCode Convert(CodeRow row) =>
         new(row.Id, row.DeviceId, row.Profile, row.Hash, row.ExpiresAt)
@@ -249,7 +274,14 @@ public sealed class StorageSession : IEnrollmentSession
         };
 
     private static CertificateRecord Convert(CertificateRow row) => new(
-        row.Thumbprint, row.Der, row.DeviceId, row.Profile, row.PublicKeyHash, row.NotBefore, row.NotAfter, row.State);
+        row.Thumbprint, row.Der, row.DeviceId, row.Profile, row.PublicKeyHash, row.NotBefore, row.NotAfter, row.State)
+    {
+        RevokedAt = row.RevokedAt,
+        PublishedAt = row.PublishedAt,
+        RevocationAttempts = row.RevocationAttempts,
+        RevocationAttemptedAt = row.RevocationAttemptedAt,
+        RevocationError = row.RevocationError,
+    };
 
     private void Save<T>(T? existing, T row)
         where T : class
