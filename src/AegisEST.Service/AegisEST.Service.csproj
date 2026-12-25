@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AegisEST.Tests.Integration" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\AegisEST.Channel\AegisEST.Channel.csproj" />
+    <ProjectReference Include="..\AegisEST.Enrollment\AegisEST.Enrollment.csproj" />
+    <ProjectReference Include="..\AegisEST.Storage\AegisEST.Storage.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package aegisest.v1;
+
+option csharp_namespace = "AegisEST.Channel.Messages";
+
+// Everything the gateway can ask the control process. Both programs always have the same version.
+service Decisions {
+  rpc GetLabel (LabelRequest) returns (LabelReply);
+  rpc Begin (BeginRequest) returns (DecisionReply);
+  rpc Complete (CompleteRequest) returns (DecisionReply);
+}
+
+message LabelRequest {
+  optional string label = 1;
+}
+
+message LabelReply {
+  bool found = 1;
+  repeated bytes authorities = 2;
+  repeated string curves = 3;
+  repeated string signature_algorithms = 4;
+  repeated string extended_key_usages = 5;
+  bool channel_binding_required = 6;
+}
+
+message BeginRequest {
+  string operation = 1;
+  optional string label = 2;
+  bytes request = 3;
+  bytes source = 4;
+  string channel_binding = 5;
+  Credentials credentials = 6;
+  optional bytes client_certificate = 7;
+}
+
+message Credentials {
+  string device_name = 1;
+  string code = 2;
+}
+
+message CompleteRequest {
+  string enrollment_id = 1;
+  oneof outcome {
+    Issued issued = 2;
+    string pending = 3;
+    string denied = 4;
+    Unavailable unavailable = 5;
+  }
+}
+
+message Issued {
+  bytes certificate = 1;
+  string request = 2;
+}
+
+message Unavailable {
+  bool may_have_been_submitted = 1;
+}
+
+// Approved is only used by Begin. A certificate means "already issued" for Begin and "release" for Complete.
+message DecisionReply {
+  oneof decision {
+    Approved approved = 1;
+    bytes certificate = 2;
+    int64 retry_after_ms = 3;
+    Refused refused = 4;
+  }
+}
+
+message Approved {
+  string enrollment_id = 1;
+  string authority_profile = 2;
+  optional string pending_request = 3;
+}
+
+message Refused {
+  string reason = 1;
+  optional int64 retry_after_ms = 2;
+}

@@ -217,7 +217,11 @@ public sealed class EstServiceTests : IDisposable
     {
         await using var server = await EstServer.Start(_world);
         using var client = server.Client();
-        var message = EstServer.Post("simpleenroll", new byte[40_000], await _world.Open());
+
+        // Just over the limit in base64, and sent only once the server agrees. Otherwise the server could close the
+        // connection while the client is still writing, and the client would not see the answer.
+        var message = EstServer.Post("simpleenroll", new byte[25_000], await _world.Open());
+        message.Headers.ExpectContinue = true;
         message.Headers.TransferEncodingChunked = !knownLength;
         Assert.Equal(
             HttpStatusCode.RequestEntityTooLarge, (await client.SendAsync(message, Cancellation)).StatusCode);

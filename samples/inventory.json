@@ -1,0 +1,24 @@
+{
+  "profiles": [
+    {
+      "name": "web",
+      "authorityProfile": "ExampleDeviceP384",
+      "authorityFiles": ["example-ca.pem"],
+      "labels": ["web"],
+      "default": true
+    }
+  ],
+  "devices": [
+    {
+      "name": "sw-example-01",
+      "profiles": [
+        {
+          "profile": "web",
+          "subjects": ["O=Example, CN=sw-example-01.example.com"],
+          "dnsNames": ["sw-example-01.example.com"],
+          "ipAddresses": ["192.0.2.10"]
+        }
+      ]
+    }
+  ]
+}
