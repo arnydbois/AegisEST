@@ -1,0 +1,12 @@
+{
+  "listen": "192.0.2.1:443",
+  "certificate": {
+    // Certificate in the Personal store of the computer.
+    "thumbprint": "0123456789ABCDEF0123456789ABCDEF01234567"
+  },
+  "channel": {
+    "address": "AegisEST",
+    // Account of the control process.
+    "peerAccount": "EXAMPLE\\est-control$"
+  }
+}

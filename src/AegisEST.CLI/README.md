@@ -2,4 +2,4 @@
 
 Command-line administration.
 
-This module has not been developed. See the [architecture](../../docs/architecture/README.md).
+Available: `aegisest import`, `enroll`, `late` and `backup`, which open the local database. See the [administration guide](../../docs/administration/README.md). Not yet: the API client and the recovery commands.

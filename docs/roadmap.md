@@ -12,7 +12,7 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, but there is no program to install yet, and AD CS is not connected.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway program does not start until the AD CS adapter exists, and the control program refuses renewals until it can check a CRL.
 
 ## Still to be proven
 

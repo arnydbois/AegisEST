@@ -1,0 +1,9 @@
+{
+  // Absolute paths. In JSON, each backslash is written twice.
+  "database": "C:\\ProgramData\\AegisEST\\aegisest.db",
+  "channel": {
+    "address": "AegisEST",
+    // Account of the gateway.
+    "peerAccount": "EXAMPLE\\est-gateway$"
+  }
+}

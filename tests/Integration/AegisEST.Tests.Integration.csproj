@@ -6,9 +6,14 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\AegisEST.CLI\AegisEST.CLI.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.Gateway\AegisEST.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.Service\AegisEST.Service.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Storage\AegisEST.Storage.csproj" />
     <!-- The enrollment and renewal tests run a second time here, on a real database. -->
     <Compile Include="..\Unit\*Tests.cs;..\Unit\World.cs;..\Unit\StoreData.cs;..\Unit\LabAuthority.cs"
              Exclude="..\Unit\DependencyTests.cs" LinkBase="Unit" />
+    <None Include="..\..\samples\*.json" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

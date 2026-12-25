@@ -5,7 +5,10 @@ Each dependency is listed here when it is added.
 | Component | Version | License | Purpose | Source |
 |---|---|---|---|---|
 | EF Core for SQLite, Microsoft.Data.Sqlite | 10.0.16 | MIT | Database access | [dotnet/efcore](https://github.com/dotnet/efcore) |
-| .NET extensions (caching, logging, options, dependency injection) | 10.0.16 | MIT | Used by EF Core | [dotnet/runtime](https://github.com/dotnet/runtime) |
+| .NET extensions (caching, logging, options, dependency injection, Windows services) | 10.0.16 | MIT | Used by EF Core and by the programs | [dotnet/runtime](https://github.com/dotnet/runtime) |
+| gRPC for .NET | 2.85.0 | Apache 2.0 | Channel between the two processes | [grpc/grpc-dotnet](https://github.com/grpc/grpc-dotnet) |
+| Google.Protobuf | 3.37.1 | BSD 3-Clause | Message format of the channel | [protocolbuffers/protobuf](https://github.com/protocolbuffers/protobuf) |
+| Grpc.Tools | 2.86.0 | Apache 2.0 | Generates code at build time, never shipped | [grpc/grpc](https://github.com/grpc/grpc) |
 | SQLitePCLRaw | 2.1.14 | Apache 2.0 | Loads SQLite | [ericsink/SQLitePCL.raw](https://github.com/ericsink/SQLitePCL.raw) |
 | SQLite | Included in SQLitePCLRaw | Public domain | Database engine | [sqlite.org](https://www.sqlite.org/) |
 | EF Core Design | 10.0.16 | MIT | Creates migrations, never shipped | [dotnet/efcore](https://github.com/dotnet/efcore) |
