@@ -6,7 +6,6 @@ using System.Text;
 using System.Text.Json;
 using AegisEST.Channel;
 using AegisEST.CLI;
-using AegisEST.Enrollment;
 using AegisEST.Gateway;
 using AegisEST.Protocol;
 using AegisEST.Service;
@@ -81,8 +80,8 @@ internal sealed class Programs : IAsyncDisposable
         return output.Split('\n').Single(l => l.StartsWith("Code:", StringComparison.Ordinal))["Code:".Length..].Trim();
     }
 
-    public Task<WebApplication> StartControl(IRevocationStatus? revocation = null) =>
-        Start(ControlHost.Build(new() { Database = Database, Channel = Channel }, revocation ?? new Revocations()));
+    public Task<WebApplication> StartControl(params string[] crls) =>
+        Start(ControlHost.Build(new() { Database = Database, Channel = Channel, Crls = crls }));
 
     public async Task<Uri> StartGateway(ChannelOptions? channel = null)
     {

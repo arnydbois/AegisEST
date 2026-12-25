@@ -274,6 +274,13 @@
       "aegisest.protocol": {
         "type": "Project"
       },
+      "aegisest.revocation": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Security": "[0.1.0-dev, )"
+        }
+      },
       "aegisest.security": {
         "type": "Project"
       },
@@ -282,6 +289,7 @@
         "dependencies": {
           "AegisEST.Channel": "[0.1.0-dev, )",
           "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Revocation": "[0.1.0-dev, )",
           "AegisEST.Storage": "[0.1.0-dev, )"
         }
       },

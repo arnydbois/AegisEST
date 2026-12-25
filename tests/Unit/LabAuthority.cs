@@ -75,12 +75,43 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
 
         issued.CertificateExtensions.Add(new X509BasicConstraintsExtension(AsAuthority, false, 0, true));
         issued.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([.. Usages.Select(u => new Oid(u))], false));
+        if (CrlAddress is not null)
+        {
+            issued.CertificateExtensions.Add(
+                CertificateRevocationListBuilder.BuildCrlDistributionPointExtension([CrlAddress]));
+        }
+
         var start = _clock.GetUtcNow() - Backdating;
         using var certificate = issued.Create(
             _issuer.SubjectName, X509SignatureGenerator.CreateForECDsa(_key), start, start + Validity,
             RandomNumberGenerator.GetBytes(16));
         return new(certificate.RawData, new("7"));
     }
+
+    /// <summary>Address written in the certificates as their CRL distribution point.</summary>
+    public string? CrlAddress { get; set; }
+
+    /// <summary>Publishes a CRL, built by .NET.</summary>
+    public byte[] Crl(int number, params byte[][] revoked)
+    {
+        var builder = new CertificateRevocationListBuilder();
+        foreach (var der in revoked)
+        {
+            using var certificate = X509CertificateLoader.LoadCertificate(der);
+            builder.AddEntry(certificate, _clock.GetUtcNow(), X509RevocationReason.KeyCompromise);
+        }
+
+        var now = _clock.GetUtcNow();
+        return builder.Build(
+            _issuer.SubjectName, X509SignatureGenerator.CreateForECDsa(_key), number, now.AddDays(7),
+            HashAlgorithmName.SHA384,
+            X509AuthorityKeyIdentifierExtension.CreateFromIssuerNameAndSerialNumber(
+                _issuer.IssuerName, _issuer.SerialNumberBytes.Span),
+            now.AddMinutes(-10));
+    }
+
+    public byte[] Sign(byte[] data, HashAlgorithmName hash) =>
+        _key.SignData(data, hash, DSASignatureFormat.Rfc3279DerSequence);
 
     public void Dispose()
     {

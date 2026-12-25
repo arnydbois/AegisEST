@@ -36,7 +36,7 @@ Outside Windows, the named pipe is replaced by a Unix domain socket with file pe
 
 - `CertificateRequest.LoadSigningRequest` reads a PKCS #10 request and verifies its signature. It also accepts SHA-1 and does not return the algorithm used, so AegisEST reads that field itself with the platform's ASN.1 reader.
 - The request is sent to the authority without any change. Changing it would break its signature.
-- .NET has no public method to verify a CRL signature or list its entries. AegisEST reads the CRL with the platform's ASN.1 reader and verifies the signature with the platform's cryptography. An independent library is used in tests to compare results.
+- .NET has no public method to verify a CRL signature or list its entries. AegisEST reads the CRL with the platform's ASN.1 reader and verifies the signature with the platform's cryptography. The automated tests use CRLs built by .NET, and results were compared by hand with OpenSSL.
 
 ## AD CS
 

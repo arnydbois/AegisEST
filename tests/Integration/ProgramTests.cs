@@ -2,8 +2,12 @@ using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Channel;
 using AegisEST.Gateway;
+using AegisEST.Revocation;
 using AegisEST.Service;
 using AegisEST.Tests.Unit;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 
 namespace AegisEST.Tests.Integration;
 
@@ -19,7 +23,8 @@ public sealed class ProgramTests : IAsyncDisposable
     public async Task Imported_device_enrolls_and_renews_through_both_programs()
     {
         Assert.Equal(0, (await _programs.Import(Programs.Inventory)).Code);
-        await _programs.StartControl();
+        await File.WriteAllBytesAsync(_programs.In("ca.crl"), _programs.Authority.Crl(1), Cancellation);
+        await _programs.StartControl(_programs.In("ca.crl"));
         var address = await _programs.StartGateway();
 
         // The code is created while the control process runs.
@@ -33,8 +38,7 @@ public sealed class ProgramTests : IAsyncDisposable
         using var newKey = World.NewKey();
         using var identity = await Identity(key);
         using var renewing = _programs.Client(address, identity);
-        response = await renewing.SendAsync(Programs.Post("simplereenroll", World.Request(newKey)), Cancellation);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await Renew(renewing, newKey));
         Assert.NotEqual(
             first.Thumbprint, Assert.Single(await _programs.Read(s => s.ListActiveCertificates())).Thumbprint);
     }
@@ -43,7 +47,7 @@ public sealed class ProgramTests : IAsyncDisposable
     public async Task Without_a_crl_the_control_program_refuses_renewals()
     {
         await _programs.Import(Programs.Inventory);
-        await _programs.StartControl(new NoCrl());
+        await _programs.StartControl();
         var address = await _programs.StartGateway();
         using var key = World.NewKey();
         using var client = _programs.Client(address);
@@ -57,6 +61,47 @@ public sealed class ProgramTests : IAsyncDisposable
         response = await renewing.SendAsync(Programs.Post("simplereenroll", World.Request(newKey)), Cancellation);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal(1, _programs.Authority.Submissions);
+    }
+
+    [Fact]
+    public async Task Certificate_revoked_at_the_authority_cannot_renew()
+    {
+        // Revoked with the tools of the authority: the inventory of AegisEST does not know it.
+        await _programs.Import(Programs.Inventory);
+        var control = await _programs.StartControl();
+        var address = await _programs.StartGateway();
+        using var key = World.NewKey();
+        using var client = _programs.Client(address);
+        await client.SendAsync(
+            Programs.Post("simpleenroll", World.Request(key), await _programs.Open()), Cancellation);
+        var record = Assert.Single(await _programs.Read(s => s.ListActiveCertificates()));
+        await control.DisposeAsync();
+
+        await using var web = await CrlServer(_programs.Authority.Crl(1, record.Der));
+        await _programs.StartControl($"{web.Urls.Single()}/ca.crl");
+        using var identity = await Identity(key);
+        using var renewing = _programs.Client(address, identity);
+        using var newKey = World.NewKey();
+        Assert.Equal(HttpStatusCode.Forbidden, await Renew(renewing, newKey));
+        Assert.Equal(1, _programs.Authority.Submissions);
+    }
+
+    [Theory]
+    [InlineData("ldap:///CN=ca")]
+    [InlineData("ca.crl")]
+    public void Unsupported_crl_address_stops_the_program(string address) => Assert.Throws<InvalidDataException>(() =>
+        ControlHost.Build(new() { Database = _programs.Database, Channel = _programs.Channel, Crls = [address] }));
+
+    [Fact]
+    public async Task Crl_reader_takes_only_what_is_at_the_address()
+    {
+        await using var web = await CrlServer([1, 2, 3]);
+        using var reader = new CrlReader();
+        var root = web.Urls.Single();
+        Assert.Equal([1, 2, 3], await reader.ReadAsync($"{root}/ca.crl", Cancellation));
+        await Assert.ThrowsAsync<HttpRequestException>(() => reader.ReadAsync($"{root}/missing", Cancellation));
+        await Assert.ThrowsAsync<HttpRequestException>(() => reader.ReadAsync($"{root}/moved", Cancellation));
+        await Assert.ThrowsAsync<HttpRequestException>(() => reader.ReadAsync($"{root}/large", Cancellation));
     }
 
     [Fact]
@@ -184,6 +229,33 @@ public sealed class ProgramTests : IAsyncDisposable
         ConfigurationFile.Read<ControlOptions>(Path.Combine(samples, "control.json"));
         ConfigurationFile.Read<GatewayOptions>(Path.Combine(samples, "gateway.json"));
         Assert.NotEmpty(ConfigurationFile.Read<CLI.InventoryFile>(Path.Combine(samples, "inventory.json")).Devices);
+    }
+
+    private static async Task<WebApplication> CrlServer(byte[] crl)
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        var server = builder.Build();
+        server.MapGet("/ca.crl", () => Results.Bytes(crl, "application/pkix-crl"));
+        server.MapGet("/moved", () => Results.Redirect("/ca.crl"));
+        server.MapGet("/large", () => Results.Bytes(new byte[CrlReader.MaximumSize + 1]));
+        await server.StartAsync(Cancellation);
+        return server;
+    }
+
+    /// <summary>Renews, and waits first for the control program to have read the CRL.</summary>
+    private static async Task<HttpStatusCode> Renew(HttpClient client, System.Security.Cryptography.ECDsa key)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var response = await client.SendAsync(Programs.Post("simplereenroll", World.Request(key)), Cancellation);
+            if (response.StatusCode != HttpStatusCode.ServiceUnavailable || attempt == 50)
+            {
+                return response.StatusCode;
+            }
+
+            await Task.Delay(100, Cancellation);
+        }
     }
 
     private async Task<X509Certificate2> Identity(System.Security.Cryptography.ECDsa key)

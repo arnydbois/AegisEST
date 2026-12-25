@@ -34,6 +34,12 @@ public sealed class StorageSession : IEnrollmentSession
         ? JsonSerializer.Deserialize<CertificateProfile>(row.Definition, Json)
         : null;
 
+    /// <summary>Lists the certificates of the authorities accepted by at least one profile.</summary>
+    public IReadOnlyList<byte[]> ListAuthorities() =>
+        [.. _context.Profiles.Select(p => p.Definition).AsEnumerable()
+            .SelectMany(d => JsonSerializer.Deserialize<CertificateProfile>(d, Json)!.Authorities)
+            .DistinctBy(System.Convert.ToHexString)];
+
     /// <inheritdoc/>
     public Device? FindDevice(string name)
     {

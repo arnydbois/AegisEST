@@ -98,7 +98,7 @@ stateDiagram-v2
 7. The algorithm, curve and request signature hash follow the profile.
 8. The key is new, or the profile allows reuse and the key has not reached its maximum age.
 
-If the last verified CRL has expired, revocation can no longer be established: renewals are refused and an alert is raised.
+If the last verified CRL has expired, revocation can no longer be established: renewals are refused and an alert is raised. For now, this alert is only a line in the log.
 
 ### Key reuse
 
