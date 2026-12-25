@@ -5,8 +5,10 @@
     <Project Path="src/AegisEST.Inventory/AegisEST.Inventory.csproj" />
     <Project Path="src/AegisEST.Protocol/AegisEST.Protocol.csproj" />
     <Project Path="src/AegisEST.Security/AegisEST.Security.csproj" />
+    <Project Path="src/AegisEST.Storage/AegisEST.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Integration/AegisEST.Tests.Integration.csproj" />
     <Project Path="tests/Protocol/AegisEST.Tests.Protocol.csproj" />
     <Project Path="tests/Security/AegisEST.Tests.Security.csproj" />
     <Project Path="tests/Unit/AegisEST.Tests.Unit.csproj" />

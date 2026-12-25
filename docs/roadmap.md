@@ -12,7 +12,7 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The enrollment and renewal decisions exist and are tested, but there is no service to run yet.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The enrollment and renewal decisions and their database exist and are tested, but there is no service to run yet.
 
 ## Still to be proven
 

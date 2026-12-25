@@ -20,3 +20,7 @@ indent_size = 2
 # Test names use underscores, and tests need no XML documentation.
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
+
+[src/AegisEST.Storage/Migrations/*.cs]
+# Written by the migration tool.
+generated_code = true

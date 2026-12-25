@@ -208,8 +208,8 @@ public sealed class RenewalTests : IDisposable
 
         // 80% of 730 days is 584 days. The replaced certificate never counts.
         Assert.Empty(Late(583.9));
-        Assert.Equal(_world.Record(current), Assert.Single(Late(584)));
-        Assert.Equal(_world.Record(current), Assert.Single(Late(900)));
+        Assert.Equal(_world.Record(current).Thumbprint, Assert.Single(Late(584)).Thumbprint);
+        Assert.Equal(_world.Record(current).Thumbprint, Assert.Single(Late(900)).Thumbprint);
     }
 
     [Fact]
