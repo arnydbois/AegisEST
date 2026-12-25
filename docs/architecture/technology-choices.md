@@ -50,7 +50,7 @@ Outside Windows, the named pipe is replaced by a Unix domain socket with file pe
 | Certificate to account mapping | Strong mapping enforced since 2025 | [KB5014754](https://support.microsoft.com/en-us/topic/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers-ad2c23b0-15d8-4340-a468-4d4f3b188f16) |
 | Second policy check | TameMyCerts 1.8 runs on .NET 10 and can add the SID extension | [TameMyCerts](https://github.com/Sleepw4lker/TameMyCerts) |
 
-The AD CS interfaces are COM components. The adapter therefore targets Windows, while every other library targets plain .NET. Whether the administration component must be installed separately on the AegisEST server is to be checked in the lab.
+The AD CS interfaces are COM components. The adapter therefore targets Windows, while every other library targets plain .NET. Requests only need a component included in Windows. Whether the administration component must be installed separately on the AegisEST server is to be checked in the lab.
 
 ## Installation and operation
 
@@ -79,8 +79,8 @@ These points come from documentation or experience. They must be tested with a l
 
 - [ ] The three gMSAs work with only the rights listed in the [security model](security-model.md#technical-identities).
 - [ ] The revocation right can be limited to the device templates.
-- [ ] AD CS keeps the correlation attribute sent with a request.
-- [ ] The authority signs with SHA-384, and starts validity slightly in the past.
+- [x] AD CS keeps the correlation attribute sent with a request (standalone authority).
+- [x] The authority signs with SHA-384, and starts validity slightly in the past (standalone authority, P-384 key).
 - [ ] The SID extension is added and accepted for 802.1X with a P-384 certificate.
 - [ ] A Web certificate is refused for 802.1X.
 - [ ] An expired certificate may disappear from the CRL.

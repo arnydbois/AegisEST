@@ -71,8 +71,13 @@ public sealed class AdcsTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Stopped_or_unknown_authority_receives_nothing()
+    public async Task Stopped_or_missing_authority_receives_nothing()
     {
+        using var missing = new AdcsIssuer("missing.invalid\\Lab", NullLogger<AdcsIssuer>.Instance);
+        Assert.Equal(
+            new AuthorityOutcome.Unavailable(false),
+            await missing.SubmitAsync(new(Request(_key), "Device", Guid.NewGuid()), Cancellation));
+
         await Run("net", "stop", "certsvc");
         try
         {
@@ -108,6 +113,9 @@ public sealed class AdcsTests : IAsyncDisposable
         using var newKey = World.NewKey();
         Assert.Equal(HttpStatusCode.OK, await Programs.Renew(renewing, Request(newKey)));
 
+        // In particular, the authority starts the validity a little in the past.
+        Assert.Empty(await _programs.Read(s => s.ListAlerts()));
+
         // Revoked in AD CS, and seen through its CRL only.
         using var second = await _programs.Identity(newKey);
         await Certutil("-revoke", second.SerialNumber, "4");
@@ -125,8 +133,11 @@ public sealed class AdcsTests : IAsyncDisposable
 
     private enum Decision
     {
-        Hold = 0,
+        /// <summary>Default of a standalone authority: held first, then issued once approved.</summary>
+        Hold = 0x101,
+
         Issue = 1,
+
         Refuse = 2,
     }
 
