@@ -83,16 +83,17 @@ internal sealed class Programs : IAsyncDisposable
     public Task<WebApplication> StartControl(params string[] crls) =>
         Start(ControlHost.Build(new() { Database = Database, Channel = Channel, Crls = crls }));
 
-    public async Task<Uri> StartGateway(ChannelOptions? channel = null)
+    public async Task<Uri> StartGateway(ChannelOptions? channel = null, string? adcs = null)
     {
         var gateway = await Start(GatewayHost.Build(
             new()
             {
                 Listen = "127.0.0.1:0",
                 Certificate = new() { CertificateFile = In("server.pem"), KeyFile = In("server.key") },
+                Authority = new() { Adcs = adcs ?? "unused\\unused" },
                 Channel = channel ?? Channel,
             },
-            Authority));
+            adcs is null ? Authority : null));
         return new(new Uri(gateway.Urls.Single()), "/.well-known/est/");
     }
 
@@ -100,6 +101,30 @@ internal sealed class Programs : IAsyncDisposable
     {
         using var store = SqliteStore.Open(Database, TimeProvider.System);
         return await store.ChangeAsync(read, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Gives the only active certificate, with its key.</summary>
+    public async Task<X509Certificate2> Identity(ECDsa key)
+    {
+        var record = Assert.Single(await Read(s => s.ListActiveCertificates()));
+        using var certificate = X509CertificateLoader.LoadCertificate(record.Der);
+        using var joined = certificate.CopyWithPrivateKey(key);
+        return X509CertificateLoader.LoadPkcs12(joined.Export(X509ContentType.Pfx), null);
+    }
+
+    /// <summary>Renews, and waits first for the control program to have read the CRL.</summary>
+    public static async Task<HttpStatusCode> Renew(HttpClient client, byte[] request)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var response = await client.SendAsync(Post("simplereenroll", request), TestContext.Current.CancellationToken);
+            if (response.StatusCode != HttpStatusCode.ServiceUnavailable || attempt == 50)
+            {
+                return response.StatusCode;
+            }
+
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
     }
 
     public HttpClient Client(Uri address, X509Certificate2? identity = null) => new(new SocketsHttpHandler

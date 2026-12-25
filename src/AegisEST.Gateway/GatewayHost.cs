@@ -2,11 +2,13 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.CA;
+using AegisEST.CA.ADCS;
 using AegisEST.Channel;
 using AegisEST.Enrollment;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace AegisEST.Gateway;
 
@@ -19,8 +21,18 @@ public sealed record GatewayOptions
     /// <summary>Certificate of the server.</summary>
     public required ServerCertificateOptions Certificate { get; init; }
 
+    /// <summary>Authority that issues the certificates.</summary>
+    public required AuthorityOptions Authority { get; init; }
+
     /// <summary>Channel to the control process.</summary>
     public required ChannelOptions Channel { get; init; }
+}
+
+/// <summary>Authority that receives the requests.</summary>
+public sealed record AuthorityOptions
+{
+    /// <summary>AD CS authority, as <c>server\name of the authority</c>.</summary>
+    public required string Adcs { get; init; }
 }
 
 /// <summary>Where to find the certificate of the server: in the Windows store, or in two PEM files.</summary>
@@ -93,8 +105,8 @@ public static class GatewayHost
 
     /// <summary>Prepares the program without starting it.</summary>
     /// <param name="options">Configuration.</param>
-    /// <param name="issuer">Authority.</param>
-    public static WebApplication Build(GatewayOptions options, ICertificateIssuer issuer)
+    /// <param name="issuer">Authority to use instead of the configured one, for tests.</param>
+    public static WebApplication Build(GatewayOptions options, ICertificateIssuer? issuer = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (!IPEndPoint.TryParse(options.Listen, out var endpoint)
@@ -106,7 +118,7 @@ public static class GatewayHost
         var (certificate, intermediates) = options.Certificate.Load();
         var builder = LocalTransport.CreateBuilder("AegisEST.Gateway");
         builder.Services
-            .AddSingleton(issuer)
+            .AddSingleton(s => issuer ?? CreateIssuer(options.Authority, s))
             .AddSingleton<IEnrollmentDecisions>(_ => new RemoteDecisions(options.Channel, ControlTimeout))
             .AddSingleton<EstHandler>();
         builder.WebHost.ConfigureKestrel(k => k.ListenEst(endpoint, certificate, intermediates));
@@ -114,4 +126,9 @@ public static class GatewayHost
         application.Run(application.Services.GetRequiredService<EstHandler>().HandleAsync);
         return application;
     }
+
+    private static AdcsIssuer CreateIssuer(AuthorityOptions options, IServiceProvider services) =>
+        OperatingSystem.IsWindows()
+            ? new(options.Adcs, services.GetRequiredService<ILogger<AdcsIssuer>>())
+            : throw new InvalidDataException("AD CS can only be reached from Windows.");
 }

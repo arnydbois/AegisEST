@@ -30,3 +30,34 @@ jobs:
       - run: dotnet restore AegisEST.slnx --locked-mode
       - run: dotnet build AegisEST.slnx --no-restore --configuration Release
       - run: dotnet test --solution AegisEST.slnx --no-build --configuration Release
+
+  # Installs a disposable AD CS authority on the runner. It is not joined to a domain, so it has no template.
+  adcs:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet restore AegisEST.slnx --locked-mode
+      - run: dotnet build tests/Integration --no-restore --configuration Release
+      - name: Install the authority
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-WindowsFeature ADCS-Cert-Authority -IncludeManagementTools
+          Install-AdcsCertificationAuthority -CAType StandaloneRootCA -CACommonName 'AegisEST Lab' `
+            -CryptoProviderName 'ECDSA_P384#Microsoft Software Key Storage Provider' -KeyLength 384 `
+            -HashAlgorithmName SHA384 -Force
+          # A template normally gives the usages. Here, they come from the request.
+          certutil -setreg policy\EnableRequestExtensionList +2.5.29.37
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "AEGISEST_DISPOSABLE_ADCS=$env:COMPUTERNAME\AegisEST Lab" >> $env:GITHUB_ENV
+      - name: Test
+        run: tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.AdcsTests -showLiveOutput

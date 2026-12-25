@@ -156,6 +156,12 @@
       "aegisest.ca": {
         "type": "Project"
       },
+      "aegisest.ca.adcs": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.CA": "[0.1.0-dev, )"
+        }
+      },
       "aegisest.channel": {
         "type": "Project",
         "dependencies": {
@@ -179,6 +185,7 @@
         "type": "Project",
         "dependencies": {
           "AegisEST.CA": "[0.1.0-dev, )",
+          "AegisEST.CA.ADCS": "[0.1.0-dev, )",
           "AegisEST.Channel": "[0.1.0-dev, )",
           "AegisEST.Enrollment": "[0.1.0-dev, )",
           "AegisEST.Protocol": "[0.1.0-dev, )",

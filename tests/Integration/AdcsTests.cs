@@ -1,0 +1,191 @@
+using System.Diagnostics;
+using System.Net;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using AegisEST.CA;
+using AegisEST.CA.ADCS;
+using AegisEST.Security;
+using AegisEST.Tests.Unit;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace AegisEST.Tests.Integration;
+
+/// <summary>
+/// Tests on a real AD CS authority. DANGER: they change its settings and stop it. They only run where the variable
+/// AEGISEST_DISPOSABLE_ADCS names an authority installed for them, on the same computer.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class AdcsTests : IAsyncDisposable
+{
+    private static readonly string? Authority = Environment.GetEnvironmentVariable("AEGISEST_DISPOSABLE_ADCS");
+
+    private readonly Programs _programs = new();
+    private readonly ECDsa _key = World.NewKey();
+
+    public AdcsTests() => Assert.SkipWhen(string.IsNullOrEmpty(Authority), "Needs a disposable AD CS authority.");
+
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    public async ValueTask DisposeAsync()
+    {
+        _key.Dispose();
+        await _programs.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Request_held_by_the_authority_is_issued_after_approval()
+    {
+        await Decide(Decision.Hold);
+        using var issuer = Issuer();
+        var correlation = Guid.NewGuid();
+        var pending = Assert.IsType<AuthorityOutcome.Pending>(
+            await issuer.SubmitAsync(new(Request(_key), "Device", correlation), Cancellation));
+        Assert.Equal(pending, await issuer.RetrieveAsync(pending.Request, Cancellation));
+
+        // The authority keeps the enrollment identifier, so that a lost answer can be found again.
+        var row = await Certutil("-view", "-restrict", $"RequestId={pending.Request.Value}", "-out", "RequestAttributes");
+        Assert.Contains(correlation.ToString(), row, StringComparison.OrdinalIgnoreCase);
+
+        await Certutil("-resubmit", pending.Request.Value);
+        var issued = Assert.IsType<AuthorityOutcome.Issued>(await issuer.RetrieveAsync(pending.Request, Cancellation));
+        using var certificate = X509CertificateLoader.LoadCertificate(issued.Certificate);
+        Assert.Equal(_key.ExportSubjectPublicKeyInfo(), certificate.PublicKey.ExportSubjectPublicKeyInfo());
+    }
+
+    [Fact]
+    public async Task Refusal_gives_the_reason_of_the_authority()
+    {
+        await Decide(Decision.Hold);
+        using var issuer = Issuer();
+        var pending = Assert.IsType<AuthorityOutcome.Pending>(
+            await issuer.SubmitAsync(new(Request(_key), "Device", Guid.NewGuid()), Cancellation));
+        await Certutil("-deny", pending.Request.Value);
+        var denied = Assert.IsType<AuthorityOutcome.Denied>(await issuer.RetrieveAsync(pending.Request, Cancellation));
+        TestContext.Current.TestOutputHelper!.WriteLine(denied.Reason);
+
+        await Decide(Decision.Refuse);
+        denied = Assert.IsType<AuthorityOutcome.Denied>(
+            await issuer.SubmitAsync(new(Request(_key), "Device", Guid.NewGuid()), Cancellation));
+        TestContext.Current.TestOutputHelper!.WriteLine(denied.Reason);
+    }
+
+    [Fact]
+    public async Task Stopped_or_unknown_authority_receives_nothing()
+    {
+        await Run("net", "stop", "certsvc");
+        try
+        {
+            using var issuer = Issuer();
+            Assert.Equal(
+                new AuthorityOutcome.Unavailable(false),
+                await issuer.SubmitAsync(new(Request(_key), "Device", Guid.NewGuid()), Cancellation));
+        }
+        finally
+        {
+            await Run("net", "start", "certsvc");
+        }
+    }
+
+    [Fact]
+    public async Task Device_enrolls_renews_and_is_refused_once_revoked()
+    {
+        await Decide(Decision.Issue);
+        await Certutil("-f", "-ca.cert", _programs.In("ca.der"));
+        using var authority = X509CertificateLoader.LoadCertificateFromFile(_programs.In("ca.der"));
+        await File.WriteAllTextAsync(_programs.In("ca.pem"), authority.ExportCertificatePem(), Cancellation);
+        await PublishCrl();
+        Assert.Equal(0, (await _programs.Import(Programs.Inventory)).Code);
+        var control = await _programs.StartControl(_programs.In("ca.crl"));
+        var address = await _programs.StartGateway(adcs: Authority);
+
+        using var client = _programs.Client(address);
+        var response = await client.SendAsync(
+            Programs.Post("simpleenroll", Request(_key), await _programs.Open()), Cancellation);
+        Assert.True(response.StatusCode == HttpStatusCode.OK, await Explain());
+        using var first = await _programs.Identity(_key);
+        using var renewing = _programs.Client(address, first);
+        using var newKey = World.NewKey();
+        Assert.Equal(HttpStatusCode.OK, await Programs.Renew(renewing, Request(newKey)));
+
+        // Revoked in AD CS, and seen through its CRL only.
+        using var second = await _programs.Identity(newKey);
+        await Certutil("-revoke", second.SerialNumber, "4");
+        await PublishCrl();
+        await control.DisposeAsync();
+        await _programs.StartControl(_programs.In("ca.crl"));
+        using var revoked = _programs.Client(address, second);
+        using var lastKey = World.NewKey();
+        Assert.Equal(HttpStatusCode.Forbidden, await Programs.Renew(revoked, Request(lastKey)));
+    }
+
+    private async Task<string> Explain() => string.Join('\n', await _programs.Read(
+        s => s.ListAlerts().Select(a => a.ToString()).Concat(
+            s.Context.Enrollments.Select(e => $"{e.State} {e.Detail}").AsEnumerable()).ToList()));
+
+    private enum Decision
+    {
+        Hold = 0,
+        Issue = 1,
+        Refuse = 2,
+    }
+
+    /// <summary>
+    /// Same names as in the other tests. Without a template, a standalone authority takes the usages from the request.
+    /// </summary>
+    private static byte[] Request(ECDsa key)
+    {
+        var names = new SubjectAlternativeNameBuilder();
+        names.AddDnsName(World.Dns);
+        var request = new CertificateRequest(World.Subject, key, HashAlgorithmName.SHA256);
+        request.CertificateExtensions.Add(names.Build());
+        request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
+            [new(Oids.ServerAuthentication), new(Oids.ClientAuthentication)], false));
+        return request.CreateSigningRequest();
+    }
+
+    private static AdcsIssuer Issuer() => new(Authority!, NullLogger<AdcsIssuer>.Instance);
+
+    private static async Task Decide(Decision decision)
+    {
+        await Certutil("-setreg", "policy\\RequestDisposition", ((int)decision).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        await Run("net", "stop", "certsvc");
+        await Run("net", "start", "certsvc");
+
+        // The service accepts calls a little after it has started.
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            if ((await Start("certutil", "-ping")).Code == 0)
+            {
+                return;
+            }
+
+            await Task.Delay(500, Cancellation);
+        }
+
+        Assert.Fail("The authority did not start.");
+    }
+
+    private async Task PublishCrl()
+    {
+        await Certutil("-CRL");
+        await Certutil("-f", "-GetCRL", _programs.In("ca.crl"));
+    }
+
+    private static Task<string> Certutil(params string[] arguments) => Run("certutil", arguments);
+
+    private static async Task<string> Run(string program, params string[] arguments)
+    {
+        var (code, output) = await Start(program, arguments);
+        Assert.True(code == 0, $"{program} {string.Join(' ', arguments)}\n{output}");
+        return output;
+    }
+
+    private static async Task<(int Code, string Output)> Start(string program, params string[] arguments)
+    {
+        using var process = Process.Start(new ProcessStartInfo(program, arguments) { RedirectStandardOutput = true })!;
+        var output = await process.StandardOutput.ReadToEndAsync(Cancellation);
+        await process.WaitForExitAsync(Cancellation);
+        return (process.ExitCode, output);
+    }
+}

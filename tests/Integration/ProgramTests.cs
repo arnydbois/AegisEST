@@ -36,9 +36,9 @@ public sealed class ProgramTests : IAsyncDisposable
         var first = Assert.Single(await _programs.Read(s => s.ListActiveCertificates()));
 
         using var newKey = World.NewKey();
-        using var identity = await Identity(key);
+        using var identity = await _programs.Identity(key);
         using var renewing = _programs.Client(address, identity);
-        Assert.Equal(HttpStatusCode.OK, await Renew(renewing, newKey));
+        Assert.Equal(HttpStatusCode.OK, await Programs.Renew(renewing, World.Request(newKey)));
         Assert.NotEqual(
             first.Thumbprint, Assert.Single(await _programs.Read(s => s.ListActiveCertificates())).Thumbprint);
     }
@@ -55,7 +55,7 @@ public sealed class ProgramTests : IAsyncDisposable
             Programs.Post("simpleenroll", World.Request(key), await _programs.Open()), Cancellation);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        using var identity = await Identity(key);
+        using var identity = await _programs.Identity(key);
         using var renewing = _programs.Client(address, identity);
         using var newKey = World.NewKey();
         response = await renewing.SendAsync(Programs.Post("simplereenroll", World.Request(newKey)), Cancellation);
@@ -79,10 +79,10 @@ public sealed class ProgramTests : IAsyncDisposable
 
         await using var web = await CrlServer(_programs.Authority.Crl(1, record.Der));
         await _programs.StartControl($"{web.Urls.Single()}/ca.crl");
-        using var identity = await Identity(key);
+        using var identity = await _programs.Identity(key);
         using var renewing = _programs.Client(address, identity);
         using var newKey = World.NewKey();
-        Assert.Equal(HttpStatusCode.Forbidden, await Renew(renewing, newKey));
+        Assert.Equal(HttpStatusCode.Forbidden, await Programs.Renew(renewing, World.Request(newKey)));
         Assert.Equal(1, _programs.Authority.Submissions);
     }
 
@@ -204,6 +204,7 @@ public sealed class ProgramTests : IAsyncDisposable
         {
             Listen = listen,
             Certificate = new() { CertificateFile = _programs.In("server.pem"), KeyFile = _programs.In("server.key") },
+            Authority = new() { Adcs = "server\\authority" },
             Channel = _programs.Channel,
         };
         Assert.Throws<InvalidDataException>(() => GatewayHost.Build(options, _programs.Authority));
@@ -241,28 +242,5 @@ public sealed class ProgramTests : IAsyncDisposable
         server.MapGet("/large", () => Results.Bytes(new byte[CrlReader.MaximumSize + 1]));
         await server.StartAsync(Cancellation);
         return server;
-    }
-
-    /// <summary>Renews, and waits first for the control program to have read the CRL.</summary>
-    private static async Task<HttpStatusCode> Renew(HttpClient client, System.Security.Cryptography.ECDsa key)
-    {
-        for (var attempt = 0; ; attempt++)
-        {
-            var response = await client.SendAsync(Programs.Post("simplereenroll", World.Request(key)), Cancellation);
-            if (response.StatusCode != HttpStatusCode.ServiceUnavailable || attempt == 50)
-            {
-                return response.StatusCode;
-            }
-
-            await Task.Delay(100, Cancellation);
-        }
-    }
-
-    private async Task<X509Certificate2> Identity(System.Security.Cryptography.ECDsa key)
-    {
-        var record = Assert.Single(await _programs.Read(s => s.ListActiveCertificates()));
-        using var certificate = X509CertificateLoader.LoadCertificate(record.Der);
-        using var joined = certificate.CopyWithPrivateKey(key);
-        return X509CertificateLoader.LoadPkcs12(joined.Export(X509ContentType.Pfx), null);
     }
 }
