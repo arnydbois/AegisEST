@@ -10,6 +10,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<StorageContext> _options;
     private readonly SemaphoreSlim _turn = new(1);
+    private bool _closed;
 
     private SqliteStore(SqliteConnection connection)
     {
@@ -49,6 +50,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         await _turn.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            ObjectDisposedException.ThrowIf(_closed, this);
             using var context = new StorageContext(_options);
             using var transaction = context.Database.BeginTransaction();
             var result = work(new StorageSession(context));
@@ -68,6 +70,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         await _turn.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            ObjectDisposedException.ThrowIf(_closed, this);
             Backup(target);
         }
         finally
@@ -76,11 +79,20 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>Closes the database, after the transaction in progress.</summary>
     public void Dispose()
     {
-        _connection.Dispose();
-        _turn.Dispose();
+        // The semaphore is not disposed: work that is still waiting for its turn must learn that the store is closed.
+        _turn.Wait();
+        try
+        {
+            _closed = true;
+            _connection.Dispose();
+        }
+        finally
+        {
+            _turn.Release();
+        }
     }
 
     private static SqliteConnection Connect(string path)

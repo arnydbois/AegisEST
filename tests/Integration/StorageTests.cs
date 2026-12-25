@@ -24,6 +24,42 @@ public sealed class StorageTests : IDisposable
     }
 
     [Fact]
+    public async Task Closing_waits_for_the_transaction_in_progress()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"aegisest-{Guid.NewGuid()}.db");
+        var store = SqliteStore.Open(path, TimeProvider.System);
+        try
+        {
+            using var started = new ManualResetEventSlim();
+            using var finish = new ManualResetEventSlim();
+            var work = Task.Run(
+                () => store.ChangeAsync(
+                    _ =>
+                    {
+                        started.Set();
+                        finish.Wait(TestContext.Current.CancellationToken);
+                        return true;
+                    },
+                    TestContext.Current.CancellationToken),
+                TestContext.Current.CancellationToken);
+            started.Wait(TestContext.Current.CancellationToken);
+            var closing = Task.Run(store.Dispose, TestContext.Current.CancellationToken);
+            await Task.WhenAny(closing, Task.Delay(300, TestContext.Current.CancellationToken));
+            Assert.False(closing.IsCompleted);
+            finish.Set();
+            Assert.True(await work);
+            await closing;
+            await Assert.ThrowsAsync<ObjectDisposedException>(
+                () => store.ChangeAsync(_ => true, TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            store.Dispose();
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task Everything_is_still_there_after_a_restart()
     {
         var certificate = await _world.Enroll(_key);
