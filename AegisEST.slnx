@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/AegisEST.CA/AegisEST.CA.csproj" />
     <Project Path="src/AegisEST.Enrollment/AegisEST.Enrollment.csproj" />
+    <Project Path="src/AegisEST.Gateway/AegisEST.Gateway.csproj" />
     <Project Path="src/AegisEST.Inventory/AegisEST.Inventory.csproj" />
     <Project Path="src/AegisEST.Protocol/AegisEST.Protocol.csproj" />
     <Project Path="src/AegisEST.Security/AegisEST.Security.csproj" />

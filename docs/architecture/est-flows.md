@@ -144,9 +144,10 @@ Some clients treat 202 as a failure. AegisEST still supports 202 in full. For th
 | Status | Case |
 |---|---|
 | 400 | Malformed request, invalid signature, or request that does not follow the profile |
-| 401 | No valid credentials, with `WWW-Authenticate: Basic` where a code is accepted |
-| 403 | Authenticated, but not allowed: disabled or banned device, enrollment closed, invalid certificate |
+| 401 | Enrollment without valid credentials, with `WWW-Authenticate: Basic` |
+| 403 | Authenticated, but not allowed: disabled or banned device, invalid certificate, or no certificate for a renewal |
 | 404 | Unknown label or operation; no request attributes available |
+| 405 | Wrong HTTP method, with `Allow` |
 | 413, 415 | Request too large; unexpected content type |
 | 429 | Too many attempts, with `Retry-After` |
 | 500 | The authority issued a certificate that may not be delivered |

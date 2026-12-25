@@ -52,8 +52,11 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
         return Task.FromResult(Answer ?? Issue(request.Request));
     }
 
+    /// <summary>Request to certify when a pending result is retrieved.</summary>
+    public byte[]? Held { get; set; }
+
     public Task<AuthorityOutcome> RetrieveAsync(AuthorityRequestId id, CancellationToken cancellationToken) =>
-        throw new NotSupportedException();
+        Task.FromResult<AuthorityOutcome>(Held is null ? new AuthorityOutcome.Pending(id) : Issue(Held));
 
     public AuthorityOutcome.Issued Issue(byte[] der)
     {

@@ -24,6 +24,9 @@ public enum RefusalReason
     /// <summary>No credentials were sent.</summary>
     CredentialsMissing,
 
+    /// <summary>No certificate was presented for a renewal.</summary>
+    CertificateMissing,
+
     /// <summary>Unknown device, or wrong, expired, used or cancelled code.</summary>
     CredentialsInvalid,
 
@@ -95,6 +98,7 @@ public sealed record Refusal(RefusalReason Reason, TimeSpan? RetryAfter = null)
             "The channel binding value (challengePassword) is missing, wrong or cannot be verified.",
         RefusalReason.PolicyViolation => "The key, signature, attributes or extensions requested are not accepted.",
         RefusalReason.CredentialsMissing or RefusalReason.CredentialsInvalid => "Authentication is required.",
+        RefusalReason.CertificateMissing => "A renewal requires the current certificate during the TLS handshake.",
         RefusalReason.TooManyFailures or RefusalReason.TooManyCertificates => "Too many requests. Try again later.",
         RefusalReason.CodeInUse => "Another request is being processed with this code.",
         RefusalReason.NamesNotAccepted => "The subject or alternative names requested are not accepted.",

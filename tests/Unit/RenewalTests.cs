@@ -34,7 +34,7 @@ public sealed class RenewalTests : IDisposable
     public async Task Certificate_is_required_and_a_code_does_not_replace_it()
     {
         await Enrolled();
-        Expect.Refused(RefusalReason.CredentialsMissing, await _world.BeginRenew(null, World.Request(_newKey)));
+        Expect.Refused(RefusalReason.CertificateMissing, await _world.BeginRenew(null, World.Request(_newKey)));
     }
 
     [Fact]

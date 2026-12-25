@@ -84,4 +84,4 @@ These points come from documentation or experience. They must be tested with a l
 - [ ] The SID extension is added and accepted for 802.1X with a P-384 certificate.
 - [ ] A Web certificate is refused for 802.1X.
 - [ ] An expired certificate may disappear from the CRL.
-- [ ] `tls-unique` gives the same value as the client on Windows and Linux.
+- [ ] `tls-unique` gives the same value as an independent client on Windows. This was verified on Linux with a Go client, with and without session resumption.

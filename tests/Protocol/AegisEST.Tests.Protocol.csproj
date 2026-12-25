@@ -4,8 +4,12 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\AegisEST.Gateway\AegisEST.Gateway.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Protocol\AegisEST.Protocol.csproj" />
+    <Compile Include="..\Unit\World.cs;..\Unit\StoreData.cs;..\Unit\MemoryStore.cs;..\Unit\LabAuthority.cs" LinkBase="Unit" />
   </ItemGroup>
 </Project>

@@ -48,6 +48,14 @@ public sealed class EnrollmentService(
             cancellationToken);
 
     /// <inheritdoc/>
+    public Task<EstLabelSettings?> GetLabelAsync(string? label, CancellationToken cancellationToken) =>
+        store.TransactAsync(
+            session => session.FindProfileByLabel(label) is { } profile
+                ? new EstLabelSettings(profile.Authorities, profile.RequestPolicy, profile.ChannelBindingRequired)
+                : null,
+            cancellationToken);
+
+    /// <inheritdoc/>
     public Task<EnrollmentDecision> BeginAsync(EnrollmentAttempt attempt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(attempt);
@@ -270,7 +278,7 @@ public sealed class EnrollmentService(
         certificate = null;
         if (attempt.ClientCertificate is not { } der)
         {
-            return RefusalReason.CredentialsMissing;
+            return RefusalReason.CertificateMissing;
         }
 
         // The certificate is loaded only if the inventory already holds the same bytes.

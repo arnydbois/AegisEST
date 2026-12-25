@@ -8,6 +8,9 @@ namespace AegisEST.Enrollment;
 /// <summary>Decides on requests. Implemented by the control process and called by the gateway.</summary>
 public interface IEnrollmentDecisions
 {
+    /// <summary>Finds the settings of a label, or of the default label if there is none.</summary>
+    Task<EstLabelSettings?> GetLabelAsync(string? label, CancellationToken cancellationToken);
+
     /// <summary>
     /// Checks a request and records the intent to submit it. Nothing may be sent to the authority without an
     /// <see cref="EnrollmentDecision.Approved"/> decision.
@@ -21,6 +24,13 @@ public interface IEnrollmentDecisions
     Task<DeliveryDecision> CompleteAsync(
         Guid enrollmentId, AuthorityOutcome outcome, CancellationToken cancellationToken);
 }
+
+/// <summary>What the gateway must know about a label. None of it is confidential.</summary>
+/// <param name="Authorities">Certificates of the accepted authorities, DER encoded, up to and including the root.</param>
+/// <param name="RequestPolicy">Technical rules applied to requests.</param>
+/// <param name="ChannelBindingRequired">Whether requests must carry a verified channel binding value.</param>
+public sealed record EstLabelSettings(
+    IReadOnlyList<byte[]> Authorities, RequestPolicy RequestPolicy, bool ChannelBindingRequired);
 
 /// <summary>Name and code sent by a device. This is not a record, so that the code is never printed.</summary>
 /// <param name="deviceName">Name of the device.</param>
