@@ -89,6 +89,11 @@ internal sealed record ProfileEntry
 
     public CertificateProfile Convert(string folder)
     {
+        if (AuthorityProfile.Any(char.IsControl))
+        {
+            throw new InvalidDataException($"{Name}: the name of the authority profile is not valid.");
+        }
+
         var authorities = new X509Certificate2Collection();
         try
         {

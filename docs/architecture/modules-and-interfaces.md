@@ -130,7 +130,7 @@ A second adapter, a disposable lab authority, is planned for automated tests. It
 
 | Interface | AD CS call | Right |
 |---|---|---|
-| `SubmitAsync` | `ICertRequest3::Submit`, PKCS #10 in binary form, `CertificateTemplate` attribute | Enroll |
+| `SubmitAsync` | `ICertRequest3::Submit`, PKCS #10 in base64 without any other change, `CertificateTemplate` attribute | Enroll |
 | `RetrieveAsync` | `ICertRequest3::RetrievePending`, `GetCertificate` | Enroll |
 | `DescribeAsync` | `GetCAProperty` | Read |
 | `ReadSinceAsync` | `ICertView2`, restricted by request number | Read |
@@ -146,7 +146,7 @@ Points to respect:
 - **Subject alternative names** travel only in the signed request, never as an AD CS request attribute. The authority must not enable `EDITF_ATTRIBUTESUBJECTALTNAME2`.
 - **Signature hash.** AD CS signs with the hash configured for the whole authority, not per template. The adapter cannot ask for SHA-384: the control process checks the issued certificate, and a mismatch raises an alert.
 - **Delta CRLs.** Asking for a delta CRL fails if the authority has not enabled them. The control process reads this setting first.
-- **Correlation.** The adapter adds the enrollment identifier as a request attribute, so that a submission interrupted by a failure can be found again. AD CS must be shown to keep this attribute; if it does not, the public key is used instead.
+- **Correlation.** The adapter adds the enrollment identifier as a request attribute, so that a submission interrupted by a failure can be found again. A standalone authority keeps this attribute. This remains to be confirmed on an enterprise authority; if it does not keep it, the public key is used instead.
 
 ### Second check by the authority
 

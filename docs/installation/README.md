@@ -1,6 +1,6 @@
 # Installation
 
-**There is no release, and AegisEST cannot be used in production.** The gateway does not start until the AD CS adapter exists. The control program and the commands can already be tried.
+**There is no release, and AegisEST cannot be used in production.** The connection to AD CS has only been tried on a standalone authority, without a domain. Use a lab authority, never your production one.
 
 ## Build the programs
 

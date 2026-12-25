@@ -23,6 +23,12 @@
       "aegisest.ca": {
         "type": "Project"
       },
+      "aegisest.ca.adcs": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.CA": "[0.1.0-dev, )"
+        }
+      },
       "aegisest.channel": {
         "type": "Project",
         "dependencies": {

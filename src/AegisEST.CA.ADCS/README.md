@@ -2,4 +2,4 @@
 
 Microsoft AD CS adapter. The only module allowed to depend on AD CS and its Windows interfaces.
 
-This module has not been developed. See the [architecture](../../docs/architecture/README.md).
+Available: submission of a request and retrieval of its result, through the component included in Windows. Not yet: reading the records, revocation and CRL publication. See the [architecture](../../docs/architecture/README.md).

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="AegisEST.Tests.Integration" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\AegisEST.CA\AegisEST.CA.csproj" />
+  </ItemGroup>
+</Project>

@@ -30,10 +30,15 @@ Refused and unreadable CRLs are written to the log.
 | Setting | Meaning |
 |---|---|
 | `listen` | IP address and port, such as `192.0.2.1:443` or `[::]:443` |
+| `authority.adcs` | AD CS authority, written `server\\name` in JSON: the computer, then the common name of the authority. `certutil -dump` shows both. The template comes from the `authorityProfile` of each profile |
 | `certificate.thumbprint` | Windows: thumbprint of a certificate in the Personal store of the computer. The gateway's account must be able to read its private key |
 | `certificate.certificateFile`, `certificate.keyFile` | Instead of the thumbprint: two PEM files. The first holds the certificate, followed by its intermediates. The second holds the private key, without a password |
 | `channel.address` | Same value as for the control program |
 | `channel.peerAccount` | Windows only: account of the control program. The gateway refuses a pipe that belongs to another account |
+
+The gateway only runs on Windows, because AD CS cannot be reached from another system. It sends requests under its own account, which needs the right to enroll with the templates and to request certificates from the authority, and nothing more. The gateway does not check yet that its account has no other right.
+
+If the authority does not answer, devices get HTTP 503 and the log gives the Windows error code. If the connection is lost during a submission, the result is unknown: the request is not sent again, and an operator must look for it in the records of the authority. Each request carries the attribute `AegisEstEnrollment`, with the identifier of the enrollment.
 
 A certificate is read when the program starts: restart the gateway after replacing it.
 

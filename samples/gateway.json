@@ -4,6 +4,10 @@
     // Certificate in the Personal store of the computer.
     "thumbprint": "0123456789ABCDEF0123456789ABCDEF01234567"
   },
+  "authority": {
+    // Computer and common name of the authority, as shown by "certutil -dump".
+    "adcs": "ca.example.com\\Example Issuing CA"
+  },
   "channel": {
     "address": "AegisEST",
     // Account of the control process.

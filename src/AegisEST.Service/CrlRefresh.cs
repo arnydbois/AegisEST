@@ -27,13 +27,13 @@ internal sealed partial class CrlRefresh(
         }
 
         using var reader = new CrlReader();
-        while (true)
+        while (!stoppingToken.IsCancellationRequested)
         {
             // One authority that does not answer must not delay the others.
             var results = await Task.WhenAll(options.Crls.Select(a => RefreshAsync(reader, a, stoppingToken)))
                 .ConfigureAwait(false);
             await Task.Delay(results.All(r => r) ? Period : PeriodAfterFailure, clock, stoppingToken)
-                .ConfigureAwait(false);
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
