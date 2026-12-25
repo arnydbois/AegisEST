@@ -1,6 +1,6 @@
 # EST conformance matrix
 
-> Every requirement is **planned**: no test exists yet. A requirement will be reported as met only when its automated test passes. The matrix covers the server side and the operations of the first release.
+> Most requirements are still **planned**. The first tests cover encodings, paths and request checks in the libraries, not a running service. A requirement will be reported as met only when its automated test passes against the service. The matrix covers the server side and the operations of the first release.
 
 This matrix summarizes the requirements in our own words. The RFC text prevails. Before phase 2 is closed, it must be reviewed line by line against the full text, including its errata.
 

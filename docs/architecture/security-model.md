@@ -1,6 +1,6 @@
 # Security model
 
-> Proposal. It details the [target security rules](../security/README.md). Nothing has been implemented or tested.
+> Validated design. It details the [target security rules](../security/README.md). Only the request checks have been implemented.
 
 ## Trust boundaries
 

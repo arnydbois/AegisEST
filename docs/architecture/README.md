@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: proposal, awaiting validation.** Nothing described here has been built. Development starts only after this architecture is validated and a second vendor has renewed a P-384 certificate over EST ([go/no-go criterion](../interoperability/README.md#gono-go-criterion)).
+> **Status: validated on December 24, 2026.** Development has started with the libraries that need neither a device nor an authority. The EST service waits until a second vendor has renewed a P-384 certificate over EST ([exit criterion](../roadmap.md)).
 
 ## Documents
 
@@ -65,7 +65,7 @@ flowchart LR
 | Banning | Revokes every unexpired certificate of the device, including those issued outside EST |
 | Signature hash | SHA-256 accepted on the request, SHA-384 required on the certificate |
 
-## Decisions to validate
+## Decisions validated on December 24, 2026
 
 | No. | Question | Recommendation | Main cost |
 |---|---|---|---|

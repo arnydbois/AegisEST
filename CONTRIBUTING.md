@@ -1,8 +1,19 @@
 # Contributing to AegisEST
 
-The project is in its design phase. The most useful contributions today are documentation, architecture reviews and device test reports.
+Development is starting. The most useful contributions today are device test reports and reviews of the first libraries.
 
-**Gateway code is not accepted yet.** It will come after the interoperability tests and the validation of the architecture, as explained in the [roadmap](docs/roadmap.md).
+**Code of the EST service is not accepted yet.** It will come after a second vendor has renewed a certificate, as explained in the [roadmap](docs/roadmap.md).
+
+## Building
+
+Install the .NET 10 SDK, then run:
+
+```
+dotnet build AegisEST.slnx
+dotnet test --solution AegisEST.slnx
+```
+
+Warnings are errors. Two tests also use the `openssl` command and are skipped if it is missing.
 
 ## Proposing a change
 

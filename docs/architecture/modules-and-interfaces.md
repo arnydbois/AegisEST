@@ -1,6 +1,6 @@
 # Modules and interfaces
 
-> Proposal. The interfaces below are design contracts, not product code. Names may change during development.
+> Validated design. The interfaces below are design contracts, not product code. Names may change during development.
 
 ## Processes
 
@@ -32,7 +32,7 @@ The gateway and the control process communicate through a local named pipe, usin
 | `AegisEST.CLI` | Command-line client of the API, plus local setup and recovery commands | Administrator | No |
 | `AegisEST.Service` | Control process host | - | No |
 
-Three modules are added to the initial breakdown. Their folders will be created once this architecture is validated.
+Three modules are added to the initial breakdown. Their folders will be created with their code.
 
 | New module | Why |
 |---|---|

@@ -1,6 +1,6 @@
 # Data model
 
-> Proposal. Column types and names will be settled during development.
+> Validated design. Column types and names will be settled during development.
 
 ## Entities
 

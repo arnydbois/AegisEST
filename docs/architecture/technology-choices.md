@@ -1,6 +1,6 @@
 # Technology choices
 
-> Proposal. The sources were consulted on December 24, 2026. "To be proven" means that no test has confirmed the point.
+> Validated design. The sources were consulted on December 24, 2026. "To be proven" means that no test has confirmed the point.
 
 ## Summary
 
@@ -11,6 +11,7 @@
 | Process communication | gRPC over a named pipe | Strict contract, Windows access control, no network port | Local HTTP port: reachable by any local account. Shared database: would let the gateway lift a ban |
 | Database | SQLite through EF Core | One file, simple offline installation and backup, small volume | PostgreSQL, SQL Server: one more server to operate. Possible later through `AegisEST.Storage` |
 | Web interface | Blazor WebAssembly, static files | Same language, no server privilege, necessarily uses the API | Server-side Blazor: tempting to bypass the API. JavaScript framework: second toolchain |
+| Interface languages | French and English, from .NET resource files | Texts stay out of the code. The API returns stable codes, which the interface translates | Texts written in the pages or returned by the API |
 | API description | OpenAPI, generated during the build | Documentation cannot drift from the code | Handwritten file |
 | CRL publisher | Signed Windows service | Single task, testable, no script | PowerShell script or scheduled task: may be blocked by endpoint protection |
 | Installation | Signed installer and `AegisEST.CLI` | Works offline, no script to run | Installation scripts |
@@ -70,7 +71,7 @@ A single instance is proposed. A short outage delays renewals but does not inval
 | SQLite | Public domain | Database |
 | gRPC for .NET | Apache 2.0 | Process communication |
 
-Each dependency will be verified, with its exact version, and added to [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) when it is introduced. This proposal adds none.
+Each dependency will be verified, with its exact version, and added to [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) when it is introduced.
 
 ## To be proven in a lab
 
