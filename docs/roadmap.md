@@ -12,7 +12,7 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway program does not start until the AD CS adapter exists, and the control program refuses renewals until it can check a CRL.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway program does not start until the AD CS adapter exists. The control program checks the CRL before each renewal.
 
 ## Still to be proven
 
@@ -26,7 +26,9 @@ Items that are not checked are not established:
 - [ ] Compatibility of TameMyCerts, a request control module, with the target AD CS version.
 - [ ] Effective identity checks by AD CS.
 - [ ] Mapping of the certificate to an Active Directory account (SID) and 802.1X authentication with NPS.
-- [ ] CRL publication and verification.
+- [ ] CRL publication.
+- [x] CRL verification, with CRLs made by OpenSSL and .NET.
+- [ ] CRL verification with an AD CS authority.
 - [ ] Delta CRL handling.
 - [ ] Effect of client revocation caches.
 - [ ] TLS channel binding.

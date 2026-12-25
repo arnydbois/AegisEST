@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Builder;
 try
 {
     var options = ConfigurationFile.Read<ControlOptions>(ConfigurationFile.FindPath(args, "control.json"));
-    await using var application = ControlHost.Build(options, new NoCrl());
+    await using var application = ControlHost.Build(options);
     await application.RunAsync();
     return 0;
 }

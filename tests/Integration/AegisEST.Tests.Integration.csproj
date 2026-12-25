@@ -13,7 +13,7 @@
     <ProjectReference Include="..\..\src\AegisEST.Storage\AegisEST.Storage.csproj" />
     <!-- The enrollment and renewal tests run a second time here, on a real database. -->
     <Compile Include="..\Unit\*Tests.cs;..\Unit\World.cs;..\Unit\StoreData.cs;..\Unit\LabAuthority.cs"
-             Exclude="..\Unit\DependencyTests.cs" LinkBase="Unit" />
+             Exclude="..\Unit\DependencyTests.cs;..\Unit\CrlTests.cs" LinkBase="Unit" />
     <None Include="..\..\samples\*.json" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -5,5 +5,7 @@
     "address": "AegisEST",
     // Account of the gateway.
     "peerAccount": "EXAMPLE\\est-gateway$"
-  }
+  },
+  // Published by the authorities named in the profiles.
+  "crls": ["http://pki.example.com/example-ca.crl"]
 }

@@ -16,6 +16,7 @@ Notable changes to the project are recorded in this file.
 - `AegisEST.Storage`: SQLite database with migrations and backups.
 - `AegisEST.Gateway`: HTTPS listener and EST operations.
 - `AegisEST.Channel`, `AegisEST.Service` and `AegisEST.CLI`: protected local channel, control program, gateway program, configuration files, and commands to import devices and open enrollment.
+- `AegisEST.Revocation`: CRL reading and verification before each renewal.
 - First interoperability results, for two vendors.
 - Contribution rules, security policy and code of conduct.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.

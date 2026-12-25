@@ -11,6 +11,19 @@ An unknown or missing setting stops the program with a message that names it. Th
 | `database` | Path of the database. It is created if it does not exist |
 | `channel.address` | Name of the pipe on Windows, path of the socket elsewhere |
 | `channel.peerAccount` | Windows only: account of the gateway, the only other account admitted. Without it, both programs must run under the same account |
+| `crls` | Addresses of the CRLs, see below. Without them, every renewal is refused |
+
+### CRLs
+
+AegisEST accepts a renewal only if a valid CRL shows that the current certificate is not revoked. The control program reads every address when it starts, then every 10 minutes, or every minute after a failure. The last verified CRL stays in use until it expires. After that, renewals get HTTP 503 until a new one is available. Enrollments with a code continue.
+
+- Give one address for each issuing authority key: `http://`, `https://`, or the absolute path of a file. LDAP addresses, redirections and proxies are not supported.
+- The CRL must be complete and in DER form, with a number and a next update date. It must be signed by an authority of a profile, with ECDSA or RSA PKCS #1 v1.5, and SHA-256, SHA-384 or SHA-512. RSA-PSS and SHA-1 are refused.
+- An authority that has renewed its key publishes one CRL for each key. Give both addresses as long as certificates signed with the old key are in use.
+- Delta CRLs are not read. A certificate revoked directly at the authority is refused once the next complete CRL is published and read.
+- Only the CRL of the authority that signed the device certificate is checked. To stop trusting an authority, remove it from the profile.
+
+Refused and unreadable CRLs are written to the log.
 
 ## Gateway
 
