@@ -14,6 +14,7 @@ Notable changes to the project are recorded in this file.
 - `AegisEST.Security`: request reading, request policy, renewal name comparison and channel binding check.
 - `AegisEST.CA`, `AegisEST.Inventory` and `AegisEST.Enrollment`: enrollment and renewal decisions, single-use codes, certificate checks before delivery, attempt limits and search for late renewals.
 - `AegisEST.Storage`: SQLite database with migrations and backups.
+- `AegisEST.Gateway`: HTTPS listener and EST operations.
 - First interoperability results, for two vendors.
 - Contribution rules, security policy and code of conduct.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.

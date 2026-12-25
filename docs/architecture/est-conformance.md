@@ -1,6 +1,6 @@
 # EST conformance matrix
 
-> Most requirements are still **planned**. The first tests cover encodings, paths and request checks in the libraries, not a running service. A requirement will be reported as met only when its automated test passes against the service. The matrix covers the server side and the operations of the first release.
+> The tests now run most of these requirements against a real HTTPS listener with a lab authority. The final program, its configuration and AD CS are not covered yet. A requirement will be reported as met only when its automated test passes against the service. The matrix covers the server side and the operations of the first release.
 
 This matrix summarizes the requirements in our own words. The RFC text prevails. Before phase 2 is closed, it must be reviewed line by line against the full text, including its errata.
 

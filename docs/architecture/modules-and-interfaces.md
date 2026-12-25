@@ -20,7 +20,7 @@ The gateway and the control process communicate through a local named pipe, usin
 |---|---|---|---|
 | `AegisEST.Protocol` | EST messages, encodings, status codes | Gateway | No |
 | `AegisEST.Security` | Request parsing, chain and policy checks, channel binding | Gateway, control | No |
-| `AegisEST.Enrollment` | Enrollment and renewal decisions, codes, deferred requests | Control | No |
+| `AegisEST.Enrollment` | Enrollment and renewal decisions, codes, deferred requests | Control; the gateway only uses its interface | No |
 | `AegisEST.CA` | Authority interfaces and their data types | All | No |
 | `AegisEST.CA.ADCS` | AD CS adapter | All, each with its own part | **Yes** |
 | `AegisEST.Inventory` | Devices, authorized identities, profiles | Control | No |

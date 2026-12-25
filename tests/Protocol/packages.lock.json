@@ -2,6 +2,12 @@
   "version": 2,
   "dependencies": {
     "net10.0": {
+      "System.Security.Cryptography.Pkcs": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
+      },
       "xunit.v3": {
         "type": "Direct",
         "requested": "[4.0.4, )",
@@ -129,7 +135,37 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "aegisest.ca": {
+        "type": "Project"
+      },
+      "aegisest.enrollment": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.CA": "[0.1.0-dev, )",
+          "AegisEST.Inventory": "[0.1.0-dev, )",
+          "AegisEST.Protocol": "[0.1.0-dev, )",
+          "AegisEST.Security": "[0.1.0-dev, )"
+        }
+      },
+      "aegisest.gateway": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.CA": "[0.1.0-dev, )",
+          "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Protocol": "[0.1.0-dev, )",
+          "AegisEST.Security": "[0.1.0-dev, )"
+        }
+      },
+      "aegisest.inventory": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.Security": "[0.1.0-dev, )"
+        }
+      },
       "aegisest.protocol": {
+        "type": "Project"
+      },
+      "aegisest.security": {
         "type": "Project"
       }
     }

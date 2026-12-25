@@ -6,7 +6,10 @@ public static class EstMediaTypes
     /// <summary>PKCS #10 request.</summary>
     public const string Pkcs10 = "application/pkcs10";
 
-    /// <summary>Response that contains only certificates.</summary>
+    /// <summary>List of CA certificates.</summary>
+    public const string CaCertificates = "application/pkcs7-mime";
+
+    /// <summary>Response to an enrollment, which contains only certificates.</summary>
     public const string CertsOnly = "application/pkcs7-mime; smime-type=certs-only";
 
     /// <summary>Request attributes.</summary>
