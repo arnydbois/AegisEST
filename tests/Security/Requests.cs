@@ -59,7 +59,7 @@ internal static class Requests
     }
 
     /// <summary>Signs a hand-made CertificationRequestInfo, to test structures that .NET does not produce.</summary>
-    public static byte[] CreateRaw(Action<AsnWriter> writeAttributes, int version = 0, bool sha1 = false)
+    public static byte[] CreateRaw(Action<AsnWriter> writeAttributes, int version = 0, bool sha1 = false, bool compressed = false)
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
         var info = new AsnWriter(AsnEncodingRules.DER);
@@ -67,7 +67,7 @@ internal static class Requests
         {
             info.WriteInteger(version);
             info.WriteEncodedValue(new X500DistinguishedName(Subject).RawData);
-            info.WriteEncodedValue(key.ExportSubjectPublicKeyInfo());
+            info.WriteEncodedValue(compressed ? CompressedKey(key) : key.ExportSubjectPublicKeyInfo());
             using (info.PushSetOf(new Asn1Tag(TagClass.ContextSpecific, 0)))
             {
                 writeAttributes(info);
@@ -86,6 +86,24 @@ internal static class Requests
 
             var hash = sha1 ? HashAlgorithmName.SHA1 : HashAlgorithmName.SHA384;
             writer.WriteBitString(key.SignData(encoded, hash, DSASignatureFormat.Rfc3279DerSequence));
+        }
+
+        return writer.Encode();
+    }
+
+    private static byte[] CompressedKey(ECDsa key)
+    {
+        var point = key.ExportParameters(false).Q;
+        var writer = new AsnWriter(AsnEncodingRules.DER);
+        using (writer.PushSequence())
+        {
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(Oids.EcPublicKey);
+                writer.WriteObjectIdentifier(Oids.Secp384r1);
+            }
+
+            writer.WriteBitString([(byte)(2 + (point.Y![^1] & 1)), .. point.X!]);
         }
 
         return writer.Encode();

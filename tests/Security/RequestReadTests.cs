@@ -130,4 +130,11 @@ public class RequestReadTests
         Assert.False(EstCertificationRequest.TryRead(der, out _, out var error));
         Assert.Equal(RequestReadError.Malformed, error);
     }
+
+    [Fact]
+    public void Compressed_key_is_refused_because_one_key_must_have_one_encoding()
+    {
+        Assert.False(EstCertificationRequest.TryRead(Requests.CreateRaw(_ => { }, compressed: true), out _, out var error));
+        Assert.Equal(RequestReadError.Malformed, error);
+    }
 }

@@ -4,7 +4,7 @@
 
 Open source EST gateway (RFC 7030) for Microsoft AD CS: certificate enrollment, renewal and revocation.
 
-> **Project status: early development.** The architecture is validated and the first libraries exist, but there is no EST service to run and no release. The documents describe what the project aims for, not what works today. Everything still to be proven is listed in the [roadmap](docs/roadmap.md#still-to-be-proven).
+> **Project status: early development.** The architecture is validated and the enrollment decisions are written, but there is no EST service to run and no release. The documents describe what the project aims for, not what works today. Everything still to be proven is listed in the [roadmap](docs/roadmap.md#still-to-be-proven).
 
 ## Why AegisEST
 

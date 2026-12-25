@@ -11,6 +11,7 @@ public static class Oids
     public const string Secp384r1 = "1.3.132.0.34";
     public const string EcdsaWithSha256 = "1.2.840.10045.4.3.2";
     public const string EcdsaWithSha384 = "1.2.840.10045.4.3.3";
+    public const string RsaWithSha384 = "1.2.840.113549.1.1.12";
     public const string SubjectKeyIdentifier = "2.5.29.14";
     public const string KeyUsage = "2.5.29.15";
     public const string SubjectAlternativeName = "2.5.29.17";
