@@ -153,6 +153,17 @@ internal sealed class AlertRow
     public required string? Detail { get; init; }
 }
 
+internal sealed class SentPositionRow
+{
+    public required string Server { get; init; }
+
+    public required long Sequence { get; init; }
+
+    public required string Hash { get; init; }
+
+    public required DateTimeOffset At { get; init; }
+}
+
 internal sealed class AuditRow
 {
     public required long Sequence { get; init; }

@@ -1,0 +1,196 @@
+using System.Buffers;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using AegisEST.Audit;
+using AegisEST.Security;
+using AegisEST.Storage;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace AegisEST.Service;
+
+/// <summary>Syslog server that receives a copy of the audit log.</summary>
+public sealed record SyslogOptions
+{
+    /// <summary>Name or address of the server, as in its certificate, and port if it is not 6514.</summary>
+    public required string Server { get; init; }
+
+    /// <summary>PEM file of the only authorities to accept, instead of those that the system trusts.</summary>
+    public string? AuthorityFile { get; init; }
+
+    /// <summary>Fingerprint of the only certificate to accept, such as <c>sha-256:0A:1B:…</c>.</summary>
+    public string? Fingerprint { get; init; }
+
+    /// <summary>Certificate that proves the identity of AegisEST, if the server asks for one.</summary>
+    public CertificateOptions? Certificate { get; init; }
+
+    /// <summary>Reads the options.</summary>
+    /// <exception cref="InvalidDataException">An option is not valid.</exception>
+    internal SyslogSender CreateSender()
+    {
+        if (!Uri.TryCreate($"syslog://{Server}", UriKind.Absolute, out var address) || address.Host.Length == 0
+            || address.Port == 0 || address.PathAndQuery is not ("" or "/") || address.UserInfo.Length > 0
+            || Server.EndsWith('/'))
+        {
+            throw new InvalidDataException($"{Server} is not a valid syslog server address.");
+        }
+
+        if (AuthorityFile is not null && Fingerprint is not null)
+        {
+            throw new InvalidDataException("A syslog server is recognized by its authority or by its fingerprint, not both.");
+        }
+
+        return new(address.IdnHost, address.IsDefaultPort ? SyslogSender.DefaultPort : address.Port)
+        {
+            Fingerprint = Fingerprint is null ? null : ReadFingerprint(Fingerprint),
+            Authorities = AuthorityFile is null ? null : ReadAuthorities(AuthorityFile),
+            Identity = Certificate?.Load(),
+        };
+    }
+
+    private static byte[] ReadFingerprint(string text)
+    {
+        if (text.Split(':', 2) is [var algorithm, var digits])
+        {
+            var length = algorithm.ToUpperInvariant() switch
+            {
+                "SHA-1" => SHA1.HashSizeInBytes,
+                "SHA-256" => SHA256.HashSizeInBytes,
+                _ => 0,
+            };
+            var hash = new byte[length];
+            if (length > 0 && Convert.FromHexString(
+                digits.Replace(":", "", StringComparison.Ordinal), hash, out _, out var written) == OperationStatus.Done
+                && written == length)
+            {
+                return hash;
+            }
+        }
+
+        throw new InvalidDataException($"{text} is not a SHA-1 or SHA-256 fingerprint, such as sha-256:0A:1B:…");
+    }
+
+    private static X509Certificate2Collection ReadAuthorities(string file)
+    {
+        var authorities = new X509Certificate2Collection();
+        try
+        {
+            authorities.ImportFromPemFile(file);
+        }
+        catch (CryptographicException e)
+        {
+            throw new InvalidDataException($"{file} cannot be read: {e.Message}", e);
+        }
+
+        return authorities.Count > 0 ? authorities : throw new InvalidDataException($"{file} holds no certificate.");
+    }
+}
+
+/// <summary>
+/// Sends the audit log to the syslog server. The database is the queue: an event is sent until the server receives it.
+/// </summary>
+/// <param name="store">Database.</param>
+/// <param name="clock">Clock.</param>
+/// <param name="logger">Log.</param>
+/// <param name="sender">Server, or <see langword="null"/> if none is configured.</param>
+internal sealed partial class SyslogRun(
+    SqliteStore store, TimeProvider clock, ILogger<SyslogRun> logger, SyslogSender? sender = null)
+    : BackgroundService
+{
+    private const int GroupSize = 500;
+
+    private static readonly TimeSpan Tick = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan TickAfterFailure = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan ReminderPeriod = TimeSpan.FromHours(1);
+
+    private DateTimeOffset? _reportedAt;
+
+    /// <summary>Sends every event that the server has not received yet. A failure is an exception.</summary>
+    public async Task RunOnceAsync(CancellationToken cancellationToken)
+    {
+        while (sender is not null)
+        {
+            var (events, altered) = await store.ChangeAsync(s => ListWaiting(s, sender.Server), cancellationToken)
+                .ConfigureAwait(false);
+            if (altered is not null)
+            {
+                LogAltered(altered.Sequence, sender.Server);
+            }
+
+            if (events is not [.., var last])
+            {
+                return;
+            }
+
+            await sender.SendAsync(events, cancellationToken).ConfigureAwait(false);
+            await store.ChangeAsync(
+                s =>
+                {
+                    s.Save(new SentPosition(sender.Server, last.Sequence, last.Hash, clock.GetUtcNow()));
+                    return true;
+                },
+                cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (sender is not null && !stoppingToken.IsCancellationRequested)
+        {
+            var wait = Tick;
+            try
+            {
+                await RunOnceAsync(stoppingToken).ConfigureAwait(false);
+                if (_reportedAt is not null)
+                {
+                    _reportedAt = null;
+                    LogRecovered(sender.Server);
+                }
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+#pragma warning disable CA1031 // Whatever fails here, the events stay in the database and are sent again.
+            catch (Exception e)
+#pragma warning restore CA1031
+            {
+                wait = TickAfterFailure;
+                var now = clock.GetUtcNow();
+                if (_reportedAt is not { } reported || now >= reported + ReminderPeriod)
+                {
+                    _reportedAt = now;
+                    LogFailure(sender.Server, e);
+                }
+            }
+
+            await Task.Delay(wait, clock, stoppingToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    /// <summary>
+    /// Lists the next events to send. If the last event sent is no longer in the log as it was, someone bypassed the
+    /// database: the whole log is sent again, so that the server holds both versions.
+    /// </summary>
+    private static (IReadOnlyList<AuditEvent> Events, SentPosition? Altered) ListWaiting(
+        StorageSession session, string server)
+    {
+        var sent = session.ListSentPositions().FirstOrDefault(p => p.Server == server);
+        return sent is null ? (session.ListAuditEventsAfter(0, GroupSize), null)
+            : session.ListAuditEventsAfter(sent.Sequence - 1, 1) is [var last] && last.Sequence == sent.Sequence
+                && last.Hash == sent.Hash
+                ? (session.ListAuditEventsAfter(sent.Sequence, GroupSize), null)
+                : (session.ListAuditEventsAfter(0, GroupSize), sent);
+    }
+
+    [LoggerMessage(EventId = 131, Level = LogLevel.Error,
+        Message = "The audit log cannot be sent to {Server}. The events are kept and will be sent again")]
+    private partial void LogFailure(string server, Exception exception);
+
+    [LoggerMessage(EventId = 132, Level = LogLevel.Information, Message = "The audit log is sent to {Server} again")]
+    private partial void LogRecovered(string server);
+
+    [LoggerMessage(EventId = 133, Level = LogLevel.Critical,
+        Message = "The audit log was ALTERED: event {Sequence} is no longer the one that {Server} received")]
+    private partial void LogAltered(long sequence, string server);
+}

@@ -27,6 +27,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
 
     public DbSet<AlertRow> Alerts => Set<AlertRow>();
 
+    public DbSet<SentPositionRow> SentPositions => Set<SentPositionRow>();
+
     public DbSet<AuditRow> AuditEvents => Set<AuditRow>();
 
     public DbSet<UnknownCertificateRow> UnknownCertificates => Set<UnknownCertificateRow>();
@@ -91,6 +93,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
             .HasForeignKey(a => a.EnrollmentId).OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<UnknownCertificateRow>().HasKey(c => c.SerialNumber);
+
+        modelBuilder.Entity<SentPositionRow>().HasKey(p => p.Server);
 
         // No link to the other tables: the log keeps what was true at the time. Triggers refuse any change.
         modelBuilder.Entity<AuditRow>(audit =>

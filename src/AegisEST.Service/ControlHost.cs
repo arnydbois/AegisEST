@@ -25,6 +25,9 @@ public sealed record ControlOptions
     /// Addresses of the CRLs: HTTP, HTTPS or the absolute path of a file. Without them, every renewal is refused.
     /// </summary>
     public IReadOnlyList<string> Crls { get; init; } = [];
+
+    /// <summary>Server that receives a copy of the audit log.</summary>
+    public SyslogOptions? Syslog { get; init; }
 }
 
 /// <summary>Builds the control process.</summary>
@@ -55,8 +58,14 @@ public static class ControlHost
             .AddHostedService<CrlRefresh>()
             .AddHostedService<RevocationRun>()
             .AddHostedService<RecordsRun>()
+            .AddHostedService<SyslogRun>()
             .AddSingleton<EnrollmentService>()
             .AddSingleton<IEnrollmentDecisions>(s => s.GetRequiredService<EnrollmentService>());
+        if (options.Syslog is { } syslog)
+        {
+            builder.Services.AddSingleton(syslog.CreateSender());
+        }
+
         if ((revoker ?? CreateRevoker(options.Authority)) is { } authority)
         {
             builder.Services.AddSingleton(authority);

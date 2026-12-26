@@ -86,8 +86,18 @@ internal sealed class Programs : IAsyncDisposable
 
     public AuthorityOptions? Revoking { get; set; }
 
+    public SyslogOptions? Syslog { get; set; }
+
     public Task<WebApplication> StartControl(params string[] crls) => Start(ControlHost.Build(
-        new() { Database = Database, Channel = Channel, Crls = crls, Authority = Revoking }, Revoker));
+        new()
+        {
+            Database = Database,
+            Channel = Channel,
+            Crls = crls,
+            Authority = Revoking,
+            Syslog = Syslog,
+        },
+        Revoker));
 
     public async Task<Uri> StartGateway(ChannelOptions? channel = null, string? adcs = null)
     {

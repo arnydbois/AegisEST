@@ -342,6 +342,29 @@ public sealed class StorageSession : IEnrollmentSession
         return events;
     }
 
+    /// <summary>Lists the events that follow a number, oldest first.</summary>
+    public IReadOnlyList<AuditEvent> ListAuditEventsAfter(long sequence, int count) =>
+        [.. _context.AuditEvents.AsNoTracking().Where(a => a.Sequence > sequence).OrderBy(a => a.Sequence).Take(count)
+            .AsEnumerable().Select(Convert)];
+
+    /// <summary>Lists the last event sent to each syslog server.</summary>
+    public IReadOnlyList<SentPosition> ListSentPositions() =>
+        [.. _context.SentPositions.AsNoTracking().OrderBy(p => p.Server).AsEnumerable()
+            .Select(p => new SentPosition(p.Server, p.Sequence, p.Hash, p.At))];
+
+    /// <summary>Saves the last event sent to a syslog server.</summary>
+    public void Save(SentPosition position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        Save(_context.SentPositions.Find(position.Server), new()
+        {
+            Server = position.Server,
+            Sequence = position.Sequence,
+            Hash = position.Hash,
+            At = position.At,
+        });
+    }
+
     private static AuditEvent Convert(AuditRow row) => new(
         row.Sequence,
         new(row.At, new(row.AuthorKind, row.AuthorName), row.Action, row.Result)
