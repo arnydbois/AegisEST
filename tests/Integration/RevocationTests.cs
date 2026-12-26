@@ -156,6 +156,7 @@ public sealed class RevocationTests : IAsyncDisposable
         Assert.StartsWith("sw-lab-01: Banned (stolen)", await Status(), StringComparison.Ordinal);
         Assert.Equal(1, (await Change("enable")).Code);
         Assert.Equal((0, "sw-lab-01: Authorized, new enrollment required"), await Change("reinstate"));
+        Assert.StartsWith("sw-lab-01: Authorized, new enrollment required", await Status(), StringComparison.Ordinal);
         Assert.Equal(1, (await Programs.Command("status", _programs.Database, "unknown")).Code);
     }
 

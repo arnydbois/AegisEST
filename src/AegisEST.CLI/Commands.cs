@@ -124,9 +124,7 @@ internal static class Commands
                 return Find(session, name);
             },
             default).ConfigureAwait(false);
-        await output.WriteLineAsync(
-            $"{device.Name}: {device.State}{(device.EnrollmentRequired ? ", new enrollment required" : "")}")
-            .ConfigureAwait(false);
+        await output.WriteLineAsync(Describe(device)).ConfigureAwait(false);
     }
 
     private static async Task BanAsync(string database, string name, string reason, TextWriter output)
@@ -150,8 +148,7 @@ internal static class Commands
         var (device, certificates) = await store.ChangeAsync(
             session => (Find(session, name), session.ListCertificates(Find(session, name).Id)), default)
             .ConfigureAwait(false);
-        await output.WriteLineAsync($"{device.Name}: {device.State}{(device.StateReason is { } r ? $" ({r})" : "")}")
-            .ConfigureAwait(false);
+        await output.WriteLineAsync(Describe(device)).ConfigureAwait(false);
         foreach (var certificate in certificates.Where(c => c.NotAfter > now).OrderBy(c => c.NotBefore))
         {
             using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
@@ -160,6 +157,11 @@ internal static class Commands
                 .ConfigureAwait(false);
         }
     }
+
+    private static string Describe(Device device) =>
+        $"{device.Name}: {device.State}"
+        + (device.StateReason is { } reason ? $" ({reason})" : "")
+        + (device.EnrollmentRequired ? ", new enrollment required" : "");
 
     private static string Describe(CertificateRecord certificate) => certificate switch
     {

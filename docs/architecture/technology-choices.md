@@ -77,7 +77,8 @@ Each dependency will be verified, with its exact version, and added to [THIRD-PA
 
 These points come from documentation or experience. They must be tested with a lab AD CS authority at the start of phase 2, before the rest of the adapter is built.
 
-- [ ] The three gMSAs work with only the rights listed in the [security model](security-model.md#technical-identities).
+- [x] The gateway and control gMSAs work with only the rights listed in the [security model](security-model.md#technical-identities).
+- [ ] The publication gMSA does too.
 - [ ] The revocation right can be limited to the device templates.
 - [x] AD CS keeps the correlation attribute sent with a request (standalone authority).
 - [x] The authority signs with SHA-384, and starts validity slightly in the past (standalone authority, P-384 key).
