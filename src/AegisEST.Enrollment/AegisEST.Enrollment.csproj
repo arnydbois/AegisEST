@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\AegisEST.Audit\AegisEST.Audit.csproj" />
     <ProjectReference Include="..\AegisEST.CA\AegisEST.CA.csproj" />
     <ProjectReference Include="..\AegisEST.Inventory\AegisEST.Inventory.csproj" />
     <ProjectReference Include="..\AegisEST.Protocol\AegisEST.Protocol.csproj" />

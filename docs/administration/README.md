@@ -2,7 +2,7 @@
 
 Until the web interface exists, the `aegisest` command works directly on the database. Run it on the server, with an account that can write to the database folder. The control program can keep running.
 
-These commands are not recorded in an audit log yet.
+Each change is recorded in the [audit log](#read-the-audit-log), with the account that ran the command. A command that fails changes nothing and is not recorded. Reading and backing up are not recorded either.
 
 ## Import profiles and devices
 
@@ -83,6 +83,22 @@ aegisest late <database>
 ```
 
 Lists the certificates that have used more than 80 % of their validity without being renewed. It relies on dates only, because a device may stop trying without any sign.
+
+## Read the audit log
+
+```
+aegisest audit <database> [<device>]
+aegisest audit-check <database>
+aegisest audit-export <database> <file>
+```
+
+`audit` shows the last 50 events, for every device or for one. The columns are: number, date, author, action, result, device, profile, serial number, source address, and reason or description.
+
+`audit-check` tells whether an event was changed, moved or removed, and gives the number of events and the last hash. **Keep both somewhere else**: they are the only way to see later that the end of the log was cut, or that the whole log was written again.
+
+`audit-export` writes the whole log to a new file, with one JSON object on each line, and does the same check. See [what is recorded](../security/README.md#audit-log).
+
+The log only grows. There is no automatic deletion yet.
 
 ## Back up
 

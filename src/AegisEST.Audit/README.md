@@ -1,5 +1,5 @@
 # AegisEST.Audit
 
-Logging and audit.
+Audit log.
 
-This module has not been developed. See the [architecture](../../docs/architecture/README.md).
+Available: the events, the chain of hashes with its check, and the export to a file. `AegisEST.Storage` keeps them. Not yet: syslog export. See [what is recorded](../../docs/security/README.md#audit-log).

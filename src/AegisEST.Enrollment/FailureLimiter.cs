@@ -41,7 +41,7 @@ internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings sett
     }
 
     // The same client may be seen as an IPv4 address or as the same address mapped to IPv6.
-    private static string Normalize(IPAddress source) =>
+    internal static string Normalize(IPAddress source) =>
         (source.IsIPv4MappedToIPv6 ? source.MapToIPv4() : source).ToString();
 
     private static string Normalize(string device) => device.ToUpperInvariant();

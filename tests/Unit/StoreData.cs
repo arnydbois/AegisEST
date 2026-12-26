@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 
@@ -38,4 +39,6 @@ internal sealed record StoreData
         ImmutableDictionary<string, DeviceKey>.Empty;
 
     public ImmutableList<EnrollmentAlert> Alerts { get; init; } = [];
+
+    public ImmutableList<AuditEntry> Events { get; init; } = [];
 }

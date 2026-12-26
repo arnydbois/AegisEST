@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Lifecycle;
@@ -99,12 +100,12 @@ public sealed class LifecycleTests : IDisposable
     }
 
     private Task<int> Ban() => _world.Store.TransactAsync(
-        s => DeviceLifecycle.Ban(s, _world.Device.Id, "stolen", _world.Clock.Now), TestContext.Current.CancellationToken);
+        s => DeviceLifecycle.Ban(s, _world.Device.Id, "stolen", World.Operator, _world.Clock.Now), TestContext.Current.CancellationToken);
 
-    private Task<bool> Change(Action<IEnrollmentSession, Guid> change) => _world.Store.TransactAsync(
+    private Task<bool> Change(Action<IEnrollmentSession, Guid, AuditAuthor, DateTimeOffset> change) => _world.Store.TransactAsync(
         s =>
         {
-            change(s, _world.Device.Id);
+            change(s, _world.Device.Id, World.Operator, _world.Clock.Now);
             return true;
         },
         TestContext.Current.CancellationToken);

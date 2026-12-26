@@ -1,3 +1,4 @@
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Protocol;
@@ -150,4 +151,35 @@ internal sealed class AlertRow
     public required DateTimeOffset At { get; init; }
 
     public required string? Detail { get; init; }
+}
+
+internal sealed class AuditRow
+{
+    public required long Sequence { get; init; }
+
+    public required DateTimeOffset At { get; init; }
+
+    public required AuditAuthorKind AuthorKind { get; init; }
+
+    public required string? AuthorName { get; init; }
+
+    public required AuditAction Action { get; init; }
+
+    public required AuditResult Result { get; init; }
+
+    public required string? Source { get; init; }
+
+    public required string? Device { get; init; }
+
+    public required string? Profile { get; init; }
+
+    public required string? SerialNumber { get; init; }
+
+    public required Guid? OperationId { get; init; }
+
+    public required string? Detail { get; init; }
+
+    public required string PreviousHash { get; init; }
+
+    public required string Hash { get; init; }
 }

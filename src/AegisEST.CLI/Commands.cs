@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.Audit;
 using AegisEST.Channel;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
@@ -12,6 +13,8 @@ namespace AegisEST.CLI;
 /// <summary>Local commands. They open the database directly, so the right to read its file is the only control.</summary>
 internal static class Commands
 {
+    private const int ShownEvents = 50;
+
     private const string Usage = """
         Usage:
           aegisest import <database> <file>            Adds or updates profiles and devices.
@@ -22,6 +25,9 @@ internal static class Commands
           aegisest reinstate <database> <device>       Lifts a ban. The device must enroll again.
           aegisest status <database> <device>          Shows a device and its certificates.
           aegisest late <database>                     Lists the certificates that should have been renewed.
+          aegisest audit <database> [<device>]         Shows the last events of the audit log.
+          aegisest audit-check <database>              Checks that the audit log was not altered.
+          aegisest audit-export <database> <file>      Writes the whole audit log to a new file.
           aegisest backup <database> <file>            Copies the database.
         """;
 
@@ -54,6 +60,16 @@ internal static class Commands
                 case ["late", var database]:
                     await ListLateAsync(database, output).ConfigureAwait(false);
                     return 0;
+                case ["audit", var database]:
+                    await ShowAuditAsync(database, null, output).ConfigureAwait(false);
+                    return 0;
+                case ["audit", var database, var device]:
+                    await ShowAuditAsync(database, device, output).ConfigureAwait(false);
+                    return 0;
+                case ["audit-check", var database]:
+                    return await CheckAuditAsync(database, null, output, error).ConfigureAwait(false);
+                case ["audit-export", var database, var file]:
+                    return await CheckAuditAsync(database, file, output, error).ConfigureAwait(false);
                 case ["backup", var database, var file]:
                     using (var store = OpenExisting(database))
                     {
@@ -74,6 +90,10 @@ internal static class Commands
         }
     }
 
+    /// <summary>Account that runs the command.</summary>
+    private static AuditAuthor Author { get; } =
+        new(AuditAuthorKind.Operator, $"{Environment.UserDomainName}\\{Environment.UserName}");
+
     private static SqliteStore OpenExisting(string database) => File.Exists(database)
         ? SqliteStore.Open(database, TimeProvider.System)
         : throw new FileNotFoundException($"{database} does not exist.");
@@ -83,7 +103,7 @@ internal static class Commands
         var inventory = ConfigurationFile.Read<InventoryFile>(file);
         var folder = Path.GetDirectoryName(Path.GetFullPath(file))!;
         using var store = SqliteStore.Open(database, TimeProvider.System);
-        await store.ChangeAsync(session => inventory.Apply(session, folder), default).ConfigureAwait(false);
+        await store.ChangeAsync(session => inventory.Apply(session, folder, Author, TimeProvider.System.GetUtcNow()), default).ConfigureAwait(false);
         await output.WriteLineAsync($"{inventory.Profiles.Count} profiles and {inventory.Devices.Count} devices saved.")
             .ConfigureAwait(false);
     }
@@ -96,7 +116,7 @@ internal static class Commands
         var service = new EnrollmentService(store, new Unused(), TimeProvider.System, new());
         var code = device is null
             ? null
-            : await service.OpenEnrollmentAsync(device.Id, profile, default).ConfigureAwait(false);
+            : await service.OpenEnrollmentAsync(device.Id, profile, Author, default).ConfigureAwait(false);
         if (code is null)
         {
             await error.WriteLineAsync("This device does not exist, is not authorized, or does not have this profile.")
@@ -114,13 +134,13 @@ internal static class Commands
         session.FindDevice(name) ?? throw new InvalidDataException($"The device {name} does not exist.");
 
     private static async Task ChangeAsync(
-        string database, string name, Action<IEnrollmentSession, Guid> change, TextWriter output)
+        string database, string name, Action<IEnrollmentSession, Guid, AuditAuthor, DateTimeOffset> change, TextWriter output)
     {
         using var store = OpenExisting(database);
         var device = await store.ChangeAsync(
             session =>
             {
-                change(session, Find(session, name).Id);
+                change(session, Find(session, name).Id, Author, TimeProvider.System.GetUtcNow());
                 return Find(session, name);
             },
             default).ConfigureAwait(false);
@@ -131,7 +151,8 @@ internal static class Commands
     {
         using var store = OpenExisting(database);
         var count = await store.ChangeAsync(
-            session => DeviceLifecycle.Ban(session, Find(session, name).Id, reason, TimeProvider.System.GetUtcNow()),
+            session => DeviceLifecycle.Ban(
+                session, Find(session, name).Id, reason, Author, TimeProvider.System.GetUtcNow()),
             default).ConfigureAwait(false);
         await output.WriteLineAsync($"""
             {name} is banned: AegisEST refuses it from now on.
@@ -189,6 +210,60 @@ internal static class Commands
             await output.WriteLineAsync($"{name}\t{profile}\t{(end <= now ? "expired" : "expires")} {Format(end)}")
                 .ConfigureAwait(false);
         }
+    }
+
+    private static async Task ShowAuditAsync(string database, string? name, TextWriter output)
+    {
+        using var store = OpenExisting(database);
+        var events = await store.ChangeAsync(
+            s => s.ListAuditEvents(name is null ? null : Find(s, name).Name, ShownEvents), default)
+            .ConfigureAwait(false);
+        foreach (var (sequence, entry, _, _) in events)
+        {
+            var author = entry.Author.Name is { } account ? $"{entry.Author.Kind} {account}" : $"{entry.Author.Kind}";
+            string?[] values =
+            [
+                sequence.ToString(CultureInfo.InvariantCulture),
+                entry.At.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture), author,
+                entry.Action.ToString(), entry.Result.ToString(), entry.Device, entry.Profile, entry.SerialNumber,
+                entry.Source, entry.Detail,
+            ];
+            await output.WriteLineAsync(string.Join('\t', values.Select(v => v is null ? "-" : Clean(v))))
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>A text from elsewhere must not be able to imitate another line or to control the terminal.</summary>
+    private static string Clean(string text) => string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c));
+
+    private static async Task<int> CheckAuditAsync(
+        string database, string? target, TextWriter output, TextWriter error)
+    {
+        IReadOnlyList<AuditEvent> events;
+        using (var store = OpenExisting(database))
+        {
+            events = await store.ChangeAsync(s => s.ListAuditEvents(), default).ConfigureAwait(false);
+        }
+
+        if (target is not null)
+        {
+            // An altered log is exported as well: it is evidence.
+            var file = new FileStream(target, FileMode.CreateNew);
+            await using (file.ConfigureAwait(false))
+            {
+                await AuditExport.WriteAsync(events, file).ConfigureAwait(false);
+            }
+        }
+
+        var check = AuditChain.Check(events);
+        if (!check.IsIntact)
+        {
+            await error.WriteLineAsync($"The audit log was ALTERED after event {check.Count}.").ConfigureAwait(false);
+            return 1;
+        }
+
+        await output.WriteLineAsync($"{check.Count} events, intact. Last hash: {check.LastHash}").ConfigureAwait(false);
+        return 0;
     }
 
     /// <summary>Opening enrollment never looks at a CRL.</summary>

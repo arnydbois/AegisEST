@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using Microsoft.EntityFrameworkCore;
@@ -111,23 +112,24 @@ public sealed class StorageSession : IEnrollmentSession
         ? new(row.PublicKeyHash, row.DeviceId, row.FirstCertifiedAt)
         : null;
 
-    /// <summary>Saves a profile.</summary>
-    public void Save(CertificateProfile profile)
+    /// <summary>Saves a profile, and tells whether something changed.</summary>
+    public bool Save(CertificateProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         var definition = JsonSerializer.Serialize(profile, Json);
-        Save(_context.Profiles.Find(profile.Name), new() { Name = profile.Name, Definition = definition });
+        return Save(_context.Profiles.Find(profile.Name), new() { Name = profile.Name, Definition = definition });
     }
 
     /// <summary>Makes a label select a profile. <see langword="null"/> is the default label.</summary>
-    public void SaveLabel(string? label, string profile) =>
+    /// <returns>Whether something changed.</returns>
+    public bool SaveLabel(string? label, string profile) =>
         Save(_context.Labels.Find(label ?? ""), new() { Label = label ?? "", Profile = profile });
 
-    /// <summary>Saves what a device may request.</summary>
-    public void Save(DeviceProfile allowed)
+    /// <summary>Saves what a device may request, and tells whether something changed.</summary>
+    public bool Save(DeviceProfile allowed)
     {
         ArgumentNullException.ThrowIfNull(allowed);
-        Save(_context.DeviceProfiles.Find(allowed.DeviceId, allowed.Profile), new()
+        return Save(_context.DeviceProfiles.Find(allowed.DeviceId, allowed.Profile), new()
         {
             DeviceId = allowed.DeviceId,
             Profile = allowed.Profile,
@@ -246,6 +248,68 @@ public sealed class StorageSession : IEnrollmentSession
         [.. _context.Alerts.OrderBy(a => a.Id).AsEnumerable()
             .Select(a => new EnrollmentAlert(a.Kind, a.EnrollmentId, a.At, a.Detail))];
 
+    /// <inheritdoc/>
+    public void Record(AuditEntry entry)
+    {
+        // Transactions run one at a time, even between programs, so no other event can take this number.
+        var last = _context.AuditEvents.AsNoTracking().OrderByDescending(a => a.Sequence).FirstOrDefault();
+        var recorded = AuditChain.Append(last is null ? null : Convert(last), entry);
+        _context.AuditEvents.Add(new()
+        {
+            Sequence = recorded.Sequence,
+            At = entry.At,
+            AuthorKind = entry.Author.Kind,
+            AuthorName = entry.Author.Name,
+            Action = entry.Action,
+            Result = entry.Result,
+            Source = entry.Source,
+            Device = entry.Device,
+            Profile = entry.Profile,
+            SerialNumber = entry.SerialNumber,
+            OperationId = entry.OperationId,
+            Detail = entry.Detail,
+            PreviousHash = recorded.PreviousHash,
+            Hash = recorded.Hash,
+        });
+        _context.SaveChanges();
+    }
+
+    /// <summary>Lists the events of the audit log, oldest first.</summary>
+    /// <param name="device">Name of a device, to list only its events.</param>
+    /// <param name="last">Number of events to list, from the end.</param>
+    public IReadOnlyList<AuditEvent> ListAuditEvents(string? device = null, int? last = null)
+    {
+        var rows = _context.AuditEvents.AsNoTracking();
+        if (device is not null)
+        {
+            rows = rows.Where(a => a.Device == device);
+        }
+
+        rows = rows.OrderByDescending(a => a.Sequence);
+        if (last is { } count)
+        {
+            rows = rows.Take(count);
+        }
+
+        var events = rows.AsEnumerable().Select(Convert).ToList();
+        events.Reverse();
+        return events;
+    }
+
+    private static AuditEvent Convert(AuditRow row) => new(
+        row.Sequence,
+        new(row.At, new(row.AuthorKind, row.AuthorName), row.Action, row.Result)
+        {
+            Source = row.Source,
+            Device = row.Device,
+            Profile = row.Profile,
+            SerialNumber = row.SerialNumber,
+            OperationId = row.OperationId,
+            Detail = row.Detail,
+        },
+        row.PreviousHash,
+        row.Hash);
+
     private static Device? Convert(DeviceRow? row) => row is null
         ? null
         : new(row.Id, row.Name)
@@ -283,7 +347,7 @@ public sealed class StorageSession : IEnrollmentSession
         RevocationError = row.RevocationError,
     };
 
-    private void Save<T>(T? existing, T row)
+    private bool Save<T>(T? existing, T row)
         where T : class
     {
         if (existing is null)
@@ -295,6 +359,6 @@ public sealed class StorageSession : IEnrollmentSession
             _context.Entry(existing).CurrentValues.SetValues(row);
         }
 
-        _context.SaveChanges();
+        return _context.SaveChanges() > 0;
     }
 }

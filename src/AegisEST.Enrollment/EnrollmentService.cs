@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.Audit;
 using AegisEST.CA;
 using AegisEST.Inventory;
 using AegisEST.Protocol;
@@ -19,16 +20,18 @@ public sealed class EnrollmentService(
     private static readonly TimeSpan Day = TimeSpan.FromHours(24);
 
     private readonly FailureLimiter _failures = new(clock, settings);
+    private readonly RefusalJournal _refusals = new(clock, settings);
 
     /// <summary>
     /// Opens enrollment for a device and returns the code. Any earlier code of the device for this profile is
     /// cancelled. Returns <see langword="null"/> if the device is not authorized or does not have the profile.
     /// </summary>
-    public Task<string?> OpenEnrollmentAsync(Guid deviceId, string profile, CancellationToken cancellationToken) =>
+    public Task<string?> OpenEnrollmentAsync(
+        Guid deviceId, string profile, AuditAuthor author, CancellationToken cancellationToken) =>
         store.TransactAsync(
             session =>
             {
-                if (session.FindDevice(deviceId) is not { State: DeviceState.Authorized }
+                if (session.FindDevice(deviceId) is not { State: DeviceState.Authorized } device
                     || session.FindDeviceProfile(deviceId, profile) is null)
                 {
                     return null;
@@ -43,6 +46,11 @@ public sealed class EnrollmentService(
                 var (code, text) = EnrollmentCode.Create(
                     deviceId, profile, clock.GetUtcNow() + settings.CodeValidity);
                 session.Save(code);
+                session.Record(new(clock.GetUtcNow(), author, AuditAction.EnrollmentOpened, AuditResult.Success)
+                {
+                    Device = device.Name,
+                    Profile = profile,
+                });
                 return text;
             },
             cancellationToken);
@@ -92,18 +100,34 @@ public sealed class EnrollmentService(
 
     private EnrollmentDecision Begin(IEnrollmentSession session, EnrollmentAttempt attempt)
     {
+        var decision = Begin(session, attempt, out var profile, out var device, out var authenticated);
+        if (decision is EnrollmentDecision.Refused { Refusal.Reason: var reason })
+        {
+            _refusals.Record(session, attempt.Source, reason, device, authenticated, profile?.Name);
+        }
+
+        return decision;
+    }
+
+    private EnrollmentDecision Begin(
+        IEnrollmentSession session, EnrollmentAttempt attempt,
+        out CertificateProfile? profile, out Device? device, out bool authenticated)
+    {
+        profile = null;
+        device = null;
+        authenticated = false;
         if (attempt.Operation is not (EstOperation.SimpleEnroll or EstOperation.SimpleReenroll))
         {
             return Refuse(RefusalReason.UnsupportedOperation);
         }
 
-        if (session.FindProfileByLabel(attempt.Label) is not { } profile)
+        profile = session.FindProfileByLabel(attempt.Label);
+        if (profile is null)
         {
             return Refuse(RefusalReason.UnknownLabel);
         }
 
         // Authentication comes first, so that an unknown client learns nothing from the other checks.
-        Device? device;
         EnrollmentCode? code = null;
         X509Certificate2? current = null;
         RefusalReason? refusal;
@@ -128,6 +152,7 @@ public sealed class EnrollmentService(
                 });
             }
 
+            authenticated = true;
             var allowed = session.FindDeviceProfile(device!.Id, profile.Name);
             return CheckDevice(device, allowed, attempt.Operation) is { } blocked
                 ? Refuse(blocked)
@@ -225,6 +250,15 @@ public sealed class EnrollmentService(
             CodeId = code?.Id,
         };
         session.Save(enrollment);
+        session.Record(new(
+            now, new(AuditAuthorKind.Device, device.Name), AuditAction.CertificateRequested, AuditResult.Success)
+        {
+            Source = FailureLimiter.Normalize(attempt.Source),
+            Device = device.Name,
+            Profile = profile.Name,
+            OperationId = enrollment.Id,
+            Detail = attempt.Operation.ToString(),
+        });
         return new EnrollmentDecision.Approved(enrollment.Id, profile.AuthorityProfile);
     }
 
@@ -282,13 +316,17 @@ public sealed class EnrollmentService(
         }
 
         // The certificate is loaded only if the inventory already holds the same bytes.
-        if (session.FindCertificate(Hash(der)) is not { State: CertificateState.Active or CertificateState.Replaced } known
-            || known.Profile != profile.Name)
+        if (session.FindCertificate(Hash(der)) is not { } known)
         {
             return RefusalReason.CertificateNotAccepted;
         }
 
         device = session.FindDevice(known.DeviceId);
+        if (known.State is not (CertificateState.Active or CertificateState.Replaced) || known.Profile != profile.Name)
+        {
+            return RefusalReason.CertificateNotAccepted;
+        }
+
         certificate = X509CertificateLoader.LoadCertificate(known.Der);
         if (!CertificateCheck.IsTrusted(certificate, profile, clock.GetUtcNow()))
         {
@@ -370,6 +408,11 @@ public sealed class EnrollmentService(
                 return Deliver(session, enrollment with { AuthorityRequest = issued.Request }, issued.Certificate, now);
 
             case AuthorityOutcome.Pending pending:
+                if (enrollment.State != EnrollmentState.Pending)
+                {
+                    RecordAnswer(session, enrollment, AuditResult.Pending, now);
+                }
+
                 session.Save(enrollment with
                 {
                     State = EnrollmentState.Pending,
@@ -385,6 +428,7 @@ public sealed class EnrollmentService(
                     Detail = denied.Reason,
                 });
                 ReopenCode(session, enrollment);
+                RecordAnswer(session, enrollment, AuditResult.Refused, now, denied.Reason);
                 return Withhold(RefusalReason.AuthorityDenied);
 
             // A request that the authority already holds stays pending: only the retrieval failed.
@@ -395,9 +439,17 @@ public sealed class EnrollmentService(
                 when enrollment.State == EnrollmentState.Submitting:
                 session.Save(enrollment with { State = EnrollmentState.NotSubmitted, CompletedAt = now });
                 ReopenCode(session, enrollment);
+                RecordAnswer(
+                    session, enrollment, AuditResult.Failed, now, nameof(RefusalReason.AuthorityUnavailable));
                 return Withhold(RefusalReason.AuthorityUnavailable, settings.BusyRetry);
 
             default:
+                if (enrollment.State != EnrollmentState.Unknown)
+                {
+                    RecordAnswer(
+                        session, enrollment, AuditResult.Pending, now, "The authority may have received it");
+                }
+
                 session.Save(enrollment with { State = EnrollmentState.Unknown });
                 return new DeliveryDecision.Deferred(settings.BusyRetry);
         }
@@ -492,6 +544,7 @@ public sealed class EnrollmentService(
                 CertificateThumbprint = record.Thumbprint,
                 CompletedAt = now,
             });
+            RecordAnswer(session, enrollment, AuditResult.Success, now, certificate: certificate);
             return new DeliveryDecision.Release(der);
         }
     }
@@ -528,7 +581,28 @@ public sealed class EnrollmentService(
             Detail = cause,
         });
         session.Add(new(EnrollmentAlertKind.CertificateWithheld, enrollment.Id, now, cause));
+        using var parsed = certificate is null ? null : X509CertificateLoader.LoadCertificate(certificate.Der);
+        RecordAnswer(session, enrollment, AuditResult.Failed, now, $"Withheld: {cause}", parsed);
         return Withhold(refusal ?? RefusalReason.CertificateWithheld);
+    }
+
+    private static void RecordAnswer(
+        IEnrollmentSession session,
+        EnrollmentRecord enrollment,
+        AuditResult result,
+        DateTimeOffset now,
+        string? detail = null,
+        X509Certificate2? certificate = null)
+    {
+        var device = session.FindDevice(enrollment.DeviceId)!.Name;
+        session.Record(new(now, new(AuditAuthorKind.Device, device), AuditAction.CertificateIssued, result)
+        {
+            Device = device,
+            Profile = enrollment.Profile,
+            SerialNumber = certificate?.SerialNumber,
+            OperationId = enrollment.Id,
+            Detail = detail,
+        });
     }
 
     private static void ReopenCode(IEnrollmentSession session, EnrollmentRecord enrollment)

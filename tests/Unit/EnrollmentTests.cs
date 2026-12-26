@@ -98,7 +98,8 @@ public sealed class EnrollmentTests : IDisposable
         var code = await _world.Open();
         _world.Set((Device d) => d with { State = state });
         Expect.Refused(RefusalReason.DeviceNotAuthorized, await _world.BeginEnroll(code, World.Request(_key)));
-        Assert.Null(await _world.Service.OpenEnrollmentAsync(_world.Device.Id, World.Profile, TestContext.Current.CancellationToken));
+        Assert.Null(await _world.Service.OpenEnrollmentAsync(
+            _world.Device.Id, World.Profile, World.Operator, TestContext.Current.CancellationToken));
     }
 
     [Fact]

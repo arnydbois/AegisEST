@@ -99,6 +99,7 @@ Each API operation declares a permission, checked on the server. The web interfa
 Each event contains: UTC time, event identifier, author (operator, device or service), source address, action, result, reason, certificate serial number and operation identifier.
 
 - Events are append-only, and each one includes the hash of the previous one. This reveals a later change but does not prevent one by whoever controls the server. The copy exported by syslog over TLS is the reference.
+- In place: the chained log, with the check and the export by command. Not yet: syslog export and its alerts.
 - If the collector is unreachable, events are queued and an alert is raised.
 - Codes, credentials, private keys and `Authorization` headers are never logged. Tests search the logs for secrets used during the test run.
 
