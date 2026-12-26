@@ -7,12 +7,13 @@ using AegisEST.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
 namespace AegisEST.API;
 
 /// <summary>Operations of the API. The address of each one begins with its version.</summary>
-internal sealed class Operations(SqliteStore store, EnrollmentService enrollments, TimeProvider clock)
+internal sealed partial class Operations(SqliteStore store, EnrollmentService enrollments, TimeProvider clock)
 {
     private const int LongestPage = 500;
     private const int LongestReason = 500;
@@ -34,6 +35,12 @@ internal sealed class Operations(SqliteStore store, EnrollmentService enrollment
             .WithSummary("Lists the devices by name.");
         api.MapGet("/devices/{name}", FindDeviceAsync).WithName("getDevice").WithTags("Devices").ProducesProblem(404)
             .WithSummary("Gives a device and its certificates.");
+        api.MapGet("/devices/{name}/profiles", ListAuthorizationsAsync).WithName("listAuthorizations")
+            .WithTags("Devices").ProducesProblem(404).WithSummary("Gives what a device may request.");
+        api.MapGet("/profiles", ListProfilesAsync).WithName("listProfiles").WithTags("Profiles")
+            .WithSummary("Lists the profiles by name.");
+        api.MapGet("/profiles/{name}", FindProfileAsync).WithName("getProfile").WithTags("Profiles")
+            .ProducesProblem(404).WithSummary("Gives a profile.");
         api.MapGet("/late-renewals", ListLateRenewalsAsync).WithName("listLateRenewals").WithTags("Supervision")
             .WithSummary("Lists the certificates that should have been renewed.");
         api.MapGet("/unknown-certificates", ListUnknownCertificatesAsync).WithName("listUnknownCertificates")
@@ -53,6 +60,24 @@ internal sealed class Operations(SqliteStore store, EnrollmentService enrollment
             .WithSummary("Refuses a device for a time.");
         operate.MapPost("/enable", EnableAsync).WithName("enableDevice").ProducesProblem(409)
             .WithSummary("Accepts a disabled device again.");
+        operate.MapPut("/profiles/{profile}", SaveAuthorizationAsync).WithName("saveAuthorization")
+            .Produces<DeviceAuthorization>()
+            .WithSummary("Sets what a device may request with a profile.");
+        operate.MapDelete("/profiles/{profile}", RemoveAuthorizationAsync).WithName("removeAuthorization").Produces(204)
+            .WithSummary("Removes a profile from a device. Its certificates are not revoked, but it cannot renew them.");
+
+        var add = api.MapGroup("/devices").WithTags("Devices")
+            .RequireAuthorization(p => p.RequireRole(nameof(Role.Operator)));
+        add.MapPost("", AddDeviceAsync).WithName("addDevice").Produces<DeviceView>(201)
+            .ProducesProblem(409).WithSummary("Adds a device.");
+        add.MapPost("/import", ImportDevicesAsync).WithName("importDevices").Produces<DeviceImportResult>()
+            .WithMetadata(new RequestSizeLimitAttribute(LongestImport)).ProducesProblem(413)
+            .WithSummary("Adds or changes devices, all or none. The state of an existing device does not change.");
+
+        api.MapPut("/profiles/{name}", SaveProfileAsync).WithName("saveProfile").WithTags("Profiles")
+            .Produces<ProfileView>().Produces<ProfileView>(201)
+            .RequireAuthorization(p => p.RequireRole(nameof(Role.Administrator))).ProducesProblem(409)
+            .WithSummary("Creates or replaces a profile, labels included.");
     }
 
     /// <summary>Writes a state as in the answers.</summary>

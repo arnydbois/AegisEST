@@ -12,6 +12,8 @@ aegisest import <database> <file>
 
 See [`inventory.json`](../../samples/inventory.json). The import is complete or does nothing. It can be repeated: it replaces the profiles and authorizations named in the file, removes nothing, and never changes the state of an existing device.
 
+Names of profiles and devices have at most 128 characters, without colon or slash.
+
 | Profile setting | Default | Meaning |
 |---|---|---|
 | `name` | Required | Name in AegisEST |
@@ -28,7 +30,7 @@ See [`inventory.json`](../../samples/inventory.json). The import is complete or 
 |---|---|---|
 | `profile` | Required | Name of the profile |
 | `subjects` | Required | Accepted subjects. The order counts: write them as `openssl req -noout -subject` shows them |
-| `dnsNames`, `ipAddresses` | None | Alternative names that the request must contain, no more and no less |
+| `dnsNames`, `ipAddresses` | None | Alternative names that the request must contain, no more and no less. Wildcards are refused |
 | `renewalAllowed` | `true` | Whether the device may renew by itself |
 
 ## Open an enrollment

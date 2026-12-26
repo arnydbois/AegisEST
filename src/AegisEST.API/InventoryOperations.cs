@@ -1,0 +1,169 @@
+using AegisEST.Inventory;
+using AegisEST.Storage;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace AegisEST.API;
+
+/// <content>Profiles, and what devices may request.</content>
+internal sealed partial class Operations
+{
+    private const int LongestImport = 4 * 1024 * 1024;
+    private const int MostDevices = 1000;
+
+    private static ProfileView Show(StorageSession session, CertificateProfile profile) =>
+        ProfileView.From(profile, session.ListLabels(profile.Name));
+
+    private async Task<Ok<IReadOnlyList<ProfileView>>> ListProfilesAsync(CancellationToken cancellationToken) =>
+        TypedResults.Ok(await store.ChangeAsync<IReadOnlyList<ProfileView>>(
+            s => [.. s.ListProfiles().Select(p => Show(s, p))], cancellationToken).ConfigureAwait(false));
+
+    private async Task<Results<Ok<ProfileView>, ProblemHttpResult>> FindProfileAsync(
+        string name, CancellationToken cancellationToken) =>
+        await store.ChangeAsync(s => s.FindProfile(name) is { } profile ? Show(s, profile) : null, cancellationToken)
+            .ConfigureAwait(false) is { } found
+            ? TypedResults.Ok(found)
+            : Problems.UnknownProfile;
+
+    private Task<IResult> SaveProfileAsync(
+        string name, ProfileRequest request, HttpContext context, CancellationToken cancellationToken) =>
+        EditAsync(
+            (session, editor) =>
+            {
+                var profile = request.Convert(name);
+                foreach (var label in request.Labels)
+                {
+                    if (session.FindProfileByLabel(label) is { } owner && owner.Name != name)
+                    {
+                        return Problems.LabelInUse(label, owner.Name);
+                    }
+                }
+
+                var isNew = session.FindProfile(name) is null;
+                editor.Save(profile);
+                List<string?> labels = request.Default ? [null, .. request.Labels] : [.. request.Labels];
+                foreach (var label in labels)
+                {
+                    editor.SaveLabel(label, name);
+                }
+
+                foreach (var label in session.ListLabels(name).Except(labels))
+                {
+                    editor.RemoveLabel(label, name);
+                }
+
+                var view = Show(session, profile);
+                return isNew
+                    ? TypedResults.Created($"/api/v1/profiles/{Uri.EscapeDataString(name)}", view)
+                    : TypedResults.Ok(view);
+            },
+            context, cancellationToken);
+
+    private async Task<Results<Ok<IReadOnlyList<DeviceAuthorization>>, ProblemHttpResult>> ListAuthorizationsAsync(
+        string name, CancellationToken cancellationToken) =>
+        await store.ChangeAsync(
+            s => s.FindDevice(name) is { } device
+                ? s.ListDeviceProfiles(device.Id).Select(DeviceAuthorization.Read).ToList()
+                : null,
+            cancellationToken).ConfigureAwait(false) is { } found
+            ? TypedResults.Ok<IReadOnlyList<DeviceAuthorization>>(found)
+            : Problems.UnknownDevice;
+
+    private Task<IResult> SaveAuthorizationAsync(
+        string name, string profile, AuthorizationSettings request, HttpContext context,
+        CancellationToken cancellationToken) =>
+        EditAsync(
+            (session, editor) =>
+            {
+                if (session.FindDevice(name) is not { } device)
+                {
+                    return Problems.UnknownDevice;
+                }
+
+                if (session.FindProfile(profile) is null)
+                {
+                    return Problems.UnknownProfile;
+                }
+
+                editor.Save(device, profile, request);
+                return TypedResults.Ok(DeviceAuthorization.Read(session.FindDeviceProfile(device.Id, profile)!));
+            },
+            context, cancellationToken);
+
+    private Task<IResult> RemoveAuthorizationAsync(
+        string name, string profile, HttpContext context, CancellationToken cancellationToken) =>
+        EditAsync(
+            (session, editor) => session.FindDevice(name) is not { } device ? Problems.UnknownDevice
+                : editor.Remove(device, profile) ? TypedResults.NoContent()
+                : Problems.UnknownAuthorization,
+            context, cancellationToken);
+
+    private Task<IResult> AddDeviceAsync(
+        DeviceRequest request, HttpContext context, CancellationToken cancellationToken) =>
+        EditAsync(
+            (session, editor) =>
+            {
+                if (session.FindDevice(request.Name) is not null)
+                {
+                    return Problems.DeviceExists;
+                }
+
+                Save(session, editor, request);
+                return TypedResults.Created(
+                    $"/api/v1/devices/{Uri.EscapeDataString(request.Name)}",
+                    Show(session, session.FindDevice(request.Name)!));
+            },
+            context, cancellationToken);
+
+    private async Task<IResult> ImportDevicesAsync(
+        DeviceImport request, HttpContext context, CancellationToken cancellationToken) =>
+        request.Devices.Count is 0 or > MostDevices
+            ? Problems.Invalid($"An import has between 1 and {MostDevices} devices.")
+            : await EditAsync(
+                (session, editor) =>
+                {
+                    var results = request.Devices.Select(d => Save(session, editor, d)).CountBy(r => r).ToDictionary();
+                    return TypedResults.Ok(new DeviceImportResult(
+                        results.GetValueOrDefault(Saved.Added), results.GetValueOrDefault(Saved.Changed),
+                        results.GetValueOrDefault(Saved.Unchanged)));
+                },
+                context, cancellationToken).ConfigureAwait(false);
+
+    private enum Saved
+    {
+        Added,
+        Changed,
+        Unchanged,
+    }
+
+    private static Saved Save(StorageSession session, InventoryEditor editor, DeviceRequest request)
+    {
+        var existing = session.FindDevice(request.Name);
+        var device = existing ?? editor.AddDevice(request.Name);
+        var result = existing is null ? Saved.Added : Saved.Unchanged;
+        foreach (var allowed in request.Profiles)
+        {
+            if (editor.Save(device, allowed.Profile, allowed) && result == Saved.Unchanged)
+            {
+                result = Saved.Changed;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Changes the inventory in one transaction, which a mistake in the request cancels.</summary>
+    private async Task<IResult> EditAsync(
+        Func<StorageSession, InventoryEditor, IResult> edit, HttpContext context, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await store.ChangeAsync(
+                s => edit(s, new(s, Author(context), clock.GetUtcNow())), cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidDataException e)
+        {
+            return Problems.Invalid(e.Message);
+        }
+    }
+}

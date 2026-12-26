@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
 using AegisEST.Enrollment;
@@ -142,3 +143,93 @@ public sealed record AuditEventView(
             entry.Device, entry.Profile, entry.SerialNumber, entry.OperationId, entry.Detail, audit.Hash);
     }
 }
+
+/// <summary>A profile to save. It replaces the previous settings, labels included.</summary>
+public sealed record ProfileRequest : ProfileSettings
+{
+    /// <summary>Certificates of the accepted authorities, in PEM, up to and including the root.</summary>
+    public required string Authorities { get; init; }
+
+    internal CertificateProfile Convert(string name) => Convert(name, [Authorities]);
+}
+
+/// <summary>A profile.</summary>
+public sealed record ProfileView : ProfileSettings
+{
+    /// <summary>Name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Certificates of the accepted authorities, in PEM.</summary>
+    public required string Authorities { get; init; }
+
+    /// <summary>What these certificates are.</summary>
+    public required IReadOnlyList<AuthorityView> AuthorityCertificates { get; init; }
+
+    internal static ProfileView From(CertificateProfile profile, IReadOnlyList<string?> labels) => new()
+    {
+        Name = profile.Name,
+        AuthorityProfile = profile.AuthorityProfile,
+        Authorities = string.Join('\n', profile.Authorities.Select(a => PemEncoding.WriteString("CERTIFICATE", a))),
+        AuthorityCertificates = [.. profile.Authorities.Select(AuthorityView.From)],
+        Labels = [.. labels.OfType<string>()],
+        Default = labels.Contains(null),
+        ExtendedKeyUsages = profile.ExtendedKeyUsages,
+        MaximumValidityDays = (int)profile.MaximumValidity.TotalDays,
+        KeyReuse = profile.KeyReuse,
+        MaximumKeyAgeDays = (int)profile.MaximumKeyAge.TotalDays,
+        ChannelBindingRequired = profile.ChannelBindingRequired,
+    };
+}
+
+/// <summary>Certificate of an authority.</summary>
+/// <param name="Subject">Name of the authority.</param>
+/// <param name="Fingerprint">SHA-256 fingerprint, in hexadecimal.</param>
+/// <param name="NotAfter">End of validity.</param>
+public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeOffset NotAfter)
+{
+    internal static AuthorityView From(byte[] der)
+    {
+        using var certificate = X509CertificateLoader.LoadCertificate(der);
+        return new(
+            certificate.SubjectName.Decode(X500DistinguishedNameFlags.None),
+            certificate.GetCertHashString(HashAlgorithmName.SHA256), certificate.NotAfter.ToUniversalTime());
+    }
+}
+
+/// <summary>What a device may request with a profile.</summary>
+public sealed record DeviceAuthorization : AuthorizationSettings
+{
+    /// <summary>Creates an empty authorization.</summary>
+    public DeviceAuthorization()
+    {
+    }
+
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    private DeviceAuthorization(string profile, AuthorizationSettings allowed)
+        : base(allowed) => Profile = profile;
+
+    /// <summary>Name of the profile.</summary>
+    public required string Profile { get; init; }
+
+    internal static DeviceAuthorization Read(DeviceProfile allowed) => new(allowed.Profile, From(allowed));
+}
+
+/// <summary>A device to add or change.</summary>
+public sealed record DeviceRequest
+{
+    /// <summary>Name, which the device also sends as its user name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>What the device may request.</summary>
+    public IReadOnlyList<DeviceAuthorization> Profiles { get; init; } = [];
+}
+
+/// <summary>Devices to import.</summary>
+/// <param name="Devices">Devices, 1000 at most. The profiles that a device already has are never removed.</param>
+public sealed record DeviceImport(IReadOnlyList<DeviceRequest> Devices);
+
+/// <summary>Result of an import.</summary>
+/// <param name="Added">Number of new devices.</param>
+/// <param name="Changed">Number of existing devices that may now request something else.</param>
+/// <param name="Unchanged">Number of existing devices for which nothing changed.</param>
+public sealed record DeviceImportResult(int Added, int Changed, int Unchanged);
