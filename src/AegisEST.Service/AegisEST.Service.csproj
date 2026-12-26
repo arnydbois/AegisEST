@@ -12,4 +12,5 @@
     <ProjectReference Include="..\AegisEST.Revocation\AegisEST.Revocation.csproj" />
     <ProjectReference Include="..\AegisEST.Storage\AegisEST.Storage.csproj" />
   </ItemGroup>
+  <Import Project="..\AegisEST.Web\Include.targets" />
 </Project>

@@ -1,0 +1,9 @@
+<svg class="ico" width="@Size" height="@Size" aria-hidden="true"><use href="@($"/icons.svg#{Name}")"></use></svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter]
+    public int Size { get; set; } = 20;
+}

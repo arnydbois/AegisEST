@@ -1,6 +1,23 @@
 # Administration
 
-Until the web interface exists, the `aegisest` command works directly on the database. Run it on the server, with an account that can write to the database folder. The control program can keep running.
+## Web interface
+
+Open the address of the [administration API](../configuration/README.md#administration-api) in a browser, such as `https://est.example.com:8444/`, with the name in the certificate of the server. There is nothing else to install.
+
+The interface is in French or English, as the browser prefers. The top of each page changes the language and the theme.
+
+| Page | Use |
+|---|---|
+| Dashboard | Number of devices by state, what needs attention, last events |
+| Devices | Search the inventory. The page of a device shows its certificates, what it may request and its history |
+| Security | Late renewals, and [certificates that AegisEST does not know](#find-unknown-certificates) |
+| Administration | Audit log and profiles |
+
+An operator can open an enrollment, ban, reinstate, disable or enable a device from its page. New devices and changes to profiles still go through the [API](../api/README.md) or the command.
+
+## The `aegisest` command
+
+The command works directly on the database. Run it on the server, with an account that can write to the database folder. The control program can keep running.
 
 Each change is recorded in the [audit log](#read-the-audit-log), with the account that ran the command. A command that fails changes nothing and is not recorded. Reading and backing up are not recorded either.
 

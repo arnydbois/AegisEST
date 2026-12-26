@@ -1,0 +1,51 @@
+<article class="card cert">
+    <Icon Name="cert" Size="32" />
+    <div class="what">
+        <h3>@Certificate.Profile</h3>
+        <span class="mono muted">@Certificate.SerialNumber</span>
+    </div>
+    <div class="life">
+        @* The mark is where AegisEST begins to report a missing renewal. *@
+        <svg class="@Tone" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="whole" width="100" height="10" /><rect class="spent" width="@Spent.ToString("0.#", CultureInfo.InvariantCulture)" height="10" /><rect class="mark" x="80" width="0.6" height="10" />
+        </svg>
+        <div><span class="muted">@Translations.Date(Certificate.NotBefore)</span><strong>@Translations.Date(Certificate.NotAfter)</strong></div>
+    </div>
+    <div class="how">
+        <span class="@($"pill {Tone}")">@T[State]</span>
+        @if (Certificate.State == "revoking" && Certificate.RevocationAttempts > 0)
+        {
+            <small>@T["Attempts", Certificate.RevocationAttempts] <span lang="en">@Certificate.RevocationError</span></small>
+        }
+        @if (Certificate.PublishedAt is { } seen)
+        {
+            <small class="muted">@T["Seen_in_crl", Translations.Time(seen)]</small>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public required CertificateView Certificate { get; set; }
+
+    private double Spent => Math.Clamp(
+        100 * (DateTimeOffset.UtcNow - Certificate.NotBefore) / (Certificate.NotAfter - Certificate.NotBefore), 0, 100);
+
+    private string State => Certificate.State switch
+    {
+        "revoking" => "Certificate_revoking",
+        "revoked" when Certificate.PublishedAt is null => "Certificate_revoked_not_published",
+        "revoked" => "Certificate_revoked",
+        _ when Certificate.NotAfter <= DateTimeOffset.UtcNow => "Certificate_expired",
+        "replaced" => "Certificate_replaced",
+        _ => "Certificate_active",
+    };
+
+    private string Tone => State switch
+    {
+        "Certificate_active" => Spent >= 80 ? "warn" : "ok",
+        "Certificate_revoking" or "Certificate_revoked_not_published" => "warn",
+        "Certificate_revoked" => "err",
+        _ => "",
+    };
+}

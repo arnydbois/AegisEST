@@ -60,7 +60,7 @@ A published CRL is not necessarily taken into account everywhere at once, becaus
 | PKI operator | Devices, enrollments, revocations and bans |
 | Administrator | Profiles, and therefore templates, accepted authorities and key rules |
 
-The [administration API](../api/README.md) checks them for each request. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
+The [administration API](../api/README.md) checks them for each request, also for the web interface, which only hides what the person cannot do. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
 
 It must be possible to require approval by a second operator for sensitive actions. Administering AegisEST does not grant any administration rights over AD CS.
 

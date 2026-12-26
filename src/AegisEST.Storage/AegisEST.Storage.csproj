@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="AegisEST.Tests.Integration" />
+    <InternalsVisibleTo Include="AegisEST.Tests.Web" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <!-- Creates migrations. Not shipped. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />

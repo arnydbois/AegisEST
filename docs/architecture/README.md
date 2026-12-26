@@ -83,7 +83,7 @@ These choices apply unless the maintainer objects:
 - An expired certificate is refused. The operator reopens enrollment for that device with a code.
 - Reinstating a device can require a second operator. Banning never does, because it must take effect immediately.
 - An existing RSA certificate can authenticate a move to P-384, through a profile option that is closed after the migration.
-- The web interface uses Blazor WebAssembly. This choice only becomes firm in phase 4.
+- The web interface uses Blazor WebAssembly.
 - The administration API is built in phase 3, because the phase 4 web interface depends on it. Phase 5 opens it to external tools.
 
 The authority used in production is still to be chosen. An authority dedicated to devices is recommended, because it limits what a compromised AegisEST could reach.

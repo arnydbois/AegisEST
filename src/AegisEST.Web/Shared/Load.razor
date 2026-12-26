@@ -1,0 +1,76 @@
+@typeparam TAnswer where TAnswer : class
+@implements IDisposable
+@inject Api Api
+
+@if (_failure is not null)
+{
+    <div class="alert err" role="alert">
+        <span>@T.Failure(_failure)</span>
+        <button class="b" @onclick="ReloadAsync">@T["Retry"]</button>
+    </div>
+}
+else if (_answer is not null)
+{
+    @ChildContent(_answer)
+}
+else
+{
+    <p class="muted" role="status">@T["Loading"]</p>
+}
+
+@code {
+    private string? _path;
+    private TAnswer? _answer;
+    private ApiException? _failure;
+    private CancellationTokenSource _reading = new();
+
+    /// <summary>What to read.</summary>
+    [Parameter, EditorRequired]
+    public required string Path { get; set; }
+
+    [Parameter, EditorRequired]
+    public required RenderFragment<TAnswer> ChildContent { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Path != _path)
+        {
+            _path = Path;
+            _answer = null;
+            await ReloadAsync();
+        }
+    }
+
+    /// <summary>Reads again. The previous answer stays on the screen until then.</summary>
+    public async Task ReloadAsync()
+    {
+        // The answer to an older question must not replace that of the last one.
+        await _reading.CancelAsync();
+        _reading.Dispose();
+        var reading = _reading = new();
+        try
+        {
+            var answer = await Api.GetAsync<TAnswer>(Path, reading.Token);
+            if (!reading.IsCancellationRequested)
+            {
+                (_answer, _failure) = (answer, null);
+            }
+        }
+        catch (ApiException e) when (!reading.IsCancellationRequested)
+        {
+            _failure = e;
+        }
+        catch (Exception e) when (e is OperationCanceledException or ApiException)
+        {
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _reading.Cancel();
+        _reading.Dispose();
+    }
+}

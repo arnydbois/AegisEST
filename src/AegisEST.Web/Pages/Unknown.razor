@@ -1,0 +1,42 @@
+@page "/unknown"
+
+<Heading Title="@T["Unknown_certificates"]" Icon="cert" Text="@T["Unknown_text"]" />
+<Load TAnswer="IReadOnlyList<UnknownCertificate>" Path="unknown-certificates">
+    @if (context.Count == 0)
+    {
+        <p class="card okt">@T["No_unknown"]</p>
+    }
+    else
+    {
+        <div class="card tw">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Common_name"]</th>
+                        <th scope="col">@T["Why"]</th>
+                        <th scope="col">@T["Requester"]</th>
+                        <th scope="col">@T["Request"]</th>
+                        <th scope="col">@T["Serial_number"]</th>
+                        <th scope="col">@T["Found"]</th>
+                        <th scope="col">@T["Expires"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in context)
+                    {
+                        <tr @key="item.SerialNumber">
+                            <th scope="row">@item.CommonName</th>
+                            <td><span class="@($"pill {(item.Kind == "notApproved" ? "err" : "warn")}")">@T.Word("Kind", item.Kind)</span></td>
+                            <td>@item.Requester</td>
+                            <td>@item.Request</td>
+                            <td class="mono">@item.SerialNumber</td>
+                            <td>@Translations.Time(item.FoundAt)</td>
+                            <td>@Translations.Date(item.NotAfter)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="alert">@T["Unknown_advice"]</p>
+    }
+</Load>

@@ -1,0 +1,60 @@
+@if (Events.Count == 0)
+{
+    <p class="muted">@T["No_event"]</p>
+}
+else
+{
+    <div class="tw">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@T["Date"]</th>
+                    <th scope="col">@T["Event"]</th>
+                    @if (ShowDevice)
+                    {
+                        <th scope="col">@T["Device"]</th>
+                    }
+                    <th scope="col">@T["Author"]</th>
+                    <th scope="col">@T["Detail"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Events)
+                {
+                    <tr @key="item.Sequence">
+                        <td class="muted">@Translations.Time(item.At)</td>
+                        <th scope="row">
+                            @T.Word("Action", item.Action)
+                            @if (item.Result != "success")
+                            {
+                                <span class="@($"pill {(item.Result == "failed" ? "err" : "warn")}")">@T.Word("Result", item.Result)</span>
+                            }
+                        </th>
+                        @if (ShowDevice)
+                        {
+                            @* A client that did not prove who it is only claimed this name. *@
+                            <td>@item.Device</td>
+                        }
+                        <td>@(item.AuthorName ?? (item.AuthorKind == "service" ? "AegisEST" : T["Not_identified"])) <span class="muted">@item.Source</span></td>
+                        <td class="parts">
+                            <span>@item.Profile</span>
+                            @if (item.SerialNumber is not null)
+                            {
+                                <span class="mono muted">@item.SerialNumber</span>
+                            }
+                            <span lang="en">@item.Detail</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<AuditEvent> Events { get; set; }
+
+    [Parameter]
+    public bool ShowDevice { get; set; } = true;
+}

@@ -1,0 +1,6 @@
+<span class="@($"pill {(State switch { "authorized" => "ok", "banned" => "err", _ => "" })}")">@T.Word("State", State)</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string State { get; set; }
+}

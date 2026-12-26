@@ -1,0 +1,42 @@
+@page "/profiles"
+
+<Heading Title="@T["Profiles"]" Icon="profile" Text="@T["Profiles_text"]" />
+<Load TAnswer="IReadOnlyList<ProfileView>" Path="profiles">
+    @if (context.Count == 0)
+    {
+        <p class="card">@T["No_profile"]</p>
+    }
+    @foreach (var profile in context)
+    {
+        <section class="card" @key="profile.Name">
+            <h2><Icon Name="profile" />@profile.Name</h2>
+            <dl>
+                <div><dt>@T["Authority_profile"]</dt><dd>@profile.AuthorityProfile</dd></div>
+                <div>
+                    <dt>@T["Labels"]</dt>
+                    <dd>@(string.Join(", ", profile.Default ? profile.Labels.Append(T["Default_label"]) : profile.Labels))</dd>
+                </div>
+                <div><dt>@T["Maximum_validity"]</dt><dd>@T["Days", profile.MaximumValidityDays]</dd></div>
+                <div>
+                    <dt>@T["Key_reuse"]</dt>
+                    <dd>
+                        @T.Word("Reuse", profile.KeyReuse)
+                        @if (profile.KeyReuse == "allowedUntilAge")
+                        {
+                            @T["Days", profile.MaximumKeyAgeDays]
+                        }
+                    </dd>
+                </div>
+                <div><dt>@T["Channel_binding"]</dt><dd>@T[profile.ChannelBindingRequired ? "Yes" : "No"]</dd></div>
+                <div><dt>@T["Key_usages"]</dt><dd>@string.Join(", ", profile.ExtendedKeyUsages.Select(u => T.Word("Usage", u)))</dd></div>
+                @foreach (var authority in profile.AuthorityCertificates)
+                {
+                    <div>
+                        <dt>@T["Authority"]</dt>
+                        <dd>@authority.Subject, @T["Until", Translations.Date(authority.NotAfter)]<br><span class="mono muted">SHA-256 @authority.Fingerprint</span></dd>
+                    </div>
+                }
+            </dl>
+        </section>
+    }
+</Load>

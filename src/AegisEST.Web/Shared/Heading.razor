@@ -1,0 +1,26 @@
+<PageTitle>@Title - AegisEST</PageTitle>
+<div class="ph">
+    <Icon Name="@Icon" Size="44" />
+    <div>
+        <h1 tabindex="-1">@Title @Mark</h1>
+        <p class="muted">@Text</p>
+    </div>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Icon { get; set; }
+
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public RenderFragment? Mark { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

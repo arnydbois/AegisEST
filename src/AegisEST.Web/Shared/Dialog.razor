@@ -1,0 +1,38 @@
+@inject IJSRuntime Browser
+
+@* The browser keeps the focus inside, and closes the dialog with the Escape key. *@
+<dialog @ref="_element" aria-labelledby="dialog-title" @onclose="OnClose">
+    <h2 id="dialog-title"><Icon Name="@Icon" Size="32" />@Title</h2>
+    @ChildContent
+    @if (Failure is not null)
+    {
+        <div class="alert err" role="alert">@T.Failure(Failure)</div>
+    }
+</dialog>
+
+@code {
+    private ElementReference _element;
+
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Icon { get; set; }
+
+    [Parameter]
+    public ApiException? Failure { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Browser.InvokeVoidAsync("aegisest.showDialog", _element);
+        }
+    }
+}
