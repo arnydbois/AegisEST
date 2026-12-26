@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
@@ -42,32 +41,10 @@ public sealed record SyslogOptions
 
         return new(address.IdnHost, address.IsDefaultPort ? SyslogSender.DefaultPort : address.Port)
         {
-            Fingerprint = Fingerprint is null ? null : ReadFingerprint(Fingerprint),
+            IsExpected = Fingerprint is null ? null : CertificateFingerprint.Parse(Fingerprint).Matches,
             Authorities = AuthorityFile is null ? null : ReadAuthorities(AuthorityFile),
             Identity = Certificate?.Load(),
         };
-    }
-
-    private static byte[] ReadFingerprint(string text)
-    {
-        if (text.Split(':', 2) is [var algorithm, var digits])
-        {
-            var length = algorithm.ToUpperInvariant() switch
-            {
-                "SHA-1" => SHA1.HashSizeInBytes,
-                "SHA-256" => SHA256.HashSizeInBytes,
-                _ => 0,
-            };
-            var hash = new byte[length];
-            if (length > 0 && Convert.FromHexString(
-                digits.Replace(":", "", StringComparison.Ordinal), hash, out _, out var written) == OperationStatus.Done
-                && written == length)
-            {
-                return hash;
-            }
-        }
-
-        throw new InvalidDataException($"{text} is not a SHA-1 or SHA-256 fingerprint, such as sha-256:0A:1B:…");
     }
 
     private static X509Certificate2Collection ReadAuthorities(string file)

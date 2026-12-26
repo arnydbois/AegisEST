@@ -15,7 +15,7 @@ public sealed class EventNumberTests
         Type[] modules =
         [
             typeof(Service.ControlHost), typeof(Gateway.GatewayHost), typeof(CrlPublisher.PublisherHost),
-            typeof(CA.ADCS.AdcsIssuer),
+            typeof(CA.ADCS.AdcsIssuer), typeof(API.AdministrationHost),
         ];
         var numbers = modules.SelectMany(m => m.Assembly.GetTypes())
             .SelectMany(t => t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public))

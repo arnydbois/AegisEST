@@ -85,6 +85,11 @@
         "resolved": "10.0.16",
         "contentHash": "MTCvZDWqNy4bLfR2fHpndBnbBEz518Ptme0rpIZC1RFY1j5juGv8TLjk8JDlpF1s424bqza/50aGfPTOQqR/1g=="
       },
+      "Microsoft.OpenApi": {
+        "type": "Transitive",
+        "resolved": "2.13.0",
+        "contentHash": "wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ=="
+      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.5.3",
@@ -146,6 +151,11 @@
         "dependencies": {
           "SQLitePCLRaw.core": "2.1.14"
         }
+      },
+      "System.DirectoryServices.Protocols": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "W/0fvj3BmSsMCFvh/0nCxqDqNP95Kj1QBlRdBg1nncUziFM5RLCFqoMKMc7ETKhPTdyq82LleXWSI1nwusDztA=="
       },
       "System.Security.AccessControl": {
         "type": "Transitive",
@@ -234,6 +244,17 @@
           "AegisEST.Storage": "[0.1.0-dev, )"
         }
       },
+      "aegisest.api": {
+        "type": "Project",
+        "dependencies": {
+          "AegisEST.Enrollment": "[0.1.0-dev, )",
+          "AegisEST.Lifecycle": "[0.1.0-dev, )",
+          "AegisEST.Security": "[0.1.0-dev, )",
+          "AegisEST.Storage": "[0.1.0-dev, )",
+          "Microsoft.AspNetCore.Authentication.Negotiate": "[10.0.16, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.16, )"
+        }
+      },
       "aegisest.audit": {
         "type": "Project"
       },
@@ -314,6 +335,7 @@
       "aegisest.service": {
         "type": "Project",
         "dependencies": {
+          "AegisEST.API": "[0.1.0-dev, )",
           "AegisEST.CA.ADCS": "[0.1.0-dev, )",
           "AegisEST.Channel": "[0.1.0-dev, )",
           "AegisEST.Enrollment": "[0.1.0-dev, )",
@@ -352,6 +374,24 @@
           "Grpc.Net.Common": "2.85.0"
         }
       },
+      "Microsoft.AspNetCore.Authentication.Negotiate": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "aORjDVoLEHCEJxiPe/2Aya3016sntWhfc7/Z0pUgdqfsU53leuljLxg0PJq+8bT0vFmQ86EgEXMt8Kk8aV/24w==",
+        "dependencies": {
+          "System.DirectoryServices.Protocols": "10.0.16"
+        }
+      },
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "NPHf2gF36awdM8oW1bDNGTuHaDCSoI1ir51LTHdbHDq4pk3T4tEtKXc17cFFmvMnZQNZZ6ZHIYKGj9120ILTbA==",
+        "dependencies": {
+          "Microsoft.OpenApi": "[2.13.0, 3.0.0)"
+        }
+      },
       "Microsoft.EntityFrameworkCore.Sqlite": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
@@ -385,6 +425,11 @@
         "resolved": "2.1.14",
         "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
       },
+      "System.DirectoryServices.Protocols": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "W/0fvj3BmSsMCFvh/0nCxqDqNP95Kj1QBlRdBg1nncUziFM5RLCFqoMKMc7ETKhPTdyq82LleXWSI1nwusDztA=="
+      },
       "System.Security.AccessControl": {
         "type": "Transitive",
         "resolved": "6.0.1",
@@ -406,6 +451,11 @@
         "type": "Transitive",
         "resolved": "2.1.14",
         "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
+      },
+      "System.DirectoryServices.Protocols": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "W/0fvj3BmSsMCFvh/0nCxqDqNP95Kj1QBlRdBg1nncUziFM5RLCFqoMKMc7ETKhPTdyq82LleXWSI1nwusDztA=="
       },
       "System.Security.AccessControl": {
         "type": "Transitive",

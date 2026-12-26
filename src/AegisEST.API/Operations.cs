@@ -1,0 +1,211 @@
+using System.Text.Json;
+using AegisEST.Audit;
+using AegisEST.Enrollment;
+using AegisEST.Inventory;
+using AegisEST.Lifecycle;
+using AegisEST.Storage;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Routing;
+
+namespace AegisEST.API;
+
+/// <summary>Operations of the API. The address of each one begins with its version.</summary>
+internal sealed class Operations(SqliteStore store, EnrollmentService enrollments, TimeProvider clock)
+{
+    private const int LongestPage = 500;
+    private const int LongestReason = 500;
+
+    /// <summary>
+    /// Adds the operations. Any role can use them, except those of the second group: an operation that is added without
+    /// thinking about it is still never open to everyone.
+    /// </summary>
+    public void Map(RouteGroupBuilder api)
+    {
+        foreach (var status in new[] { 400, 401, 403, 500 })
+        {
+            api.ProducesProblem(status);
+        }
+
+        api.MapGet("/me", Me).WithName("getCaller").WithTags("Caller")
+            .WithSummary("Gives the name and roles of the caller.");
+        api.MapGet("/devices", ListDevicesAsync).WithName("listDevices").WithTags("Devices")
+            .WithSummary("Lists the devices by name.");
+        api.MapGet("/devices/{name}", FindDeviceAsync).WithName("getDevice").WithTags("Devices").ProducesProblem(404)
+            .WithSummary("Gives a device and its certificates.");
+        api.MapGet("/late-renewals", ListLateRenewalsAsync).WithName("listLateRenewals").WithTags("Supervision")
+            .WithSummary("Lists the certificates that should have been renewed.");
+        api.MapGet("/unknown-certificates", ListUnknownCertificatesAsync).WithName("listUnknownCertificates")
+            .WithTags("Supervision").WithSummary("Lists the certificates that AegisEST should know but does not.");
+        api.MapGet("/audit-events", ListAuditEventsAsync).WithName("listAuditEvents").WithTags("Supervision")
+            .ProducesProblem(404).WithSummary("Reads the audit log from the end.");
+
+        var operate = api.MapGroup("/devices/{name}").WithTags("Devices").ProducesProblem(404)
+            .RequireAuthorization(p => p.RequireRole(nameof(Role.Operator)));
+        operate.MapPost("/enrollments", OpenEnrollmentAsync).WithName("openEnrollment").ProducesProblem(409)
+            .WithSummary("Creates a code to enroll a device. The previous code is cancelled.");
+        operate.MapPost("/ban", BanAsync).WithName("banDevice")
+            .WithSummary("Refuses a device and has its certificates revoked. Can be repeated.");
+        operate.MapPost("/reinstate", ReinstateAsync).WithName("reinstateDevice").ProducesProblem(409)
+            .WithSummary("Lifts a ban. The device must enroll again.");
+        operate.MapPost("/disable", DisableAsync).WithName("disableDevice").ProducesProblem(409)
+            .WithSummary("Refuses a device for a time.");
+        operate.MapPost("/enable", EnableAsync).WithName("enableDevice").ProducesProblem(409)
+            .WithSummary("Accepts a disabled device again.");
+    }
+
+    /// <summary>Writes a state as in the answers.</summary>
+    internal static string Write(DeviceState state) => JsonNamingPolicy.CamelCase.ConvertName(state.ToString());
+
+    private static CallerView Me(HttpContext context) => new(context.User.Identity!.Name!, context.User.Roles());
+
+    private static AuditAuthor Author(HttpContext context) => new(AuditAuthorKind.Operator, context.User.Identity!.Name)
+    {
+        Address = context.Connection.RemoteIpAddress?.ToString(),
+    };
+
+    private static ProblemHttpResult? CheckLimit(int limit) => limit is >= 1 and <= LongestPage
+        ? null
+        : Problems.Invalid($"The limit must be between 1 and {LongestPage}.");
+
+    private async Task<Results<Ok<DevicePage>, ProblemHttpResult>> ListDevicesAsync(
+        CancellationToken cancellationToken, string? after = null, string? search = null, string? state = null,
+        int limit = 100)
+    {
+        if (CheckLimit(limit) is { } problem)
+        {
+            return problem;
+        }
+
+        DeviceState? expected = Enum.GetValues<DeviceState>().Cast<DeviceState?>().FirstOrDefault(s => Write(s!.Value) == state);
+        if (state is not null && expected is null)
+        {
+            return Problems.Invalid("This state does not exist.");
+        }
+
+        var (devices, total) = await store.ChangeAsync(
+            s => s.ListDevices(after, limit, search, expected), cancellationToken).ConfigureAwait(false);
+        return TypedResults.Ok(new DevicePage([.. devices.Select(DeviceItem.From)], total));
+    }
+
+    private async Task<Results<Ok<DeviceView>, ProblemHttpResult>> FindDeviceAsync(
+        string name, CancellationToken cancellationToken) =>
+        await store.ChangeAsync(s => s.FindDevice(name) is { } device ? Show(s, device) : null, cancellationToken)
+            .ConfigureAwait(false) is { } found
+            ? TypedResults.Ok(found)
+            : Problems.UnknownDevice;
+
+    private async Task<Ok<IReadOnlyList<LateRenewal>>> ListLateRenewalsAsync(CancellationToken cancellationToken) =>
+        TypedResults.Ok(await store.ChangeAsync<IReadOnlyList<LateRenewal>>(
+            s => [.. RenewalMonitor.FindLate(s.ListActiveCertificates(), clock.GetUtcNow())
+                .Select(c => new LateRenewal(s.FindDevice(c.DeviceId)!.Name, c.Profile, c.NotAfter))],
+            cancellationToken).ConfigureAwait(false));
+
+    private async Task<Ok<IReadOnlyList<UnknownCertificateView>>> ListUnknownCertificatesAsync(
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await store.ChangeAsync<IReadOnlyList<UnknownCertificateView>>(
+            s => [.. s.ListUnknownCertificates(clock.GetUtcNow()).Select(UnknownCertificateView.From)],
+            cancellationToken).ConfigureAwait(false));
+
+    private async Task<Results<Ok<AuditPage>, ProblemHttpResult>> ListAuditEventsAsync(
+        CancellationToken cancellationToken, string? device = null, long? before = null, int limit = 100)
+    {
+        if (CheckLimit(limit) is { } problem)
+        {
+            return problem;
+        }
+
+        var events = await store.ChangeAsync(
+            s => device is null ? s.ListAuditEvents(null, limit, before)
+                : s.FindDevice(device) is { } found ? s.ListAuditEvents(found.Name, limit, before)
+                : null,
+            cancellationToken).ConfigureAwait(false);
+        return events is null
+            ? Problems.UnknownDevice
+            : TypedResults.Ok(new AuditPage([.. events.Reverse().Select(AuditEventView.From)]));
+    }
+
+    private async Task<Results<Created<EnrollmentOpened>, ProblemHttpResult>> OpenEnrollmentAsync(
+        string name, EnrollmentRequest request, HttpContext context, CancellationToken cancellationToken)
+    {
+        var device = await store.ChangeAsync(s => s.FindDevice(name), cancellationToken).ConfigureAwait(false);
+        if (device is null)
+        {
+            return Problems.UnknownDevice;
+        }
+
+        var code = await enrollments.OpenEnrollmentAsync(device.Id, request.Profile, Author(context), cancellationToken)
+            .ConfigureAwait(false);
+        if (code is null)
+        {
+            return Problems.EnrollmentNotPossible;
+        }
+
+        var end = await store.ChangeAsync(
+            s => s.ListCodes(device.Id, request.Profile).First(c => c.Matches(code)).ExpiresAt, cancellationToken)
+            .ConfigureAwait(false);
+        return TypedResults.Created((string?)null, new EnrollmentOpened(device.Name, code, end));
+    }
+
+    private async Task<Results<Ok<BanView>, ProblemHttpResult>> BanAsync(
+        string name, BanRequest request, HttpContext context, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Length > LongestReason)
+        {
+            return Problems.Invalid($"A reason is required, of {LongestReason} characters at most.");
+        }
+
+        var count = await store.ChangeAsync<int?>(
+            s => s.FindDevice(name) is { } device
+                ? DeviceLifecycle.Ban(s, device.Id, request.Reason, Author(context), clock.GetUtcNow())
+                : null,
+            cancellationToken).ConfigureAwait(false);
+        return count is { } certificates ? TypedResults.Ok(new BanView(certificates)) : Problems.UnknownDevice;
+    }
+
+    private Task<Results<Ok<DeviceView>, ProblemHttpResult>> ReinstateAsync(
+        string name, HttpContext context, CancellationToken cancellationToken) =>
+        ChangeAsync(name, DeviceState.Banned, DeviceLifecycle.Reinstate, context, cancellationToken);
+
+    private Task<Results<Ok<DeviceView>, ProblemHttpResult>> DisableAsync(
+        string name, HttpContext context, CancellationToken cancellationToken) =>
+        ChangeAsync(name, DeviceState.Authorized, DeviceLifecycle.Disable, context, cancellationToken);
+
+    private Task<Results<Ok<DeviceView>, ProblemHttpResult>> EnableAsync(
+        string name, HttpContext context, CancellationToken cancellationToken) =>
+        ChangeAsync(name, DeviceState.Disabled, DeviceLifecycle.Enable, context, cancellationToken);
+
+    private async Task<Results<Ok<DeviceView>, ProblemHttpResult>> ChangeAsync(
+        string name, DeviceState expected, Action<IEnrollmentSession, Guid, AuditAuthor, DateTimeOffset> change,
+        HttpContext context, CancellationToken cancellationToken)
+    {
+        var (exists, changed) = await store.ChangeAsync(
+            s =>
+            {
+                if (s.FindDevice(name) is not { } device)
+                {
+                    return (false, (DeviceView?)null);
+                }
+
+                if (device.State != expected)
+                {
+                    return (true, null);
+                }
+
+                change(s, device.Id, Author(context), clock.GetUtcNow());
+                return (true, Show(s, s.FindDevice(name)!));
+            },
+            cancellationToken).ConfigureAwait(false);
+        return changed is not null ? TypedResults.Ok(changed) : exists ? Problems.WrongState : Problems.UnknownDevice;
+    }
+
+    private DeviceView Show(StorageSession session, Device device) => new(
+        device.Name, device.State, device.StateReason, device.EnrollmentRequired,
+        [.. session.ListDeviceProfiles(device.Id).Select(p => p.Profile)],
+        [.. session.ListCodes(device.Id)
+            .Where(c => c.State is EnrollmentCodeState.Open or EnrollmentCodeState.Reserved
+                && c.ExpiresAt > clock.GetUtcNow())
+            .OrderBy(c => c.Profile, StringComparer.Ordinal).Select(c => new OpenEnrollment(c.Profile, c.ExpiresAt))],
+        [.. session.ListCertificates(device.Id).OrderByDescending(c => c.NotBefore).Select(CertificateView.From)]);
+}

@@ -139,6 +139,7 @@ On Windows, the services write to the Application event log. The number tells wh
 | 131 | `AegisEST.Service` | The audit log cannot be sent to the syslog server. The events are kept. Repeated every hour |
 | 132 | `AegisEST.Service` | The syslog server receives the audit log again |
 | 133 | `AegisEST.Service` | **The audit log was altered since it was sent to the syslog server** |
+| 141 | `AegisEST.Service` | A known caller of the API does not have the role for an operation |
 | 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
 | 203 | `AegisEST.Gateway` | The name of a template is not valid |
 | 301 | `AegisEST.Gateway` | A request was refused |

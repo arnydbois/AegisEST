@@ -41,7 +41,7 @@ public sealed class SyslogRunTests : IAsyncLifetime
 
     [Theory]
     [InlineData(SslProtocols.Tls12)]
-    [InlineData(SslProtocols.Tls13)]
+    [InlineData(SslProtocols.Tls12 | SslProtocols.Tls13)]
     public async Task Each_event_is_sent_once_and_can_be_checked(SslProtocols protocol)
     {
         _server.Protocols = protocol;
@@ -137,12 +137,28 @@ public sealed class SyslogRunTests : IAsyncLifetime
         Assert.Empty(_server.Received);
     }
 
-    [Fact]
-    public async Task Client_shows_its_certificate()
+    [Theory]
+    [InlineData(SslProtocols.Tls12)]
+    [InlineData(SslProtocols.Tls12 | SslProtocols.Tls13)]
+    public async Task Server_can_forget_the_closing_message_of_TLS(SslProtocols protocol)
     {
+        // As rsyslog does with GnuTLS.
+        (_server.Protocols, _server.Abrupt) = (protocol, true);
+        await Run().RunOnceAsync(Cancellation);
+        Assert.Equal(5, Assert.Single(await _store.ChangeAsync(s => s.ListSentPositions(), Cancellation)).Sequence);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(300)]
+    public async Task Client_shows_its_certificate(int checkDelay)
+    {
+        // In TLS 1.3, the client can send everything before the server refuses it.
         _server.CertificateRequired = true;
+        _server.CheckDelay = TimeSpan.FromMilliseconds(checkDelay);
         await Assert.ThrowsAnyAsync<Exception>(() => Run().RunOnceAsync(Cancellation));
         Assert.Empty(_server.Received);
+        Assert.Empty(await _store.ChangeAsync(s => s.ListSentPositions(), Cancellation));
 
         await Run(Options with
         {

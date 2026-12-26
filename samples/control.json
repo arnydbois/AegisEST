@@ -10,6 +10,13 @@
   "authority": { "adcs": "ca.example.com\\Example CA" },
   // Published by the authorities named in the profiles.
   "crls": ["http://pki.example.com/example-ca.crl"]
-  // Optional, to send a copy of the audit log over TLS. Add a comma to the previous line.
+  // Optional parts. Add a comma to the line before the first one that you use.
+  // Administration API, on the administration network.
+  // "administration": {
+  //   "listen": "192.0.2.1:8444",
+  //   "certificate": { "thumbprint": "0000000000000000000000000000000000000000" },
+  //   "roles": { "reader": ["EXAMPLE\\pki-readers"], "operator": ["EXAMPLE\\pki-operators"] }
+  // },
+  // To send a copy of the audit log over TLS.
   // "syslog": { "server": "logs.example.com:6514" }
 }

@@ -7,6 +7,7 @@
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\AegisEST.API\AegisEST.API.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.CLI\AegisEST.CLI.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.CrlPublisher\AegisEST.CrlPublisher.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Gateway\AegisEST.Gateway.csproj" />
@@ -15,6 +16,7 @@
     <!-- The enrollment and renewal tests run a second time here, on a real database. -->
     <Compile Include="..\Unit\*Tests.cs;..\Unit\World.cs;..\Unit\StoreData.cs;..\Unit\LabAuthority.cs"
              Exclude="..\Unit\DependencyTests.cs;..\Unit\CrlTests.cs" LinkBase="Unit" />
+    <None Include="..\..\docs\api\openapi.json" LinkBase="api" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\samples\*.json" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

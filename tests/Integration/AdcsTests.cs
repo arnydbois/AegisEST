@@ -202,6 +202,22 @@ public sealed class AdcsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Reading_often_leaves_no_session_open_on_the_authority()
+    {
+        using var issuer = Issuer();
+        await Decide(Decision.Issue);
+        await issuer.SubmitAsync(new(Request(_key), "Device", Guid.NewGuid()), Cancellation);
+
+        // AD CS accepts a limited number of sessions, 100 by default.
+        var (reader, publisher) = (new AdcsReader(Authority!), new AdcsCrlPublisher(Authority!));
+        for (var i = 0; i < 150; i++)
+        {
+            Assert.NotEmpty(await reader.ListCertificatesAsync(null, Cancellation));
+            await publisher.ListRevokedAsync(DateTimeOffset.UtcNow.AddDays(-7), Cancellation);
+        }
+    }
+
+    [Fact]
     public async Task Records_give_the_result_of_each_request()
     {
         var start = DateTimeOffset.UtcNow;

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
 namespace AegisEST.Audit;
@@ -19,6 +18,9 @@ public sealed record SentPosition(string Server, long Sequence, string Hash, Dat
 /// <param name="port">Port.</param>
 public sealed class SyslogSender(string host, int port)
 {
+    /// <summary>Time left to the server to refuse the client.</summary>
+    private static readonly TimeSpan RefusalDelay = TimeSpan.FromSeconds(1);
+
     private readonly string _computer = GetComputerName();
 
     /// <summary>Port reserved for syslog over TLS.</summary>
@@ -28,9 +30,9 @@ public sealed class SyslogSender(string host, int port)
     public string Server { get; } = string.Create(CultureInfo.InvariantCulture, $"{host}:{port}");
 
     /// <summary>
-    /// SHA-1 or SHA-256 hash of the only certificate to accept, instead of checking its name and its authority.
+    /// Recognizes the only certificate to accept, instead of checking its name and its authority.
     /// </summary>
-    public byte[]? Fingerprint { get; init; }
+    public Func<X509Certificate, bool>? IsExpected { get; init; }
 
     /// <summary>Accepts only the certificates of these authorities, instead of those that the system trusts.</summary>
     public X509Certificate2Collection? Authorities { get; init; }
@@ -71,15 +73,30 @@ public sealed class SyslogSender(string host, int port)
                 await tls.WriteAsync(SyslogMessage.Frame(audit, _computer), cancellationToken).ConfigureAwait(false);
             }
 
-            // Syslog has no acknowledgement. But a receiver must answer the end of the TLS connection by its own, and
-            // it only sees this end after everything that comes before. So its answer means that it received the events.
+            // Syslog has no acknowledgement. A server that refuses the client closes the connection by itself, sometimes
+            // after it read everything: in TLS 1.3, the handshake ends before the server checks the client.
+            var end = ReadToEndAsync(tls, cancellationToken);
+            await Task.WhenAny(end, Task.Delay(RefusalDelay, cancellationToken)).ConfigureAwait(false);
+            if (end.IsCompleted)
+            {
+                await end.ConfigureAwait(false);
+                throw new IOException($"{Server} closed the connection by itself, so it may not have received the events.");
+            }
+
+            // Otherwise, it waits for the end of the connection, which it only sees after everything that comes before.
+            // So it received the events once it closes too. Some servers do it without the closing message of TLS.
             await tls.ShutdownAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
             client.Client.Shutdown(SocketShutdown.Send);
-            var ignored = new byte[256];
-            while (await tls.ReadAsync(ignored, cancellationToken).ConfigureAwait(false) > 0)
-            {
-                // A syslog server has nothing to say.
-            }
+            await end.ConfigureAwait(false);
+        }
+    }
+
+    private static async Task ReadToEndAsync(SslStream tls, CancellationToken cancellationToken)
+    {
+        var ignored = new byte[256];
+        while (await tls.ReadAsync(ignored, cancellationToken).ConfigureAwait(false) > 0)
+        {
+            // A syslog server has nothing to say.
         }
     }
 
@@ -93,13 +110,10 @@ public sealed class SyslogSender(string host, int port)
                 ? SslStreamCertificateContext.Create(identity.Certificate, identity.Intermediates, offline: true)
                 : null,
         };
-        if (Fingerprint is { } expected)
+        if (IsExpected is { } isExpected)
         {
-            options.RemoteCertificateValidationCallback = (_, certificate, _, _) => certificate is not null
-                && CryptographicOperations.FixedTimeEquals(
-                    expected,
-                    certificate.GetCertHash(
-                        expected.Length == SHA1.HashSizeInBytes ? HashAlgorithmName.SHA1 : HashAlgorithmName.SHA256));
+            options.RemoteCertificateValidationCallback =
+                (_, certificate, _, _) => certificate is not null && isExpected(certificate);
         }
         else if (Authorities is { } authorities)
         {

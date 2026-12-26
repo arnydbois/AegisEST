@@ -1,3 +1,4 @@
+using AegisEST.API;
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
 using AegisEST.Channel;
@@ -28,6 +29,9 @@ public sealed record ControlOptions
 
     /// <summary>Server that receives a copy of the audit log.</summary>
     public SyslogOptions? Syslog { get; init; }
+
+    /// <summary>Administration API. Without it, only the command can be used.</summary>
+    public AdministrationOptions? Administration { get; init; }
 }
 
 /// <summary>Builds the control process.</summary>
@@ -61,6 +65,12 @@ public static class ControlHost
             .AddHostedService<SyslogRun>()
             .AddSingleton<EnrollmentService>()
             .AddSingleton<IEnrollmentDecisions>(s => s.GetRequiredService<EnrollmentService>());
+        if (options.Administration is { } administration)
+        {
+            builder.Services.AddSingleton(administration).AddSingleton<AdministrationRun>()
+                .AddHostedService(s => s.GetRequiredService<AdministrationRun>());
+        }
+
         if (options.Syslog is { } syslog)
         {
             builder.Services.AddSingleton(syslog.CreateSender());

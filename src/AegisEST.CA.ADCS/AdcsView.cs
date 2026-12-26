@@ -39,23 +39,34 @@ internal static class AdcsView
                 view.SetResultColumn(view.GetColumnIndex(Schema, column));
             }
 
-            var found = new List<T>();
-            var rows = view.OpenView();
-            while (rows.Next() != End)
-            {
-                var values = new object?[columns.Count];
-                var cells = rows.EnumCertViewColumn();
-                for (var i = 0; i < values.Length; i++)
-                {
-                    cells.Next();
-                    values[i] = cells.GetValue(Base64);
-                }
-
-                found.Add(convert(values));
-            }
-
-            return found;
+            // The authority accepts a limited number of sessions, and one stays open as long as these rows exist.
+            object rows = view.OpenView();
+            return Adcs.Use(rows, r => ReadRows(r, columns.Count, convert));
         });
+
+    private static List<T> ReadRows<T>(dynamic rows, int width, Func<object?[], T> convert)
+    {
+        var found = new List<T>();
+        while (rows.Next() != End)
+        {
+            object cells = rows.EnumCertViewColumn();
+            found.Add(convert(Adcs.Use(cells, c => ReadCells(c, width))));
+        }
+
+        return found;
+    }
+
+    private static object?[] ReadCells(dynamic cells, int width)
+    {
+        var values = new object?[width];
+        for (var i = 0; i < values.Length; i++)
+        {
+            cells.Next();
+            values[i] = cells.GetValue(Base64);
+        }
+
+        return values;
+    }
 
     // Late binding: this component has many methods, and only a few are used here.
     private static Task<T> CallAsync<T>(Func<dynamic, T> call) =>

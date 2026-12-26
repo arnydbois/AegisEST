@@ -13,6 +13,7 @@ An unknown or missing setting stops the program with a message that names it. Th
 | `channel.peerAccount` | Windows only: account of the gateway, the only other account admitted. Without it, both programs must run under the same account |
 | `authority.adcs` | AD CS authority that revokes the certificates, written as for the gateway. Windows only. Without it, revocations stay pending |
 | `crls` | Addresses of the CRLs, see below. Without them, every renewal is refused |
+| `administration` | Optional: administration API, see below |
 | `syslog` | Optional: server that receives a copy of the audit log, see below |
 
 ### Revocation
@@ -30,6 +31,22 @@ AegisEST accepts a renewal only if a valid CRL shows that the current certificat
 - Only the CRL of the authority that signed the device certificate is checked. To stop trusting an authority, remove it from the profile.
 
 Refused and unreadable CRLs are written to the log.
+
+### Administration API
+
+The [API](../api/README.md) listens on its own address and port. Open this port to the administration network only.
+
+| Setting | Meaning |
+|---|---|
+| `administration.listen` | IP address and port, such as `192.0.2.1:8444` |
+| `administration.certificate` | Certificate of the server, with the same settings as [`certificate` of the gateway](#gateway). Use another certificate than the gateway |
+| `administration.roles` | Windows only: accounts or groups that have each role, `reader`, `operator` or `administrator` |
+| `administration.clients` | Programs that connect with a certificate: a list of `name`, `fingerprint` (`sha-256:` and the fingerprint) and `roles` |
+
+- **Readers** see everything, audit log included. **Operators** also act on devices. **Administrators** will manage profiles and settings. They cannot act on devices: give both roles to a person who needs both.
+- Windows accounts connect with Kerberos. NTLM is refused, because another server could relay it. Kerberos needs the name of the server to be registered for the account of the control program, see the [installation guide](../installation/README.md#administration-api).
+- A client certificate is recognized by its fingerprint, whoever issued it, until it expires. Change the setting when the certificate is replaced. If there is at least one client, a browser may ask its user to choose a certificate: any choice, or none, still allows Kerberos.
+- A change of role in this file needs a restart. A change in a Windows group takes effect at the next Kerberos ticket.
 
 ### Syslog
 

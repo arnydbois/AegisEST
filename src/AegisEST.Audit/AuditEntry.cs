@@ -78,7 +78,11 @@ public enum AuditResult
 /// <summary>Author of an event.</summary>
 /// <param name="Kind">Kind of author.</param>
 /// <param name="Name">Account or device, or <see langword="null"/> for a client that did not prove who it is.</param>
-public sealed record AuditAuthor(AuditAuthorKind Kind, string? Name = null);
+public sealed record AuditAuthor(AuditAuthorKind Kind, string? Name = null)
+{
+    /// <summary>Address from which an operator used the API.</summary>
+    public string? Address { get; init; }
+}
 
 /// <summary>An event to record. It must never contain a code, a password or a private key.</summary>
 /// <param name="At">Date.</param>
@@ -88,7 +92,7 @@ public sealed record AuditAuthor(AuditAuthorKind Kind, string? Name = null);
 public sealed record AuditEntry(DateTimeOffset At, AuditAuthor Author, AuditAction Action, AuditResult Result)
 {
     /// <summary>Address of the client.</summary>
-    public string? Source { get; init; }
+    public string? Source { get; init; } = Author.Address;
 
     /// <summary>Name of the device concerned. A client that failed to authenticate only claimed it.</summary>
     public string? Device { get; init; }
