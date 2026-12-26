@@ -1,0 +1,54 @@
+@page "/"
+
+<Heading Title="@T["Home"]" Icon="home" Text="@T["Home_text"]" />
+<div class="tiles">
+    @foreach (var (state, icon) in States)
+    {
+        <a class="tile" href="@($"/devices?state={state}")">
+            <Icon Name="@icon" Size="32" />
+            <span>
+                <Load TAnswer="DevicePage" Path="@($"devices?limit=1&state={state}")"><strong>@context.Total</strong></Load>
+                <small class="muted">@T[$"Count_{state}"]</small>
+            </span>
+        </a>
+    }
+</div>
+<section class="card">
+    <h2><Icon Name="alarm" />@T["To_do"]</h2>
+    <Load TAnswer="IReadOnlyList<LateRenewal>" Path="late-renewals" Context="late">
+        <Load TAnswer="IReadOnlyList<UnknownCertificate>" Path="unknown-certificates" Context="unknown">
+            @if (late.Count == 0 && unknown.Count == 0)
+            {
+                <p class="okt">@T["Nothing_to_do"]</p>
+            }
+            <ul class="issues">
+                @if (late.Count > 0)
+                {
+                    <li>
+                        <Icon Name="clock" Size="24" />
+                        <div><strong>@T["Late_count", late.Count]</strong><span class="muted">@T["Late_text"]</span></div>
+                        <a class="b" href="/late">@T["See"]</a>
+                    </li>
+                }
+                @if (unknown.Count > 0)
+                {
+                    <li>
+                        <Icon Name="cert" Size="24" />
+                        <div><strong>@T["Unknown_count", unknown.Count]</strong><span class="muted">@T["Unknown_text"]</span></div>
+                        <a class="b" href="/unknown">@T["See"]</a>
+                    </li>
+                }
+            </ul>
+        </Load>
+    </Load>
+</section>
+<section class="card">
+    <h2><Icon Name="history" />@T["Last_events"]</h2>
+    <Load TAnswer="AuditPage" Path="audit-events?limit=8"><AuditTable Events="context.Events" /></Load>
+    <a href="/audit">@T["Audit_log"]</a>
+</section>
+
+@code {
+    private static readonly (string State, string Icon)[] States =
+        [("authorized", "device"), ("disabled", "stop"), ("banned", "ban")];
+}

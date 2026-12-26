@@ -1,0 +1,104 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime Browser
+
+<header class="top">
+    <a class="brand" href="/">
+        <img src="logo.svg" alt="" width="48" height="48">
+        <span><strong>Aegis<span>EST</span></strong><small class="muted">@T["Slogan"]</small></span>
+    </a>
+    <div class="user">
+        <Icon Name="person" />
+        <span>@Caller.Name</span>
+        @foreach (var role in Caller.Roles)
+        {
+            <span class="pill">@T.Word("Role", role)</span>
+        }
+        <select id="language" aria-label="@T["Language"]" @onchange="SetLanguageAsync">
+            <option value="en" selected="@(!French)">English</option>
+            <option value="fr" selected="@French">Français</option>
+        </select>
+        <select id="theme" aria-label="@T["Theme"]" @bind="_theme" @bind:after="SetThemeAsync">
+            <option value="system">@T["Theme_system"]</option>
+            <option value="light">@T["Theme_light"]</option>
+            <option value="dark">@T["Theme_dark"]</option>
+        </select>
+    </div>
+</header>
+<div class="lay">
+    <nav class="rail" aria-label="@T["Areas"]">
+        @foreach (var area in Areas)
+        {
+            <a class="@(area.Last ? "dom last" : "dom")" href="@area.Pages[0].Address" aria-current="@(area == Current ? "true" : null)">
+                <Icon Name="@area.Icon" Size="28" /><span>@T[area.Title]</span>
+            </a>
+        }
+    </nav>
+    @if (Current is { Pages.Length: > 1 })
+    {
+        <nav class="sub" aria-label="@T[Current.Title]">
+            @foreach (var item in Current.Pages)
+            {
+                <a class="nl" href="@item.Address" aria-current="@(item.Address == Address || (item.Address == "/devices" && Address == "/device") ? "page" : null)">
+                    <Icon Name="@item.Icon" Size="22" /><span>@T[item.Title]</span>
+                </a>
+            }
+        </nav>
+    }
+    <main>@Body</main>
+</div>
+
+@code {
+    private static readonly Area[] Areas =
+    [
+        new("Home", "home", [new("/", "Home", "home")]),
+        new("Devices", "device",
+        [
+            new("/devices", "Inventory", "list"), new("/devices?state=authorized", "Authorized_devices", "device"),
+            new("/devices?state=disabled", "Disabled_devices", "stop"), new("/devices?state=banned", "Banned_devices", "ban"),
+        ]),
+        new("Security", "shield",
+            [new("/late", "Late_renewals", "clock"), new("/unknown", "Unknown_certificates", "cert")]),
+        new("Administration", "gear", [new("/audit", "Audit_log", "log"), new("/profiles", "Profiles", "profile")], Last: true),
+    ];
+
+    private string _theme = "system";
+
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+
+    private static bool French => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+
+    /// <summary>Address of the page. Of its parameters, only the state of the devices is part of the menu.</summary>
+    private string Address
+    {
+        get
+        {
+            var address = new Uri(Navigation.Uri);
+            var state = address.Query.TrimStart('?').Split('&').FirstOrDefault(p => p.StartsWith("state=", StringComparison.Ordinal));
+            return address.AbsolutePath == "/devices" && state is not null ? $"/devices?{state}" : address.AbsolutePath;
+        }
+    }
+
+    private Area? Current => Array.Find(Areas, a => a.Pages.Any(p => p.Address == Address || (Address == "/device" && p.Address == "/devices")));
+
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += Update;
+        _theme = await Browser.InvokeAsync<string>("aegisest.theme");
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= Update;
+
+    private void Update(object? sender, LocationChangedEventArgs change) => StateHasChanged();
+
+    private Task SetThemeAsync() => Browser.InvokeVoidAsync("aegisest.setTheme", _theme).AsTask();
+
+    private Task SetLanguageAsync(ChangeEventArgs change) =>
+        Browser.InvokeVoidAsync("aegisest.setLanguage", change.Value).AsTask();
+
+    private sealed record Area(string Title, string Icon, Page[] Pages, bool Last = false);
+
+    private sealed record Page(string Address, string Title, string Icon);
+}

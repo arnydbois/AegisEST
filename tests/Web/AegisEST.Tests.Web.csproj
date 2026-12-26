@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\AegisEST.API\AegisEST.API.csproj" />
+    <Compile Include="..\Unit\LabAuthority.cs;..\Unit\StoreData.cs;..\Unit\World.cs" LinkBase="Unit" />
+    <Compile Include="..\Integration\SqliteTestStore.cs" LinkBase="Integration" />
+    <None Include="..\..\src\AegisEST.Web\**\*.resx;..\..\src\AegisEST.Web\**\*.razor" Exclude="..\..\src\AegisEST.Web\bin\**;..\..\src\AegisEST.Web\obj\**"
+          LinkBase="source" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\src\AegisEST.Web\Include.targets" />
+</Project>

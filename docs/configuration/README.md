@@ -34,7 +34,7 @@ Refused and unreadable CRLs are written to the log.
 
 ### Administration API
 
-The [API](../api/README.md) listens on its own address and port. Open this port to the administration network only.
+The [API](../api/README.md) and the [web interface](../administration/README.md#web-interface) listen on their own address and port. Open this port to the administration network only.
 
 | Setting | Meaning |
 |---|---|

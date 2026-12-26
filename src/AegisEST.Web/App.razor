@@ -1,0 +1,42 @@
+@inject Api Api
+
+@if (_failure is not null)
+{
+    <main class="start">
+        <img src="logo.svg" alt="" width="72" height="72">
+        <h1>AegisEST</h1>
+        <p role="alert">@T.Failure(_failure)</p>
+        <button class="b p" @onclick="LoadAsync">@T["Retry"]</button>
+    </main>
+}
+else if (_caller is not null)
+{
+    <CascadingValue Value="_caller" IsFixed="true">
+        <Router AppAssembly="typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="route">
+                <RouteView RouteData="route" DefaultLayout="typeof(MainLayout)" />
+                <FocusOnNavigate RouteData="route" Selector="h1" />
+            </Found>
+        </Router>
+    </CascadingValue>
+}
+
+@code {
+    private Caller? _caller;
+    private ApiException? _failure;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _caller = await Api.GetAsync<Caller>("me");
+            _failure = null;
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+        }
+    }
+}

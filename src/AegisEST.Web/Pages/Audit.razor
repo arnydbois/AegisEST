@@ -1,0 +1,25 @@
+@page "/audit"
+@inject NavigationManager Navigation
+
+<Heading Title="@T["Audit_log"]" Icon="log" Text="@T["Audit_text"]" />
+<Load TAnswer="AuditPage" Path="@Address("audit-events", Before)">
+    <div class="card"><AuditTable Events="context.Events" /></div>
+    <div class="pages">
+        @if (Before is not null)
+        {
+            <a class="b" href="/audit">@T["First_page"]</a>
+        }
+        @if (context.Events is [.., { Sequence: > 1 } last])
+        {
+            <a class="b" href="@Address("/audit", last.Sequence)">@T["Next_page"]</a>
+        }
+    </div>
+</Load>
+
+@code {
+    [SupplyParameterFromQuery]
+    public long? Before { get; set; }
+
+    private string Address(string path, long? before) => Navigation.GetUriWithQueryParameters(
+        path, new Dictionary<string, object?> { ["before"] = before });
+}

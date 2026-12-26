@@ -1,0 +1,150 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using AegisEST.API;
+using AegisEST.Tests.Unit;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Playwright;
+
+[assembly: AssemblyFixture(typeof(AegisEST.Tests.Web.Chrome))]
+
+namespace AegisEST.Tests.Web;
+
+/// <summary>
+/// A real browser: Chrome, as installed on this computer, or the program given by <c>AEGISEST_BROWSER</c>.
+/// </summary>
+public sealed class Chrome : IAsyncLifetime
+{
+    private IPlaywright _playwright = null!;
+
+    public IBrowser Browser { get; private set; } = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        var program = Environment.GetEnvironmentVariable("AEGISEST_BROWSER");
+        _playwright = await Playwright.CreateAsync();
+        Browser = await _playwright.Chromium.LaunchAsync(new()
+        {
+            ExecutablePath = program,
+            Channel = program is null ? "chrome" : null,
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await Browser.DisposeAsync();
+        _playwright.Dispose();
+    }
+}
+
+/// <summary>The interface and the API on a real database, with two devices.</summary>
+internal sealed class Site : IAsyncDisposable
+{
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("aegisest-");
+    private readonly Dictionary<string, (byte[] Certificate, byte[] Key)> _identities = [];
+    private readonly List<IBrowserContext> _contexts = [];
+    private WebApplication _application = null!;
+
+    private Site()
+    {
+    }
+
+    public World World { get; } = new();
+
+    /// <summary>Errors that the browser has shown, such as something that the security policy refused.</summary>
+    public List<string> Errors { get; } = [];
+
+    public Uri Address => new UriBuilder(_application.Urls.Single()) { Host = "localhost" }.Uri;
+
+    public static async Task<Site> StartAsync()
+    {
+        var site = new Site();
+        site.World.Clock.Now = DateTimeOffset.UtcNow;
+        await site.StartServerAsync();
+        return site;
+    }
+
+    /// <summary>Opens a browser session.</summary>
+    public async Task<IPage> OpenAsync(
+        Chrome chrome, string path = "/", string? identity = "operator", string language = "en-US",
+        ColorScheme colors = ColorScheme.Light)
+    {
+        var context = await chrome.Browser.NewContextAsync(new()
+        {
+            IgnoreHTTPSErrors = true,
+            Locale = language,
+            TimezoneId = "Europe/Paris",
+            ColorScheme = colors,
+            ClientCertificates = identity is null ? null :
+            [
+                new() { Origin = Address.GetLeftPart(UriPartial.Authority), Cert = _identities[identity].Certificate, Key = _identities[identity].Key },
+            ],
+        });
+        _contexts.Add(context);
+        var page = await context.NewPageAsync();
+        page.Console += (_, message) =>
+        {
+            if (message.Type == "error")
+            {
+                Errors.Add($"{page.Url}: {message.Text}");
+            }
+        };
+        page.PageError += (_, error) => Errors.Add($"{page.Url}: {error}");
+        await page.GotoAsync(new Uri(Address, path).AbsoluteUri);
+        await page.Locator("h1").WaitForAsync();
+        return page;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var context in _contexts)
+        {
+            await context.DisposeAsync();
+        }
+
+        await _application.DisposeAsync();
+        World.Dispose();
+        _folder.Delete(recursive: true);
+    }
+
+    private async Task StartServerAsync()
+    {
+        var server = Issue("localhost");
+        await File.WriteAllBytesAsync(In("server.pem"), server.Certificate);
+        await File.WriteAllBytesAsync(In("server.key"), server.Key);
+        var clients = new List<ClientOptions>();
+        foreach (var (name, role) in new[] { ("reader", Role.Reader), ("operator", Role.Operator) })
+        {
+            _identities[name] = Issue(name);
+            using var certificate = X509Certificate2.CreateFromPem(System.Text.Encoding.ASCII.GetString(_identities[name].Certificate));
+            clients.Add(new()
+            {
+                Name = name,
+                Fingerprint = "sha-256:" + certificate.GetCertHashString(HashAlgorithmName.SHA256),
+                Roles = [role],
+            });
+        }
+
+        _application = AdministrationHost.Build(
+            new()
+            {
+                Listen = "127.0.0.1:0",
+                Certificate = new() { CertificateFile = In("server.pem"), KeyFile = In("server.key") },
+                Clients = clients,
+            },
+            ((SqliteTestStore)World.Store).Store, World.Service, TimeProvider.System, NullLoggerFactory.Instance,
+            Path.Combine(AppContext.BaseDirectory, "web"));
+        await _application.StartAsync(TestContext.Current.CancellationToken);
+    }
+
+    private (byte[] Certificate, byte[] Key) Issue(string name)
+    {
+        using var key = World.NewKey();
+        var certificate = World.Authority.Issue(World.Request(key, $"CN={name}", name)).Certificate;
+        return (
+            System.Text.Encoding.ASCII.GetBytes(PemEncoding.WriteString("CERTIFICATE", certificate)),
+            System.Text.Encoding.ASCII.GetBytes(key.ExportPkcs8PrivateKeyPem()));
+    }
+
+    private string In(string name) => Path.Combine(_folder.FullName, name);
+}

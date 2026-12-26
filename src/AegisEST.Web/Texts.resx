@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Slogan" xml:space="preserve"><value>Certificate gateway</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Theme_system" xml:space="preserve"><value>System theme</value></data>
+  <data name="Theme_light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Areas" xml:space="preserve"><value>Areas</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="See" xml:space="preserve"><value>See</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="Home" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Home_text" xml:space="preserve"><value>State of the devices and what needs attention.</value></data>
+  <data name="Security" xml:space="preserve"><value>Security</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Device" xml:space="preserve"><value>Device</value></data>
+  <data name="Inventory" xml:space="preserve"><value>Device inventory</value></data>
+  <data name="Inventory_text" xml:space="preserve"><value>Only the devices authorized here can obtain a certificate.</value></data>
+  <data name="Authorized_devices" xml:space="preserve"><value>Authorized</value></data>
+  <data name="Disabled_devices" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Banned_devices" xml:space="preserve"><value>Banned</value></data>
+  <data name="Count_authorized" xml:space="preserve"><value>Authorized devices</value></data>
+  <data name="Count_disabled" xml:space="preserve"><value>Disabled devices</value></data>
+  <data name="Count_banned" xml:space="preserve"><value>Banned devices</value></data>
+  <data name="Count_devices" xml:space="preserve"><value>Devices: {0}</value></data>
+  <data name="To_do" xml:space="preserve"><value>To do</value></data>
+  <data name="Nothing_to_do" xml:space="preserve"><value>Nothing to do.</value></data>
+  <data name="Last_events" xml:space="preserve"><value>Last events</value></data>
+  <data name="Search_device" xml:space="preserve"><value>Search by name</value></data>
+  <data name="State" xml:space="preserve"><value>State</value></data>
+  <data name="All_states" xml:space="preserve"><value>All states</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Profiles" xml:space="preserve"><value>Profiles</value></data>
+  <data name="First_expiry" xml:space="preserve"><value>First expiry</value></data>
+  <data name="No_certificate" xml:space="preserve"><value>No certificate</value></data>
+  <data name="No_device" xml:space="preserve"><value>No device matches. Change the search or the state.</value></data>
+  <data name="First_page" xml:space="preserve"><value>First page</value></data>
+  <data name="Next_page" xml:space="preserve"><value>Next page</value></data>
+  <data name="Late_renewals" xml:space="preserve"><value>Late renewals</value></data>
+  <data name="Late_text" xml:space="preserve"><value>These certificates should have been renewed. Check the device before they expire.</value></data>
+  <data name="Late_count" xml:space="preserve"><value>Late renewals: {0}</value></data>
+  <data name="Unknown_count" xml:space="preserve"><value>Unknown certificates: {0}</value></data>
+  <data name="No_late" xml:space="preserve"><value>No renewal is late.</value></data>
+  <data name="Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="Unknown_certificates" xml:space="preserve"><value>Unknown certificates</value></data>
+  <data name="Unknown_text" xml:space="preserve"><value>The authority issued them, but AegisEST does not know them.</value></data>
+  <data name="Unknown_advice" xml:space="preserve"><value>Find out who made the request. If nobody can explain it, revoke the certificate at the authority.</value></data>
+  <data name="No_unknown" xml:space="preserve"><value>No unknown certificate.</value></data>
+  <data name="Common_name" xml:space="preserve"><value>Name in the certificate</value></data>
+  <data name="Why" xml:space="preserve"><value>Reason</value></data>
+  <data name="Requester" xml:space="preserve"><value>Requested by</value></data>
+  <data name="Request" xml:space="preserve"><value>Request no.</value></data>
+  <data name="Serial_number" xml:space="preserve"><value>Serial number</value></data>
+  <data name="Found" xml:space="preserve"><value>Found</value></data>
+  <data name="Audit_log" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Audit_text" xml:space="preserve"><value>What people, devices and AegisEST did. Nothing can be changed here.</value></data>
+  <data name="No_event" xml:space="preserve"><value>No event.</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Author" xml:space="preserve"><value>Author</value></data>
+  <data name="Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Not_identified" xml:space="preserve"><value>Not identified</value></data>
+  <data name="Page_not_found" xml:space="preserve"><value>This page does not exist</value></data>
+  <data name="Back_home" xml:space="preserve"><value>Go to the dashboard</value></data>
+  <data name="Back_inventory" xml:space="preserve"><value>Back to the inventory</value></data>
+  <data name="Profiles_text" xml:space="preserve"><value>Rules for the certificates that devices may request.</value></data>
+  <data name="No_profile" xml:space="preserve"><value>No profile yet.</value></data>
+  <data name="Authority_profile" xml:space="preserve"><value>Template at the authority</value></data>
+  <data name="Labels" xml:space="preserve"><value>EST labels</value></data>
+  <data name="Default_label" xml:space="preserve"><value>no label (default profile)</value></data>
+  <data name="Maximum_validity" xml:space="preserve"><value>Maximum validity</value></data>
+  <data name="Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Key_reuse" xml:space="preserve"><value>Same key at renewal</value></data>
+  <data name="Reuse_forbidden" xml:space="preserve"><value>Refused</value></data>
+  <data name="Reuse_allowedUntilAge" xml:space="preserve"><value>Accepted until the key is this old:</value></data>
+  <data name="Channel_binding" xml:space="preserve"><value>TLS channel binding required</value></data>
+  <data name="Key_usages" xml:space="preserve"><value>Key usages</value></data>
+  <data name="Usage_1.3.6.1.5.5.7.3.1" xml:space="preserve"><value>TLS server</value></data>
+  <data name="Usage_1.3.6.1.5.5.7.3.2" xml:space="preserve"><value>TLS client</value></data>
+  <data name="Authority" xml:space="preserve"><value>Authority</value></data>
+  <data name="Until" xml:space="preserve"><value>until {0}</value></data>
+  <data name="Certificates" xml:space="preserve"><value>Certificates</value></data>
+  <data name="No_certificate_text" xml:space="preserve"><value>No certificate. Open an enrollment to give this device a single-use code.</value></data>
+  <data name="Certificate_active" xml:space="preserve"><value>Active</value></data>
+  <data name="Certificate_expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Certificate_replaced" xml:space="preserve"><value>Replaced</value></data>
+  <data name="Certificate_revoking" xml:space="preserve"><value>Revocation in progress</value></data>
+  <data name="Certificate_revoked_not_published" xml:space="preserve"><value>Revoked, not in a CRL yet</value></data>
+  <data name="Certificate_revoked" xml:space="preserve"><value>Revoked</value></data>
+  <data name="Attempts" xml:space="preserve"><value>Attempts: {0}.</value></data>
+  <data name="Seen_in_crl" xml:space="preserve"><value>Seen in the CRL {0}</value></data>
+  <data name="Identity" xml:space="preserve"><value>Authorized identity</value></data>
+  <data name="No_authorization" xml:space="preserve"><value>This device has no profile, so it cannot request anything.</value></data>
+  <data name="Subjects" xml:space="preserve"><value>Accepted subjects</value></data>
+  <data name="Names" xml:space="preserve"><value>Required alternative names</value></data>
+  <data name="Renewal_allowed" xml:space="preserve"><value>May renew by itself</value></data>
+  <data name="History" xml:space="preserve"><value>History</value></data>
+  <data name="Open_enrollment" xml:space="preserve"><value>Open an enrollment</value></data>
+  <data name="Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Ban" xml:space="preserve"><value>Ban</value></data>
+  <data name="Reinstate" xml:space="preserve"><value>Lift the ban</value></data>
+  <data name="Banned_because" xml:space="preserve"><value>Banned: {0}</value></data>
+  <data name="Banned_text" xml:space="preserve"><value>Its requests are refused. Its certificates stay usable elsewhere until each system reads the next CRL.</value></data>
+  <data name="Disabled_text" xml:space="preserve"><value>Disabled: its requests are refused, but its certificates are not revoked.</value></data>
+  <data name="Enrollment_required" xml:space="preserve"><value>This device must enroll again. Open an enrollment to give it a code.</value></data>
+  <data name="Enrollment_open" xml:space="preserve"><value>An enrollment is open for the profile {0} until {1}.</value></data>
+  <data name="Enroll_title" xml:space="preserve"><value>Open an enrollment for {0}</value></data>
+  <data name="Enroll_text" xml:space="preserve"><value>Creates a code that works once. It replaces the previous code of this profile.</value></data>
+  <data name="Enroll_do" xml:space="preserve"><value>Create the code</value></data>
+  <data name="Ban_title" xml:space="preserve"><value>Ban {0}</value></data>
+  <data name="Ban_text" xml:space="preserve"><value>AegisEST refuses this device at once, cancels its codes and has all its unexpired certificates revoked. A revocation cannot be undone. This does not disconnect the device: close its port to cut its access now.</value></data>
+  <data name="Ban_do" xml:space="preserve"><value>Ban the device</value></data>
+  <data name="Reinstate_title" xml:space="preserve"><value>Lift the ban of {0}</value></data>
+  <data name="Reinstate_text" xml:space="preserve"><value>The device is accepted again, but its revoked certificates stay revoked. It must enroll again with a new code.</value></data>
+  <data name="Reinstate_do" xml:space="preserve"><value>Lift the ban</value></data>
+  <data name="Disable_title" xml:space="preserve"><value>Disable {0}</value></data>
+  <data name="Disable_text" xml:space="preserve"><value>Its requests are refused until it is enabled again. Its certificates are not revoked.</value></data>
+  <data name="Disable_do" xml:space="preserve"><value>Disable the device</value></data>
+  <data name="Enable_title" xml:space="preserve"><value>Enable {0}</value></data>
+  <data name="Enable_text" xml:space="preserve"><value>Its requests are accepted again.</value></data>
+  <data name="Enable_do" xml:space="preserve"><value>Enable the device</value></data>
+  <data name="Reason" xml:space="preserve"><value>Reason (required)</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Code_text" xml:space="preserve"><value>Enter these on the device. The code cannot be shown again.</value></data>
+  <data name="Code_copied" xml:space="preserve"><value>I have copied the code</value></data>
+  <data name="User_name" xml:space="preserve"><value>User name</value></data>
+  <data name="Role_reader" xml:space="preserve"><value>Reader</value></data>
+  <data name="Role_operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Role_administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="State_authorized" xml:space="preserve"><value>Authorized</value></data>
+  <data name="State_disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="State_banned" xml:space="preserve"><value>Banned</value></data>
+  <data name="Kind_notApproved" xml:space="preserve"><value>Not approved by AegisEST</value></data>
+  <data name="Kind_issuedElsewhere" xml:space="preserve"><value>Issued without AegisEST</value></data>
+  <data name="Result_refused" xml:space="preserve"><value>Refused</value></data>
+  <data name="Result_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Result_pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Action_profileSaved" xml:space="preserve"><value>Profile saved</value></data>
+  <data name="Action_labelSaved" xml:space="preserve"><value>Label saved</value></data>
+  <data name="Action_labelRemoved" xml:space="preserve"><value>Label removed</value></data>
+  <data name="Action_deviceAdded" xml:space="preserve"><value>Device added</value></data>
+  <data name="Action_authorizationSaved" xml:space="preserve"><value>Authorization saved</value></data>
+  <data name="Action_authorizationRemoved" xml:space="preserve"><value>Authorization removed</value></data>
+  <data name="Action_enrollmentOpened" xml:space="preserve"><value>Enrollment opened</value></data>
+  <data name="Action_deviceBanned" xml:space="preserve"><value>Device banned</value></data>
+  <data name="Action_deviceReinstated" xml:space="preserve"><value>Ban lifted</value></data>
+  <data name="Action_deviceDisabled" xml:space="preserve"><value>Device disabled</value></data>
+  <data name="Action_deviceEnabled" xml:space="preserve"><value>Device enabled</value></data>
+  <data name="Action_certificateRequested" xml:space="preserve"><value>Certificate requested</value></data>
+  <data name="Action_certificateIssued" xml:space="preserve"><value>Certificate issued</value></data>
+  <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificate revoked</value></data>
+  <data name="Action_revocationPublished" xml:space="preserve"><value>Revocation published</value></data>
+  <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Unknown certificate found</value></data>
+  <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST does not answer. Check that the control program is running.</value></data>
+  <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST does not know who you are. Use a Windows account of the domain, or an accepted certificate.</value></data>
+  <data name="Problem_not-allowed" xml:space="preserve"><value>Your account does not have the necessary role.</value></data>
+  <data name="Problem_kerberos-required" xml:space="preserve"><value>Windows used NTLM instead of Kerberos. Open this page with the full name of the server.</value></data>
+  <data name="Problem_unknown-device" xml:space="preserve"><value>This device does not exist.</value></data>
+  <data name="Problem_unknown-profile" xml:space="preserve"><value>This profile does not exist.</value></data>
+  <data name="Problem_unknown-authorization" xml:space="preserve"><value>The device does not have this profile.</value></data>
+  <data name="Problem_device-exists" xml:space="preserve"><value>A device already has this name.</value></data>
+  <data name="Problem_wrong-state" xml:space="preserve"><value>The state of the device has changed. Reload the page.</value></data>
+  <data name="Problem_enrollment-not-possible" xml:space="preserve"><value>The device is not authorized, or does not have this profile.</value></data>
+  <data name="Problem_not-found" xml:space="preserve"><value>This address does not exist.</value></data>
+  <data name="Problem_internal-error" xml:space="preserve"><value>The operation failed. The log of the server gives the reason.</value></data>
+</root>

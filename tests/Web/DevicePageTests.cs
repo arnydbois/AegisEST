@@ -1,0 +1,99 @@
+using AegisEST.Audit;
+using AegisEST.Inventory;
+using AegisEST.Tests.Unit;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace AegisEST.Tests.Web;
+
+/// <summary>The page of a device, and what an operator can do there.</summary>
+public sealed class DevicePageTests(Chrome chrome) : IAsyncLifetime
+{
+    private Site _site = null!;
+
+    private Device Device => _site.World.Store.Current.Devices[_site.World.Device.Id];
+
+    public async ValueTask InitializeAsync() => _site = await Site.StartAsync();
+
+    public ValueTask DisposeAsync() => _site.DisposeAsync();
+
+    [Fact]
+    public async Task Operator_bans_a_device_and_lifts_the_ban()
+    {
+        using var key = World.NewKey();
+        await _site.World.Enroll(key);
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Ban", Exact = true }).ClickAsync();
+        var confirm = page.GetByRole(AriaRole.Button, new() { Name = "Ban the device" });
+        await Expect(confirm).ToBeDisabledAsync();
+        await page.GetByLabel("Reason (required)").FillAsync("stolen <img src=x onerror=alert(1)>");
+        await confirm.ClickAsync();
+        await Expect(page.GetByText("Banned: stolen <img src=x onerror=alert(1)>")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Revocation in progress")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Rowheader, new() { Name = "Device banned" })).ToBeVisibleAsync();
+        Assert.Equal(DeviceState.Banned, Device.State);
+        var recorded = _site.World.Store.Current.Events.Single(e => e.Action == AuditAction.DeviceBanned);
+        Assert.Equal("certificate:operator", recorded.Author.Name);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Lift the ban" }).ClickAsync();
+        await page.Locator("dialog").GetByRole(AriaRole.Button, new() { Name = "Lift the ban" }).ClickAsync();
+        await Expect(page.GetByText("This device must enroll again")).ToBeVisibleAsync();
+        Assert.Equal(DeviceState.Authorized, Device.State);
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
+    public async Task Operator_disables_and_enables_a_device()
+    {
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable" }).ClickAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator("dialog")).ToHaveCountAsync(0);
+        Assert.Equal(DeviceState.Authorized, Device.State);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable the device" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enable" }).ClickAsync();
+        Assert.Equal(DeviceState.Disabled, Device.State);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enable the device" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Disable" })).ToBeVisibleAsync();
+        Assert.Equal(DeviceState.Authorized, Device.State);
+    }
+
+    [Fact]
+    public async Task Code_is_shown_once_and_works()
+    {
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open an enrollment" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create the code" }).ClickAsync();
+        var code = await page.Locator("#code").InnerTextAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "I have copied the code" }).ClickAsync();
+        await Expect(page.GetByText("An enrollment is open for the profile web")).ToBeVisibleAsync();
+        Assert.DoesNotContain(code, await page.ContentAsync(), StringComparison.Ordinal);
+
+        using var key = World.NewKey();
+        var request = World.Request(key);
+        await _site.World.Submit(await _site.World.BeginEnroll(code, request), request);
+        await page.ReloadAsync();
+        await Expect(page.Locator(".cert")).ToContainTextAsync("Active");
+    }
+
+    [Fact]
+    public async Task Change_made_elsewhere_is_explained()
+    {
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01", language: "fr-FR");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Désactiver" }).ClickAsync();
+        _site.World.Set(d => d with { State = DeviceState.Banned, StateReason = "x" });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Désactiver l’équipement" }).ClickAsync();
+        await Expect(page.Locator("dialog").GetByRole(AriaRole.Alert)).ToContainTextAsync("L’état de l’équipement a changé");
+        Assert.Equal(DeviceState.Banned, Device.State);
+    }
+
+    [Fact]
+    public async Task Reader_sees_no_action()
+    {
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01", "reader");
+        await Expect(page.GetByText("Accepted subjects")).ToBeVisibleAsync();
+        await Expect(page.Locator("main").GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+    }
+}

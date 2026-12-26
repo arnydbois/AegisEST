@@ -1,0 +1,87 @@
+@page "/devices"
+@inject NavigationManager Navigation
+
+<Heading Title="@T["Inventory"]" Icon="list" Text="@T["Inventory_text"]" />
+<div class="filters">
+    <input type="search" aria-label="@T["Search_device"]" placeholder="@T["Search_device"]" value="@Search"
+           @onchange="e => Show((string?)e.Value, State)">
+    <select aria-label="@T["State"]" value="@(State ?? "")" @onchange="e => Show(Search, (string?)e.Value)">
+        <option value="">@T["All_states"]</option>
+        @foreach (var state in new[] { "authorized", "disabled", "banned" })
+        {
+            <option value="@state">@T.Word("State", state)</option>
+        }
+    </select>
+</div>
+<Load TAnswer="DevicePage" Path="@Address("devices", After)">
+    @if (context.Devices.Count == 0)
+    {
+        <p class="card">@T["No_device"]</p>
+    }
+    else
+    {
+        <div class="card tw">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Name"]</th>
+                        <th scope="col">@T["State"]</th>
+                        <th scope="col">@T["Profiles"]</th>
+                        <th scope="col">@T["First_expiry"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var device in context.Devices)
+                    {
+                        <tr @key="device.Name">
+                            <th scope="row"><a href="@Device.Address(device.Name)">@device.Name</a></th>
+                            <td><StatePill State="@device.State" /></td>
+                            <td>@string.Join(", ", device.Profiles)</td>
+                            <td>@(device.FirstExpiry is { } end ? Translations.Date(end) : T["No_certificate"])</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="pages">
+        <span class="muted">@T["Count_devices", context.Total]</span>
+        @if (After is not null)
+        {
+            <a class="b" href="@Address("/devices", null)">@T["First_page"]</a>
+        }
+        @if (context.Devices.Count == PageSize)
+        {
+            <a class="b" href="@Address("/devices", context.Devices[^1].Name)">@T["Next_page"]</a>
+        }
+    </div>
+</Load>
+
+@code {
+    private const int PageSize = 100;
+
+    [SupplyParameterFromQuery]
+    public string? Search { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? State { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? After { get; set; }
+
+    /// <summary>The API and this page have the same parameters.</summary>
+    private string Address(string path, string? after) => Navigation.GetUriWithQueryParameters(
+        path,
+        new Dictionary<string, object?>
+        {
+            ["search"] = string.IsNullOrWhiteSpace(Search) ? null : Search,
+            ["state"] = string.IsNullOrEmpty(State) ? null : State,
+            ["after"] = after,
+        });
+
+    private void Show(string? search, string? state)
+    {
+        (Search, State) = (search, state);
+        Navigation.NavigateTo(Address("/devices", null));
+    }
+}

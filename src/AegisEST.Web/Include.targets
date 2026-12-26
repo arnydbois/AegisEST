@@ -1,0 +1,24 @@
+<Project>
+  <!-- Puts the published web interface in the "web" folder of the program that serves it. -->
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)AegisEST.Web.csproj" ReferenceOutputAssembly="false" Private="false"
+                      SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework;RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+  <Target Name="PublishWebInterface" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)AegisEST.Web.csproj" Targets="Publish"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained;PublishDir;PublishSingleFile;_IsPublishing;NoBuild;OutputPath;OutDir" />
+    <ItemGroup>
+      <WebInterfaceFile Include="$(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish\**\wwwroot\**;
+                                 $(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish\*.endpoints.json" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CopyWebInterface" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="PublishWebInterface">
+    <!-- An older version has other file names. -->
+    <RemoveDir Directories="$(OutDir)web" />
+    <Copy SourceFiles="@(WebInterfaceFile)" DestinationFolder="$(OutDir)web\$([System.IO.Path]::GetRelativePath('$(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish', '%(RootDir)%(Directory)'))" UseHardlinksIfPossible="false" />
+  </Target>
+  <Target Name="PublishCopyWebInterface" AfterTargets="CopyFilesToPublishDirectory" DependsOnTargets="PublishWebInterface">
+    <RemoveDir Directories="$(PublishDir)web" />
+    <Copy SourceFiles="@(WebInterfaceFile)" DestinationFolder="$(PublishDir)web\$([System.IO.Path]::GetRelativePath('$(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish', '%(RootDir)%(Directory)'))" />
+  </Target>
+</Project>

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Slogan" xml:space="preserve"><value>Passerelle de certificats</value></data>
+  <data name="Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="Theme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Theme_system" xml:space="preserve"><value>Thème du système</value></data>
+  <data name="Theme_light" xml:space="preserve"><value>Clair</value></data>
+  <data name="Theme_dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="Areas" xml:space="preserve"><value>Domaines</value></data>
+  <data name="Loading" xml:space="preserve"><value>Chargement...</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="See" xml:space="preserve"><value>Voir</value></data>
+  <data name="Yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="No" xml:space="preserve"><value>Non</value></data>
+  <data name="Home" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Home_text" xml:space="preserve"><value>État des équipements et points à traiter.</value></data>
+  <data name="Security" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="Devices" xml:space="preserve"><value>Équipements</value></data>
+  <data name="Device" xml:space="preserve"><value>Équipement</value></data>
+  <data name="Inventory" xml:space="preserve"><value>Inventaire des équipements</value></data>
+  <data name="Inventory_text" xml:space="preserve"><value>Seuls les équipements autorisés ici peuvent obtenir un certificat.</value></data>
+  <data name="Authorized_devices" xml:space="preserve"><value>Autorisés</value></data>
+  <data name="Disabled_devices" xml:space="preserve"><value>Désactivés</value></data>
+  <data name="Banned_devices" xml:space="preserve"><value>Bannis</value></data>
+  <data name="Count_authorized" xml:space="preserve"><value>Équipements autorisés</value></data>
+  <data name="Count_disabled" xml:space="preserve"><value>Équipements désactivés</value></data>
+  <data name="Count_banned" xml:space="preserve"><value>Équipements bannis</value></data>
+  <data name="Count_devices" xml:space="preserve"><value>Équipements : {0}</value></data>
+  <data name="To_do" xml:space="preserve"><value>À traiter</value></data>
+  <data name="Nothing_to_do" xml:space="preserve"><value>Rien à traiter.</value></data>
+  <data name="Last_events" xml:space="preserve"><value>Derniers événements</value></data>
+  <data name="Search_device" xml:space="preserve"><value>Rechercher par nom</value></data>
+  <data name="State" xml:space="preserve"><value>État</value></data>
+  <data name="All_states" xml:space="preserve"><value>Tous les états</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Profiles" xml:space="preserve"><value>Profils</value></data>
+  <data name="First_expiry" xml:space="preserve"><value>Première échéance</value></data>
+  <data name="No_certificate" xml:space="preserve"><value>Aucun certificat</value></data>
+  <data name="No_device" xml:space="preserve"><value>Aucun équipement ne correspond. Changez la recherche ou l’état.</value></data>
+  <data name="First_page" xml:space="preserve"><value>Première page</value></data>
+  <data name="Next_page" xml:space="preserve"><value>Page suivante</value></data>
+  <data name="Late_renewals" xml:space="preserve"><value>Renouvellements en retard</value></data>
+  <data name="Late_text" xml:space="preserve"><value>Ces certificats auraient dû être renouvelés. Vérifiez l’équipement avant leur expiration.</value></data>
+  <data name="Late_count" xml:space="preserve"><value>Renouvellements en retard : {0}</value></data>
+  <data name="Unknown_count" xml:space="preserve"><value>Certificats inconnus : {0}</value></data>
+  <data name="No_late" xml:space="preserve"><value>Aucun renouvellement n’est en retard.</value></data>
+  <data name="Expires" xml:space="preserve"><value>Expire</value></data>
+  <data name="Unknown_certificates" xml:space="preserve"><value>Certificats inconnus</value></data>
+  <data name="Unknown_text" xml:space="preserve"><value>L’autorité les a émis, mais AegisEST ne les connaît pas.</value></data>
+  <data name="Unknown_advice" xml:space="preserve"><value>Cherchez qui a fait la demande. Si personne ne peut l’expliquer, révoquez le certificat sur l’autorité.</value></data>
+  <data name="No_unknown" xml:space="preserve"><value>Aucun certificat inconnu.</value></data>
+  <data name="Common_name" xml:space="preserve"><value>Nom dans le certificat</value></data>
+  <data name="Why" xml:space="preserve"><value>Raison</value></data>
+  <data name="Requester" xml:space="preserve"><value>Demandé par</value></data>
+  <data name="Request" xml:space="preserve"><value>N° de demande</value></data>
+  <data name="Serial_number" xml:space="preserve"><value>Numéro de série</value></data>
+  <data name="Found" xml:space="preserve"><value>Trouvé</value></data>
+  <data name="Audit_log" xml:space="preserve"><value>Journal d’audit</value></data>
+  <data name="Audit_text" xml:space="preserve"><value>Ce que les personnes, les équipements et AegisEST ont fait. Rien ne peut être modifié ici.</value></data>
+  <data name="No_event" xml:space="preserve"><value>Aucun événement.</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Event" xml:space="preserve"><value>Événement</value></data>
+  <data name="Author" xml:space="preserve"><value>Auteur</value></data>
+  <data name="Detail" xml:space="preserve"><value>Détail</value></data>
+  <data name="Not_identified" xml:space="preserve"><value>Non identifié</value></data>
+  <data name="Page_not_found" xml:space="preserve"><value>Cette page n’existe pas</value></data>
+  <data name="Back_home" xml:space="preserve"><value>Aller au tableau de bord</value></data>
+  <data name="Back_inventory" xml:space="preserve"><value>Retour à l’inventaire</value></data>
+  <data name="Profiles_text" xml:space="preserve"><value>Règles des certificats que les équipements peuvent demander.</value></data>
+  <data name="No_profile" xml:space="preserve"><value>Aucun profil pour le moment.</value></data>
+  <data name="Authority_profile" xml:space="preserve"><value>Modèle de l’autorité</value></data>
+  <data name="Labels" xml:space="preserve"><value>Étiquettes EST</value></data>
+  <data name="Default_label" xml:space="preserve"><value>sans étiquette (profil par défaut)</value></data>
+  <data name="Maximum_validity" xml:space="preserve"><value>Validité maximale</value></data>
+  <data name="Days" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="Key_reuse" xml:space="preserve"><value>Même clé au renouvellement</value></data>
+  <data name="Reuse_forbidden" xml:space="preserve"><value>Refusée</value></data>
+  <data name="Reuse_allowedUntilAge" xml:space="preserve"><value>Acceptée jusqu’à cet âge de la clé :</value></data>
+  <data name="Channel_binding" xml:space="preserve"><value>Liaison au canal TLS exigée</value></data>
+  <data name="Key_usages" xml:space="preserve"><value>Usages de la clé</value></data>
+  <data name="Usage_1.3.6.1.5.5.7.3.1" xml:space="preserve"><value>Serveur TLS</value></data>
+  <data name="Usage_1.3.6.1.5.5.7.3.2" xml:space="preserve"><value>Client TLS</value></data>
+  <data name="Authority" xml:space="preserve"><value>Autorité</value></data>
+  <data name="Until" xml:space="preserve"><value>jusqu’au {0}</value></data>
+  <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
+  <data name="No_certificate_text" xml:space="preserve"><value>Aucun certificat. Ouvrez une inscription pour donner à cet équipement un code à usage unique.</value></data>
+  <data name="Certificate_active" xml:space="preserve"><value>Actif</value></data>
+  <data name="Certificate_expired" xml:space="preserve"><value>Expiré</value></data>
+  <data name="Certificate_replaced" xml:space="preserve"><value>Remplacé</value></data>
+  <data name="Certificate_revoking" xml:space="preserve"><value>Révocation en cours</value></data>
+  <data name="Certificate_revoked_not_published" xml:space="preserve"><value>Révoqué, pas encore dans une CRL</value></data>
+  <data name="Certificate_revoked" xml:space="preserve"><value>Révoqué</value></data>
+  <data name="Attempts" xml:space="preserve"><value>Tentatives : {0}.</value></data>
+  <data name="Seen_in_crl" xml:space="preserve"><value>Vu dans la CRL le {0}</value></data>
+  <data name="Identity" xml:space="preserve"><value>Identité autorisée</value></data>
+  <data name="No_authorization" xml:space="preserve"><value>Cet équipement n’a pas de profil : il ne peut rien demander.</value></data>
+  <data name="Subjects" xml:space="preserve"><value>Sujets acceptés</value></data>
+  <data name="Names" xml:space="preserve"><value>Noms alternatifs exigés</value></data>
+  <data name="Renewal_allowed" xml:space="preserve"><value>Peut se renouveler seul</value></data>
+  <data name="History" xml:space="preserve"><value>Historique</value></data>
+  <data name="Open_enrollment" xml:space="preserve"><value>Ouvrir une inscription</value></data>
+  <data name="Disable" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="Enable" xml:space="preserve"><value>Réactiver</value></data>
+  <data name="Ban" xml:space="preserve"><value>Bannir</value></data>
+  <data name="Reinstate" xml:space="preserve"><value>Lever le bannissement</value></data>
+  <data name="Banned_because" xml:space="preserve"><value>Banni : {0}</value></data>
+  <data name="Banned_text" xml:space="preserve"><value>Ses demandes sont refusées. Ses certificats restent utilisables ailleurs tant que chaque système n’a pas lu la prochaine CRL.</value></data>
+  <data name="Disabled_text" xml:space="preserve"><value>Désactivé : ses demandes sont refusées, mais ses certificats ne sont pas révoqués.</value></data>
+  <data name="Enrollment_required" xml:space="preserve"><value>Cet équipement doit s’inscrire à nouveau. Ouvrez une inscription pour lui donner un code.</value></data>
+  <data name="Enrollment_open" xml:space="preserve"><value>Une inscription est ouverte pour le profil {0} jusqu’au {1}.</value></data>
+  <data name="Enroll_title" xml:space="preserve"><value>Ouvrir une inscription pour {0}</value></data>
+  <data name="Enroll_text" xml:space="preserve"><value>Crée un code qui sert une seule fois. Il remplace le code précédent de ce profil.</value></data>
+  <data name="Enroll_do" xml:space="preserve"><value>Créer le code</value></data>
+  <data name="Ban_title" xml:space="preserve"><value>Bannir {0}</value></data>
+  <data name="Ban_text" xml:space="preserve"><value>AegisEST refuse cet équipement tout de suite, annule ses codes et fait révoquer tous ses certificats non expirés. Une révocation est définitive. L’équipement n’est pas déconnecté : fermez son port pour couper son accès maintenant.</value></data>
+  <data name="Ban_do" xml:space="preserve"><value>Bannir l’équipement</value></data>
+  <data name="Reinstate_title" xml:space="preserve"><value>Lever le bannissement de {0}</value></data>
+  <data name="Reinstate_text" xml:space="preserve"><value>L’équipement est de nouveau accepté, mais ses certificats révoqués le restent. Il doit s’inscrire à nouveau avec un nouveau code.</value></data>
+  <data name="Reinstate_do" xml:space="preserve"><value>Lever le bannissement</value></data>
+  <data name="Disable_title" xml:space="preserve"><value>Désactiver {0}</value></data>
+  <data name="Disable_text" xml:space="preserve"><value>Ses demandes sont refusées jusqu’à sa réactivation. Ses certificats ne sont pas révoqués.</value></data>
+  <data name="Disable_do" xml:space="preserve"><value>Désactiver l’équipement</value></data>
+  <data name="Enable_title" xml:space="preserve"><value>Réactiver {0}</value></data>
+  <data name="Enable_text" xml:space="preserve"><value>Ses demandes sont de nouveau acceptées.</value></data>
+  <data name="Enable_do" xml:space="preserve"><value>Réactiver l’équipement</value></data>
+  <data name="Reason" xml:space="preserve"><value>Motif (obligatoire)</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Code_text" xml:space="preserve"><value>Saisissez-les sur l’équipement. Le code ne pourra plus être affiché.</value></data>
+  <data name="Code_copied" xml:space="preserve"><value>J’ai copié le code</value></data>
+  <data name="User_name" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="Role_reader" xml:space="preserve"><value>Lecteur</value></data>
+  <data name="Role_operator" xml:space="preserve"><value>Opérateur</value></data>
+  <data name="Role_administrator" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="State_authorized" xml:space="preserve"><value>Autorisé</value></data>
+  <data name="State_disabled" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="State_banned" xml:space="preserve"><value>Banni</value></data>
+  <data name="Kind_notApproved" xml:space="preserve"><value>Non approuvé par AegisEST</value></data>
+  <data name="Kind_issuedElsewhere" xml:space="preserve"><value>Émis sans AegisEST</value></data>
+  <data name="Result_refused" xml:space="preserve"><value>Refusé</value></data>
+  <data name="Result_failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Result_pending" xml:space="preserve"><value>En attente</value></data>
+  <data name="Action_profileSaved" xml:space="preserve"><value>Profil enregistré</value></data>
+  <data name="Action_labelSaved" xml:space="preserve"><value>Étiquette enregistrée</value></data>
+  <data name="Action_labelRemoved" xml:space="preserve"><value>Étiquette retirée</value></data>
+  <data name="Action_deviceAdded" xml:space="preserve"><value>Équipement ajouté</value></data>
+  <data name="Action_authorizationSaved" xml:space="preserve"><value>Autorisation enregistrée</value></data>
+  <data name="Action_authorizationRemoved" xml:space="preserve"><value>Autorisation retirée</value></data>
+  <data name="Action_enrollmentOpened" xml:space="preserve"><value>Inscription ouverte</value></data>
+  <data name="Action_deviceBanned" xml:space="preserve"><value>Équipement banni</value></data>
+  <data name="Action_deviceReinstated" xml:space="preserve"><value>Bannissement levé</value></data>
+  <data name="Action_deviceDisabled" xml:space="preserve"><value>Équipement désactivé</value></data>
+  <data name="Action_deviceEnabled" xml:space="preserve"><value>Équipement réactivé</value></data>
+  <data name="Action_certificateRequested" xml:space="preserve"><value>Certificat demandé</value></data>
+  <data name="Action_certificateIssued" xml:space="preserve"><value>Certificat émis</value></data>
+  <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificat révoqué</value></data>
+  <data name="Action_revocationPublished" xml:space="preserve"><value>Révocation publiée</value></data>
+  <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Certificat inconnu trouvé</value></data>
+  <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
+  <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
+  <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>
+  <data name="Problem_kerberos-required" xml:space="preserve"><value>Windows a utilisé NTLM au lieu de Kerberos. Ouvrez cette page avec le nom complet du serveur.</value></data>
+  <data name="Problem_unknown-device" xml:space="preserve"><value>Cet équipement n’existe pas.</value></data>
+  <data name="Problem_unknown-profile" xml:space="preserve"><value>Ce profil n’existe pas.</value></data>
+  <data name="Problem_unknown-authorization" xml:space="preserve"><value>L’équipement n’a pas ce profil.</value></data>
+  <data name="Problem_device-exists" xml:space="preserve"><value>Un équipement porte déjà ce nom.</value></data>
+  <data name="Problem_wrong-state" xml:space="preserve"><value>L’état de l’équipement a changé. Rechargez la page.</value></data>
+  <data name="Problem_enrollment-not-possible" xml:space="preserve"><value>L’équipement n’est pas autorisé ou n’a pas ce profil.</value></data>
+  <data name="Problem_not-found" xml:space="preserve"><value>Cette adresse n’existe pas.</value></data>
+  <data name="Problem_internal-error" xml:space="preserve"><value>L’opération a échoué. Le journal du serveur en donne la raison.</value></data>
+</root>

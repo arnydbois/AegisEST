@@ -1,6 +1,6 @@
 # Administration API
 
-The control program can serve an HTTPS API to operators, to other programs, and later to the web interface, which will have no other access. It is off until it is [configured](../configuration/README.md#administration-api).
+The control program can serve an HTTPS API to operators, to other programs and to the [web interface](../administration/README.md#web-interface), which has no other access. It is off until it is [configured](../configuration/README.md#administration-api).
 
 [`openapi.json`](openapi.json) describes every operation. Client generators can read it. A test checks that it matches the program, which also serves it at `/api/v1/openapi.json`.
 

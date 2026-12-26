@@ -1,0 +1,81 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+
+namespace AegisEST.Web;
+
+// Answers of the API, described in docs/api/openapi.json. States are texts, because the API may add new ones.
+
+public sealed record Problem(string? Code, string? Title);
+
+public sealed record Caller(string Name, IReadOnlyList<string> Roles)
+{
+    public bool IsOperator => Roles.Contains("operator");
+}
+
+public sealed record DeviceItem(
+    string Name, string State, string? StateReason, bool EnrollmentRequired, IReadOnlyList<string> Profiles,
+    DateTimeOffset? FirstExpiry);
+
+public sealed record DevicePage(IReadOnlyList<DeviceItem> Devices, int Total);
+
+public sealed record DeviceView(
+    string Name, string State, string? StateReason, bool EnrollmentRequired, IReadOnlyList<string> Profiles,
+    IReadOnlyList<OpenEnrollment> OpenEnrollments, IReadOnlyList<CertificateView> Certificates);
+
+public sealed record OpenEnrollment(string Profile, DateTimeOffset ExpiresAt);
+
+public sealed record CertificateView(
+    string SerialNumber, string Profile, DateTimeOffset NotBefore, DateTimeOffset NotAfter, string State,
+    DateTimeOffset? RevokedAt, DateTimeOffset? PublishedAt, int RevocationAttempts, string? RevocationError);
+
+public sealed record DeviceAuthorization(
+    string Profile, IReadOnlyList<string> Subjects, IReadOnlyList<string> DnsNames, IReadOnlyList<string> IpAddresses,
+    bool RenewalAllowed);
+
+public sealed record EnrollmentRequest(string Profile);
+
+public sealed record EnrollmentOpened(string UserName, string Code, DateTimeOffset ExpiresAt);
+
+public sealed record BanRequest(string Reason);
+
+public sealed record BanView(int CertificatesToRevoke);
+
+public sealed record LateRenewal(string Device, string Profile, DateTimeOffset NotAfter);
+
+public sealed record UnknownCertificate(
+    string SerialNumber, string Kind, string Request, string Requester, string? CommonName, DateTimeOffset NotAfter,
+    DateTimeOffset FoundAt);
+
+public sealed record AuditPage(IReadOnlyList<AuditEvent> Events);
+
+public sealed record AuditEvent(
+    long Sequence, DateTimeOffset At, string AuthorKind, string? AuthorName, string Action, string Result,
+    string? Source, string? Device, string? Profile, string? SerialNumber, string? Detail);
+
+public sealed record ProfileView(
+    string Name, string AuthorityProfile, IReadOnlyList<AuthorityView> AuthorityCertificates,
+    IReadOnlyList<string> Labels, bool Default, IReadOnlyList<string> ExtendedKeyUsages, int MaximumValidityDays,
+    string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired);
+
+public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeOffset NotAfter);
+
+/// <summary>Conversions prepared during the build: the published interface contains no unused code.</summary>
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(Problem))]
+[JsonSerializable(typeof(Caller))]
+[JsonSerializable(typeof(DevicePage))]
+[JsonSerializable(typeof(DeviceView))]
+[JsonSerializable(typeof(IReadOnlyList<DeviceAuthorization>))]
+[JsonSerializable(typeof(EnrollmentRequest))]
+[JsonSerializable(typeof(EnrollmentOpened))]
+[JsonSerializable(typeof(BanRequest))]
+[JsonSerializable(typeof(BanView))]
+[JsonSerializable(typeof(IReadOnlyList<LateRenewal>))]
+[JsonSerializable(typeof(IReadOnlyList<UnknownCertificate>))]
+[JsonSerializable(typeof(AuditPage))]
+[JsonSerializable(typeof(IReadOnlyList<ProfileView>))]
+internal sealed partial class ApiJson : JsonSerializerContext
+{
+    public static JsonTypeInfo<T> For<T>() => (JsonTypeInfo<T>)Default.GetTypeInfo(typeof(T))!;
+}

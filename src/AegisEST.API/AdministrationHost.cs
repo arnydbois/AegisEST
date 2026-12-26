@@ -23,7 +23,7 @@ using Microsoft.OpenApi;
 
 namespace AegisEST.API;
 
-/// <summary>Builds the administration API.</summary>
+/// <summary>Builds the administration API and the web interface.</summary>
 public static partial class AdministrationHost
 {
     /// <summary>
@@ -41,10 +41,11 @@ public static partial class AdministrationHost
     /// <param name="enrollments">Decisions.</param>
     /// <param name="clock">Clock.</param>
     /// <param name="logs">Log of the program.</param>
+    /// <param name="webFolder">Folder of the web interface. Without it, there is only the API.</param>
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     public static WebApplication Build(
         AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, TimeProvider clock,
-        ILoggerFactory logs)
+        ILoggerFactory logs, string? webFolder = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
@@ -55,7 +56,8 @@ public static partial class AdministrationHost
         }
 
         var clients = new KnownClients(options.Clients);
-        var builder = WebApplication.CreateSlimBuilder();
+        var web = WebInterface.Find(webFolder);
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { WebRootPath = web?.Root });
 
         // Only the configuration file of AegisEST counts, and the program that contains the API decides when it stops.
         builder.Configuration.Sources.Clear();
@@ -86,6 +88,7 @@ public static partial class AdministrationHost
         application.UseAuthorization();
         application.MapOpenApi($"{Root}/openapi.json");
         new Operations(store, enrollments, clock).Map(application.MapGroup(Root));
+        web?.Map(application);
         return application;
     }
 
@@ -194,8 +197,13 @@ public static partial class AdministrationHost
 
     private static async Task CheckAsync(HttpContext context, RequestDelegate next)
     {
-        context.Response.Headers.CacheControl = "no-store";
+        if (context.Request.Path.StartsWithSegments(Root))
+        {
+            context.Response.Headers.CacheControl = "no-store";
+        }
+
         context.Response.Headers.XContentTypeOptions = "nosniff";
+        WebInterface.Protect(context.Response.Headers);
         if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method)
             && !context.Request.Headers.ContainsKey(RequestHeader))
         {

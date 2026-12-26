@@ -1,0 +1,29 @@
+@page "/late"
+
+<Heading Title="@T["Late_renewals"]" Icon="clock" Text="@T["Late_text"]" />
+<Load TAnswer="IReadOnlyList<LateRenewal>" Path="late-renewals">
+    @if (context.Count == 0)
+    {
+        <p class="card okt">@T["No_late"]</p>
+    }
+    else
+    {
+        <div class="card tw">
+            <table>
+                <thead>
+                    <tr><th scope="col">@T["Device"]</th><th scope="col">@T["Profile"]</th><th scope="col">@T["Expires"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in context)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@Device.Address(item.Device)">@item.Device</a></th>
+                            <td>@item.Profile</td>
+                            <td>@Translations.Time(item.NotAfter)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</Load>
