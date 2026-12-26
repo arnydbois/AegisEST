@@ -40,6 +40,12 @@ internal sealed class SyslogServer : IAsyncDisposable
     /// <summary>Never confirms that the connection is closed.</summary>
     public bool Silent { get; set; }
 
+    /// <summary>Closes the connection without the closing message of TLS.</summary>
+    public bool Abrupt { get; set; }
+
+    /// <summary>Time before the certificate of the client is checked.</summary>
+    public TimeSpan CheckDelay { get; set; }
+
     /// <summary>Refuses a client without certificate.</summary>
     public bool CertificateRequired { get; set; }
 
@@ -78,7 +84,11 @@ internal sealed class SyslogServer : IAsyncDisposable
                 ServerCertificate = _certificate,
                 EnabledSslProtocols = Protocols,
                 ClientCertificateRequired = true,
-                RemoteCertificateValidationCallback = (_, c, _, _) => c is not null || !CertificateRequired,
+                RemoteCertificateValidationCallback = (_, c, _, _) =>
+                {
+                    Thread.Sleep(CheckDelay);
+                    return c is not null || !CertificateRequired;
+                },
             },
             _stop.Token);
         Clients.Enqueue((tls.RemoteCertificate as X509Certificate2)?.Thumbprint);
@@ -104,7 +114,10 @@ internal sealed class SyslogServer : IAsyncDisposable
             await Task.Delay(System.Threading.Timeout.Infinite, _stop.Token);
         }
 
-        await tls.ShutdownAsync();
+        if (!Abrupt)
+        {
+            await tls.ShutdownAsync();
+        }
     }
 
     private async Task<string?> ReadAsync(SslStream tls)

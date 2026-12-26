@@ -18,6 +18,9 @@ public sealed record SentPosition(string Server, long Sequence, string Hash, Dat
 /// <param name="port">Port.</param>
 public sealed class SyslogSender(string host, int port)
 {
+    /// <summary>Time left to the server to refuse the client.</summary>
+    private static readonly TimeSpan RefusalDelay = TimeSpan.FromSeconds(1);
+
     private readonly string _computer = GetComputerName();
 
     /// <summary>Port reserved for syslog over TLS.</summary>
@@ -70,15 +73,30 @@ public sealed class SyslogSender(string host, int port)
                 await tls.WriteAsync(SyslogMessage.Frame(audit, _computer), cancellationToken).ConfigureAwait(false);
             }
 
-            // Syslog has no acknowledgement. But a receiver must answer the end of the TLS connection by its own, and
-            // it only sees this end after everything that comes before. So its answer means that it received the events.
+            // Syslog has no acknowledgement. A server that refuses the client closes the connection by itself, sometimes
+            // after it read everything: in TLS 1.3, the handshake ends before the server checks the client.
+            var end = ReadToEndAsync(tls, cancellationToken);
+            await Task.WhenAny(end, Task.Delay(RefusalDelay, cancellationToken)).ConfigureAwait(false);
+            if (end.IsCompleted)
+            {
+                await end.ConfigureAwait(false);
+                throw new IOException($"{Server} closed the connection by itself, so it may not have received the events.");
+            }
+
+            // Otherwise, it waits for the end of the connection, which it only sees after everything that comes before.
+            // So it received the events once it closes too. Some servers do it without the closing message of TLS.
             await tls.ShutdownAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
             client.Client.Shutdown(SocketShutdown.Send);
-            var ignored = new byte[256];
-            while (await tls.ReadAsync(ignored, cancellationToken).ConfigureAwait(false) > 0)
-            {
-                // A syslog server has nothing to say.
-            }
+            await end.ConfigureAwait(false);
+        }
+    }
+
+    private static async Task ReadToEndAsync(SslStream tls, CancellationToken cancellationToken)
+    {
+        var ignored = new byte[256];
+        while (await tls.ReadAsync(ignored, cancellationToken).ConfigureAwait(false) > 0)
+        {
+            // A syslog server has nothing to say.
         }
     }
 
