@@ -13,7 +13,8 @@ using Microsoft.AspNetCore.Routing;
 namespace AegisEST.API;
 
 /// <summary>Operations of the API. The address of each one begins with its version.</summary>
-internal sealed partial class Operations(SqliteStore store, EnrollmentService enrollments, TimeProvider clock)
+internal sealed partial class Operations(
+    SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor, TimeProvider clock)
 {
     private const int LongestPage = 500;
     private const int LongestReason = 500;
@@ -45,6 +46,9 @@ internal sealed partial class Operations(SqliteStore store, EnrollmentService en
             .WithSummary("Lists the certificates that should have been renewed.");
         api.MapGet("/unknown-certificates", ListUnknownCertificatesAsync).WithName("listUnknownCertificates")
             .WithTags("Supervision").WithSummary("Lists the certificates that AegisEST should know but does not.");
+        api.MapGet("/authority-status", GetAuthorityStatusAsync).WithName("getAuthorityStatus")
+            .WithTags("Supervision")
+            .WithSummary("Gives the state of the CRLs, of the exchanges with the authority and of the revocations.");
         api.MapGet("/audit-events", ListAuditEventsAsync).WithName("listAuditEvents").WithTags("Supervision")
             .ProducesProblem(404).WithSummary("Reads the audit log from the end.");
 
@@ -132,6 +136,18 @@ internal sealed partial class Operations(SqliteStore store, EnrollmentService en
         TypedResults.Ok(await store.ChangeAsync<IReadOnlyList<UnknownCertificateView>>(
             s => [.. s.ListUnknownCertificates(clock.GetUtcNow()).Select(UnknownCertificateView.From)],
             cancellationToken).ConfigureAwait(false));
+
+    private async Task<Ok<AuthorityStatus>> GetAuthorityStatusAsync(CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var revocations = await store.ChangeAsync<IReadOnlyList<UnfinishedRevocation>>(
+            s => [.. s.ListUnfinishedRevocations(now)
+                .Select(c => UnfinishedRevocation.From(s.FindDevice(c.DeviceId)!.Name, c))
+                .OrderBy(r => r.Device, StringComparer.Ordinal)],
+            cancellationToken).ConfigureAwait(false);
+        return TypedResults.Ok(new AuthorityStatus(
+            monitor.ListCrls(now), monitor.CanRevoke, monitor.Records, revocations));
+    }
 
     private async Task<Results<Ok<AuditPage>, ProblemHttpResult>> ListAuditEventsAsync(
         CancellationToken cancellationToken, string? device = null, long? before = null, int limit = 100)

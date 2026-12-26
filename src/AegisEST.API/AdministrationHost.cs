@@ -39,13 +39,14 @@ public static partial class AdministrationHost
     /// <param name="options">Configuration.</param>
     /// <param name="store">Database.</param>
     /// <param name="enrollments">Decisions.</param>
+    /// <param name="monitor">What the program knows of the authority.</param>
     /// <param name="clock">Clock.</param>
     /// <param name="logs">Log of the program.</param>
     /// <param name="webFolder">Folder of the web interface. Without it, there is only the API.</param>
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     public static WebApplication Build(
-        AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, TimeProvider clock,
-        ILoggerFactory logs, string? webFolder = null)
+        AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
+        TimeProvider clock, ILoggerFactory logs, string? webFolder = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
@@ -87,7 +88,7 @@ public static partial class AdministrationHost
         application.UseAuthentication();
         application.UseAuthorization();
         application.MapOpenApi($"{Root}/openapi.json");
-        new Operations(store, enrollments, clock).Map(application.MapGroup(Root));
+        new Operations(store, enrollments, monitor, clock).Map(application.MapGroup(Root));
         web?.Map(application);
         return application;
     }

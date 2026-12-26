@@ -40,6 +40,8 @@ public sealed class Chrome : IAsyncLifetime
 /// <summary>The interface and the API on a real database, with two devices.</summary>
 internal sealed class Site : IAsyncDisposable
 {
+    public const string CrlAddress = "http://pki.example.com/lab.crl";
+
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("aegisest-");
     private readonly Dictionary<string, (byte[] Certificate, byte[] Key)> _identities = [];
     private readonly List<IBrowserContext> _contexts = [];
@@ -51,6 +53,8 @@ internal sealed class Site : IAsyncDisposable
 
     public World World { get; } = new();
 
+    public AuthorityMonitor Monitor { get; } = new([CrlAddress], canRevoke: true, canReadRecords: true);
+
     /// <summary>Errors that the browser has shown, such as something that the security policy refused.</summary>
     public List<string> Errors { get; } = [];
 
@@ -60,6 +64,9 @@ internal sealed class Site : IAsyncDisposable
     {
         var site = new Site();
         site.World.Clock.Now = DateTimeOffset.UtcNow;
+        var now = site.World.Clock.Now;
+        site.Monitor.AcceptCrl(CrlAddress, now, "CN=Lab issuing authority", now.AddDays(-1), now.AddDays(6));
+        site.Monitor.AcceptRecords(now);
         await site.StartServerAsync();
         return site;
     }
@@ -137,7 +144,7 @@ internal sealed class Site : IAsyncDisposable
                 Certificate = new() { CertificateFile = In("server.pem"), KeyFile = In("server.key") },
                 Clients = clients,
             },
-            ((SqliteTestStore)World.Store).Store, World.Service, TimeProvider.System, NullLoggerFactory.Instance,
+            ((SqliteTestStore)World.Store).Store, World.Service, Monitor, TimeProvider.System, NullLoggerFactory.Instance,
             Path.Combine(AppContext.BaseDirectory, "web"));
         await _application.StartAsync(TestContext.Current.CancellationToken);
     }

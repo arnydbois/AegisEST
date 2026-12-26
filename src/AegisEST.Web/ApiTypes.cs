@@ -65,6 +65,29 @@ public sealed record UnknownCertificate(
     string SerialNumber, string Kind, string Request, string Requester, string? CommonName, DateTimeOffset NotAfter,
     DateTimeOffset FoundAt);
 
+public sealed record AuthorityStatus(
+    IReadOnlyList<CrlStatus> Crls, bool CanRevoke, RecordsStatus? Records,
+    IReadOnlyList<UnfinishedRevocation> Revocations)
+{
+    /// <summary>Whether a renewal that needs a CRL could be refused now.</summary>
+    public bool RefusesRenewals => Crls.Count == 0 || Crls.Any(c => c.State == "unavailable");
+
+    /// <summary>Whether someone has to do something. A revocation that is only in progress is normal.</summary>
+    public bool NeedsAttention =>
+        RefusesRenewals || !CanRevoke || Crls.Any(c => c.State == "notRefreshed") || Records?.Problem is not null
+        || Revocations.Any(r => r.State != "revoked" && r.Error is not null);
+}
+
+public sealed record CrlStatus(
+    string Address, string State, string? Authority, DateTimeOffset? VerifiedAt, DateTimeOffset? ThisUpdate,
+    DateTimeOffset? NextUpdate, string? Problem);
+
+public sealed record RecordsStatus(DateTimeOffset? ComparedAt, string? Problem);
+
+public sealed record UnfinishedRevocation(
+    string Device, string Profile, string SerialNumber, string State, DateTimeOffset? RevokedAt, int Attempts,
+    string? Error);
+
 public sealed record AuditPage(IReadOnlyList<AuditEvent> Events);
 
 public sealed record AuditEvent(
@@ -96,6 +119,7 @@ public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeO
 [JsonSerializable(typeof(BanView))]
 [JsonSerializable(typeof(IReadOnlyList<LateRenewal>))]
 [JsonSerializable(typeof(IReadOnlyList<UnknownCertificate>))]
+[JsonSerializable(typeof(AuthorityStatus))]
 [JsonSerializable(typeof(AuditPage))]
 [JsonSerializable(typeof(IReadOnlyList<ProfileView>))]
 internal sealed partial class ApiJson : JsonSerializerContext

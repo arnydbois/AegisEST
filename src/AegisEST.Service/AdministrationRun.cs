@@ -17,9 +17,9 @@ internal sealed class AdministrationRun : IHostedService, IAsyncDisposable
 
     /// <summary>Prepares the API. A wrong setting is an exception, so that the program does not start.</summary>
     public AdministrationRun(
-        AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, TimeProvider clock,
-        ILoggerFactory logs) => _application = AdministrationHost.Build(
-        options, store, enrollments, clock, logs, Path.Combine(AppContext.BaseDirectory, "web"));
+        AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
+        TimeProvider clock, ILoggerFactory logs) => _application = AdministrationHost.Build(
+        options, store, enrollments, monitor, clock, logs, Path.Combine(AppContext.BaseDirectory, "web"));
 
     /// <summary>Address in use, once started.</summary>
     internal Uri Address => new(_application.Urls.Single());

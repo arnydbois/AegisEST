@@ -57,6 +57,9 @@ public static class ControlHost
             .AddSingleton(options)
             .AddSingleton<RevocationLists>()
             .AddSingleton<IRevocationStatus>(s => s.GetRequiredService<RevocationLists>())
+            .AddSingleton(s => new AuthorityMonitor(
+                options.Crls, s.GetService<ICertificateRevoker>() is not null,
+                s.GetService<IAuthorityReader>() is not null))
             .AddSingleton(_ => SqliteStore.Open(options.Database, TimeProvider.System))
             .AddSingleton<IEnrollmentStore>(s => s.GetRequiredService<SqliteStore>())
             .AddHostedService<CrlRefresh>()
