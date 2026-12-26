@@ -154,15 +154,18 @@ internal sealed partial class RevocationRun(
             },
             cancellationToken);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No authority is configured: certificates cannot be revoked")]
+    [LoggerMessage(EventId = 111, Level = LogLevel.Warning,
+        Message = "No authority is configured: certificates cannot be revoked")]
     private partial void LogNoAuthority();
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "The authority has revoked the certificate {Thumbprint}")]
+    [LoggerMessage(EventId = 112, Level = LogLevel.Information,
+        Message = "The authority has revoked the certificate {Thumbprint}")]
     private partial void LogRevoked(string thumbprint);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The certificate {Thumbprint} is not revoked yet: {Error}")]
+    [LoggerMessage(EventId = 113, Level = LogLevel.Error,
+        Message = "The certificate {Thumbprint} is not revoked yet: {Error}")]
     private partial void LogRevocationFailure(string thumbprint, string error);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The pending revocations cannot be processed")]
+    [LoggerMessage(EventId = 114, Level = LogLevel.Error, Message = "The pending revocations cannot be processed")]
     private partial void LogRunFailure(Exception exception);
 }

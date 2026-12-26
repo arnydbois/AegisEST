@@ -153,12 +153,15 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The authority {Authority} did not process a call: {Error}")]
+    [LoggerMessage(EventId = 201, Level = LogLevel.Error,
+        Message = "The authority {Authority} did not process a call: {Error}")]
     private partial void LogFailure(string authority, string error);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Too many calls to the authority {Authority} are waiting")]
+    [LoggerMessage(EventId = 202, Level = LogLevel.Error,
+        Message = "Too many calls to the authority {Authority} are waiting")]
     private partial void LogBusy(string authority);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The name of the template contains a control character")]
+    [LoggerMessage(EventId = 203, Level = LogLevel.Error,
+        Message = "The name of the template contains a control character")]
     private partial void LogTemplate();
 }

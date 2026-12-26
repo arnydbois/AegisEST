@@ -63,9 +63,10 @@ internal sealed partial class CrlPublication(ICrlPublisher authority, TimeProvid
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "CRL published, with {Count} newly revoked certificates")]
+    [LoggerMessage(EventId = 401, Level = LogLevel.Information,
+        Message = "CRL published, with {Count} newly revoked certificates")]
     private partial void LogPublished(int count);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The CRL cannot be checked or published")]
+    [LoggerMessage(EventId = 402, Level = LogLevel.Error, Message = "The CRL cannot be checked or published")]
     private partial void LogFailure(Exception exception);
 }
