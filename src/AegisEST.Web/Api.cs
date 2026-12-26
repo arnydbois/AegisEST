@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -25,8 +26,14 @@ public sealed class Api(HttpClient client)
 
     public Task<T> PostAsync<T>(string path) => SendAsync<T>(new(HttpMethod.Post, path), default);
 
-    public Task<T> PostAsync<TContent, T>(string path, TContent content) => SendAsync<T>(
-        new(HttpMethod.Post, path) { Content = JsonContent.Create(content, ApiJson.For<TContent>()) }, default);
+    public Task<T> PostAsync<TContent, T>(string path, TContent content) => SendAsync<TContent, T>(HttpMethod.Post, path, content);
+
+    public Task<T> PutAsync<TContent, T>(string path, TContent content) => SendAsync<TContent, T>(HttpMethod.Put, path, content);
+
+    public Task DeleteAsync(string path) => SendAsync<object?>(new(HttpMethod.Delete, path), default);
+
+    private Task<T> SendAsync<TContent, T>(HttpMethod method, string path, TContent content) => SendAsync<T>(
+        new(method, path) { Content = JsonContent.Create(content, ApiJson.For<TContent>()) }, default);
 
     private async Task<T> SendAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -36,6 +43,11 @@ public sealed class Api(HttpClient client)
             {
                 request.Headers.Add(RequestHeader, "web");
                 using var response = await client.SendAsync(request, cancellationToken);
+                if (response.StatusCode == HttpStatusCode.NoContent)
+                {
+                    return default!;
+                }
+
                 if (response.IsSuccessStatusCode)
                 {
                     return (await response.Content.ReadFromJsonAsync(ApiJson.For<T>(), cancellationToken))!;

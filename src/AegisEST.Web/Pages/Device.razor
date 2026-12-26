@@ -57,8 +57,14 @@
         <CertificateCard Certificate="certificate" @key="certificate.SerialNumber" />
     }
 
-    <h2><Icon Name="identity" />@T["Identity"]</h2>
-    <Load TAnswer="IReadOnlyList<DeviceAuthorization>" Path="@($"{Api.Device(context.Name)}/profiles")" Context="authorizations">
+    <h2>
+        <Icon Name="identity" />@T["Identity"]
+        @if (Caller.IsOperator)
+        {
+            <a class="b end" href="@Authorization.Address(context.Name)">@T["Add_profile"]</a>
+        }
+    </h2>
+    <Load TAnswer="IReadOnlyList<DeviceAuthorization>" Path="@($"{Api.Device(context.Name)}/profiles")" Context="authorizations" @ref="_authorizations">
         @if (authorizations.Count == 0)
         {
             <p class="card">@T["No_authorization"]</p>
@@ -66,7 +72,16 @@
         @foreach (var allowed in authorizations)
         {
             <section class="card" @key="allowed.Profile">
-                <h3>@allowed.Profile</h3>
+                <h3>
+                    @allowed.Profile
+                    @if (Caller.IsOperator)
+                    {
+                        <span class="acts end">
+                            <a class="b" href="@Authorization.Address(context.Name, allowed.Profile)" aria-label="@T["Change_authorization", allowed.Profile]">@T["Change"]</a>
+                            <button class="b d" aria-label="@T["Remove_profile", allowed.Profile]" @onclick="() => Ask(Action.Remove, context, allowed.Profile)">@T["Remove"]</button>
+                        </span>
+                    }
+                </h3>
                 <dl>
                     <div><dt>@T["Subjects"]</dt><dd class="mono">@foreach (var subject in allowed.Subjects) { <div>@subject</div> }</dd></div>
                     <div><dt>@T["Names"]</dt><dd class="mono">@foreach (var other in allowed.DnsNames.Concat(allowed.IpAddresses)) { <div>@other</div> }</dd></div>
@@ -86,7 +101,7 @@
 
 @if (_asked is { } asked && _device is { } device)
 {
-    <Dialog Title="@T[$"{asked}_title", device.Name]" Icon="@(asked switch { Action.Enroll => "enroll", Action.Ban => "ban", Action.Disable => "stop", _ => "device" })"
+    <Dialog Title="@T[$"{asked}_title", device.Name, _profile]" Icon="@(asked switch { Action.Enroll => "enroll", Action.Ban => "ban", Action.Disable => "stop", _ => "device" })"
             Failure="_failure" OnClose="Close" @key="asked">
         @if (_opened is not null)
         {
@@ -119,7 +134,7 @@
                 }
                 <div class="acts">
                     <button type="button" class="b" @onclick="Close">@T["Cancel"]</button>
-                    <button class="@($"b {(asked == Action.Ban ? "r" : "p")}")" disabled="@(_running || (asked == Action.Ban && string.IsNullOrWhiteSpace(_reason)))">@T[$"{asked}_do"]</button>
+                    <button class="@($"b {(asked is Action.Ban or Action.Remove ? "r" : "p")}")" disabled="@(_running || (asked == Action.Ban && string.IsNullOrWhiteSpace(_reason)))">@T[$"{asked}_do"]</button>
                 </div>
             </form>
         }
@@ -129,6 +144,7 @@
 @code {
     private Load<DeviceView>? _load;
     private Load<AuditPage>? _history;
+    private Load<IReadOnlyList<DeviceAuthorization>>? _authorizations;
     private DeviceView? _device;
     private Action? _asked;
     private EnrollmentOpened? _opened;
@@ -144,6 +160,7 @@
         Reinstate,
         Disable,
         Enable,
+        Remove,
     }
 
     [SupplyParameterFromQuery]
@@ -155,10 +172,10 @@
     /// <summary>Address of the page of a device. A name in the path could look like that of a file.</summary>
     public static string Address(string name) => $"/device?name={Uri.EscapeDataString(name)}";
 
-    private void Ask(Action action, DeviceView device)
+    private void Ask(Action action, DeviceView device, string? profile = null)
     {
         (_asked, _device, _failure, _reason) = (action, device, null, "");
-        _profile = device.Profiles.FirstOrDefault() ?? "";
+        _profile = profile ?? device.Profiles.FirstOrDefault() ?? "";
     }
 
     private void Close() => (_asked, _device, _opened) = (null, null, null);
@@ -192,6 +209,9 @@
                 case Action.Enable:
                     await Api.PostAsync<DeviceView>($"{path}/enable");
                     break;
+                case Action.Remove:
+                    await Api.DeleteAsync($"{path}/profiles/{Uri.EscapeDataString(_profile)}");
+                    break;
             }
 
             if (_opened is null)
@@ -210,6 +230,7 @@
         }
 
         await _load!.ReloadAsync();
+        await (_authorizations?.ReloadAsync() ?? Task.CompletedTask);
         await (_history?.ReloadAsync() ?? Task.CompletedTask);
     }
 }

@@ -11,6 +11,8 @@ public sealed record Problem(string? Code, string? Title);
 public sealed record Caller(string Name, IReadOnlyList<string> Roles)
 {
     public bool IsOperator => Roles.Contains("operator");
+
+    public bool IsAdministrator => Roles.Contains("administrator");
 }
 
 public sealed record DeviceItem(
@@ -33,6 +35,22 @@ public sealed record DeviceAuthorization(
     string Profile, IReadOnlyList<string> Subjects, IReadOnlyList<string> DnsNames, IReadOnlyList<string> IpAddresses,
     bool RenewalAllowed);
 
+public sealed record AuthorizationRequest(
+    IReadOnlyList<string> Subjects, IReadOnlyList<string> DnsNames, IReadOnlyList<string> IpAddresses,
+    bool RenewalAllowed);
+
+public sealed record DeviceRequest(string Name, IReadOnlyList<DeviceAuthorization> Profiles);
+
+/// <param name="Devices">Devices as written in the file: the API checks them.</param>
+public sealed record DeviceImport(JsonElement Devices);
+
+public sealed record DeviceImportResult(int Added, int Changed, int Unchanged);
+
+public sealed record ProfileRequest(
+    string AuthorityProfile, string Authorities, IReadOnlyList<string> Labels, bool Default,
+    IReadOnlyList<string> ExtendedKeyUsages, int MaximumValidityDays, string KeyReuse, int MaximumKeyAgeDays,
+    bool ChannelBindingRequired);
+
 public sealed record EnrollmentRequest(string Profile);
 
 public sealed record EnrollmentOpened(string UserName, string Code, DateTimeOffset ExpiresAt);
@@ -54,7 +72,7 @@ public sealed record AuditEvent(
     string? Source, string? Device, string? Profile, string? SerialNumber, string? Detail);
 
 public sealed record ProfileView(
-    string Name, string AuthorityProfile, IReadOnlyList<AuthorityView> AuthorityCertificates,
+    string Name, string AuthorityProfile, string Authorities, IReadOnlyList<AuthorityView> AuthorityCertificates,
     IReadOnlyList<string> Labels, bool Default, IReadOnlyList<string> ExtendedKeyUsages, int MaximumValidityDays,
     string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired);
 
@@ -67,6 +85,11 @@ public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeO
 [JsonSerializable(typeof(DevicePage))]
 [JsonSerializable(typeof(DeviceView))]
 [JsonSerializable(typeof(IReadOnlyList<DeviceAuthorization>))]
+[JsonSerializable(typeof(AuthorizationRequest))]
+[JsonSerializable(typeof(DeviceRequest))]
+[JsonSerializable(typeof(DeviceImport))]
+[JsonSerializable(typeof(DeviceImportResult))]
+[JsonSerializable(typeof(ProfileRequest))]
 [JsonSerializable(typeof(EnrollmentRequest))]
 [JsonSerializable(typeof(EnrollmentOpened))]
 [JsonSerializable(typeof(BanRequest))]

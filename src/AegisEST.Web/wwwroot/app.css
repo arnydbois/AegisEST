@@ -58,7 +58,7 @@ main { flex: 1; max-width: 1240px; padding: 16px 20px 28px; }
 .ph > div:nth-child(2) { flex: 1 1 300px; }
 h1 { font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
 h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 16px; }
-h3 { font-size: 14px; }
+h3 { display: flex; align-items: center; font-size: 14px; }
 main > h2 { margin-top: 20px; }
 .back { display: inline-block; margin-bottom: 10px; }
 .card { margin-bottom: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
@@ -84,6 +84,16 @@ main > h2 { margin-top: 20px; }
 .filters { margin-bottom: 12px; }
 .filters input { flex: 0 1 360px; }
 .pages .muted { margin-right: auto; }
+.end { margin-left: auto; font-size: 14px; font-weight: 400; }
+form.card { max-width: 760px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.field input, .field select, .field textarea { display: block; width: 100%; }
+.field small { display: block; margin-top: 3px; }
+.choice { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-bottom: 10px; }
+.choice input { min-height: 0; width: 18px; height: 18px; }
+fieldset { margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; }
+legend { padding: 0 6px; font-weight: 600; }
 input, select, textarea { min-height: 34px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
 .b { display: inline-block; min-height: 34px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--soft); color: var(--text); text-decoration: none; cursor: pointer; }
 .b:hover { border-color: var(--accent); }

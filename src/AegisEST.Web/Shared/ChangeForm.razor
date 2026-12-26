@@ -1,0 +1,65 @@
+@if (!Caller.Roles.Contains(Role))
+{
+    <p class="alert err" role="alert">@T["Problem_not-allowed"]</p>
+}
+else
+{
+    <form class="card" @onsubmit="RunAsync">
+        @ChildContent
+        @if (_failure is not null)
+        {
+            <div class="alert err" role="alert">@T.Failure(_failure)</div>
+        }
+        <div class="acts">
+            <button class="b p" disabled="@_running">@Do</button>
+            <a class="b" href="@Back">@T["Cancel"]</a>
+        </div>
+    </form>
+}
+
+@code {
+    private ApiException? _failure;
+    private bool _running;
+
+    /// <summary>Role that the API requires. The form only avoids a useless attempt.</summary>
+    [Parameter, EditorRequired]
+    public required string Role { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Do { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Back { get; set; }
+
+    /// <summary>Sends the form. What was written stays after a failure.</summary>
+    [Parameter, EditorRequired]
+    public required Func<Task> Submit { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+
+    private async Task RunAsync()
+    {
+        if (_running)
+        {
+            return;
+        }
+
+        (_running, _failure) = (true, null);
+        try
+        {
+            await Submit();
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+        }
+        finally
+        {
+            _running = false;
+        }
+    }
+}

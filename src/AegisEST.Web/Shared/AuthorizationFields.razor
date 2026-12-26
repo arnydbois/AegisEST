@@ -1,0 +1,15 @@
+<Field Id="subjects" Label="@T["Subjects"]" Help="@T["Subjects_help"]">
+    <textarea id="subjects" class="mono" rows="2" required placeholder="O=Example, CN=sw1.example.com" @bind="Form.Subjects"></textarea>
+</Field>
+<Field Id="dns" Label="@T["Dns_names"]" Help="@T["Names_help"]">
+    <textarea id="dns" class="mono" rows="2" placeholder="sw1.example.com" @bind="Form.DnsNames"></textarea>
+</Field>
+<Field Id="ip" Label="@T["Ip_addresses"]" Help="@T["Lines_help"]">
+    <textarea id="ip" class="mono" rows="2" placeholder="192.0.2.10" @bind="Form.IpAddresses"></textarea>
+</Field>
+<label class="choice"><input type="checkbox" @bind="Form.RenewalAllowed">@T["Renewal_choice"]</label>
+
+@code {
+    [Parameter, EditorRequired]
+    public required AuthorizationForm Form { get; set; }
+}

@@ -1,0 +1,82 @@
+@page "/profile"
+@inject Api Api
+@inject NavigationManager Navigation
+
+<Heading Title="@(Name ?? T["Create_profile"])" Icon="profile" Text="@T["Profile_text"]" />
+@if (Name is null)
+{
+    @Fields
+}
+else
+{
+    <Load TAnswer="ProfileView" Path="@Path(Name)" OnLoad="p => _form = ProfileForm.From(p)">@Fields</Load>
+}
+
+@code {
+    private ProfileForm _form = new();
+    private string _name = "";
+
+    /// <summary>Profile to change, or nothing to create one.</summary>
+    [SupplyParameterFromQuery]
+    public string? Name { get; set; }
+
+    private RenderFragment Fields => @<ChangeForm Role="administrator" Do="@T["Save"]" Back="/profiles" Submit="SaveAsync">
+        @if (Name is null)
+        {
+            <Field Id="name" Label="@T["Name"]" Help="@T["Name_help"]">
+                <input id="name" required maxlength="128" @bind="_name">
+            </Field>
+        }
+        <Field Id="template" Label="@T["Authority_profile"]" Help="@T["Authority_profile_help"]">
+            <input id="template" required @bind="_form.AuthorityProfile">
+        </Field>
+        <Field Id="authorities" Label="@T["Authorities"]" Help="@T["Authorities_help"]">
+            <textarea id="authorities" class="mono" rows="8" required placeholder="-----BEGIN CERTIFICATE-----" @bind="_form.Authorities"></textarea>
+        </Field>
+        <Field Id="labels" Label="@T["Labels"]" Help="@T["Labels_help"]">
+            <textarea id="labels" class="mono" rows="2" @bind="_form.Labels"></textarea>
+        </Field>
+        <label class="choice"><input type="checkbox" @bind="_form.Default">@T["Default_choice"]</label>
+        <fieldset>
+            <legend>@T["Key_usages"]</legend>
+            <label class="choice"><input type="checkbox" @bind="_form.ServerUsage">@T.Word("Usage", ProfileForm.Server)</label>
+            <label class="choice"><input type="checkbox" @bind="_form.ClientUsage">@T.Word("Usage", ProfileForm.Client)</label>
+            <Field Id="usages" Label="@T["Other_usages"]" Help="@T["Other_usages_help"]">
+                <textarea id="usages" class="mono" rows="2" @bind="_form.OtherUsages"></textarea>
+            </Field>
+        </fieldset>
+        <Field Id="validity" Label="@T["Maximum_validity_days"]" Help="@T["Maximum_validity_help"]">
+            <input id="validity" type="number" min="1" max="36525" required @bind="_form.MaximumValidityDays">
+        </Field>
+        <Field Id="reuse" Label="@T["Key_reuse"]" Help="@T["Key_reuse_help"]">
+            <select id="reuse" @bind="_form.KeyReuse">
+                <option value="forbidden">@T["Reuse_forbidden"]</option>
+                <option value="allowedUntilAge">@T["Reuse_choice"]</option>
+            </select>
+        </Field>
+        @if (_form.KeyReuse == "allowedUntilAge")
+        {
+            <Field Id="age" Label="@T["Maximum_key_age"]">
+                <input id="age" type="number" min="1" max="36525" required @bind="_form.MaximumKeyAgeDays">
+            </Field>
+        }
+        <label class="choice"><input type="checkbox" @bind="_form.ChannelBindingRequired">@T["Channel_binding_choice"]</label>
+    </ChangeForm>;
+
+    public static string Address(string name) => $"/profile?name={Uri.EscapeDataString(name)}";
+
+    private static string Path(string name) => $"profiles/{Uri.EscapeDataString(name)}";
+
+    private async Task SaveAsync()
+    {
+        // The API would replace the settings of an existing profile.
+        if (Name is null
+            && (await Api.GetAsync<IReadOnlyList<ProfileView>>("profiles")).Any(p => p.Name == _name.Trim()))
+        {
+            throw new ApiException("profile-exists", "");
+        }
+
+        await Api.PutAsync<ProfileRequest, ProfileView>(Path(Name ?? _name.Trim()), _form.Read());
+        Navigation.NavigateTo("/profiles");
+    }
+}

@@ -1,0 +1,161 @@
+using System.Security.Cryptography;
+using AegisEST.Inventory;
+using AegisEST.Tests.Unit;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace AegisEST.Tests.Web;
+
+/// <summary>Forms that change the inventory.</summary>
+public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
+{
+    private Site _site = null!;
+
+    public async ValueTask InitializeAsync() => _site = await Site.StartAsync();
+
+    public ValueTask DisposeAsync() => _site.DisposeAsync();
+
+    [Fact]
+    public async Task Operator_adds_a_device_after_correcting_a_mistake()
+    {
+        var page = await _site.OpenAsync(chrome, "/devices");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Add a device" }).ClickAsync();
+        await page.GetByLabel("Name", new() { Exact = true }).FillAsync("cam-lab-03");
+        await page.GetByLabel("Profile", new() { Exact = true }).SelectOptionAsync("web");
+        await page.GetByLabel("Accepted subjects").FillAsync("not a subject");
+        await page.GetByLabel("DNS names").FillAsync("cam-lab-03.example.com\ncam.example.com\n");
+        await page.GetByLabel("IP addresses").FillAsync("192.0.2.30");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add the device" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("web");
+        Assert.DoesNotContain(_site.World.Store.Current.Devices.Values, d => d.Name == "cam-lab-03");
+
+        await page.GetByLabel("Accepted subjects").FillAsync("O=Example, CN=cam-lab-03");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add the device" }).ClickAsync();
+        await Expect(page.Locator("h1")).ToContainTextAsync("cam-lab-03");
+        var data = _site.World.Store.Current;
+        var device = Assert.Single(data.Devices.Values, d => d.Name == "cam-lab-03");
+        var allowed = AuthorizationSettings.From(data.DeviceProfiles[(device.Id, "web")]);
+        Assert.Equal(["O=Example, CN=cam-lab-03"], allowed.Subjects);
+        Assert.Equal(["cam-lab-03.example.com", "cam.example.com"], allowed.DnsNames);
+        Assert.Equal(["192.0.2.30"], allowed.IpAddresses);
+        Assert.True(allowed.RenewalAllowed);
+    }
+
+    [Fact]
+    public async Task Operator_changes_what_a_device_may_request()
+    {
+        var id = _site.World.Device.Id;
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Change the authorization web" }).ClickAsync();
+        await Expect(page.GetByLabel("DNS names")).ToHaveValueAsync(World.Dns);
+        await page.GetByLabel("The device may renew by itself").UncheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.Locator("h1")).ToContainTextAsync("sw-lab-01");
+        var allowed = _site.World.Store.Current.DeviceProfiles[(id, "web")];
+        Assert.False(allowed.RenewalAllowed);
+        Assert.Equal([World.Dns], AuthorizationSettings.From(allowed).DnsNames);
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Add a profile" }).ClickAsync();
+        await page.GetByLabel("Profile", new() { Exact = true }).SelectOptionAsync("dot1x");
+        await page.GetByLabel("Accepted subjects").FillAsync("CN=sw-lab-01");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove the profile web" }).ClickAsync();
+        await page.Locator("dialog").GetByRole(AriaRole.Button, new() { Name = "Remove the profile" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remove the profile web" })).ToHaveCountAsync(0);
+        Assert.Equal(["dot1x"], _site.World.Store.Current.DeviceProfiles.Keys.Where(k => k.Item1 == id).Select(k => k.Item2));
+    }
+
+    [Fact]
+    public async Task Operator_imports_the_devices_of_a_file()
+    {
+        var content = """
+            {
+              "profiles": [{ "name": "ignored", "authorityFiles": ["ca.pem"] }],
+              "devices": [
+                { "name": "sw-lab-01" },
+                { "name": "sw-lab-10", "profiles": [{ "profile": "web", "subjects": ["CN=sw-lab-10"] }] }
+              ]
+            }
+            """u8.ToArray();
+        var page = await _site.OpenAsync(chrome, "/import");
+        await page.GetByLabel("File").SetInputFilesAsync(new FilePayload { Name = "wrong.json", MimeType = "application/json", Buffer = "[1"u8.ToArray() });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Import the devices" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("This file does not contain a list of devices");
+
+        await page.GetByLabel("File").SetInputFilesAsync(new FilePayload { Name = "devices.json", MimeType = "application/json", Buffer = content });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Import the devices" }).ClickAsync();
+        await Expect(page.GetByText("Added: 1. Changed: 0. Unchanged: 1.")).ToBeVisibleAsync();
+        Assert.Contains(_site.World.Store.Current.Devices.Values, d => d.Name == "sw-lab-10");
+        Assert.DoesNotContain("ignored", _site.World.Store.Current.Profiles.Keys);
+    }
+
+    [Fact]
+    public async Task Administrator_creates_a_profile()
+    {
+        var page = await _site.OpenAsync(chrome, "/profiles", "administrator");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Create a profile" }).ClickAsync();
+        await page.GetByLabel("Name", new() { Exact = true }).FillAsync("dot1x");
+        await page.GetByLabel("Template at the authority").FillAsync("LabCamera");
+        await page.GetByLabel("Certificates of the authorities").FillAsync(
+            string.Join('\n', _site.World.Authority.Chain.Select(c => PemEncoding.WriteString("CERTIFICATE", c))));
+        await page.GetByLabel("EST labels").FillAsync("web");
+        await page.GetByLabel("TLS server").UncheckAsync();
+        await page.GetByLabel("Maximum validity").FillAsync("400");
+        await page.GetByLabel("Same key at renewal").SelectOptionAsync("allowedUntilAge");
+        await page.GetByLabel("Maximum age of the key").FillAsync("800");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("A profile already has this name");
+        Assert.Equal("LabDot1x", _site.World.Store.Current.Profiles["dot1x"].AuthorityProfile);
+
+        await page.GetByLabel("Name", new() { Exact = true }).FillAsync("camera");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("The label web already selects the profile web");
+
+        await page.GetByLabel("EST labels").FillAsync("camera\nvideo");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "camera" })).ToBeVisibleAsync();
+        var data = _site.World.Store.Current;
+        var profile = data.Profiles["camera"];
+        Assert.Equal("LabCamera", profile.AuthorityProfile);
+        Assert.Equal(_site.World.Authority.Chain, profile.Authorities);
+        Assert.Equal(["1.3.6.1.5.5.7.3.2"], profile.ExtendedKeyUsages);
+        Assert.Equal((400, KeyReuse.AllowedUntilAge, 800), (profile.MaximumValidity.Days, profile.KeyReuse, profile.MaximumKeyAge.Days));
+        Assert.Equal(["camera", "video"], data.Labels.Where(l => l.Value == "camera").Select(l => l.Key).Order());
+    }
+
+    [Fact]
+    public async Task Saving_a_profile_without_changing_it_changes_nothing()
+    {
+        string[] usages = ["1.3.6.1.5.5.7.3.2", "1.3.6.1.4.1.311.10.3.4"];
+        _site.World.Set(p => p with
+        {
+            ExtendedKeyUsages = usages,
+            RequestPolicy = p.RequestPolicy with { ExtendedKeyUsages = usages },
+            KeyReuse = KeyReuse.AllowedUntilAge,
+            MaximumKeyAge = TimeSpan.FromDays(50),
+            MaximumValidity = TimeSpan.FromDays(40),
+            ChannelBindingRequired = true,
+        });
+        var page = await _site.OpenAsync(chrome, "/profile?name=web", "administrator");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.Locator("h1")).ToHaveTextAsync("Profiles");
+        Assert.DoesNotContain(_site.World.Store.Current.Events, e => e.Author.Name == "certificate:administrator");
+    }
+
+    [Theory]
+    [InlineData("reader")]
+    [InlineData("operator")]
+    [InlineData("administrator")]
+    public async Task Each_role_sees_only_what_it_can_change(string role)
+    {
+        var page = await _site.OpenAsync(chrome, "/devices", role);
+        await Expect(page.Locator("tbody tr")).ToHaveCountAsync(2);
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Add a device" })).ToHaveCountAsync(role == "operator" ? 1 : 0);
+        await page.GotoAsync(new Uri(_site.Address, "/profiles").AbsoluteUri);
+        await Expect(page.Locator("section.card")).ToHaveCountAsync(2);
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Change the profile" })).ToHaveCountAsync(role == "administrator" ? 2 : 0);
+        await page.GotoAsync(new Uri(_site.Address, "/new-device").AbsoluteUri);
+        await Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(role == "operator" ? 0 : 1);
+        await Expect(page.Locator("form")).ToHaveCountAsync(role == "operator" ? 1 : 0);
+    }
+}

@@ -130,6 +130,52 @@
   <data name="Enable_title" xml:space="preserve"><value>Réactiver {0}</value></data>
   <data name="Enable_text" xml:space="preserve"><value>Ses demandes sont de nouveau acceptées.</value></data>
   <data name="Enable_do" xml:space="preserve"><value>Réactiver l’équipement</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Change" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choisir...</value></data>
+  <data name="Add_device" xml:space="preserve"><value>Ajouter un équipement</value></data>
+  <data name="Add_device_text" xml:space="preserve"><value>L’équipement pourra demander un certificat quand il aura un profil et un code.</value></data>
+  <data name="Add_device_do" xml:space="preserve"><value>Ajouter l’équipement</value></data>
+  <data name="Name_help" xml:space="preserve"><value>128 caractères au plus, sans deux-points ni barre oblique. Il ne pourra plus être modifié.</value></data>
+  <data name="Profile_help" xml:space="preserve"><value>D’autres profils peuvent être ajoutés depuis la page de l’équipement.</value></data>
+  <data name="No_profile_now" xml:space="preserve"><value>Aucun pour l’instant</value></data>
+  <data name="Lines_help" xml:space="preserve"><value>Une valeur par ligne.</value></data>
+  <data name="Subjects_help" xml:space="preserve"><value>Un par ligne. L’ordre des éléments compte : écrivez-les comme l’équipement.</value></data>
+  <data name="Dns_names" xml:space="preserve"><value>Noms DNS</value></data>
+  <data name="Names_help" xml:space="preserve"><value>Un par ligne. La demande doit contenir ces noms et ces adresses, ni plus ni moins.</value></data>
+  <data name="Ip_addresses" xml:space="preserve"><value>Adresses IP</value></data>
+  <data name="Renewal_choice" xml:space="preserve"><value>L’équipement peut se renouveler seul</value></data>
+  <data name="Add_profile" xml:space="preserve"><value>Ajouter un profil</value></data>
+  <data name="Change_authorization" xml:space="preserve"><value>Modifier l’autorisation {0}</value></data>
+  <data name="Remove_profile" xml:space="preserve"><value>Retirer le profil {0}</value></data>
+  <data name="Authorization_title" xml:space="preserve"><value>Ce que {0} peut demander</value></data>
+  <data name="Authorization_text" xml:space="preserve"><value>Une modification s’applique à la prochaine demande. Elle ne touche pas aux certificats déjà émis.</value></data>
+  <data name="Remove_title" xml:space="preserve"><value>Retirer le profil {1} de {0}</value></data>
+  <data name="Remove_text" xml:space="preserve"><value>L’équipement ne peut plus s’inscrire ni se renouveler avec ce profil, et son code est annulé. Ses certificats restent valables : bannissez l’équipement pour les révoquer.</value></data>
+  <data name="Remove_do" xml:space="preserve"><value>Retirer le profil</value></data>
+  <data name="Import" xml:space="preserve"><value>Importer des équipements</value></data>
+  <data name="Import_text" xml:space="preserve"><value>Ajoute ou modifie jusqu’à 1000 équipements, tous ou aucun. L’état d’un équipement existant ne change pas.</value></data>
+  <data name="Import_help" xml:space="preserve"><value>Fichier JSON avec une liste nommée devices, comme pour la commande aegisest. Les profils du fichier sont ignorés.</value></data>
+  <data name="Import_do" xml:space="preserve"><value>Importer les équipements</value></data>
+  <data name="Import_result" xml:space="preserve"><value>Ajoutés : {0}. Modifiés : {1}. Inchangés : {2}.</value></data>
+  <data name="File" xml:space="preserve"><value>Fichier</value></data>
+  <data name="Create_profile" xml:space="preserve"><value>Créer un profil</value></data>
+  <data name="Change_profile" xml:space="preserve"><value>Modifier le profil {0}</value></data>
+  <data name="Profile_text" xml:space="preserve"><value>Les modifications s’appliquent à la prochaine demande de chaque équipement qui a ce profil.</value></data>
+  <data name="Authority_profile_help" xml:space="preserve"><value>Avec AD CS, le nom du modèle, pas son nom d’affichage.</value></data>
+  <data name="Authorities" xml:space="preserve"><value>Certificats des autorités</value></data>
+  <data name="Authorities_help" xml:space="preserve"><value>Au format PEM, de l’autorité émettrice à la racine.</value></data>
+  <data name="Labels_help" xml:space="preserve"><value>Une par ligne. L’étiquette web donne l’adresse /.well-known/est/web/.</value></data>
+  <data name="Default_choice" xml:space="preserve"><value>Utiliser aussi ce profil quand un équipement n’envoie pas d’étiquette. Il remplace le profil par défaut actuel.</value></data>
+  <data name="Other_usages" xml:space="preserve"><value>Autres usages</value></data>
+  <data name="Other_usages_help" xml:space="preserve"><value>Identifiants d’objet (OID), un par ligne.</value></data>
+  <data name="Maximum_validity_days" xml:space="preserve"><value>Validité maximale, en jours</value></data>
+  <data name="Maximum_validity_help" xml:space="preserve"><value>Un certificat plus long n’est pas remis à l’équipement.</value></data>
+  <data name="Key_reuse_help" xml:space="preserve"><value>Certains équipements ne savent pas créer une nouvelle clé au renouvellement.</value></data>
+  <data name="Reuse_choice" xml:space="preserve"><value>Acceptée jusqu’à un âge maximal</value></data>
+  <data name="Maximum_key_age" xml:space="preserve"><value>Âge maximal de la clé, en jours</value></data>
+  <data name="Channel_binding_choice" xml:space="preserve"><value>Exiger la liaison au canal TLS, donc TLS 1.2</value></data>
   <data name="Reason" xml:space="preserve"><value>Motif (obligatoire)</value></data>
   <data name="Code" xml:space="preserve"><value>Code</value></data>
   <data name="Code_text" xml:space="preserve"><value>Saisissez-les sur l’équipement. Le code ne pourra plus être affiché.</value></data>
@@ -170,8 +216,13 @@
   <data name="Problem_unknown-profile" xml:space="preserve"><value>Ce profil n’existe pas.</value></data>
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>L’équipement n’a pas ce profil.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>Un équipement porte déjà ce nom.</value></data>
+  <data name="Problem_profile-exists" xml:space="preserve"><value>Un profil porte déjà ce nom.</value></data>
   <data name="Problem_wrong-state" xml:space="preserve"><value>L’état de l’équipement a changé. Rechargez la page.</value></data>
   <data name="Problem_enrollment-not-possible" xml:space="preserve"><value>L’équipement n’est pas autorisé ou n’a pas ce profil.</value></data>
+  <data name="Problem_invalid-request" xml:space="preserve"><value>Vérifiez votre saisie. Précision, en anglais : {0}</value></data>
+  <data name="Problem_label-in-use" xml:space="preserve"><value>Un autre profil utilise déjà cette étiquette. Précision, en anglais : {0}</value></data>
+  <data name="Problem_request-too-large" xml:space="preserve"><value>Le fichier est trop gros : 4 Mo au plus.</value></data>
+  <data name="Problem_invalid-file" xml:space="preserve"><value>Ce fichier ne contient pas de liste d’équipements.</value></data>
   <data name="Problem_not-found" xml:space="preserve"><value>Cette adresse n’existe pas.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>L’opération a échoué. Le journal du serveur en donne la raison.</value></data>
 </root>

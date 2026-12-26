@@ -1,0 +1,39 @@
+@page "/new-device"
+@inject Api Api
+@inject NavigationManager Navigation
+
+<Heading Title="@T["Add_device"]" Icon="device" Text="@T["Add_device_text"]" />
+<Load TAnswer="IReadOnlyList<ProfileView>" Path="profiles">
+    <ChangeForm Role="operator" Do="@T["Add_device_do"]" Back="/devices" Submit="SaveAsync">
+        <Field Id="name" Label="@T["Name"]" Help="@T["Name_help"]">
+            <input id="name" required maxlength="128" @bind="_name">
+        </Field>
+        <Field Id="profile" Label="@T["Profile"]" Help="@T["Profile_help"]">
+            <select id="profile" @bind="_profile">
+                <option value="">@T["No_profile_now"]</option>
+                @foreach (var profile in context)
+                {
+                    <option value="@profile.Name">@profile.Name</option>
+                }
+            </select>
+        </Field>
+        @if (_profile != "")
+        {
+            <AuthorizationFields Form="_form" />
+        }
+    </ChangeForm>
+</Load>
+
+@code {
+    private readonly AuthorizationForm _form = new();
+    private string _name = "";
+    private string _profile = "";
+
+    private async Task SaveAsync()
+    {
+        var name = _name.Trim();
+        await Api.PostAsync<DeviceRequest, DeviceView>(
+            "devices", new(name, _profile == "" ? [] : [_form.Read(_profile)]));
+        Navigation.NavigateTo(Device.Address(name));
+    }
+}

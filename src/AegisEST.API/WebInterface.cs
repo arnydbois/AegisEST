@@ -21,7 +21,10 @@ internal sealed class WebInterface
 
     /// <summary>Addresses of the pages, which the browser asks for when it reloads one.</summary>
     internal static readonly string[] Pages =
-        ["/", "/device", "/devices", "/late", "/unknown", "/audit", "/profiles", "/not-found"];
+    [
+        "/", "/devices", "/device", "/new-device", "/authorization", "/import", "/late", "/unknown", "/audit", "/profiles",
+        "/profile", "/not-found",
+    ];
 
     private readonly string _folder;
 

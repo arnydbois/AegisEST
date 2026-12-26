@@ -1,0 +1,55 @@
+@page "/authorization"
+@inject Api Api
+@inject NavigationManager Navigation
+
+<Heading Title="@T["Authorization_title", Device ?? ""]" Icon="identity" Text="@T["Authorization_text"]" />
+<Load TAnswer="IReadOnlyList<DeviceAuthorization>" Path="@Path" OnLoad="Fill">
+    <Load TAnswer="IReadOnlyList<ProfileView>" Path="profiles" Context="profiles">
+        <ChangeForm Role="operator" Do="@T["Save"]" Back="@Pages.Device.Address(Device ?? "")" Submit="SaveAsync">
+            <Field Id="profile" Label="@T["Profile"]">
+                <select id="profile" required disabled="@(Profile is not null)" @bind="_profile">
+                    <option value="">@T["Choose"]</option>
+                    @* A profile that the device already has is changed from its own link. *@
+                    @foreach (var profile in profiles.Where(p => Profile == p.Name || context.All(a => a.Profile != p.Name)))
+                    {
+                        <option value="@profile.Name">@profile.Name</option>
+                    }
+                </select>
+            </Field>
+            <AuthorizationFields Form="_form" />
+        </ChangeForm>
+    </Load>
+</Load>
+
+@code {
+    private AuthorizationForm _form = new();
+    private string _profile = "";
+
+    [SupplyParameterFromQuery]
+    public string? Device { get; set; }
+
+    /// <summary>Profile to change, or nothing to add one.</summary>
+    [SupplyParameterFromQuery]
+    public string? Profile { get; set; }
+
+    private string Path => $"{Api.Device(Device ?? "")}/profiles";
+
+    public static string Address(string device, string? profile = null) =>
+        $"/authorization?device={Uri.EscapeDataString(device)}"
+        + (profile is null ? "" : $"&profile={Uri.EscapeDataString(profile)}");
+
+    private void Fill(IReadOnlyList<DeviceAuthorization> authorizations)
+    {
+        _profile = Profile ?? "";
+        _form = authorizations.FirstOrDefault(a => a.Profile == Profile) is { } current
+            ? AuthorizationForm.From(current)
+            : new();
+    }
+
+    private async Task SaveAsync()
+    {
+        await Api.PutAsync<AuthorizationRequest, DeviceAuthorization>(
+            $"{Path}/{Uri.EscapeDataString(_profile)}", _form.Read());
+        Navigation.NavigateTo(Pages.Device.Address(Device!));
+    }
+}
