@@ -183,3 +183,22 @@ internal sealed class AuditRow
 
     public required string Hash { get; init; }
 }
+
+internal sealed class UnknownCertificateRow
+{
+    public required string SerialNumber { get; init; }
+
+    public required UnknownCertificateKind Kind { get; init; }
+
+    public required string Request { get; init; }
+
+    public required string Requester { get; init; }
+
+    public required string? CommonName { get; init; }
+
+    public required DateTimeOffset NotAfter { get; init; }
+
+    public required DateTimeOffset FoundAt { get; init; }
+
+    public required bool Revoked { get; set; }
+}

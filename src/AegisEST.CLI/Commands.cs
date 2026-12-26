@@ -25,6 +25,7 @@ internal static class Commands
           aegisest reinstate <database> <device>       Lifts a ban. The device must enroll again.
           aegisest status <database> <device>          Shows a device and its certificates.
           aegisest late <database>                     Lists the certificates that should have been renewed.
+          aegisest unknown <database>                  Lists the certificates that AegisEST should know but does not.
           aegisest audit <database> [<device>]         Shows the last events of the audit log.
           aegisest audit-check <database>              Checks that the audit log was not altered.
           aegisest audit-export <database> <file>      Writes the whole audit log to a new file.
@@ -59,6 +60,9 @@ internal static class Commands
                     return 0;
                 case ["late", var database]:
                     await ListLateAsync(database, output).ConfigureAwait(false);
+                    return 0;
+                case ["unknown", var database]:
+                    await ListUnknownAsync(database, output).ConfigureAwait(false);
                     return 0;
                 case ["audit", var database]:
                     await ShowAuditAsync(database, null, output).ConfigureAwait(false);
@@ -209,6 +213,24 @@ internal static class Commands
         {
             await output.WriteLineAsync($"{name}\t{profile}\t{(end <= now ? "expired" : "expires")} {Format(end)}")
                 .ConfigureAwait(false);
+        }
+    }
+
+    private static async Task ListUnknownAsync(string database, TextWriter output)
+    {
+        using var store = OpenExisting(database);
+        var certificates = await store.ChangeAsync(
+            s => s.ListUnknownCertificates(TimeProvider.System.GetUtcNow()), default).ConfigureAwait(false);
+        foreach (var certificate in certificates)
+        {
+            string[] values =
+            [
+                certificate.Kind == UnknownCertificateKind.NotApproved ? "NOT APPROVED" : "issued elsewhere",
+                certificate.SerialNumber, certificate.CommonName ?? "-", certificate.Requester,
+                $"request {certificate.Request}", $"expires {Format(certificate.NotAfter)}",
+                $"found {Format(certificate.FoundAt)}",
+            ];
+            await output.WriteLineAsync(string.Join('\t', values.Select(Clean))).ConfigureAwait(false);
         }
     }
 

@@ -78,6 +78,27 @@ public sealed class EnrollmentService(
         return store.TransactAsync(session => Complete(session, enrollmentId, outcome), cancellationToken);
     }
 
+    /// <summary>
+    /// Records that the authority never received a request whose answer was lost, so that the device can ask again.
+    /// Does nothing if the answer came in the meantime.
+    /// </summary>
+    public Task<bool> AbandonAsync(Guid enrollmentId, CancellationToken cancellationToken) => store.TransactAsync(
+        session =>
+        {
+            if (session.FindEnrollment(enrollmentId) is not
+                { State: EnrollmentState.Submitting or EnrollmentState.Unknown } enrollment)
+            {
+                return false;
+            }
+
+            var now = clock.GetUtcNow();
+            session.Save(enrollment with { State = EnrollmentState.NotSubmitted, CompletedAt = now });
+            ReopenCode(session, enrollment);
+            RecordAnswer(session, enrollment, AuditResult.Failed, now, "The authority never received it");
+            return true;
+        },
+        cancellationToken);
+
     private static string Hash(byte[] value) => Convert.ToHexString(SHA256.HashData(value));
 
     private static EnrollmentDecision.Refused Refuse(RefusalReason reason, TimeSpan? retryAfter = null) =>

@@ -33,7 +33,9 @@ public static class ControlHost
     /// <summary>Prepares the program without starting it.</summary>
     /// <param name="options">Configuration.</param>
     /// <param name="revoker">Authority to use instead of the configured one, for tests.</param>
-    public static WebApplication Build(ControlOptions options, ICertificateRevoker? revoker = null)
+    /// <param name="reader">Records to use instead of those of the configured authority, for tests.</param>
+    public static WebApplication Build(
+        ControlOptions options, ICertificateRevoker? revoker = null, IAuthorityReader? reader = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (options.Crls.FirstOrDefault(a => !CrlReader.IsSupported(a)) is { } address)
@@ -52,10 +54,17 @@ public static class ControlHost
             .AddSingleton<IEnrollmentStore>(s => s.GetRequiredService<SqliteStore>())
             .AddHostedService<CrlRefresh>()
             .AddHostedService<RevocationRun>()
-            .AddSingleton<IEnrollmentDecisions, EnrollmentService>();
+            .AddHostedService<RecordsRun>()
+            .AddSingleton<EnrollmentService>()
+            .AddSingleton<IEnrollmentDecisions>(s => s.GetRequiredService<EnrollmentService>());
         if ((revoker ?? CreateRevoker(options.Authority)) is { } authority)
         {
             builder.Services.AddSingleton(authority);
+        }
+
+        if ((reader ?? CreateReader(options.Authority)) is { } records)
+        {
+            builder.Services.AddSingleton(records);
         }
 
         builder.AddDecisionsServer(options.Channel);
@@ -67,6 +76,9 @@ public static class ControlHost
         application.Lifetime.ApplicationStarted.Register(() => LocalTransport.ProtectSocket(options.Channel));
         return application;
     }
+
+    private static AdcsReader? CreateReader(AuthorityOptions? options) =>
+        options is not null && OperatingSystem.IsWindows() ? new(options.Adcs) : null;
 
     private static AdcsRevoker? CreateRevoker(AuthorityOptions? options) => options is null ? null
         : OperatingSystem.IsWindows() ? new(options.Adcs)

@@ -11,64 +11,39 @@ namespace AegisEST.CA.ADCS;
 public sealed class AdcsCrlPublisher(string config) : ICrlPublisher
 {
     private const string AdminClass = "37EABAF0-7FB6-11D0-8817-00A0C903B83C";
-    private const string ViewClass = "A12D0F7A-1E84-11D1-9BD6-00C04FB683FA";
 
     private const int Base64 = 1;
     private const int BaseCrl = 1;
     private const int DefaultPeriod = 0;
 
-    // Viewing the database.
-    private const int Schema = 0;
-    private const int Equal = 0x1;
-    private const int GreaterOrEqual = 0x8;
-    private const int Unsorted = 0;
-    private const int End = -1;
+    // Disposition in the database.
     private const int Revoked = 21;
-
-    // AD CS does not say in which time zone it reads dates.
-    private static readonly TimeSpan Margin = TimeSpan.FromDays(1);
 
     private readonly string _config = Adcs.CheckConfig(config);
 
     /// <inheritdoc/>
     public Task<byte[]> ReadCrlAsync(CancellationToken cancellationToken) =>
-        CallAsync(AdminClass, admin => Convert.FromBase64String((string)admin.GetCRL(_config, Base64)));
+        CallAsync(admin => Convert.FromBase64String((string)admin.GetCRL(_config, Base64)));
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<string>> ListRevokedAsync(DateTimeOffset since, CancellationToken cancellationToken) =>
-        CallAsync<IReadOnlyList<string>>(ViewClass, view =>
-        {
-            view.OpenConnection(_config);
-            Restrict(view, "Request.Disposition", Equal, Revoked);
-            Restrict(view, "Request.RevokedWhen", GreaterOrEqual, (since - Margin).UtcDateTime);
-            Restrict(view, "NotAfter", GreaterOrEqual, (DateTimeOffset.UtcNow - Margin).UtcDateTime);
-            view.SetResultColumnCount(1);
-            view.SetResultColumn(view.GetColumnIndex(Schema, "SerialNumber"));
-
-            var serials = new List<string>();
-            var rows = view.OpenView();
-            while (rows.Next() != End)
-            {
-                var columns = rows.EnumCertViewColumn();
-                columns.Next();
-                serials.Add((string)columns.GetValue(0));
-            }
-
-            return serials;
-        });
+        AdcsView.ReadAsync(
+            _config,
+            ["SerialNumber"],
+            row => (string)row[0]!,
+            ("Request.Disposition", AdcsView.Equal, Revoked),
+            ("Request.RevokedWhen", AdcsView.GreaterOrEqual, AdcsView.Before(since)),
+            ("NotAfter", AdcsView.GreaterOrEqual, AdcsView.Before(DateTimeOffset.UtcNow)));
 
     /// <inheritdoc/>
-    public Task PublishAsync(CancellationToken cancellationToken) => CallAsync(AdminClass, admin =>
+    public Task PublishAsync(CancellationToken cancellationToken) => CallAsync(admin =>
     {
         // Asking for a delta CRL is an error where they are not in use.
         admin.PublishCRLs(_config, (double)DefaultPeriod, BaseCrl);
         return true;
     });
 
-    private static void Restrict(dynamic view, string column, int comparison, object value) =>
-        view.SetRestriction(view.GetColumnIndex(Schema, column), comparison, Unsorted, value);
-
-    // Late binding: these components have many methods, and only a few are used here.
-    private static Task<T> CallAsync<T>(string type, Func<dynamic, T> call) =>
-        Adcs.CallAsync(() => Adcs.Create<object>(type), call);
+    // Late binding: this component has many methods, and only a few are used here.
+    private static Task<T> CallAsync<T>(Func<dynamic, T> call) =>
+        Adcs.CallAsync(() => Adcs.Create<object>(AdminClass), call);
 }

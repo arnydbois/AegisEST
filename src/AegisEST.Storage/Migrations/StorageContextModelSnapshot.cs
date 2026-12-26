@@ -369,6 +369,40 @@ namespace AegisEST.Storage.Migrations
                     b.ToTable("Profiles");
                 });
 
+            modelBuilder.Entity("AegisEST.Storage.UnknownCertificateRow", b =>
+                {
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CommonName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("FoundAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("NotAfter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Request")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Requester")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("SerialNumber");
+
+                    b.ToTable("UnknownCertificates");
+                });
+
             modelBuilder.Entity("AegisEST.Storage.AlertRow", b =>
                 {
                     b.HasOne("AegisEST.Storage.EnrollmentRow", null)

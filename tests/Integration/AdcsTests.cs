@@ -201,6 +201,57 @@ public sealed class AdcsTests : IAsyncDisposable
         await publisher.StopAsync(Cancellation);
     }
 
+    [Fact]
+    public async Task Records_give_the_result_of_each_request()
+    {
+        var start = DateTimeOffset.UtcNow;
+        var reader = new AdcsReader(Authority!);
+        using var issuer = Issuer();
+        async Task<AuthorityRecord> Find(Guid id) =>
+            Assert.Single(await reader.ListRequestsAsync(start, Cancellation), r => r.CorrelationId == id);
+
+        await Decide(Decision.Hold);
+        var (held, refused, accepted) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var pending = Assert.IsType<AuthorityOutcome.Pending>(
+            await issuer.SubmitAsync(new(Request(_key), "Device", held), Cancellation)).Request;
+        Assert.Equal((pending, AuthorityRecordState.Pending), ((await Find(held)).Request, (await Find(held)).State));
+        Assert.Equal(new AuthorityOutcome.Pending(pending), await reader.ReadAsync(pending, Cancellation));
+
+        await Decide(Decision.Refuse);
+        await issuer.SubmitAsync(new(Request(_key), "Device", refused), Cancellation);
+        var record = await Find(refused);
+        Assert.Equal(AuthorityRecordState.Refused, record.State);
+        TestContext.Current.TestOutputHelper!.WriteLine(
+            Assert.IsType<AuthorityOutcome.Denied>(await reader.ReadAsync(record.Request, Cancellation)).Reason);
+
+        await Decide(Decision.Issue);
+        var issued = Assert.IsType<AuthorityOutcome.Issued>(
+            await issuer.SubmitAsync(new(Request(_key), "Device", accepted), Cancellation));
+        using var certificate = X509CertificateLoader.LoadCertificate(issued.Certificate);
+        record = await Find(accepted);
+        TestContext.Current.TestOutputHelper!.WriteLine(record.ToString());
+        Assert.Equal((issued.Request, AuthorityRecordState.Issued), (record.Request, record.State));
+        Assert.Equal(certificate.SerialNumber, record.SerialNumber, ignoreCase: true);
+        Assert.Equal(World.Dns, record.CommonName);
+        Assert.Contains(Environment.UserName, record.Requester, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(certificate.NotAfter.ToUniversalTime(), record.NotAfter!.Value.UtcDateTime, TimeSpan.FromDays(1));
+        Assert.Equal(
+            issued.Certificate,
+            Assert.IsType<AuthorityOutcome.Issued>(await reader.ReadAsync(record.Request, Cancellation)).Certificate);
+
+        foreach (var since in new DateTimeOffset?[] { null, start })
+        {
+            var certificates = await reader.ListCertificatesAsync(since, Cancellation);
+            Assert.Contains(record, certificates);
+            Assert.DoesNotContain(certificates, c => c.CorrelationId == held || c.CorrelationId == refused);
+        }
+
+        Assert.Empty(await reader.ListRequestsAsync(start.AddDays(3), Cancellation));
+        await Certutil("-revoke", certificate.SerialNumber, "4");
+        Assert.Equal(AuthorityRecordState.Revoked, (await Find(accepted)).State);
+        Assert.IsType<AuthorityOutcome.Denied>(await reader.ReadAsync(record.Request, Cancellation));
+    }
+
     private async Task WaitForStatus(string expected, TimeSpan? longest = null)
     {
         var output = "";

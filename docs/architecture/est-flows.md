@@ -203,7 +203,7 @@ A reinstated device returns to the authorized state with enrollment required. It
 
 ## Persistent operations
 
-For now, there is no separate operation: the state of each certificate in the database is the work to do (`Revoking`, then `Revoked`, then seen in the CRL), and retries never stop before it expires. The records of the authority are not read, so certificates issued outside EST are not found. The states below are the target.
+For now, there is no separate operation: the state of each certificate in the database is the work to do (`Revoking`, then `Revoked`, then seen in the CRL), and retries never stop before it expires. Submissions with an unknown outcome are looked up in the records of the authority. Certificates issued outside EST are [reported](../administration/README.md#find-unknown-certificates), but not linked to a device. The states below are the target.
 
 | State | Meaning |
 |---|---|
