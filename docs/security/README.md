@@ -54,11 +54,13 @@ A published CRL is not necessarily taken into account everywhere at once, becaus
 
 ## Roles
 
-| Role | Planned rights |
+| Role | Rights |
 |---|---|
-| Reader | Read-only access |
+| Reader | Read-only access, audit log included |
 | PKI operator | Devices, enrollments, revocations and bans |
-| Administrator | Accounts, roles, policies and authorities |
+| Administrator | Policies and authorities (planned) |
+
+The [administration API](../api/README.md) checks them for each request. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
 
 It must be possible to require approval by a second operator for sensitive actions. Administering AegisEST does not grant any administration rights over AD CS.
 

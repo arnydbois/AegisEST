@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/AegisEST.API/AegisEST.API.csproj" />
     <Project Path="src/AegisEST.Audit/AegisEST.Audit.csproj" />
     <Project Path="src/AegisEST.CA.ADCS/AegisEST.CA.ADCS.csproj" />
     <Project Path="src/AegisEST.CA/AegisEST.CA.csproj" />

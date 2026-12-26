@@ -12,7 +12,7 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway submits requests to AD CS, which was tried on a disposable standalone authority, then on an enterprise authority in a lab, with a template and one gMSA for each program, CRL publisher included. The control program checks the CRL before each renewal. Phase 3 has started: a banned device is refused at once and its certificates are revoked in AD CS, then looked for in the CRL. A separate program publishes the CRL. The control program compares its database with the records of the authority. Sensitive operations are recorded in an audit log that reveals later changes, with a copy on a syslog server.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway submits requests to AD CS, which was tried on a disposable standalone authority, then on an enterprise authority in a lab, with a template and one gMSA for each program, CRL publisher included. The control program checks the CRL before each renewal. Phase 3 has started: a banned device is refused at once and its certificates are revoked in AD CS, then looked for in the CRL. A separate program publishes the CRL. The control program compares its database with the records of the authority. Sensitive operations are recorded in an audit log that reveals later changes, with a copy on a syslog server. An administration API reads the inventory and acts on devices.
 
 ## Still to be proven
 
@@ -37,6 +37,8 @@ Items that are not checked are not established:
 - [x] Reading of the records, on a standalone AD CS authority.
 - [ ] Reading of the records of an enterprise authority, where templates have numbers.
 - [x] Copy of the audit log on a syslog server, with rsyslog on Linux.
+- [x] Administration API with client certificates, on Linux and Windows.
+- [ ] Administration API with Kerberos, in a domain.
 - [ ] Delta CRL handling.
 - [ ] Effect of client revocation caches.
 - [ ] TLS channel binding.

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
 namespace AegisEST.Audit;
@@ -28,9 +27,9 @@ public sealed class SyslogSender(string host, int port)
     public string Server { get; } = string.Create(CultureInfo.InvariantCulture, $"{host}:{port}");
 
     /// <summary>
-    /// SHA-1 or SHA-256 hash of the only certificate to accept, instead of checking its name and its authority.
+    /// Recognizes the only certificate to accept, instead of checking its name and its authority.
     /// </summary>
-    public byte[]? Fingerprint { get; init; }
+    public Func<X509Certificate, bool>? IsExpected { get; init; }
 
     /// <summary>Accepts only the certificates of these authorities, instead of those that the system trusts.</summary>
     public X509Certificate2Collection? Authorities { get; init; }
@@ -93,13 +92,10 @@ public sealed class SyslogSender(string host, int port)
                 ? SslStreamCertificateContext.Create(identity.Certificate, identity.Intermediates, offline: true)
                 : null,
         };
-        if (Fingerprint is { } expected)
+        if (IsExpected is { } isExpected)
         {
-            options.RemoteCertificateValidationCallback = (_, certificate, _, _) => certificate is not null
-                && CryptographicOperations.FixedTimeEquals(
-                    expected,
-                    certificate.GetCertHash(
-                        expected.Length == SHA1.HashSizeInBytes ? HashAlgorithmName.SHA1 : HashAlgorithmName.SHA256));
+            options.RemoteCertificateValidationCallback =
+                (_, certificate, _, _) => certificate is not null && isExpected(certificate);
         }
         else if (Authorities is { } authorities)
         {

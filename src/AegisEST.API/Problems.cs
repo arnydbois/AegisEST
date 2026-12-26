@@ -1,0 +1,44 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace AegisEST.API;
+
+/// <summary>
+/// Answers to what cannot be done. The code never changes, so that a program can rely on it and the web interface can
+/// translate it. The title is for a person who reads the answer.
+/// </summary>
+internal static class Problems
+{
+    public static ProblemHttpResult UnknownDevice => Create(404, "unknown-device", "This device does not exist.");
+
+    public static ProblemHttpResult WrongState =>
+        Create(409, "wrong-state", "The state of the device does not allow this.");
+
+    public static ProblemHttpResult EnrollmentNotPossible => Create(
+        409, "enrollment-not-possible", "The device is not authorized, or does not have this profile.");
+
+    public static ProblemHttpResult Invalid(string title) => Create(400, "invalid-request", title);
+
+    public static ProblemHttpResult HeaderMissing =>
+        Create(400, "header-missing", $"The header {AdministrationHost.RequestHeader} is required to change anything.");
+
+    /// <summary>Describes an answer that has no content of its own.</summary>
+    public static ProblemHttpResult FromStatus(int status) => status switch
+    {
+        400 => Invalid("The request is not valid."),
+        401 => Create(401, "authentication-required", "No accepted identity was given."),
+        403 => Create(403, "not-allowed", "The caller does not have the necessary role."),
+        404 => Create(404, "not-found", "This address does not exist."),
+        405 => Create(405, "method-not-allowed", "This method does not exist for this address."),
+        413 => Create(413, "request-too-large", "The request is too large."),
+        415 => Create(415, "media-type-not-supported", "The content must be JSON."),
+        >= 500 => Create(status, "internal-error", "The operation failed. The log of the server gives the reason."),
+        _ => Create(status, "refused", "The request was refused."),
+    };
+
+    public static ProblemHttpResult KerberosRequired => Create(
+        403, "kerberos-required", "Windows used NTLM instead of Kerberos. Use the full name of the server.");
+
+    private static ProblemHttpResult Create(int status, string code, string title) => TypedResults.Problem(
+        statusCode: status, title: title, extensions: [new("code", code)]);
+}

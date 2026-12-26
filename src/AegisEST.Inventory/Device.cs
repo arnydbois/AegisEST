@@ -28,6 +28,12 @@ public sealed record Device(Guid Id, string Name)
     public bool EnrollmentRequired { get; init; }
 }
 
+/// <summary>A device in a list.</summary>
+/// <param name="Device">Device.</param>
+/// <param name="Profiles">Names of its profiles.</param>
+/// <param name="FirstExpiry">End of validity of its current certificate that expires first.</param>
+public sealed record DeviceSummary(Device Device, IReadOnlyList<string> Profiles, DateTimeOffset? FirstExpiry);
+
 /// <summary>What a device may request with a profile.</summary>
 /// <param name="DeviceId">Device.</param>
 /// <param name="Profile">Name of the profile.</param>

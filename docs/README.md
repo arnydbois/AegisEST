@@ -10,6 +10,7 @@
   - [EST conformance matrix](architecture/est-conformance.md)
   - [Technology choices](architecture/technology-choices.md)
 - [Security](security/README.md): target security rules.
+- [Administration API](api/README.md): operations, rules and description for other programs.
 - [Interoperability](interoperability/README.md): test method and RFCs.
 - [Roadmap](roadmap.md): phases and what is still to be proven.
 

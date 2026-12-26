@@ -1,0 +1,1604 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "AegisEST administration API",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Caller"
+        ],
+        "summary": "Gives the name and roles of the caller.",
+        "operationId": "getCaller",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallerView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Lists the devices by name.",
+        "operationId": "listDevices",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "authorized",
+                "disabled",
+                "banned"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Gives a device and its certificates.",
+        "operationId": "getDevice",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/late-renewals": {
+      "get": {
+        "tags": [
+          "Supervision"
+        ],
+        "summary": "Lists the certificates that should have been renewed.",
+        "operationId": "listLateRenewals",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LateRenewal"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unknown-certificates": {
+      "get": {
+        "tags": [
+          "Supervision"
+        ],
+        "summary": "Lists the certificates that AegisEST should know but does not.",
+        "operationId": "listUnknownCertificates",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnknownCertificateView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-events": {
+      "get": {
+        "tags": [
+          "Supervision"
+        ],
+        "summary": "Reads the audit log from the end.",
+        "operationId": "listAuditEvents",
+        "parameters": [
+          {
+            "name": "device",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}/enrollments": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Creates a code to enroll a device. The previous code is cancelled.",
+        "operationId": "openEnrollment",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentOpened"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}/ban": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Refuses a device and has its certificates revoked. Can be repeated.",
+        "operationId": "banDevice",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BanView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}/reinstate": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Lifts a ban. The device must enroll again.",
+        "operationId": "reinstateDevice",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}/disable": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Refuses a device for a time.",
+        "operationId": "disableDevice",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}/enable": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Accepts a disabled device again.",
+        "operationId": "enableDevice",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditAction": {
+        "enum": [
+          "profileSaved",
+          "labelSaved",
+          "deviceAdded",
+          "authorizationSaved",
+          "enrollmentOpened",
+          "deviceBanned",
+          "deviceReinstated",
+          "deviceDisabled",
+          "deviceEnabled",
+          "certificateRequested",
+          "certificateIssued",
+          "certificateRevoked",
+          "revocationPublished",
+          "unknownCertificateFound"
+        ],
+        "description": "What happened."
+      },
+      "AuditAuthorKind": {
+        "enum": [
+          "operator",
+          "device",
+          "service"
+        ],
+        "description": "Who caused an event."
+      },
+      "AuditEventView": {
+        "required": [
+          "sequence",
+          "at",
+          "authorKind",
+          "authorName",
+          "action",
+          "result",
+          "source",
+          "device",
+          "profile",
+          "serialNumber",
+          "operationId",
+          "detail",
+          "hash"
+        ],
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "description": "Number, without gaps.",
+            "format": "int64"
+          },
+          "at": {
+            "type": "string",
+            "description": "Date.",
+            "format": "date-time"
+          },
+          "authorKind": {
+            "description": "Kind of author.",
+            "$ref": "#/components/schemas/AuditAuthorKind"
+          },
+          "authorName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Account or device. Absent for a client that did not prove who it is."
+          },
+          "action": {
+            "description": "What happened.",
+            "$ref": "#/components/schemas/AuditAction"
+          },
+          "result": {
+            "description": "How it ended.",
+            "$ref": "#/components/schemas/AuditResult"
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Address of the author."
+          },
+          "device": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Device concerned."
+          },
+          "profile": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Profile concerned."
+          },
+          "serialNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Certificate concerned."
+          },
+          "operationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifier shared by a request and its result.",
+            "format": "uuid"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason or description, in English."
+          },
+          "hash": {
+            "type": "string",
+            "description": "Hash, which covers the previous event."
+          }
+        },
+        "additionalProperties": false,
+        "description": "An event of the audit log."
+      },
+      "AuditPage": {
+        "required": [
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEventView"
+            },
+            "description": "Events, the latest first."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Part of the audit log. The next part comes before the last number."
+      },
+      "AuditResult": {
+        "enum": [
+          "success",
+          "refused",
+          "failed",
+          "pending"
+        ],
+        "description": "How it ended."
+      },
+      "BanRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Reason, of 500 characters at most."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ban of a device."
+      },
+      "BanView": {
+        "required": [
+          "certificatesToRevoke"
+        ],
+        "type": "object",
+        "properties": {
+          "certificatesToRevoke": {
+            "type": "integer",
+            "description": "Number of certificates that the control program will revoke.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Device banned."
+      },
+      "CallerView": {
+        "required": [
+          "name",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Windows account, or `certificate:` and the name of the program."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "description": "Roles."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The caller."
+      },
+      "CertificateState": {
+        "enum": [
+          "active",
+          "replaced",
+          "revoking",
+          "revoked",
+          "withheld"
+        ],
+        "description": "Stored state of a certificate. Expiry is computed from the dates."
+      },
+      "CertificateView": {
+        "required": [
+          "serialNumber",
+          "profile",
+          "notBefore",
+          "notAfter",
+          "state",
+          "revokedAt",
+          "publishedAt",
+          "revocationAttempts",
+          "revocationError"
+        ],
+        "type": "object",
+        "properties": {
+          "serialNumber": {
+            "type": "string",
+            "description": "Serial number, in hexadecimal."
+          },
+          "profile": {
+            "type": "string",
+            "description": "Profile."
+          },
+          "notBefore": {
+            "type": "string",
+            "description": "Start of validity.",
+            "format": "date-time"
+          },
+          "notAfter": {
+            "type": "string",
+            "description": "End of validity. The state does not show that a certificate has expired.",
+            "format": "date-time"
+          },
+          "state": {
+            "description": "State.",
+            "$ref": "#/components/schemas/CertificateState"
+          },
+          "revokedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date on which the authority confirmed the revocation.",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date on which the certificate was first seen in a verified CRL.",
+            "format": "date-time"
+          },
+          "revocationAttempts": {
+            "type": "integer",
+            "description": "Number of times that the revocation was asked for.",
+            "format": "int32"
+          },
+          "revocationError": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason of the last failure."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A certificate issued through AegisEST."
+      },
+      "DeviceItem": {
+        "required": [
+          "name",
+          "state",
+          "stateReason",
+          "enrollmentRequired",
+          "profiles",
+          "firstExpiry"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "state": {
+            "description": "State.",
+            "$ref": "#/components/schemas/DeviceState"
+          },
+          "stateReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason of the ban."
+          },
+          "enrollmentRequired": {
+            "type": "boolean",
+            "description": "Whether the device must enroll again before it can renew."
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of its profiles."
+          },
+          "firstExpiry": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "End of validity of its current certificate that expires first.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A device in a list."
+      },
+      "DevicePage": {
+        "required": [
+          "devices",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceItem"
+            },
+            "description": "Devices, by name."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Number of devices that match, on every page.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Part of the list of devices. The next part starts after the last name."
+      },
+      "DeviceState": {
+        "enum": [
+          "authorized",
+          "disabled",
+          "banned"
+        ],
+        "description": "Stored state of a device."
+      },
+      "DeviceView": {
+        "required": [
+          "name",
+          "state",
+          "stateReason",
+          "enrollmentRequired",
+          "profiles",
+          "openEnrollments",
+          "certificates"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "state": {
+            "description": "State.",
+            "$ref": "#/components/schemas/DeviceState"
+          },
+          "stateReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason of the ban."
+          },
+          "enrollmentRequired": {
+            "type": "boolean",
+            "description": "Whether the device must enroll again before it can renew."
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of its profiles."
+          },
+          "openEnrollments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenEnrollment"
+            },
+            "description": "Codes that can still be used."
+          },
+          "certificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificateView"
+            },
+            "description": "Certificates, the latest first."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A device."
+      },
+      "EnrollmentOpened": {
+        "required": [
+          "userName",
+          "code",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "description": "User name that the device sends."
+          },
+          "code": {
+            "type": "string",
+            "description": "Code that the device sends as its password, once. It cannot be shown again."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "End of validity of the code.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Enrollment opened."
+      },
+      "EnrollmentRequest": {
+        "required": [
+          "profile"
+        ],
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "description": "Profile, which the device must have."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Enrollment to open."
+      },
+      "LateRenewal": {
+        "required": [
+          "device",
+          "profile",
+          "notAfter"
+        ],
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "string",
+            "description": "Name of the device."
+          },
+          "profile": {
+            "type": "string",
+            "description": "Profile."
+          },
+          "notAfter": {
+            "type": "string",
+            "description": "End of validity of the current certificate.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A renewal that should have taken place."
+      },
+      "OpenEnrollment": {
+        "required": [
+          "profile",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "description": "Profile."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "End of validity.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A code that can still be used. The code itself is not kept."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "What went wrong, as a word that never changes, such as unknown-device."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Role": {
+        "enum": [
+          "reader",
+          "operator",
+          "administrator"
+        ],
+        "description": "What an operator or a program may do. A person can have several roles."
+      },
+      "UnknownCertificateKind": {
+        "enum": [
+          "notApproved",
+          "issuedElsewhere"
+        ],
+        "description": "Why a certificate should have been known."
+      },
+      "UnknownCertificateView": {
+        "required": [
+          "serialNumber",
+          "kind",
+          "request",
+          "requester",
+          "commonName",
+          "notAfter",
+          "foundAt"
+        ],
+        "type": "object",
+        "properties": {
+          "serialNumber": {
+            "type": "string",
+            "description": "Serial number, in hexadecimal."
+          },
+          "kind": {
+            "description": "Why AegisEST should know it.",
+            "$ref": "#/components/schemas/UnknownCertificateKind"
+          },
+          "request": {
+            "type": "string",
+            "description": "Number of the request at the authority."
+          },
+          "requester": {
+            "type": "string",
+            "description": "Account that made the request."
+          },
+          "commonName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name in the certificate."
+          },
+          "notAfter": {
+            "type": "string",
+            "description": "End of validity.",
+            "format": "date-time"
+          },
+          "foundAt": {
+            "type": "string",
+            "description": "Date on which it was found.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A certificate of the authority that AegisEST should know but does not."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Caller"
+    },
+    {
+      "name": "Devices"
+    },
+    {
+      "name": "Supervision"
+    }
+  ]
+}

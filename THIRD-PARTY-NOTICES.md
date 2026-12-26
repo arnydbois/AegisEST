@@ -6,6 +6,8 @@ Each dependency is listed here when it is added.
 |---|---|---|---|---|
 | EF Core for SQLite, Microsoft.Data.Sqlite | 10.0.16 | MIT | Database access | [dotnet/efcore](https://github.com/dotnet/efcore) |
 | .NET extensions (caching, logging, options, dependency injection, Windows services) | 10.0.16 | MIT | Used by EF Core and by the programs | [dotnet/runtime](https://github.com/dotnet/runtime) |
+| ASP.NET Core: Negotiate authentication and OpenAPI | 10.0.16 | MIT | Windows accounts and description of the API | [dotnet/aspnetcore](https://github.com/dotnet/aspnetcore) |
+| OpenAPI.NET | 2.13.0 | MIT | Description of the API | [microsoft/OpenAPI.NET](https://github.com/microsoft/OpenAPI.NET) |
 | gRPC for .NET | 2.85.0 | Apache 2.0 | Channel between the two processes | [grpc/grpc-dotnet](https://github.com/grpc/grpc-dotnet) |
 | Google.Protobuf | 3.37.1 | BSD 3-Clause | Message format of the channel | [protocolbuffers/protobuf](https://github.com/protocolbuffers/protobuf) |
 | Grpc.Tools | 2.86.0 | Apache 2.0 | Generates code at build time, never shipped | [grpc/grpc](https://github.com/grpc/grpc) |

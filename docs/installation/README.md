@@ -87,6 +87,18 @@ The two SIDs are the local administrators and the system. Without the event sour
 
 Before the first start, open the Services console and set the account of each service in *Log On*, as `EXAMPLE\est-control$` and `EXAMPLE\est-gateway$`, with empty passwords. The console also gives the account the right to log on as a service.
 
+### Administration API
+
+Optional. Add `administration` to [`control.json`](../configuration/README.md#administration-api). For Windows accounts, a domain administrator registers the name of the server for the account of the control program, so that Kerberos works:
+
+```
+setspn -S HTTP/est.example.com EXAMPLE\est-control$
+```
+
+This name must then not serve another website that uses Kerberos on the same server, whatever its port. If there is one, create another DNS name for AegisEST, as a host record and not an alias. The certificate must contain the name used. Give `est-control` *Read* on its private key.
+
+This part has not been tried in a domain yet.
+
 ### 4. Install the CRL publisher
 
 Optional, on the server of the authority. Publish `src/AegisEST.CrlPublisher` like the other programs. This step was followed on the authority of the same lab.

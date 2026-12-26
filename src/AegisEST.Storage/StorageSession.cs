@@ -323,12 +323,18 @@ public sealed class StorageSession : IEnrollmentSession
     /// <summary>Lists the events of the audit log, oldest first.</summary>
     /// <param name="device">Name of a device, to list only its events.</param>
     /// <param name="last">Number of events to list, from the end.</param>
-    public IReadOnlyList<AuditEvent> ListAuditEvents(string? device = null, int? last = null)
+    /// <param name="before">Number of an event, to list only those that come before.</param>
+    public IReadOnlyList<AuditEvent> ListAuditEvents(string? device = null, int? last = null, long? before = null)
     {
         var rows = _context.AuditEvents.AsNoTracking();
         if (device is not null)
         {
             rows = rows.Where(a => a.Device == device);
+        }
+
+        if (before is { } next)
+        {
+            rows = rows.Where(a => a.Sequence < next);
         }
 
         rows = rows.OrderByDescending(a => a.Sequence);
@@ -341,6 +347,51 @@ public sealed class StorageSession : IEnrollmentSession
         events.Reverse();
         return events;
     }
+
+    /// <summary>Lists devices by name.</summary>
+    /// <param name="after">Name after which to start.</param>
+    /// <param name="count">Largest number of devices.</param>
+    /// <param name="search">Part of the name.</param>
+    /// <param name="state">State.</param>
+    /// <returns>The devices, and how many there are without the limits.</returns>
+    public (IReadOnlyList<DeviceSummary> Devices, int Total) ListDevices(
+        string? after, int count, string? search = null, DeviceState? state = null)
+    {
+        var rows = _context.Devices.AsNoTracking();
+        if (search?.ToUpperInvariant() is { } text)
+        {
+            rows = rows.Where(d => d.NormalizedName.Contains(text));
+        }
+
+        if (state is { } expected)
+        {
+            rows = rows.Where(d => d.State == expected);
+        }
+
+        var total = rows.Count();
+        if (after?.ToUpperInvariant() is { } start)
+        {
+            rows = rows.Where(d => d.NormalizedName.CompareTo(start) > 0);
+        }
+
+        var devices = rows.OrderBy(d => d.NormalizedName).Take(count).AsEnumerable().Select(d => Convert(d)!).ToList();
+        var ids = devices.Select(d => d.Id).ToList();
+        var profiles = _context.DeviceProfiles.Where(p => ids.Contains(p.DeviceId))
+            .Select(p => new { p.DeviceId, p.Profile }).AsEnumerable().ToLookup(p => p.DeviceId, p => p.Profile);
+        var ends = _context.Certificates.Where(c => ids.Contains(c.DeviceId) && c.State == CertificateState.Active)
+            .Select(c => new { c.DeviceId, c.NotAfter }).AsEnumerable().ToLookup(c => c.DeviceId, c => c.NotAfter);
+        return
+        (
+            [.. devices.Select(d => new DeviceSummary(
+                d, [.. profiles[d.Id].Order(StringComparer.Ordinal)], ends[d.Id].Any() ? ends[d.Id].Min() : null))],
+            total
+        );
+    }
+
+    /// <summary>Lists what a device may request.</summary>
+    public IReadOnlyList<DeviceProfile> ListDeviceProfiles(Guid deviceId) =>
+        [.. _context.DeviceProfiles.Where(p => p.DeviceId == deviceId).Select(p => p.Profile).OrderBy(p => p)
+            .AsEnumerable().Select(p => FindDeviceProfile(deviceId, p)!)];
 
     /// <summary>Lists the events that follow a number, oldest first.</summary>
     public IReadOnlyList<AuditEvent> ListAuditEventsAfter(long sequence, int count) =>

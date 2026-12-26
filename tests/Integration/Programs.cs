@@ -143,8 +143,9 @@ internal sealed class Programs : IAsyncDisposable
         }
     }
 
-    public HttpClient Client(Uri address, X509Certificate2? identity = null) => new(new SocketsHttpHandler
+    public HttpClient Client(Uri address, X509Certificate2? identity = null, ICredentials? credentials = null) => new(new SocketsHttpHandler
     {
+        Credentials = credentials,
         SslOptions = new()
         {
             ClientCertificates = identity is null ? null : [identity],
