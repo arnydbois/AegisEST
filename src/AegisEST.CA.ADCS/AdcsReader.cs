@@ -25,13 +25,22 @@ public sealed class AdcsReader(string config) : IAuthorityReader
         ListAsync(("Request.SubmittedWhen", AdcsView.GreaterOrEqual, AdcsView.Before(since)));
 
     /// <inheritdoc/>
-    public Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(
+    public async Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(
         DateTimeOffset? since, CancellationToken cancellationToken)
     {
         var valid = ("NotAfter", AdcsView.GreaterOrEqual, (object)AdcsView.Before(DateTimeOffset.UtcNow));
-        return since is { } date
+        var records = await (since is { } date
             ? ListAsync(valid, ("Request.ResolvedWhen", AdcsView.GreaterOrEqual, AdcsView.Before(date)))
-            : ListAsync(valid);
+            : ListAsync(valid)).ConfigureAwait(false);
+
+        // AD CS gives an end date to the pending and refused requests too, but no serial number.
+        return
+        [
+            .. records.Where(r => r is
+            {
+                State: AuthorityRecordState.Issued or AuthorityRecordState.Revoked, SerialNumber: not null,
+            }),
+        ];
     }
 
     /// <inheritdoc/>
