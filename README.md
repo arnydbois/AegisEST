@@ -4,6 +4,8 @@
 
 Open source EST gateway (RFC 7030) for Microsoft AD CS: certificate enrollment, renewal and revocation.
 
+Website: [arnydbois.github.io/AegisEST](https://arnydbois.github.io/AegisEST/)
+
 > **Project status: early development.** Enrollment, renewal and revocation work in a lab, on an enterprise AD CS authority and with a test client. No network device has been tried with AegisEST yet. There is no release. The documents describe what the project aims for, not what works today. Everything still to be proven is listed in the [roadmap](docs/roadmap.md#still-to-be-proven).
 
 ## Why AegisEST
@@ -45,6 +47,7 @@ The [documentation index](docs/README.md) also lists the guides to come.
 | [`docs/`](docs/README.md) | Documentation |
 | [`samples/`](samples/README.md) | Fictitious configuration examples |
 | [`scripts/`](scripts/README.md) | Build and release scripts |
+| [`site/`](site/index.html) | Project website, published by GitHub Pages |
 
 ## Contributing
 
