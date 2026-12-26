@@ -35,7 +35,7 @@ Items that are not checked are not established:
 - [x] Enrollment and renewal with a P-384 template on an enterprise AD CS authority, with a test client.
 - [ ] Refusals by an enterprise authority when a right is missing.
 - [x] Reading of the records, on a standalone AD CS authority.
-- [ ] Reading of the records of an enterprise authority, where templates have numbers.
+- [x] Reading of the records of an enterprise authority, where templates have numbers. AegisEST reported two certificates requested without it, and none of its own.
 - [x] Copy of the audit log on a syslog server, with rsyslog on Linux.
 - [x] Administration API with client certificates, on Linux and Windows.
 - [ ] Administration API with Kerberos, in a domain.
