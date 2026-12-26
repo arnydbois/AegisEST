@@ -41,7 +41,7 @@ public sealed class SyslogRunTests : IAsyncLifetime
 
     [Theory]
     [InlineData(SslProtocols.Tls12)]
-    [InlineData(SslProtocols.Tls13)]
+    [InlineData(SslProtocols.Tls12 | SslProtocols.Tls13)]
     public async Task Each_event_is_sent_once_and_can_be_checked(SslProtocols protocol)
     {
         _server.Protocols = protocol;

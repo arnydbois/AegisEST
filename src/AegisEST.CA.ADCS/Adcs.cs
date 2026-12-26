@@ -21,22 +21,25 @@ internal static class Adcs
     /// <summary>Uses a component on its own thread, because a call can block for a long time.</summary>
     public static Task<TResult> CallAsync<T, TResult>(Func<T> create, Func<T, TResult> call)
         where T : class => Task.Factory.StartNew(
-            () =>
-            {
-                var com = create();
-                try
-                {
-                    return call(com);
-                }
-                finally
-                {
-                    if (OperatingSystem.IsWindows() && Marshal.IsComObject(com))
-                    {
-                        Marshal.FinalReleaseComObject(com);
-                    }
-                }
-            },
+            () => Use(create(), call),
             CancellationToken.None,
             TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
+
+    /// <summary>Uses a component, then releases it at once, without waiting for the garbage collector.</summary>
+    public static TResult Use<T, TResult>(T com, Func<T, TResult> call)
+        where T : class
+    {
+        try
+        {
+            return call(com);
+        }
+        finally
+        {
+            if (OperatingSystem.IsWindows() && Marshal.IsComObject(com))
+            {
+                Marshal.FinalReleaseComObject(com);
+            }
+        }
+    }
 }
