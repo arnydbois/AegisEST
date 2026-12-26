@@ -20,7 +20,7 @@ The control program revokes certificates under its own account, which needs the 
 
 ### CRLs
 
-AegisEST accepts a renewal only if a valid CRL shows that the current certificate is not revoked. The control program reads every address when it starts, then every 10 minutes, or every minute after a failure. The last verified CRL stays in use until it expires. After that, renewals get HTTP 503 until a new one is available. Enrollments with a code continue.
+AegisEST accepts a renewal only if a valid CRL shows that the current certificate is not revoked. The control program reads every address when it starts, then every 10 minutes. It reads them every minute after a failure, or while a revoked certificate is not in the CRL yet. The last verified CRL stays in use until it expires. After that, renewals get HTTP 503 until a new one is available. Enrollments with a code continue.
 
 - Give one address for each issuing authority key: `http://`, `https://`, or the absolute path of a file. LDAP addresses, redirections and proxies are not supported.
 - The CRL must be complete and in DER form, with a number and a next update date. It must be signed by an authority of a profile, with ECDSA or RSA PKCS #1 v1.5, and SHA-256, SHA-384 or SHA-512. RSA-PSS and SHA-1 are refused.
@@ -29,6 +29,20 @@ AegisEST accepts a renewal only if a valid CRL shows that the current certificat
 - Only the CRL of the authority that signed the device certificate is checked. To stop trusting an authority, remove it from the profile.
 
 Refused and unreadable CRLs are written to the log.
+
+## CRL publisher
+
+This small program is optional. It runs on the server of the authority, and reads `publisher.json`.
+
+| Setting | Meaning |
+|---|---|
+| `authority.adcs` | AD CS authority, written as for the gateway |
+
+Every 30 seconds, it compares the last CRL of the authority with the certificates revoked since. If one is missing, it asks for a new complete CRL, which the authority writes to its usual publication locations. Without the publisher, a revocation reaches the CRL at the next scheduled publication.
+
+Its account needs the right *Manage CA*, because AD CS has no lesser right to publish a CRL. This right also allows the settings and rights of the authority to be changed: use an account of its own, only on the server of the authority. The program opens no port and does not communicate with AegisEST.
+
+It does not publish delta CRLs, and does not check that the copy to each location succeeded. AegisEST reads the CRL where devices find it, so a ban stays "not seen in a CRL yet" if a copy fails.
 
 ## Gateway
 

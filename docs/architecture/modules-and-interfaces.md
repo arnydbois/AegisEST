@@ -7,7 +7,7 @@
 | Process | Runs on | Technical identity | Right on AD CS | Reachable from |
 |---|---|---|---|---|
 | `AegisEST.Gateway` | AegisEST server | Request | Enroll, on the device templates only | Device networks |
-| `AegisEST.Service` (control) | AegisEST server | Revocation | Issue and Manage Certificates | Administration network, CRL publisher |
+| `AegisEST.Service` (control) | AegisEST server | Revocation | Issue and Manage Certificates | Administration network |
 | `AegisEST.CrlPublisher` | Authority server | Publication | Manage CA | Nothing: it only makes outgoing calls |
 
 With AD CS, each identity is a separate group managed service account (gMSA).
@@ -105,7 +105,9 @@ public interface ICertificateRevoker
 // Loaded by the publisher only. Publication identity.
 public interface ICrlPublisher
 {
-    Task<PublicationOutcome> PublishAsync(CrlKind kind, CancellationToken ct);
+    Task<byte[]> ReadCrlAsync(CancellationToken ct);
+    Task<IReadOnlyList<string>> ListRevokedAsync(DateTimeOffset since, CancellationToken ct);
+    Task PublishAsync(CancellationToken ct);
 }
 ```
 
@@ -134,7 +136,9 @@ A second adapter, a disposable lab authority, is planned for automated tests. It
 | `DescribeAsync` | `GetCAProperty` | Read |
 | `ReadSinceAsync` | `ICertView2`, restricted by request number | Read |
 | `RevokeAsync` | `ICertAdmin::RevokeCertificate` | Officer |
-| `PublishAsync` | `ICertAdmin2::PublishCRLs`, then the publication status with `GetCAProperty` | Administrator |
+| `ReadCrlAsync` | `ICertAdmin::GetCRL` | Read |
+| `ListRevokedAsync` | `ICertView`, restricted to revoked and unexpired certificates | Read |
+| `PublishAsync` | `ICertAdmin2::PublishCRLs`, complete CRL only | Administrator |
 
 The rights come from [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/509360cf-9797-491e-9dd1-795f63cb1538). "Officer" is shown in the console as *Issue and Manage Certificates*, and "Administrator" as *Manage CA*. Enroll and Officer both imply Read.
 

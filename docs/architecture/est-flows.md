@@ -184,8 +184,7 @@ sequenceDiagram
     S-->>O: List of unexpired certificates
     O->>S: Confirm certificates found by name only
     S->>A: Revoke each certificate
-    P->>S: Poll for publication requests
-    S-->>P: Publish
+    P->>A: Compare the last CRL with the revoked certificates
     P->>A: PublishCRLs
     S->>L: Download the CRL
     S->>S: Verify signature, dates and serial numbers
@@ -204,7 +203,7 @@ A reinstated device returns to the authorized state with enrollment required. It
 
 ## Persistent operations
 
-For now, there is no separate operation: the state of each certificate in the database is the work to do (`Revoking`, then `Revoked`, then seen in the CRL), and retries never stop before it expires. The records of the authority are not read, and no publisher exists. The states below are the target.
+For now, there is no separate operation: the state of each certificate in the database is the work to do (`Revoking`, then `Revoked`, then seen in the CRL), and retries never stop before it expires. The records of the authority are not read, so certificates issued outside EST are not found. The states below are the target.
 
 | State | Meaning |
 |---|---|
@@ -223,7 +222,9 @@ For now, there is no separate operation: the state of each certificate in the da
 
 ### CRL publication
 
-Publication requests for the same authority are grouped for up to 30 seconds, so that revoking several certificates produces one CRL. An operator can ask for immediate publication.
+The publisher checks the authority every 30 seconds, so revocations that follow each other produce one CRL. A revocation made in the console of the authority is published as well. The first design had the publisher ask the control process for work. This was dropped: the authority already knows what is missing, and no network service has to be opened and protected.
+
+While a revocation is awaited, the control process reads the CRL every minute.
 
 The CRL is verified when:
 

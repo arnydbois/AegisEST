@@ -8,6 +8,7 @@
     <Using Include="Xunit" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\src\AegisEST.CLI\AegisEST.CLI.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.CrlPublisher\AegisEST.CrlPublisher.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Gateway\AegisEST.Gateway.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Service\AegisEST.Service.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Storage\AegisEST.Storage.csproj" />
