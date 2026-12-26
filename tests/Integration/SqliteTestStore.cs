@@ -57,12 +57,9 @@ internal sealed class SqliteTestStore : ITestStore
         return data;
     });
 
-    public T Run<T>(Func<StorageSession, T> work)
-    {
-        var task = Store.ChangeAsync(work, CancellationToken.None);
-        Assert.True(task.IsCompleted);
-        return task.GetAwaiter().GetResult();
-    }
+    /// <summary>Waits for its turn: a server may be using the database at the same time.</summary>
+    public T Run<T>(Func<StorageSession, T> work) =>
+        Store.ChangeAsync(work, CancellationToken.None).GetAwaiter().GetResult();
 
     public void Dispose()
     {
