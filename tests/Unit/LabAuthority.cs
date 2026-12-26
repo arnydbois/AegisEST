@@ -18,8 +18,12 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
     {
         _clock = clock;
         var now = clock.GetUtcNow();
-        _root = AuthorityRequest("CN=Lab root", _rootKey).CreateSelfSigned(now.AddYears(-1), now.AddYears(20));
-        _issuer = AuthorityRequest("CN=Lab issuing authority", _key)
+
+        // On Windows, .NET installs the authorities of a TLS certificate. With one name for hundreds of keys, Windows
+        // can no longer build any chain.
+        var name = Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
+        _root = AuthorityRequest($"CN=Lab root {name}", _rootKey).CreateSelfSigned(now.AddYears(-1), now.AddYears(20));
+        _issuer = AuthorityRequest($"CN=Lab issuing authority {name}", _key)
             .Create(_root, now.AddDays(-30), now.AddYears(15), [1]);
     }
 
