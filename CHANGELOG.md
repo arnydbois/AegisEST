@@ -19,6 +19,7 @@ Notable changes to the project are recorded in this file.
 - `AegisEST.Revocation`: CRL reading and verification before each renewal.
 - `AegisEST.CA.ADCS`: submission of requests to AD CS and retrieval of their result, tested on a disposable authority.
 - `AegisEST.Lifecycle`: commands to ban, reinstate, disable and enable a device. The control program revokes its certificates in AD CS, tries again after a failure, and looks for them in the CRL.
+- Installation guide for Windows services with one gMSA each, tried on an enterprise AD CS authority in a lab.
 - First interoperability results, for two vendors.
 - Contribution rules, security policy and code of conduct.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.

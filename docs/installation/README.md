@@ -1,6 +1,6 @@
 # Installation
 
-**There is no release, and AegisEST cannot be used in production.** The connection to AD CS has only been tried on a standalone authority, without a domain. Use a lab authority, never your production one.
+**There is no release, and AegisEST cannot be used in production.** It was tried once on an enterprise AD CS authority in a lab, with a test client. Use a lab authority, never your production one.
 
 ## Build the programs
 
@@ -20,4 +20,59 @@ Replace `win-x64` with `linux-x64` for Linux. The result needs neither .NET nor 
 2. Import a [first device](../administration/README.md#import-profiles-and-devices).
 3. Run `AegisEST.Service --config <absolute path>`. Stop it with Ctrl+C.
 
-The installation as Windows services, with their accounts, will be described once it has been tested on a lab server.
+## Install on a Windows server
+
+This procedure was followed on a lab server that is a member of a domain, with an enterprise issuing authority. Replace `EXAMPLE`, `example.com`, `SERVER` and the names of the authority. In production, use a server of its own.
+
+### 1. Create the certificate template
+
+In the Certificate Templates console, duplicate *Web Server*:
+
+| Tab | Setting |
+|---|---|
+| Compatibility | Windows Server 2016 and Windows 10, set first |
+| Request Handling | Purpose: *Signature* |
+| Cryptography | Key storage provider, `ECDSA_P384`, 384 bits |
+| Extensions | Application policies: server and client authentication |
+| Subject Name | *Supply in the request* |
+| Issuance Requirements | No manager approval |
+| Security | *Read* and *Enroll* for the gateway account only, once it exists |
+
+**Whoever can enroll with this template chooses the name in the certificate.** Check that no other user or group has *Enroll*. Then add the template to those issued by the authority.
+
+The authority must sign with SHA-384, and publish its CRL over HTTP: `certutil -config "ca.example.com\Example CA" -getreg CA\CSP` and `-getreg CA\CRLPublicationURLs` show both.
+
+### 2. Create the accounts
+
+On a domain controller, in PowerShell. The domain needs a KDS root key (`Get-KdsRootKey`).
+
+```powershell
+New-ADServiceAccount -Name est-gateway -DNSHostName est-gateway.example.com -KerberosEncryptionType AES256 -PrincipalsAllowedToRetrieveManagedPassword 'SERVER$'
+New-ADServiceAccount -Name est-control -DNSHostName est-control.example.com -KerberosEncryptionType AES256 -PrincipalsAllowedToRetrieveManagedPassword 'SERVER$'
+```
+
+| Account | Right to give | Where |
+|---|---|---|
+| `est-gateway` | *Read* and *Enroll* | The template |
+| `est-gateway` | *Read* on the private key of the HTTPS certificate | Certificates console of the server, *Manage Private Keys* |
+| `est-control` | *Issue and Manage Certificates*, nothing else | Properties of the authority, *Security* |
+
+### 3. Prepare the server
+
+Put the three published folders in `C:\AegisEST`, as `control`, `gateway` and `cli`, and create `C:\AegisEST\data`. Write [`control.json`](../../samples/control.json) and [`gateway.json`](../../samples/gateway.json) next to each program, each with the account of the other one in `peerAccount`. If IIS already uses port 443, choose another one. Then, in PowerShell as an administrator:
+
+```powershell
+icacls C:\AegisEST /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-control$:(OI)(CI)RX' 'EXAMPLE\est-gateway$:(OI)(CI)RX'
+icacls C:\AegisEST\data /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-control$:(OI)(CI)M'
+New-EventLog -LogName Application -Source AegisEST.Service,AegisEST.Gateway
+sc.exe create AegisEST.Service binPath= 'C:\AegisEST\control\AegisEST.Service.exe --config C:\AegisEST\control\control.json' start= auto
+sc.exe create AegisEST.Gateway binPath= 'C:\AegisEST\gateway\AegisEST.Gateway.exe --config C:\AegisEST\gateway\gateway.json' start= auto
+```
+
+The two SIDs are the local administrators and the system. Without the event sources, the messages of the services are lost, because their accounts cannot create them.
+
+Before the first start, open the Services console and set the account of each service in *Log On*, as `EXAMPLE\est-control$` and `EXAMPLE\est-gateway$`, with empty passwords. The console also gives the account the right to log on as a service.
+
+### 4. Check
+
+Import a [first device](../administration/README.md#import-profiles-and-devices), start both services, and read the Application event log. The gateway must say that it listens on its address. Then [open an enrollment](../administration/README.md#open-an-enrollment).
