@@ -4,6 +4,7 @@
     <Project Path="src/AegisEST.CA/AegisEST.CA.csproj" />
     <Project Path="src/AegisEST.Channel/AegisEST.Channel.csproj" />
     <Project Path="src/AegisEST.CLI/AegisEST.CLI.csproj" />
+    <Project Path="src/AegisEST.CrlPublisher/AegisEST.CrlPublisher.csproj" />
     <Project Path="src/AegisEST.Enrollment/AegisEST.Enrollment.csproj" />
     <Project Path="src/AegisEST.Gateway/AegisEST.Gateway.csproj" />
     <Project Path="src/AegisEST.Inventory/AegisEST.Inventory.csproj" />

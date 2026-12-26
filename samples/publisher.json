@@ -1,0 +1,4 @@
+{
+  // On the server of the authority: its name, then the common name of the authority, as shown by "certutil -dump".
+  "authority": { "adcs": "ca.example.com\\Example CA" }
+}

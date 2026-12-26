@@ -27,7 +27,7 @@ All data that crosses a boundary is checked again on the more trusted side.
 Consequences for the design:
 
 - **The gateway can bypass AegisEST's decisions**, because it holds the right to submit requests. The authority's own policy is therefore mandatory in production, and unknown certificates are detected by [reading its records](data-model.md#origin-and-link-of-a-certificate).
-- **The publisher holds a high privilege**, because AD CS offers no lesser right to publish. It therefore runs on the authority server, which is already at that level, and opens no listening port. It polls the control process, and accepts only one instruction, "publish now", with an authority name and a CRL type taken from its own local configuration.
+- **The publisher holds a high privilege**, because AD CS offers no lesser right to publish. It therefore runs on the authority server, which is already at that level, and opens no listening port. It receives no instruction from anyone: it compares the records of the authority with its last CRL. The AegisEST server, which is more exposed, therefore has no way to act on it other than by revoking certificates.
 - **The control process combines several responsibilities.** It is not reachable from the device network. Moving revocation to a fourth process remains possible, because the interfaces are already separate. The phase 6 security review will revisit this.
 
 ## Technical identities
@@ -50,7 +50,6 @@ Consequences for the design:
 | Device, renewal | TLS client certificate |
 | Operator | Windows integrated authentication (Kerberos). Roles come from directory groups |
 | External tool | Kerberos or client certificate, with explicit permissions. No long-lived shared token in the first release |
-| CRL publisher | Kerberos, with its own account |
 | Gateway to control process | Windows account, through the pipe's access list |
 
 An OpenID Connect provider can be added later behind the same interface. Outside Windows, client certificates replace integrated authentication until then.

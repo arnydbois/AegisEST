@@ -229,6 +229,7 @@ public sealed class ProgramTests : IAsyncDisposable
         var samples = Path.Combine(AppContext.BaseDirectory, "samples");
         ConfigurationFile.Read<ControlOptions>(Path.Combine(samples, "control.json"));
         ConfigurationFile.Read<GatewayOptions>(Path.Combine(samples, "gateway.json"));
+        ConfigurationFile.Read<CrlPublisher.PublisherOptions>(Path.Combine(samples, "publisher.json"));
         Assert.NotEmpty(ConfigurationFile.Read<CLI.InventoryFile>(Path.Combine(samples, "inventory.json")).Devices);
     }
 

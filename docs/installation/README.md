@@ -10,6 +10,7 @@ With the .NET SDK named in [`global.json`](../../global.json), on Windows or Lin
 dotnet publish src/AegisEST.Service -c Release -r win-x64 --self-contained -o publish/control
 dotnet publish src/AegisEST.Gateway -c Release -r win-x64 --self-contained -o publish/gateway
 dotnet publish src/AegisEST.CLI -c Release -r win-x64 --self-contained -o publish/cli
+dotnet publish src/AegisEST.CrlPublisher -c Release -r win-x64 --self-contained -o publish/publisher
 ```
 
 Replace `win-x64` with `linux-x64` for Linux. The result needs neither .NET nor an Internet connection on the server.
@@ -73,6 +74,19 @@ The two SIDs are the local administrators and the system. Without the event sour
 
 Before the first start, open the Services console and set the account of each service in *Log On*, as `EXAMPLE\est-control$` and `EXAMPLE\est-gateway$`, with empty passwords. The console also gives the account the right to log on as a service.
 
-### 4. Check
+### 4. Install the CRL publisher
+
+Optional, on the server of the authority. Publish `src/AegisEST.CrlPublisher` like the other programs. This step was tried on a disposable authority under an administrator account, not yet as a service with its own gMSA.
+
+1. Create a third gMSA, `est-publish`, whose password only the server of the authority may retrieve. Give it *Manage CA* on the authority, and nothing else.
+2. Copy the program to a folder that only administrators can change, and that `est-publish` can read. Write [`publisher.json`](../../samples/publisher.json) next to it.
+3. Create the event source and the service, then set the account in the Services console, as above:
+
+```powershell
+New-EventLog -LogName Application -Source AegisEST.CrlPublisher
+sc.exe create AegisEST.CrlPublisher binPath= 'C:\AegisEST\publisher\AegisEST.CrlPublisher.exe --config C:\AegisEST\publisher\publisher.json' start= auto
+```
+
+### 5. Check
 
 Import a [first device](../administration/README.md#import-profiles-and-devices), start both services, and read the Application event log. The gateway must say that it listens on its address. Then [open an enrollment](../administration/README.md#open-an-enrollment).

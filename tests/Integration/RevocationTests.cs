@@ -113,6 +113,31 @@ public sealed class RevocationTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Crl_is_read_more_often_while_a_revocation_is_awaited()
+    {
+        await _programs.Import(Programs.Inventory);
+        var file = _programs.In("lab.crl");
+        await File.WriteAllBytesAsync(file, _programs.Authority.Crl(1), Cancellation);
+        using var store = SqliteStore.Open(_programs.Database, _clock);
+        using var refresh = new CrlRefresh(
+            new() { Database = "", Channel = new() { Address = "" }, Crls = [file] }, store, new(_clock), _clock,
+            NullLogger<CrlRefresh>.Instance);
+        Assert.True(await refresh.IsDueAsync(Cancellation));
+        await refresh.RunOnceAsync(Cancellation);
+        Assert.False(await refresh.IsDueAsync(Cancellation));
+        _clock.Now += TimeSpan.FromMinutes(10);
+        Assert.True(await refresh.IsDueAsync(Cancellation));
+
+        await refresh.RunOnceAsync(Cancellation);
+        await Add(CertificateState.Revoked);
+        Assert.True(await refresh.IsDueAsync(Cancellation));
+
+        File.Delete(file);
+        await refresh.RunOnceAsync(Cancellation);
+        Assert.True(await refresh.IsDueAsync(Cancellation));
+    }
+
+    [Fact]
     public async Task One_failure_does_not_stop_the_others()
     {
         var first = await BannedCertificate();

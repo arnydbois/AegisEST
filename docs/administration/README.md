@@ -60,7 +60,7 @@ AegisEST refuses a banned device at once, even if the authority is stopped, and 
 What a ban does not do:
 
 - It does not disconnect the device from the network. A certificate may be accepted until each system reads the next CRL. Close the port or disable the account as well.
-- It does not publish the CRL. AegisEST waits for the next publication by the authority.
+- It does not publish the CRL by itself. The [CRL publisher](../configuration/README.md#crl-publisher) does it within a minute. Without this program, AegisEST waits for the next publication by the authority.
 - It does not revoke certificates obtained without AegisEST. Look for them in the records of the authority.
 
 `reinstate` lifts the ban. The old certificates stay revoked, so the device needs a new code to enroll.

@@ -5,8 +5,10 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
+using AegisEST.CrlPublisher;
 using AegisEST.Security;
 using AegisEST.Tests.Unit;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AegisEST.Tests.Integration;
@@ -166,10 +168,44 @@ public sealed class AdcsTests : IAsyncDisposable
             await new AdcsRevoker("missing.invalid\\Lab").RevokeAsync(identity.RawData, Cancellation)));
     }
 
-    private async Task WaitForStatus(string expected)
+    [Fact]
+    public async Task Publisher_completes_a_ban_without_any_other_action()
+    {
+        await Decide(Decision.Issue);
+        await Certutil("-f", "-ca.cert", _programs.In("ca.der"));
+        using var authority = X509CertificateLoader.LoadCertificateFromFile(_programs.In("ca.der"));
+        await File.WriteAllTextAsync(_programs.In("ca.pem"), authority.ExportCertificatePem(), Cancellation);
+        await PublishCrl();
+        Assert.Equal(0, (await _programs.Import(Programs.Inventory)).Code);
+        var published = Path.Combine(
+            Environment.SystemDirectory, "CertSrv", "CertEnroll", Authority!.Split('\\')[1] + ".crl");
+        _programs.Revoking = new() { Adcs = Authority };
+        await _programs.StartControl(published);
+        using var client = _programs.Client(await _programs.StartGateway(adcs: Authority));
+        var response = await client.SendAsync(
+            Programs.Post("simpleenroll", Request(_key), await _programs.Open()), Cancellation);
+        Assert.True(response.StatusCode == HttpStatusCode.OK, await Explain());
+
+        using var publisher = PublisherHost.Build(new() { Authority = new() { Adcs = Authority } });
+        await publisher.StartAsync(Cancellation);
+        Assert.Equal(0, (await Programs.Command("ban", _programs.Database, "sw-lab-01", "stolen")).Code);
+        await WaitForStatus("revoked, seen in the CRL", TimeSpan.FromMinutes(3));
+
+        // Everything is published now, so another round finds nothing to do.
+        var last = await File.ReadAllBytesAsync(published, Cancellation);
+        var adapter = new AdcsCrlPublisher(Authority);
+        Assert.Equal(last, await adapter.ReadCrlAsync(Cancellation));
+        using var publication = new CrlPublication(adapter, TimeProvider.System, NullLogger<CrlPublication>.Instance);
+        await publication.RunOnceAsync(Cancellation);
+        Assert.Equal(last, await adapter.ReadCrlAsync(Cancellation));
+        await publisher.StopAsync(Cancellation);
+    }
+
+    private async Task WaitForStatus(string expected, TimeSpan? longest = null)
     {
         var output = "";
-        for (var attempt = 0; attempt < 60; attempt++)
+        var end = DateTime.UtcNow + (longest ?? TimeSpan.FromSeconds(30));
+        while (DateTime.UtcNow < end)
         {
             (_, output, _) = await Programs.Command("status", _programs.Database, "sw-lab-01");
             if (output.Contains(expected, StringComparison.Ordinal))

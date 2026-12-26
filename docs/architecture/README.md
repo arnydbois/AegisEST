@@ -41,19 +41,18 @@ flowchart LR
     subgraph C[Authority server]
         CA[AD CS]
         P["CRL publisher<br/>publication identity"]
-        P -->|"Publish"| CA
+        P -->|"Compare, publish"| CA
     end
 
     G -->|"Submit, retrieve"| CA
     S -->|"Read, revoke"| CA
-    P -->|"Polls for publication requests"| S
     CA -->|"Publishes"| L[CRL distribution point]
     S -->|"Downloads and verifies"| L
 ```
 
 - The **gateway** terminates TLS, speaks EST and submits requests to the authority. It has no access to the database.
 - The **control process** owns the database. It decides whether a request may proceed, hosts the API and web interface, revokes certificates and verifies CRLs.
-- The **CRL publisher** is a small service on the authority server. It does one thing: ask AD CS to publish the CRL.
+- The **CRL publisher** is a small service on the authority server. It does one thing: when AD CS has revoked a certificate that its last CRL lacks, ask for a new CRL. It has no exchange with the AegisEST server.
 
 ## Decisions already taken
 
