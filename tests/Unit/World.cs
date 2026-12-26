@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Protocol;
@@ -13,6 +14,7 @@ internal sealed class World : IDisposable
 {
     public const string Profile = "web";
     public const string Dns = "sw-lab-01.example.com";
+    public static readonly AuditAuthor Operator = new(AuditAuthorKind.Operator, "LAB\\operator");
     public const string Subject = "CN=sw-lab-01.example.com, O=Example";
 
     public World()
@@ -68,7 +70,8 @@ internal sealed class World : IDisposable
 
     public async Task<string> Open(Device? device = null)
     {
-        var code = await Service.OpenEnrollmentAsync((device ?? Device).Id, Profile, TestContext.Current.CancellationToken);
+        var code = await Service.OpenEnrollmentAsync(
+            (device ?? Device).Id, Profile, Operator, TestContext.Current.CancellationToken);
         Assert.NotNull(code);
         return code;
     }

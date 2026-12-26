@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.Audit;
 using AegisEST.CA;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
@@ -107,6 +108,9 @@ internal sealed partial class RevocationRun(
                 RevocationAttemptedAt = now,
                 RevocationError = error,
             },
+            new(now, new(AuditAuthorKind.Service), AuditAction.CertificateRevoked,
+                error is null ? AuditResult.Success : AuditResult.Failed)
+            { Detail = error },
             CancellationToken.None).ConfigureAwait(false);
         if (error is null)
         {
@@ -124,17 +128,28 @@ internal sealed partial class RevocationRun(
         if (lists.Check(parsed) == RevocationAnswer.Revoked)
         {
             var now = clock.GetUtcNow();
-            await UpdateAsync(certificate, c => c with { PublishedAt = now }, cancellationToken).ConfigureAwait(false);
+            await UpdateAsync(
+                certificate,
+                c => c with { PublishedAt = now },
+                new(now, new(AuditAuthorKind.Service), AuditAction.RevocationPublished, AuditResult.Success),
+                cancellationToken).ConfigureAwait(false);
         }
     }
 
     private Task<bool> UpdateAsync(
-        CertificateRecord certificate, Func<CertificateRecord, CertificateRecord> change,
+        CertificateRecord certificate, Func<CertificateRecord, CertificateRecord> change, AuditEntry entry,
         CancellationToken cancellationToken) => store.ChangeAsync(
             session =>
             {
                 // Read again: it may have changed during the call.
                 session.Save(change(session.FindCertificate(certificate.Thumbprint)!));
+                using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
+                session.Record(entry with
+                {
+                    Device = session.FindDevice(certificate.DeviceId)!.Name,
+                    Profile = certificate.Profile,
+                    SerialNumber = parsed.SerialNumber,
+                });
                 return true;
             },
             cancellationToken);

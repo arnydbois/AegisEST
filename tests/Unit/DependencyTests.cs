@@ -7,7 +7,7 @@ public class DependencyTests
     {
         var references = typeof(AegisEST.Enrollment.EnrollmentService).Assembly.GetReferencedAssemblies()
             .Select(r => r.Name!).Where(n => !n.StartsWith("System.", StringComparison.Ordinal));
-        string[] allowed = ["AegisEST.CA", "AegisEST.Inventory", "AegisEST.Protocol", "AegisEST.Security"];
+        string[] allowed = ["AegisEST.Audit", "AegisEST.CA", "AegisEST.Inventory", "AegisEST.Protocol", "AegisEST.Security"];
         Assert.All(references, r => Assert.Contains(r, allowed));
     }
 }

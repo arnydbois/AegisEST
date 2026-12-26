@@ -87,7 +87,7 @@ The control process reads new records from the authority at regular intervals. T
 
 ## Invariants
 
-The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and 7 are in place, with unique indexes and triggers:
+The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and 7 are in place, with unique indexes and triggers. Rule 6 is in place in the code:
 
 1. A serial number is unique for a given authority.
 2. A certificate issued through AegisEST has exactly one enrollment and one device.

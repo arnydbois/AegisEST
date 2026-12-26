@@ -1,3 +1,4 @@
+using AegisEST.Audit;
 using AegisEST.Inventory;
 
 namespace AegisEST.Enrollment;
@@ -70,4 +71,7 @@ public interface IEnrollmentSession
 
     /// <summary>Records an alert for the operators.</summary>
     void Add(EnrollmentAlert alert);
+
+    /// <summary>Adds an event to the audit log, in the same transaction as the change that it describes.</summary>
+    void Record(AuditEntry entry);
 }

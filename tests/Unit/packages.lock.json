@@ -129,12 +129,16 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "aegisest.audit": {
+        "type": "Project"
+      },
       "aegisest.ca": {
         "type": "Project"
       },
       "aegisest.enrollment": {
         "type": "Project",
         "dependencies": {
+          "AegisEST.Audit": "[0.1.0-dev, )",
           "AegisEST.CA": "[0.1.0-dev, )",
           "AegisEST.Inventory": "[0.1.0-dev, )",
           "AegisEST.Protocol": "[0.1.0-dev, )",

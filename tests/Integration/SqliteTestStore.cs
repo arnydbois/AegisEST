@@ -92,6 +92,7 @@ internal sealed class SqliteTestStore : ITestStore
             Keys = Names(context.Keys.Select(k => k.PublicKeyHash))
                 .ToImmutableDictionary(k => k, k => session.FindKey(k)!),
             Alerts = [.. session.ListAlerts()],
+            Events = [.. session.ListAuditEvents().Select(e => e.Entry)],
         };
     }
 

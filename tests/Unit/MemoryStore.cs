@@ -1,3 +1,4 @@
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 
@@ -87,5 +88,7 @@ internal sealed class MemoryStore : ITestStore
             Data = Data with { Keys = Data.Keys.SetItem(key.PublicKeyHash, key) };
 
         public void Add(EnrollmentAlert alert) => Data = Data with { Alerts = Data.Alerts.Add(alert) };
+
+        public void Record(AuditEntry entry) => Data = Data with { Events = Data.Events.Add(entry) };
     }
 }

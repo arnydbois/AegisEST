@@ -27,6 +27,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
 
     public DbSet<AlertRow> Alerts => Set<AlertRow>();
 
+    public DbSet<AuditRow> AuditEvents => Set<AuditRow>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // SQLite has no date type. Numbers of ticks in UTC can be compared.
@@ -85,6 +87,14 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
         });
         modelBuilder.Entity<AlertRow>().HasOne<EnrollmentRow>().WithMany()
             .HasForeignKey(a => a.EnrollmentId).OnDelete(DeleteBehavior.Restrict);
+
+        // No link to the other tables: the log keeps what was true at the time. Triggers refuse any change.
+        modelBuilder.Entity<AuditRow>(audit =>
+        {
+            audit.HasKey(a => a.Sequence);
+            audit.Property(a => a.Sequence).ValueGeneratedNever();
+            audit.HasIndex(a => a.Device);
+        });
     }
 
     private sealed class UtcTicksConverter()
@@ -96,7 +106,11 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
 
     // Lists are replaced, never changed in place.
     private sealed class BytesListComparer() : ValueComparer<IReadOnlyList<byte[]>>(
-        (a, b) => ReferenceEquals(a, b), l => l.Count, l => l);
+        (a, b) => ReferenceEquals(a, b) || (a != null && b != null && AreEqual(a, b)), l => l.Count, l => l)
+    {
+        private static bool AreEqual(IReadOnlyList<byte[]> a, IReadOnlyList<byte[]> b) =>
+            a.Count == b.Count && a.Zip(b).All(p => p.First.AsSpan().SequenceEqual(p.Second));
+    }
 }
 
 /// <summary>Lets the migration tool create the context.</summary>

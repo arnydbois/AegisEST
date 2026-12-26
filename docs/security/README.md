@@ -64,7 +64,23 @@ It must be possible to require approval by a second operator for sensitive actio
 
 ## Audit log
 
-Requests, refusals, revocations, state changes and configuration changes are recorded with their author, UTC date and result. Private keys, enrollment codes and secrets are never logged. Syslog export over TLS is planned.
+Requests, refusals, revocations, state changes and configuration changes are recorded with their author, UTC date and result. Private keys, enrollment codes and secrets are never logged.
+
+- An event is written in the same transaction as the change. If the log cannot be written, the change does not happen and no request goes to the authority.
+- The author is the account that ran the command, the device, or the service. A client that failed to authenticate has no name as an author. The device column then only shows which device it claimed to be, or which one owns the certificate presented.
+- The name sent by a client is not recorded if no device has it: it may be a code typed in the wrong field.
+- Each wrong code is recorded, up to the [attempt limits](../architecture/est-flows.md#attempt-limits). Any other refusal is recorded once in 10 minutes for the same address, reason and device. A first request without credentials is normal and is not recorded.
+- What the gateway refuses by itself, such as a request that is too large, is not in this log.
+
+The database refuses to change or remove an event. Each event also holds the hash of the previous one, so `aegisest audit-check` finds a change made by bypassing the database. This does not stop someone who controls the server from writing the whole log again. Only a copy kept elsewhere reveals it. Syslog export over TLS is planned for this.
+
+### Format of the hash
+
+To check an exported log with another program, join the 14 values below, then compute the SHA-256 hash of the UTF-8 text, in upper case hexadecimal. Each value is written as its length in bytes, `:`, the value and `,`. An absent value is written `-,`.
+
+`aegisest-audit-1`, `sequence`, `previousHash`, `at`, `authorKind`, `authorName`, `action`, `result`, `source`, `device`, `profile`, `serialNumber`, `operationId`, `detail`.
+
+The first event has 64 zeros as its `previousHash`.
 
 ## Emergency stop
 

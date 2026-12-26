@@ -1,3 +1,4 @@
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 
@@ -15,9 +16,11 @@ public static class DeviceLifecycle
     /// <param name="session">Transaction.</param>
     /// <param name="deviceId">Device.</param>
     /// <param name="reason">Reason given by the operator.</param>
+    /// <param name="author">Operator.</param>
     /// <param name="now">Current date.</param>
     /// <returns>Number of unexpired certificates that remain to be revoked.</returns>
-    public static int Ban(IEnrollmentSession session, Guid deviceId, string reason, DateTimeOffset now)
+    public static int Ban(
+        IEnrollmentSession session, Guid deviceId, string reason, AuditAuthor author, DateTimeOffset now)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
         var device = Find(session, deviceId);
@@ -39,6 +42,7 @@ public static class DeviceLifecycle
             }
         }
 
+        Record(session, device, AuditAction.DeviceBanned, author, now, reason);
         return count;
     }
 
@@ -46,21 +50,38 @@ public static class DeviceLifecycle
     /// Lifts a ban. The device must enroll again with a new code: its old certificates never become valid again.
     /// </summary>
     /// <exception cref="InvalidOperationException">The device is not banned.</exception>
-    public static void Reinstate(IEnrollmentSession session, Guid deviceId)
+    public static void Reinstate(
+        IEnrollmentSession session, Guid deviceId, AuditAuthor author, DateTimeOffset now)
     {
         var device = Find(session, deviceId, DeviceState.Banned);
         session.Save(device with { State = DeviceState.Authorized, StateReason = null, EnrollmentRequired = true });
+        Record(session, device, AuditAction.DeviceReinstated, author, now);
     }
 
     /// <summary>Refuses the device for a time. Its certificates stay valid elsewhere.</summary>
     /// <exception cref="InvalidOperationException">The device is not authorized.</exception>
-    public static void Disable(IEnrollmentSession session, Guid deviceId) =>
-        session.Save(Find(session, deviceId, DeviceState.Authorized) with { State = DeviceState.Disabled });
+    public static void Disable(
+        IEnrollmentSession session, Guid deviceId, AuditAuthor author, DateTimeOffset now)
+    {
+        var device = Find(session, deviceId, DeviceState.Authorized);
+        session.Save(device with { State = DeviceState.Disabled });
+        Record(session, device, AuditAction.DeviceDisabled, author, now);
+    }
 
     /// <summary>Accepts a disabled device again.</summary>
     /// <exception cref="InvalidOperationException">The device is not disabled. A ban is lifted otherwise.</exception>
-    public static void Enable(IEnrollmentSession session, Guid deviceId) =>
-        session.Save(Find(session, deviceId, DeviceState.Disabled) with { State = DeviceState.Authorized });
+    public static void Enable(
+        IEnrollmentSession session, Guid deviceId, AuditAuthor author, DateTimeOffset now)
+    {
+        var device = Find(session, deviceId, DeviceState.Disabled);
+        session.Save(device with { State = DeviceState.Authorized });
+        Record(session, device, AuditAction.DeviceEnabled, author, now);
+    }
+
+    private static void Record(
+        IEnrollmentSession session, Device device, AuditAction action, AuditAuthor author, DateTimeOffset now,
+        string? reason = null) =>
+        session.Record(new(now, author, action, AuditResult.Success) { Device = device.Name, Detail = reason });
 
     private static Device Find(IEnrollmentSession session, Guid id, DeviceState? expected = null)
     {

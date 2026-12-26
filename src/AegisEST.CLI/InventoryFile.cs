@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.Audit;
 using AegisEST.Inventory;
 using AegisEST.Protocol;
 using AegisEST.Security;
@@ -18,11 +20,24 @@ internal sealed record InventoryFile
     /// <summary>
     /// Saves everything. An existing device keeps its state: importing a file never lifts a ban.
     /// </summary>
-    public int Apply(StorageSession session, string folder)
+    public int Apply(StorageSession session, string folder, AuditAuthor author, DateTimeOffset now)
     {
+        void Record(AuditAction action, string? device, string? profile, string? detail) =>
+            session.Record(new(now, author, action, AuditResult.Success)
+            {
+                Device = device,
+                Profile = profile,
+                Detail = detail,
+            });
+
         foreach (var profile in Profiles)
         {
-            session.Save(profile.Convert(folder));
+            var converted = profile.Convert(folder);
+            if (session.Save(converted))
+            {
+                Record(AuditAction.ProfileSaved, null, profile.Name, Describe(converted));
+            }
+
             foreach (var label in profile.Labels)
             {
                 if (!EstPath.IsValidLabel(label))
@@ -30,12 +45,15 @@ internal sealed record InventoryFile
                     throw new InvalidDataException($"{label} cannot be used as a label.");
                 }
 
-                session.SaveLabel(label, profile.Name);
+                if (session.SaveLabel(label, profile.Name))
+                {
+                    Record(AuditAction.LabelSaved, null, profile.Name, $"label {label}");
+                }
             }
 
-            if (profile.Default)
+            if (profile.Default && session.SaveLabel(null, profile.Name))
             {
-                session.SaveLabel(null, profile.Name);
+                Record(AuditAction.LabelSaved, null, profile.Name, "default label");
             }
         }
 
@@ -46,6 +64,7 @@ internal sealed record InventoryFile
             {
                 device = new(Guid.NewGuid(), entry.Name);
                 session.Save(device);
+                Record(AuditAction.DeviceAdded, device.Name, null, null);
             }
 
             foreach (var allowed in entry.Profiles)
@@ -55,12 +74,22 @@ internal sealed record InventoryFile
                     throw new InvalidDataException($"{entry.Name}: the profile {allowed.Profile} does not exist.");
                 }
 
-                session.Save(allowed.Convert(device.Id));
+                if (session.Save(allowed.Convert(device.Id)))
+                {
+                    Record(AuditAction.AuthorizationSaved, device.Name, allowed.Profile, allowed.Describe());
+                }
             }
         }
 
         return Devices.Count;
     }
+
+    private static string Describe(CertificateProfile profile) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"template {profile.AuthorityProfile}; usages {string.Join(' ', profile.ExtendedKeyUsages)}; "
+        + $"at most {profile.MaximumValidity.TotalDays} days; key reuse {profile.KeyReuse}, "
+        + $"{profile.MaximumKeyAge.TotalDays} days; channel binding required {profile.ChannelBindingRequired}; "
+        + $"authorities {string.Join(' ', profile.Authorities.Select(a => System.Convert.ToHexString(SHA256.HashData(a))))}");
 }
 
 internal sealed record ProfileEntry
@@ -144,6 +173,11 @@ internal sealed record AllowedEntry
     public IReadOnlyList<string> IpAddresses { get; init; } = [];
 
     public bool RenewalAllowed { get; init; } = true;
+
+    /// <summary>Describes what is accepted, for the audit log.</summary>
+    public string Describe() =>
+        $"subjects {string.Join(" or ", Subjects)}; names {string.Join(' ', DnsNames.Concat(IpAddresses))}; "
+        + $"renewal {(RenewalAllowed ? "allowed" : "refused")}";
 
     public DeviceProfile Convert(Guid device)
     {
