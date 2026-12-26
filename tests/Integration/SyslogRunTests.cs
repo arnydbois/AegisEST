@@ -139,7 +139,7 @@ public sealed class SyslogRunTests : IAsyncLifetime
 
     [Theory]
     [InlineData(SslProtocols.Tls12)]
-    [InlineData(SslProtocols.Tls13)]
+    [InlineData(SslProtocols.Tls12 | SslProtocols.Tls13)]
     public async Task Server_can_forget_the_closing_message_of_TLS(SslProtocols protocol)
     {
         // As rsyslog does with GnuTLS.
