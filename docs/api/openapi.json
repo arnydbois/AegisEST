@@ -162,6 +162,96 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Adds a device.",
+        "operationId": "addDevice",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/devices/{name}": {
@@ -234,6 +324,343 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{name}/profiles": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Gives what a device may request.",
+        "operationId": "listAuthorizations",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceAuthorization"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Lists the profiles by name.",
+        "operationId": "listProfiles",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{name}": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Gives a profile.",
+        "operationId": "getProfile",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Creates or replaces a profile, labels included.",
+        "operationId": "saveProfile",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -979,6 +1406,295 @@
           }
         }
       }
+    },
+    "/api/v1/devices/{name}/profiles/{profile}": {
+      "put": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Sets what a device may request with a profile.",
+        "operationId": "saveAuthorization",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profile",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAuthorization"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Removes a profile from a device. Its certificates are not revoked, but it cannot renew them.",
+        "operationId": "removeAuthorization",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profile",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/import": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Adds or changes devices, all or none. The state of an existing device does not change.",
+        "operationId": "importDevices",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceImport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceImportResult"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -987,8 +1703,10 @@
         "enum": [
           "profileSaved",
           "labelSaved",
+          "labelRemoved",
           "deviceAdded",
           "authorizationSaved",
+          "authorizationRemoved",
           "enrollmentOpened",
           "deviceBanned",
           "deviceReinstated",
@@ -1134,6 +1852,66 @@
         ],
         "description": "How it ended."
       },
+      "AuthorityView": {
+        "required": [
+          "subject",
+          "fingerprint",
+          "notAfter"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Name of the authority."
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "SHA-256 fingerprint, in hexadecimal."
+          },
+          "notAfter": {
+            "type": "string",
+            "description": "End of validity.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Certificate of an authority."
+      },
+      "AuthorizationSettings": {
+        "required": [
+          "subjects"
+        ],
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Accepted subjects, in the order in which the device writes them, such as `O=Example, CN=sw1`."
+          },
+          "dnsNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "DNS names that a request must contain."
+          },
+          "ipAddresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IP addresses that a request must contain."
+          },
+          "renewalAllowed": {
+            "type": "boolean",
+            "description": "Whether the device may renew by itself."
+          }
+        },
+        "additionalProperties": false,
+        "description": "What a device may request with a profile, as an operator writes it."
+      },
       "BanRequest": {
         "required": [
           "reason"
@@ -1263,6 +2041,90 @@
         "additionalProperties": false,
         "description": "A certificate issued through AegisEST."
       },
+      "DeviceAuthorization": {
+        "required": [
+          "profile",
+          "subjects"
+        ],
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "description": "Name of the profile."
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Accepted subjects, in the order in which the device writes them, such as `O=Example, CN=sw1`."
+          },
+          "dnsNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "DNS names that a request must contain."
+          },
+          "ipAddresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IP addresses that a request must contain."
+          },
+          "renewalAllowed": {
+            "type": "boolean",
+            "description": "Whether the device may renew by itself."
+          }
+        },
+        "additionalProperties": false,
+        "description": "What a device may request with a profile."
+      },
+      "DeviceImport": {
+        "required": [
+          "devices"
+        ],
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceRequest"
+            },
+            "description": "Devices, 1000 at most. The profiles that a device already has are never removed."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Devices to import."
+      },
+      "DeviceImportResult": {
+        "required": [
+          "added",
+          "changed",
+          "unchanged"
+        ],
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "description": "Number of new devices.",
+            "format": "int32"
+          },
+          "changed": {
+            "type": "integer",
+            "description": "Number of existing devices that may now request something else.",
+            "format": "int32"
+          },
+          "unchanged": {
+            "type": "integer",
+            "description": "Number of existing devices for which nothing changed.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Result of an import."
+      },
       "DeviceItem": {
         "required": [
           "name",
@@ -1334,6 +2196,27 @@
         },
         "additionalProperties": false,
         "description": "Part of the list of devices. The next part starts after the last name."
+      },
+      "DeviceRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name, which the device also sends as its user name."
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceAuthorization"
+            },
+            "description": "What the device may request."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A device to add or change."
       },
       "DeviceState": {
         "enum": [
@@ -1438,6 +2321,13 @@
         "additionalProperties": false,
         "description": "Enrollment to open."
       },
+      "KeyReuse": {
+        "enum": [
+          "forbidden",
+          "allowedUntilAge"
+        ],
+        "description": "Rule for a key that has already been certified."
+      },
       "LateRenewal": {
         "required": [
           "device",
@@ -1524,6 +2414,129 @@
         },
         "additionalProperties": false
       },
+      "ProfileRequest": {
+        "required": [
+          "authorities",
+          "authorityProfile"
+        ],
+        "type": "object",
+        "properties": {
+          "authorities": {
+            "type": "string",
+            "description": "Certificates of the accepted authorities, in PEM, up to and including the root."
+          },
+          "authorityProfile": {
+            "type": "string",
+            "description": "Name of the profile at the authority, such as an AD CS template."
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "EST labels that select the profile."
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether the profile is also used when a device sends no label."
+          },
+          "extendedKeyUsages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Usages accepted and expected, as object identifiers."
+          },
+          "maximumValidityDays": {
+            "type": "integer",
+            "description": "Longest validity accepted for a certificate, in days.",
+            "format": "int32"
+          },
+          "keyReuse": {
+            "description": "Whether a renewal may keep its key.",
+            "$ref": "#/components/schemas/KeyReuse"
+          },
+          "maximumKeyAgeDays": {
+            "type": "integer",
+            "description": "Maximum age of a key that a renewal may keep, in days.",
+            "format": "int32"
+          },
+          "channelBindingRequired": {
+            "type": "boolean",
+            "description": "Whether requests must carry `tls-unique`, and therefore use TLS 1.2."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A profile to save. It replaces the previous settings, labels included."
+      },
+      "ProfileView": {
+        "required": [
+          "name",
+          "authorities",
+          "authorityCertificates",
+          "authorityProfile"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "authorities": {
+            "type": "string",
+            "description": "Certificates of the accepted authorities, in PEM."
+          },
+          "authorityCertificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorityView"
+            },
+            "description": "What these certificates are."
+          },
+          "authorityProfile": {
+            "type": "string",
+            "description": "Name of the profile at the authority, such as an AD CS template."
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "EST labels that select the profile."
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether the profile is also used when a device sends no label."
+          },
+          "extendedKeyUsages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Usages accepted and expected, as object identifiers."
+          },
+          "maximumValidityDays": {
+            "type": "integer",
+            "description": "Longest validity accepted for a certificate, in days.",
+            "format": "int32"
+          },
+          "keyReuse": {
+            "description": "Whether a renewal may keep its key.",
+            "$ref": "#/components/schemas/KeyReuse"
+          },
+          "maximumKeyAgeDays": {
+            "type": "integer",
+            "description": "Maximum age of a key that a renewal may keep, in days.",
+            "format": "int32"
+          },
+          "channelBindingRequired": {
+            "type": "boolean",
+            "description": "Whether requests must carry `tls-unique`, and therefore use TLS 1.2."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A profile."
+      },
       "Role": {
         "enum": [
           "reader",
@@ -1596,6 +2609,9 @@
     },
     {
       "name": "Devices"
+    },
+    {
+      "name": "Profiles"
     },
     {
       "name": "Supervision"

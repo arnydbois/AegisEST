@@ -43,7 +43,7 @@ The [API](../api/README.md) listens on its own address and port. Open this port 
 | `administration.roles` | Windows only: accounts or groups that have each role, `reader`, `operator` or `administrator` |
 | `administration.clients` | Programs that connect with a certificate: a list of `name`, `fingerprint` (`sha-256:` and the fingerprint) and `roles` |
 
-- **Readers** see everything, audit log included. **Operators** also act on devices. **Administrators** will manage profiles and settings. They cannot act on devices: give both roles to a person who needs both.
+- **Readers** see everything, audit log included. **Operators** also act on devices. **Administrators** manage profiles. They cannot act on devices: give both roles to a person who needs both.
 - Windows accounts connect with Kerberos. NTLM is refused, because another server could relay it. Kerberos needs the name of the server to be registered for the account of the control program, see the [installation guide](../installation/README.md#administration-api).
 - A client certificate is recognized by its fingerprint, whoever issued it, until it expires. Change the setting when the certificate is replaced. If there is at least one client, a browser may ask its user to choose a certificate: any choice, or none, still allows Kerberos.
 - A change of role in this file needs a restart. A change in a Windows group takes effect at the next Kerberos ticket.

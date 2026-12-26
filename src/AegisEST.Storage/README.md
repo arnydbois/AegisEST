@@ -2,7 +2,7 @@
 
 Database of the control process, in one SQLite file, through EF Core.
 
-Available: the data used by enrollment and renewal, versioned migrations preceded by a backup, and online backups. The audit log can only be added to. Not yet: revocation operations and CRLs. See the [data model](../../docs/architecture/data-model.md).
+Available: the data used by enrollment and renewal, versioned migrations preceded by a backup, and online backups. The audit log can only be added to. `InventoryEditor` changes profiles and devices, for the API and the command. Not yet: revocation operations and CRLs. See the [data model](../../docs/architecture/data-model.md).
 
 To change the tables, edit `Rows.cs` or `StorageContext.cs`, then create a migration from this folder:
 

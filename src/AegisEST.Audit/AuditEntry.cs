@@ -22,11 +22,17 @@ public enum AuditAction
     /// <summary>A label now selects another profile.</summary>
     LabelSaved,
 
+    /// <summary>A label no longer selects any profile.</summary>
+    LabelRemoved,
+
     /// <summary>A device was added.</summary>
     DeviceAdded,
 
     /// <summary>What a device may request was added or changed.</summary>
     AuthorizationSaved,
+
+    /// <summary>A device may no longer use a profile.</summary>
+    AuthorizationRemoved,
 
     /// <summary>A code was created. The code itself is never recorded.</summary>
     EnrollmentOpened,

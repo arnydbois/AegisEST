@@ -6,10 +6,19 @@ The control program can serve an HTTPS API to operators, to other programs, and 
 
 | Operation | Role |
 |---|---|
-| Read devices, certificates, late renewals, unknown certificates and the audit log | Any |
+| Read profiles, devices, certificates, late renewals, unknown certificates and the audit log | Any |
 | Open an enrollment, ban, reinstate, disable or enable a device | Operator |
+| Add or import devices, and set what each one may request | Operator |
+| Create or change a profile | Administrator |
 
-Profiles and new devices still come from a [file to import](../administration/README.md#import-profiles-and-devices).
+The settings have the same meaning as in a [file to import](../administration/README.md#import-profiles-and-devices), with these differences:
+
+- The authorities of a profile are sent as PEM text, not as files.
+- Saving a profile replaces it, labels included. A label that selects another profile is refused with `label-in-use`. The default profile can change in one request.
+- An import has at most 1000 devices. It is complete or does nothing, and never changes the state of an existing device.
+- Removing a profile from a device cancels its open codes and stops its renewals. Its certificates stay valid: ban the device to revoke them.
+
+A profile or a device cannot be deleted, because the history refers to it.
 
 ## Rules
 

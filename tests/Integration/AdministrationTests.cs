@@ -20,7 +20,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace AegisEST.Tests.Integration;
 
 /// <summary>The administration API, over HTTPS, on a real database.</summary>
-public sealed class AdministrationTests : IAsyncLifetime
+public sealed partial class AdministrationTests : IAsyncLifetime
 {
     private readonly Programs _programs = new();
     private readonly Dictionary<string, X509Certificate2> _identities = [];
@@ -84,12 +84,13 @@ public sealed class AdministrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Only_an_operator_can_change_a_device()
+    public async Task Operators_change_devices_and_administrators_change_profiles()
     {
         foreach (var (method, path) in Routes().Where(r => r.Method != HttpMethod.Get))
         {
+            var other = path.StartsWith("profiles", StringComparison.Ordinal) ? "operator" : "administrator";
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("reader", method, path));
-            Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("administrator", method, path));
+            Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error(other, method, path));
         }
 
         Assert.Equal(DeviceState.Authorized, (await _store.ChangeAsync(s => s.FindDevice("sw-lab-01"), Cancellation))!.State);
@@ -421,7 +422,8 @@ public sealed class AdministrationTests : IAsyncLifetime
         from endpoint in Endpoints(_application)
         from method in endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods
         select (new HttpMethod(method), endpoint.RoutePattern.RawText!
-            .Replace("/api/v1/", "", StringComparison.Ordinal).Replace("{name}", "sw-lab-01", StringComparison.Ordinal));
+            .Replace("/api/v1/", "", StringComparison.Ordinal).Replace("{name}", "sw-lab-01", StringComparison.Ordinal)
+            .Replace("{profile}", "web", StringComparison.Ordinal));
 
     private ClientOptions Known(string name, params Role[] roles) => new()
     {

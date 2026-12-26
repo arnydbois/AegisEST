@@ -58,7 +58,7 @@ A published CRL is not necessarily taken into account everywhere at once, becaus
 |---|---|
 | Reader | Read-only access, audit log included |
 | PKI operator | Devices, enrollments, revocations and bans |
-| Administrator | Policies and authorities (planned) |
+| Administrator | Profiles, and therefore templates, accepted authorities and key rules |
 
 The [administration API](../api/README.md) checks them for each request. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
 

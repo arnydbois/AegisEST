@@ -35,6 +35,17 @@ public sealed class StorageSession : IEnrollmentSession
         ? JsonSerializer.Deserialize<CertificateProfile>(row.Definition, Json)
         : null;
 
+    /// <summary>Lists the profiles by name.</summary>
+    public IReadOnlyList<CertificateProfile> ListProfiles() =>
+        [.. _context.Profiles.OrderBy(p => p.Name).Select(p => p.Name).AsEnumerable().Select(n => FindProfile(n)!)];
+
+    /// <summary>
+    /// Lists the labels that select a profile, in alphabetical order. <see langword="null"/> is the default label.
+    /// </summary>
+    public IReadOnlyList<string?> ListLabels(string profile) =>
+        [.. _context.Labels.Where(l => l.Profile == profile).OrderBy(l => l.Label).Select(l => l.Label).AsEnumerable()
+            .Select(l => l.Length == 0 ? null : l)];
+
     /// <summary>Lists the certificates of the authorities accepted by at least one profile.</summary>
     public IReadOnlyList<byte[]> ListAuthorities() =>
         [.. _context.Profiles.Select(p => p.Definition).AsEnumerable()
@@ -124,6 +135,13 @@ public sealed class StorageSession : IEnrollmentSession
     /// <returns>Whether something changed.</returns>
     public bool SaveLabel(string? label, string profile) =>
         Save(_context.Labels.Find(label ?? ""), new() { Label = label ?? "", Profile = profile });
+
+    /// <summary>Removes a label, and tells whether it existed. <see langword="null"/> is the default label.</summary>
+    public bool RemoveLabel(string? label) => Remove(_context.Labels.Find(label ?? ""));
+
+    /// <summary>Removes a profile from a device, and tells whether it had it.</summary>
+    public bool RemoveDeviceProfile(Guid deviceId, string profile) =>
+        Remove(_context.DeviceProfiles.Find(deviceId, profile));
 
     /// <summary>Saves what a device may request, and tells whether something changed.</summary>
     public bool Save(DeviceProfile allowed)
@@ -240,7 +258,7 @@ public sealed class StorageSession : IEnrollmentSession
             At = alert.At,
             Detail = alert.Detail,
         });
-        _context.SaveChanges();
+        SaveChanges();
     }
 
     /// <summary>Lists the alerts, oldest first.</summary>
@@ -271,7 +289,7 @@ public sealed class StorageSession : IEnrollmentSession
             PreviousHash = recorded.PreviousHash,
             Hash = recorded.Hash,
         });
-        _context.SaveChanges();
+        SaveChanges();
     }
 
     /// <summary>Lists the enrollments whose result is awaited.</summary>
@@ -467,6 +485,27 @@ public sealed class StorageSession : IEnrollmentSession
         RevocationError = row.RevocationError,
     };
 
+    private bool SaveChanges()
+    {
+        var changed = _context.SaveChanges() > 0;
+
+        // EF Core compares every row that it still knows at each change, so a long import would become very slow.
+        _context.ChangeTracker.Clear();
+        return changed;
+    }
+
+    private bool Remove<T>(T? existing)
+        where T : class
+    {
+        if (existing is null)
+        {
+            return false;
+        }
+
+        _context.Remove(existing);
+        return SaveChanges();
+    }
+
     private bool Save<T>(T? existing, T row)
         where T : class
     {
@@ -479,6 +518,6 @@ public sealed class StorageSession : IEnrollmentSession
             _context.Entry(existing).CurrentValues.SetValues(row);
         }
 
-        return _context.SaveChanges() > 0;
+        return SaveChanges();
     }
 }

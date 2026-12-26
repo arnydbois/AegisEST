@@ -11,6 +11,16 @@ internal static class Problems
 {
     public static ProblemHttpResult UnknownDevice => Create(404, "unknown-device", "This device does not exist.");
 
+    public static ProblemHttpResult UnknownProfile => Create(404, "unknown-profile", "This profile does not exist.");
+
+    public static ProblemHttpResult UnknownAuthorization =>
+        Create(404, "unknown-authorization", "The device does not have this profile.");
+
+    public static ProblemHttpResult DeviceExists => Create(409, "device-exists", "A device already has this name.");
+
+    public static ProblemHttpResult LabelInUse(string label, string profile) =>
+        Create(409, "label-in-use", $"The label {label} already selects the profile {profile}.");
+
     public static ProblemHttpResult WrongState =>
         Create(409, "wrong-state", "The state of the device does not allow this.");
 
