@@ -285,9 +285,9 @@ public sealed partial class EstHandler(
         return WriteErrorAsync(context, refusal.StatusCode, refusal.ClientMessage, refusal.RetryAfter);
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Operation} refused: {Reason}, from {Source}")]
+    [LoggerMessage(EventId = 301, Level = LogLevel.Warning, Message = "{Operation} refused: {Reason}, from {Source}")]
     private partial void LogRefusal(EstOperation operation, RefusalReason reason, IPAddress? source);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "An EST request failed")]
+    [LoggerMessage(EventId = 302, Level = LogLevel.Error, Message = "An EST request failed")]
     private partial void LogFailure(Exception exception);
 }

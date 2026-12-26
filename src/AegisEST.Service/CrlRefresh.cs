@@ -106,15 +106,16 @@ internal sealed partial class CrlRefresh(
         return false;
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No CRL address is configured: every renewal will be refused")]
+    [LoggerMessage(EventId = 101, Level = LogLevel.Warning,
+        Message = "No CRL address is configured: every renewal will be refused")]
     private partial void LogNoAddress();
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The CRLs cannot be processed")]
+    [LoggerMessage(EventId = 102, Level = LogLevel.Error, Message = "The CRLs cannot be processed")]
     private partial void LogFailure(Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The CRL at {Address} is refused. {Problem}")]
+    [LoggerMessage(EventId = 103, Level = LogLevel.Error, Message = "The CRL at {Address} is refused. {Problem}")]
     private partial void LogRefused(string address, string problem);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The CRL at {Address} cannot be read")]
+    [LoggerMessage(EventId = 104, Level = LogLevel.Error, Message = "The CRL at {Address} cannot be read")]
     private partial void LogUnreadable(string address, Exception exception);
 }

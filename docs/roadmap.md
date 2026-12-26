@@ -12,7 +12,7 @@ Each phase is validated before the next one starts. No dates are announced.
 | 5. API and integrations | Versioned API, OpenAPI and automation | An external tool uses the main features through the API alone |
 | 6. Stable release | Security review, penetration, load and recovery tests | Technical and security validation |
 
-**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway submits requests to AD CS, which was tried on a disposable standalone authority, then on an enterprise authority in a lab, with a template and one gMSA for each program. The control program checks the CRL before each renewal. Phase 3 has started: a banned device is refused at once and its certificates are revoked in AD CS, then looked for in the CRL. A separate program publishes the CRL. Sensitive operations are recorded in an audit log that reveals later changes.
+**Current status:** the architecture of phase 1 was validated on December 24, 2026. The exit criterion of phase 0 was met on December 25, 2026: two vendors renewed a P-384 certificate over EST ([results](interoperability/README.md#results)). Phase 2 is in progress. The HTTPS service, the enrollment and renewal decisions and the database exist and are tested, as two programs and an administration command. The gateway submits requests to AD CS, which was tried on a disposable standalone authority, then on an enterprise authority in a lab, with a template and one gMSA for each program, CRL publisher included. The control program checks the CRL before each renewal. Phase 3 has started: a banned device is refused at once and its certificates are revoked in AD CS, then looked for in the CRL. A separate program publishes the CRL. Sensitive operations are recorded in an audit log that reveals later changes.
 
 ## Still to be proven
 
@@ -26,10 +26,10 @@ Items that are not checked are not established:
 - [ ] Compatibility of TameMyCerts, a request control module, with the target AD CS version.
 - [ ] Effective identity checks by AD CS.
 - [ ] Mapping of the certificate to an Active Directory account (SID) and 802.1X authentication with NPS.
-- [x] A ban followed through to the CRL, on a standalone and an enterprise AD CS authority. The CRL was published by hand.
+- [x] A ban followed through to the CRL, on a standalone and an enterprise AD CS authority. On the enterprise authority, the publisher did it without any action, and AegisEST saw the certificates in the CRL a minute later.
 - [x] Revocation with an account limited to *Issue and Manage Certificates*.
 - [x] CRL publication after a revocation, on a standalone AD CS authority.
-- [ ] CRL publication with an account limited to *Manage CA*.
+- [x] CRL publication with an account limited to *Manage CA*, on an enterprise AD CS authority.
 - [x] CRL verification, with CRLs made by OpenSSL and .NET.
 - [x] CRL verification with a standalone AD CS authority.
 - [x] Enrollment and renewal with a P-384 template on an enterprise AD CS authority, with a test client.

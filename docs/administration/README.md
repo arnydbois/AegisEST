@@ -100,6 +100,27 @@ aegisest audit-export <database> <file>
 
 The log only grows. There is no automatic deletion yet.
 
+## Watch the event log
+
+On Windows, the services write to the Application event log. The number tells what happened:
+
+| Number | Source | Meaning |
+|---|---|---|
+| 101 | `AegisEST.Service` | No CRL address is configured: every renewal will be refused |
+| 102, 104 | `AegisEST.Service` | The CRLs, or one of them, cannot be read |
+| 103 | `AegisEST.Service` | A CRL was read but is not accepted |
+| 111 | `AegisEST.Service` | No authority is configured: certificates cannot be revoked |
+| 112 | `AegisEST.Service` | A certificate was revoked |
+| 113, 114 | `AegisEST.Service` | One revocation, or all of them, failed. They will be tried again |
+| 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
+| 203 | `AegisEST.Gateway` | The name of a template is not valid |
+| 301 | `AegisEST.Gateway` | A request was refused |
+| 302 | `AegisEST.Gateway` | A request failed because of an error |
+| 401 | `AegisEST.CrlPublisher` | The CRL was published |
+| 402 | `AegisEST.CrlPublisher` | The CRL cannot be checked or published |
+
+This log helps to find a failure. It does not replace the audit log.
+
 ## Back up
 
 ```
