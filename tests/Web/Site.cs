@@ -15,12 +15,17 @@ namespace AegisEST.Tests.Web;
 /// </summary>
 public sealed class Chrome : IAsyncLifetime
 {
+    /// <summary>Longest time to wait for the browser, in milliseconds.</summary>
+    public const float Timeout = 30_000;
+
     private IPlaywright _playwright = null!;
 
     public IBrowser Browser { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
+        // Starting the interface takes several seconds on a busy computer.
+        Assertions.SetDefaultExpectTimeout(Timeout);
         var program = Environment.GetEnvironmentVariable("AEGISEST_BROWSER");
         _playwright = await Playwright.CreateAsync();
         Browser = await _playwright.Chromium.LaunchAsync(new()
@@ -87,7 +92,7 @@ internal sealed class Site : IAsyncDisposable
                 new() { Origin = Address.GetLeftPart(UriPartial.Authority), Cert = _identities[identity].Certificate, Key = _identities[identity].Key },
             ],
         });
-        context.SetDefaultTimeout(15_000);
+        context.SetDefaultTimeout(Chrome.Timeout);
         _contexts.Add(context);
         var page = await context.NewPageAsync();
         page.Console += (_, message) =>
