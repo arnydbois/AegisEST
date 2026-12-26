@@ -115,6 +115,8 @@ aegisest audit-export <database> <file>
 
 `audit-check` tells whether an event was changed, moved or removed, and gives the number of events and the last hash. **Keep both somewhere else**: they are the only way to see later that the end of the log was cut, or that the whole log was written again.
 
+If a [syslog server](../configuration/README.md#syslog) is configured, `audit-check` also shows the last event that it received.
+
 `audit-export` writes the whole log to a new file, with one JSON object on each line, and does the same check. See [what is recorded](../security/README.md#audit-log).
 
 The log only grows. There is no automatic deletion yet.
@@ -134,6 +136,9 @@ On Windows, the services write to the Application event log. The number tells wh
 | 121 | `AegisEST.Service` | The records of the authority cannot be read. It will be tried again |
 | 122 | `AegisEST.Service` | **AegisEST did not approve a certificate requested as if by the gateway** |
 | 123 | `AegisEST.Service` | Certificates were issued with a template of AegisEST for other accounts |
+| 131 | `AegisEST.Service` | The audit log cannot be sent to the syslog server. The events are kept. Repeated every hour |
+| 132 | `AegisEST.Service` | The syslog server receives the audit log again |
+| 133 | `AegisEST.Service` | **The audit log was altered since it was sent to the syslog server** |
 | 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
 | 203 | `AegisEST.Gateway` | The name of a template is not valid |
 | 301 | `AegisEST.Gateway` | A request was refused |

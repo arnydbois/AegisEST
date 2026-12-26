@@ -3,6 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 using AegisEST.Channel;
 using AegisEST.Gateway;
 using AegisEST.Revocation;
+using AegisEST.Security;
 using AegisEST.Service;
 using AegisEST.Tests.Unit;
 using Microsoft.AspNetCore.Builder;
@@ -213,10 +214,10 @@ public sealed class ProgramTests : IAsyncDisposable
     [Fact]
     public void Server_certificate_must_come_from_one_place_with_its_key()
     {
-        Assert.Throws<InvalidDataException>(() => new ServerCertificateOptions().Load());
+        Assert.Throws<InvalidDataException>(() => new CertificateOptions().Load());
         Assert.Throws<InvalidDataException>(() =>
-            new ServerCertificateOptions { CertificateFile = _programs.In("server.pem") }.Load());
-        Assert.Throws<InvalidDataException>(() => new ServerCertificateOptions
+            new CertificateOptions { CertificateFile = _programs.In("server.pem") }.Load());
+        Assert.Throws<InvalidDataException>(() => new CertificateOptions
         {
             CertificateFile = _programs.In("ca.pem"),
             KeyFile = _programs.In("server.key"),

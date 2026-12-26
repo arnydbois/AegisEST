@@ -10,4 +10,6 @@
   "authority": { "adcs": "ca.example.com\\Example CA" },
   // Published by the authorities named in the profiles.
   "crls": ["http://pki.example.com/example-ca.crl"]
+  // Optional, to send a copy of the audit log over TLS. Add a comma to the previous line.
+  // "syslog": { "server": "logs.example.com:6514" }
 }

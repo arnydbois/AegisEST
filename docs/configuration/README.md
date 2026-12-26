@@ -13,6 +13,7 @@ An unknown or missing setting stops the program with a message that names it. Th
 | `channel.peerAccount` | Windows only: account of the gateway, the only other account admitted. Without it, both programs must run under the same account |
 | `authority.adcs` | AD CS authority that revokes the certificates, written as for the gateway. Windows only. Without it, revocations stay pending |
 | `crls` | Addresses of the CRLs, see below. Without them, every renewal is refused |
+| `syslog` | Optional: server that receives a copy of the audit log, see below |
 
 ### Revocation
 
@@ -29,6 +30,22 @@ AegisEST accepts a renewal only if a valid CRL shows that the current certificat
 - Only the CRL of the authority that signed the device certificate is checked. To stop trusting an authority, remove it from the profile.
 
 Refused and unreadable CRLs are written to the log.
+
+### Syslog
+
+The control program sends each event of the [audit log](../security/README.md#audit-log) to a syslog server within seconds, over TLS 1.2 or 1.3 (RFC 5424 and 5425). There is no transport without TLS.
+
+| Setting | Meaning |
+|---|---|
+| `syslog.server` | Name or address of the server, as in its certificate. Add the port if it is not 6514 |
+| `syslog.authorityFile` | PEM file of the authorities to accept for this server. Without it, the authorities that the system trusts are accepted. The revocation of its certificate is not checked |
+| `syslog.fingerprint` | Instead of an authority: `sha-256:` or `sha-1:`, then the fingerprint of the only certificate to accept. Its name and dates are then ignored. Change this setting when the certificate is replaced |
+| `syslog.certificate` | Optional: certificate of AegisEST, with the same settings as [`certificate` of the gateway](#gateway). Many servers require one. The account of the control program must be able to read its private key |
+
+- The server must frame messages by their length ("octet counting"), and close the TLS connection when AegisEST does, as the standard requires. This is how AegisEST knows that the events arrived.
+- If the server cannot be reached, the events stay in the database and are sent when it is back. An error is written to the log at the first failure, then every hour.
+- After a cut, the server may receive some events twice. The `sequence` number shows it.
+- A new server receives the whole log from its first event.
 
 ## CRL publisher
 
@@ -57,7 +74,7 @@ It does not publish delta CRLs, and does not check that the copy to each locatio
 
 The gateway only runs on Windows, because AD CS cannot be reached from another system. It sends requests under its own account, which needs the right to enroll with the templates and to request certificates from the authority, and nothing more. The gateway does not check yet that its account has no other right.
 
-If the authority does not answer, devices get HTTP 503 and the log gives the Windows error code. If the connection is lost during a submission, the result is unknown: the request is not sent again, and an operator must look for it in the records of the authority. Each request carries the attribute `AegisEstEnrollment`, with the identifier of the enrollment.
+If the authority does not answer, devices get HTTP 503 and the log gives the Windows error code. If the connection is lost during a submission, the result is unknown: the request is not sent again, and the control program looks for it in the records of the authority. Each request carries the attribute `AegisEstEnrollment`, with the identifier of the enrollment.
 
 A certificate is read when the program starts: restart the gateway after replacing it.
 

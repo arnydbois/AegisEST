@@ -26,7 +26,7 @@ The gateway and the control process communicate through a local named pipe, usin
 | `AegisEST.Inventory` | Devices, authorized identities, profiles | Control | No |
 | `AegisEST.Lifecycle` | Device states and persistent operations | Control | No |
 | `AegisEST.Revocation` | Revocation, CRL publication requests and verification | Control | No |
-| `AegisEST.Audit` | Audit events, their chain and their export | Control | No |
+| `AegisEST.Audit` | Audit events, their chain, their export and syslog | Control | No |
 | `AegisEST.API` | Versioned administration API | Control | No |
 | `AegisEST.Web` | Web interface, static files that call the API | Browser | No |
 | `AegisEST.CLI` | Command-line client of the API, plus local setup and recovery commands | Administrator | No |

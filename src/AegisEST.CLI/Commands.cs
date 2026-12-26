@@ -262,9 +262,11 @@ internal static class Commands
         string database, string? target, TextWriter output, TextWriter error)
     {
         IReadOnlyList<AuditEvent> events;
+        IReadOnlyList<SentPosition> sent;
         using (var store = OpenExisting(database))
         {
-            events = await store.ChangeAsync(s => s.ListAuditEvents(), default).ConfigureAwait(false);
+            (events, sent) = await store.ChangeAsync(s => (s.ListAuditEvents(), s.ListSentPositions()), default)
+                .ConfigureAwait(false);
         }
 
         if (target is not null)
@@ -285,6 +287,14 @@ internal static class Commands
         }
 
         await output.WriteLineAsync($"{check.Count} events, intact. Last hash: {check.LastHash}").ConfigureAwait(false);
+        foreach (var position in sent)
+        {
+            await output.WriteLineAsync(string.Create(
+                CultureInfo.InvariantCulture,
+                $"Sent to {position.Server}: up to event {position.Sequence} on {position.At.UtcDateTime:yyyy-MM-dd HH:mm} UTC"))
+                .ConfigureAwait(false);
+        }
+
         return 0;
     }
 

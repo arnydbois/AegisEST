@@ -16,29 +16,35 @@ public static class AuditExport
     {
         ArgumentNullException.ThrowIfNull(events);
         ArgumentNullException.ThrowIfNull(target);
-        foreach (var (sequence, entry, previousHash, hash) in events)
+        foreach (var audit in events)
         {
-            var line = JsonSerializer.SerializeToUtf8Bytes(
-                new
-                {
-                    sequence,
-                    at = AuditChain.Format(entry.At),
-                    authorKind = entry.Author.Kind,
-                    authorName = entry.Author.Name,
-                    entry.Action,
-                    entry.Result,
-                    entry.Source,
-                    entry.Device,
-                    entry.Profile,
-                    entry.SerialNumber,
-                    entry.OperationId,
-                    entry.Detail,
-                    previousHash,
-                    hash,
-                },
-                Json);
-            await target.WriteAsync(line).ConfigureAwait(false);
+            await target.WriteAsync(Serialize(audit)).ConfigureAwait(false);
             target.WriteByte((byte)'\n');
         }
+    }
+
+    /// <summary>Writes one event, in ASCII and without a line break.</summary>
+    internal static byte[] Serialize(AuditEvent audit)
+    {
+        var (sequence, entry, previousHash, hash) = audit;
+        return JsonSerializer.SerializeToUtf8Bytes(
+            new
+            {
+                sequence,
+                at = AuditChain.Format(entry.At),
+                authorKind = entry.Author.Kind,
+                authorName = entry.Author.Name,
+                entry.Action,
+                entry.Result,
+                entry.Source,
+                entry.Device,
+                entry.Profile,
+                entry.SerialNumber,
+                entry.OperationId,
+                entry.Detail,
+                previousHash,
+                hash,
+            },
+            Json);
     }
 }

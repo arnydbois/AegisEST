@@ -369,6 +369,26 @@ namespace AegisEST.Storage.Migrations
                     b.ToTable("Profiles");
                 });
 
+            modelBuilder.Entity("AegisEST.Storage.SentPositionRow", b =>
+                {
+                    b.Property<string>("Server")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("At")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Server");
+
+                    b.ToTable("SentPositions");
+                });
+
             modelBuilder.Entity("AegisEST.Storage.UnknownCertificateRow", b =>
                 {
                     b.Property<string>("SerialNumber")
