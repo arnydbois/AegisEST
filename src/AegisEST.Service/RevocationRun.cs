@@ -109,7 +109,8 @@ internal sealed partial class RevocationRun(
                 RevocationError = error,
             },
             new(now, new(AuditAuthorKind.Service), AuditAction.CertificateRevoked,
-                error is null ? AuditResult.Success : AuditResult.Failed) { Detail = error },
+                error is null ? AuditResult.Success : AuditResult.Failed)
+            { Detail = error },
             CancellationToken.None).ConfigureAwait(false);
         if (error is null)
         {
