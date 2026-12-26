@@ -40,7 +40,7 @@
         <nav class="sub" aria-label="@T[Current.Title]">
             @foreach (var item in Current.Pages)
             {
-                <a class="nl" href="@item.Address" aria-current="@(item.Address == Address || (item.Address == "/devices" && Address == "/device") ? "page" : null)">
+                <a class="nl" href="@item.Address" aria-current="@(item.Address == Address ? "page" : null)">
                     <Icon Name="@item.Icon" Size="22" /><span>@T[item.Title]</span>
                 </a>
             }
@@ -70,18 +70,24 @@
 
     private static bool French => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
 
-    /// <summary>Address of the page. Of its parameters, only the state of the devices is part of the menu.</summary>
+    /// <summary>Address of the menu for this page. Only the state of the devices is a parameter of the menu.</summary>
     private string Address
     {
         get
         {
             var address = new Uri(Navigation.Uri);
             var state = address.Query.TrimStart('?').Split('&').FirstOrDefault(p => p.StartsWith("state=", StringComparison.Ordinal));
-            return address.AbsolutePath == "/devices" && state is not null ? $"/devices?{state}" : address.AbsolutePath;
+            return address.AbsolutePath == "/devices" && state is not null ? $"/devices?{state}"
+                : address.AbsolutePath switch
+                {
+                    "/device" or "/new-device" or "/authorization" or "/import" => "/devices",
+                    "/profile" => "/profiles",
+                    var page => page,
+                };
         }
     }
 
-    private Area? Current => Array.Find(Areas, a => a.Pages.Any(p => p.Address == Address || (Address == "/device" && p.Address == "/devices")));
+    private Area? Current => Array.Find(Areas, a => a.Pages.Any(p => p.Address == Address));
 
     protected override async Task OnInitializedAsync()
     {

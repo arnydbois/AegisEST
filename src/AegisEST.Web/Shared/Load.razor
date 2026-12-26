@@ -31,6 +31,10 @@ else
     [Parameter, EditorRequired]
     public required RenderFragment<TAnswer> ChildContent { get; set; }
 
+    /// <summary>What to do with each answer before it is shown.</summary>
+    [Parameter]
+    public Action<TAnswer>? OnLoad { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
         if (Path != _path)
@@ -53,6 +57,7 @@ else
             var answer = await Api.GetAsync<TAnswer>(Path, reading.Token);
             if (!reading.IsCancellationRequested)
             {
+                OnLoad?.Invoke(answer);
                 (_answer, _failure) = (answer, null);
             }
         }

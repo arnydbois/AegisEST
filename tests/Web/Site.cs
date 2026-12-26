@@ -80,6 +80,7 @@ internal sealed class Site : IAsyncDisposable
                 new() { Origin = Address.GetLeftPart(UriPartial.Authority), Cert = _identities[identity].Certificate, Key = _identities[identity].Key },
             ],
         });
+        context.SetDefaultTimeout(15_000);
         _contexts.Add(context);
         var page = await context.NewPageAsync();
         page.Console += (_, message) =>
@@ -113,7 +114,11 @@ internal sealed class Site : IAsyncDisposable
         await File.WriteAllBytesAsync(In("server.pem"), server.Certificate);
         await File.WriteAllBytesAsync(In("server.key"), server.Key);
         var clients = new List<ClientOptions>();
-        foreach (var (name, role) in new[] { ("reader", Role.Reader), ("operator", Role.Operator) })
+        foreach (var (name, roles) in new (string, Role[])[]
+        {
+            ("reader", [Role.Reader]), ("operator", [Role.Operator]), ("administrator", [Role.Administrator]),
+            ("both", [Role.Operator, Role.Administrator]),
+        })
         {
             _identities[name] = Issue(name);
             using var certificate = X509Certificate2.CreateFromPem(System.Text.Encoding.ASCII.GetString(_identities[name].Certificate));
@@ -121,7 +126,7 @@ internal sealed class Site : IAsyncDisposable
             {
                 Name = name,
                 Fingerprint = "sha-256:" + certificate.GetCertHashString(HashAlgorithmName.SHA256),
-                Roles = [role],
+                Roles = roles,
             });
         }
 

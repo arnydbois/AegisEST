@@ -1,6 +1,11 @@
 @page "/profiles"
 
-<Heading Title="@T["Profiles"]" Icon="profile" Text="@T["Profiles_text"]" />
+<Heading Title="@T["Profiles"]" Icon="profile" Text="@T["Profiles_text"]">
+    @if (Caller.IsAdministrator)
+    {
+        <a class="b p" href="/profile">@T["Create_profile"]</a>
+    }
+</Heading>
 <Load TAnswer="IReadOnlyList<ProfileView>" Path="profiles">
     @if (context.Count == 0)
     {
@@ -9,7 +14,13 @@
     @foreach (var profile in context)
     {
         <section class="card" @key="profile.Name">
-            <h2><Icon Name="profile" />@profile.Name</h2>
+            <h2>
+                <Icon Name="profile" />@profile.Name
+                @if (Caller.IsAdministrator)
+                {
+                    <a class="b end" href="@Profile.Address(profile.Name)" aria-label="@T["Change_profile", profile.Name]">@T["Change"]</a>
+                }
+            </h2>
             <dl>
                 <div><dt>@T["Authority_profile"]</dt><dd>@profile.AuthorityProfile</dd></div>
                 <div>
@@ -40,3 +51,8 @@
         </section>
     }
 </Load>
+
+@code {
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+}

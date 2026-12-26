@@ -24,12 +24,12 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
     {
         using var key = World.NewKey();
         await _site.World.Enroll(key);
-        var page = await _site.OpenAsync(chrome, language: browser);
+        var page = await _site.OpenAsync(chrome, identity: "both", language: browser);
         await Expect(page.Locator("h1")).ToHaveTextAsync(title);
         await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", expected);
         foreach (var path in WebInterface.Pages)
         {
-            await page.GotoAsync(new Uri(_site.Address, path == "/device" ? "/device?name=sw-lab-01" : path).AbsoluteUri);
+            await page.GotoAsync(new Uri(_site.Address, Complete(path)).AbsoluteUri);
             await Expect(page.Locator("h1")).ToBeVisibleAsync();
             await Expect(page.GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
             await Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
@@ -37,6 +37,14 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
 
         Assert.Empty(_site.Errors);
     }
+
+    private static string Complete(string path) => path switch
+    {
+        "/device" => "/device?name=sw-lab-01",
+        "/authorization" => "/authorization?device=sw-lab-01&profile=web",
+        "/profile" => "/profile?name=web",
+        _ => path,
+    };
 
     [Fact]
     public void Every_page_can_be_reloaded()

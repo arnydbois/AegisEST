@@ -1,0 +1,50 @@
+@page "/import"
+@using System.Text.Json
+@inject Api Api
+
+<Heading Title="@T["Import"]" Icon="list" Text="@T["Import_text"]" />
+<ChangeForm Role="operator" Do="@T["Import_do"]" Back="/devices" Submit="SendAsync">
+    <Field Id="file" Label="@T["File"]" Help="@T["Import_help"]">
+        <InputFile id="file" accept=".json,application/json" required OnChange="e => _file = e.File" />
+    </Field>
+</ChangeForm>
+@if (_result is not null)
+{
+    <p class="alert info" role="status">@T["Import_result", _result.Added, _result.Changed, _result.Unchanged]</p>
+}
+
+@code {
+    /// <summary>Same limit as the API.</summary>
+    private const int LongestFile = 4 * 1024 * 1024;
+
+    private IBrowserFile? _file;
+    private DeviceImportResult? _result;
+
+    private async Task SendAsync()
+    {
+        _result = null;
+        StateHasChanged();
+        if (_file is null || _file.Size > LongestFile)
+        {
+            throw new ApiException(_file is null ? "invalid-file" : "request-too-large", "");
+        }
+
+        await using var content = _file.OpenReadStream(LongestFile);
+        try
+        {
+            using var file = await JsonDocument.ParseAsync(content);
+            if (file.RootElement.ValueKind != JsonValueKind.Object
+                || !file.RootElement.TryGetProperty("devices", out var devices))
+            {
+                throw new JsonException();
+            }
+
+            _result = await Api.PostAsync<DeviceImport, DeviceImportResult>("devices/import", new(devices));
+            StateHasChanged();
+        }
+        catch (JsonException e)
+        {
+            throw new ApiException("invalid-file", e.Message);
+        }
+    }
+}

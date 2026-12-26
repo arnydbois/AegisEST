@@ -130,6 +130,52 @@
   <data name="Enable_title" xml:space="preserve"><value>Enable {0}</value></data>
   <data name="Enable_text" xml:space="preserve"><value>Its requests are accepted again.</value></data>
   <data name="Enable_do" xml:space="preserve"><value>Enable the device</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose...</value></data>
+  <data name="Add_device" xml:space="preserve"><value>Add a device</value></data>
+  <data name="Add_device_text" xml:space="preserve"><value>The device can request a certificate once it has a profile and a code.</value></data>
+  <data name="Add_device_do" xml:space="preserve"><value>Add the device</value></data>
+  <data name="Name_help" xml:space="preserve"><value>128 characters at most, without colon or slash. It cannot be changed later.</value></data>
+  <data name="Profile_help" xml:space="preserve"><value>Other profiles can be added from the page of the device.</value></data>
+  <data name="No_profile_now" xml:space="preserve"><value>None for now</value></data>
+  <data name="Lines_help" xml:space="preserve"><value>One on each line.</value></data>
+  <data name="Subjects_help" xml:space="preserve"><value>One on each line. The order of the parts counts: write them as the device does.</value></data>
+  <data name="Dns_names" xml:space="preserve"><value>DNS names</value></data>
+  <data name="Names_help" xml:space="preserve"><value>One on each line. The request must contain these names and addresses, no more and no less.</value></data>
+  <data name="Ip_addresses" xml:space="preserve"><value>IP addresses</value></data>
+  <data name="Renewal_choice" xml:space="preserve"><value>The device may renew by itself</value></data>
+  <data name="Add_profile" xml:space="preserve"><value>Add a profile</value></data>
+  <data name="Change_authorization" xml:space="preserve"><value>Change the authorization {0}</value></data>
+  <data name="Remove_profile" xml:space="preserve"><value>Remove the profile {0}</value></data>
+  <data name="Authorization_title" xml:space="preserve"><value>What {0} may request</value></data>
+  <data name="Authorization_text" xml:space="preserve"><value>A change applies to the next request. It does not touch the certificates already issued.</value></data>
+  <data name="Remove_title" xml:space="preserve"><value>Remove the profile {1} from {0}</value></data>
+  <data name="Remove_text" xml:space="preserve"><value>The device can no longer enroll or renew with this profile, and its code is cancelled. Its certificates stay valid: ban the device to revoke them.</value></data>
+  <data name="Remove_do" xml:space="preserve"><value>Remove the profile</value></data>
+  <data name="Import" xml:space="preserve"><value>Import devices</value></data>
+  <data name="Import_text" xml:space="preserve"><value>Adds or changes up to 1000 devices, all or none. The state of an existing device does not change.</value></data>
+  <data name="Import_help" xml:space="preserve"><value>JSON file with a list named devices, as for the aegisest command. Profiles in the file are ignored.</value></data>
+  <data name="Import_do" xml:space="preserve"><value>Import the devices</value></data>
+  <data name="Import_result" xml:space="preserve"><value>Added: {0}. Changed: {1}. Unchanged: {2}.</value></data>
+  <data name="File" xml:space="preserve"><value>File</value></data>
+  <data name="Create_profile" xml:space="preserve"><value>Create a profile</value></data>
+  <data name="Change_profile" xml:space="preserve"><value>Change the profile {0}</value></data>
+  <data name="Profile_text" xml:space="preserve"><value>Changes apply to the next request of every device that has this profile.</value></data>
+  <data name="Authority_profile_help" xml:space="preserve"><value>With AD CS, the name of the template, not its display name.</value></data>
+  <data name="Authorities" xml:space="preserve"><value>Certificates of the authorities</value></data>
+  <data name="Authorities_help" xml:space="preserve"><value>In PEM, from the issuing authority to the root.</value></data>
+  <data name="Labels_help" xml:space="preserve"><value>One on each line. The label web gives the address /.well-known/est/web/.</value></data>
+  <data name="Default_choice" xml:space="preserve"><value>Also use this profile when a device sends no label. It replaces the current default profile.</value></data>
+  <data name="Other_usages" xml:space="preserve"><value>Other usages</value></data>
+  <data name="Other_usages_help" xml:space="preserve"><value>Object identifiers, one on each line.</value></data>
+  <data name="Maximum_validity_days" xml:space="preserve"><value>Maximum validity, in days</value></data>
+  <data name="Maximum_validity_help" xml:space="preserve"><value>A longer certificate is not delivered to the device.</value></data>
+  <data name="Key_reuse_help" xml:space="preserve"><value>Some devices cannot create a new key when they renew.</value></data>
+  <data name="Reuse_choice" xml:space="preserve"><value>Accepted until a maximum age</value></data>
+  <data name="Maximum_key_age" xml:space="preserve"><value>Maximum age of the key, in days</value></data>
+  <data name="Channel_binding_choice" xml:space="preserve"><value>Require TLS channel binding, and therefore TLS 1.2</value></data>
   <data name="Reason" xml:space="preserve"><value>Reason (required)</value></data>
   <data name="Code" xml:space="preserve"><value>Code</value></data>
   <data name="Code_text" xml:space="preserve"><value>Enter these on the device. The code cannot be shown again.</value></data>
@@ -170,8 +216,13 @@
   <data name="Problem_unknown-profile" xml:space="preserve"><value>This profile does not exist.</value></data>
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>The device does not have this profile.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>A device already has this name.</value></data>
+  <data name="Problem_profile-exists" xml:space="preserve"><value>A profile already has this name.</value></data>
   <data name="Problem_wrong-state" xml:space="preserve"><value>The state of the device has changed. Reload the page.</value></data>
   <data name="Problem_enrollment-not-possible" xml:space="preserve"><value>The device is not authorized, or does not have this profile.</value></data>
+  <data name="Problem_invalid-request" xml:space="preserve"><value>Check what you have entered. {0}</value></data>
+  <data name="Problem_label-in-use" xml:space="preserve"><value>Another profile already uses this label. {0}</value></data>
+  <data name="Problem_request-too-large" xml:space="preserve"><value>The file is too large: 4 MB at most.</value></data>
+  <data name="Problem_invalid-file" xml:space="preserve"><value>This file does not contain a list of devices.</value></data>
   <data name="Problem_not-found" xml:space="preserve"><value>This address does not exist.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>The operation failed. The log of the server gives the reason.</value></data>
 </root>

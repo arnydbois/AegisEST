@@ -21,7 +21,7 @@ public sealed class Translations(IStringLocalizer<Texts> texts)
     public string Failure(ApiException failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
-        return texts[$"Problem_{failure.Code}"] is { ResourceNotFound: false } text ? text : failure.Message;
+        return texts[$"Problem_{failure.Code}", failure.Message] is { ResourceNotFound: false } text ? text : failure.Message;
     }
 
     /// <summary>Writes a date and a time in the time zone of the browser.</summary>

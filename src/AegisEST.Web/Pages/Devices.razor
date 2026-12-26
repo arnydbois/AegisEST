@@ -1,7 +1,15 @@
 @page "/devices"
 @inject NavigationManager Navigation
 
-<Heading Title="@T["Inventory"]" Icon="list" Text="@T["Inventory_text"]" />
+<Heading Title="@T["Inventory"]" Icon="list" Text="@T["Inventory_text"]">
+    @if (Caller.IsOperator)
+    {
+        <div class="acts">
+            <a class="b p" href="/new-device">@T["Add_device"]</a>
+            <a class="b" href="/import">@T["Import"]</a>
+        </div>
+    }
+</Heading>
 <div class="filters">
     <input type="search" aria-label="@T["Search_device"]" placeholder="@T["Search_device"]" value="@Search"
            @onchange="e => Show((string?)e.Value, State)">
@@ -59,6 +67,9 @@
 
 @code {
     private const int PageSize = 100;
+
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
 
     [SupplyParameterFromQuery]
     public string? Search { get; set; }
