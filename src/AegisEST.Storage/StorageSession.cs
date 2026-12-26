@@ -274,6 +274,52 @@ public sealed class StorageSession : IEnrollmentSession
         _context.SaveChanges();
     }
 
+    /// <summary>Lists the enrollments whose result is awaited.</summary>
+    public IReadOnlyList<EnrollmentRecord> ListEnrollmentsInProgress() =>
+        [.. _context.Enrollments
+            .Where(e => e.State == EnrollmentState.Submitting || e.State == EnrollmentState.Pending
+                || e.State == EnrollmentState.Unknown)
+            .AsEnumerable().Select(Convert)];
+
+    /// <summary>Lists the serial numbers of every certificate of the inventory.</summary>
+    public IReadOnlyList<string> ListSerialNumbers() => [.. _context.Certificates.Select(c => c.SerialNumber)];
+
+    /// <summary>Lists the names that the authority gives to the profiles.</summary>
+    public IReadOnlyList<string> ListAuthorityProfiles() =>
+        [.. _context.Profiles.Select(p => p.Definition).AsEnumerable()
+            .Select(d => JsonSerializer.Deserialize<CertificateProfile>(d, Json)!.AuthorityProfile)];
+
+    /// <summary>Saves a certificate that should have been known.</summary>
+    public void Save(UnknownCertificate certificate)
+    {
+        ArgumentNullException.ThrowIfNull(certificate);
+        Save(_context.UnknownCertificates.Find(certificate.SerialNumber), new()
+        {
+            SerialNumber = certificate.SerialNumber,
+            Kind = certificate.Kind,
+            Request = certificate.Request,
+            Requester = certificate.Requester,
+            CommonName = certificate.CommonName,
+            NotAfter = certificate.NotAfter,
+            FoundAt = certificate.FoundAt,
+            Revoked = certificate.Revoked,
+        });
+    }
+
+    /// <summary>
+    /// Lists the certificates that should have been known, and that are neither expired nor revoked. The oldest come
+    /// first.
+    /// </summary>
+    public IReadOnlyList<UnknownCertificate> ListUnknownCertificates(DateTimeOffset now) =>
+        [.. _context.UnknownCertificates.Where(c => c.NotAfter > now && !c.Revoked)
+            .OrderBy(c => c.FoundAt).ThenBy(c => c.SerialNumber).AsEnumerable()
+            .Select(c => new UnknownCertificate(
+                c.SerialNumber, c.Kind, c.Request, c.Requester, c.NotAfter, c.FoundAt)
+            {
+                CommonName = c.CommonName,
+                Revoked = c.Revoked,
+            })];
+
     /// <summary>Lists the events of the audit log, oldest first.</summary>
     /// <param name="device">Name of a device, to list only its events.</param>
     /// <param name="last">Number of events to list, from the end.</param>

@@ -91,8 +91,10 @@ public interface ICertificateIssuer
 // Loaded by the control process. Read access.
 public interface IAuthorityReader
 {
-    Task<AuthorityDescription> DescribeAsync(CancellationToken ct);
-    IAsyncEnumerable<AuthorityRecord> ReadSinceAsync(AuthorityCursor cursor, CancellationToken ct);
+    Task<IReadOnlyList<AuthorityRecord>> ListRequestsAsync(DateTimeOffset since, CancellationToken ct);
+    // Unexpired certificates. Null for all of them.
+    Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(DateTimeOffset? since, CancellationToken ct);
+    Task<AuthorityOutcome> ReadAsync(AuthorityRequestId id, CancellationToken ct);
 }
 
 // Loaded by the control process. Revocation identity.
@@ -115,8 +117,7 @@ public interface ICrlPublisher
 |---|---|
 | `IssuanceRequest` | Request (DER, unchanged), authority profile name, correlation identifier |
 | `AuthorityOutcome` | `Issued` (certificate, request number), `Pending` (request number), `Denied` (reason) or `Unavailable` (with whether the request may have been received) |
-| `AuthorityDescription` | CA certificates and rollover certificates, supported features (delta CRL, pending requests), CRL locations |
-| `AuthorityRecord` | Request number, state, template, requester, certificate, revocation data |
+| `AuthorityRecord` | Request number, state, requester, enrollment identifier, template, serial number, common name, end of validity |
 
 Rules that apply to any adapter:
 
@@ -133,7 +134,6 @@ A second adapter, a disposable lab authority, is planned for automated tests. It
 |---|---|---|
 | `SubmitAsync` | `ICertRequest3::Submit`, PKCS #10 in base64 without any other change, `CertificateTemplate` attribute | Enroll |
 | `RetrieveAsync` | `ICertRequest3::RetrievePending`, `GetCertificate` | Enroll |
-| `DescribeAsync` | `GetCAProperty` | Read |
 | `ReadSinceAsync` | `ICertView2`, restricted by request number | Read |
 | `RevokeAsync` | `ICertAdmin::RevokeCertificate` | Officer |
 | `ReadCrlAsync` | `ICertAdmin::GetCRL` | Read |

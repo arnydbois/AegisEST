@@ -61,7 +61,7 @@ What a ban does not do:
 
 - It does not disconnect the device from the network. A certificate may be accepted until each system reads the next CRL. Close the port or disable the account as well.
 - It does not publish the CRL by itself. The [CRL publisher](../configuration/README.md#crl-publisher) does it within a minute. Without this program, AegisEST waits for the next publication by the authority.
-- It does not revoke certificates obtained without AegisEST. Look for them in the records of the authority.
+- It does not revoke certificates obtained without AegisEST. Look for them in the records of the authority. [`aegisest unknown`](#find-unknown-certificates) lists some of them.
 
 `reinstate` lifts the ban. The old certificates stay revoked, so the device needs a new code to enroll.
 
@@ -83,6 +83,25 @@ aegisest late <database>
 ```
 
 Lists the certificates that have used more than 80 % of their validity without being renewed. It relies on dates only, because a device may stop trying without any sign.
+
+## Find unknown certificates
+
+```
+aegisest unknown <database>
+```
+
+Every 10 minutes, the control program compares the records of the authority with its own. It reads the last day, and everything once a day and when it starts. This command lists the unexpired certificates that AegisEST should know but does not:
+
+| Status | Meaning |
+|---|---|
+| `NOT APPROVED` | Requested with the account of the gateway, or with the identifier of an enrollment, but never approved. **The gateway may be compromised**: stop it, find the cause, and revoke the certificate on the authority |
+| `issued elsewhere` | Issued with a template of AegisEST, on the request of another account. The security of this template is probably too open |
+
+A certificate leaves the list within a day after the authority has revoked it. AegisEST never revokes it by itself, and a ban does not include it. The first case is also in the audit log.
+
+The account of the gateway is the `peerAccount` of the control program. Without this setting, only the identifier is checked.
+
+The same comparison finds the results that were lost, after a network failure for example. If the authority issued the certificate, the device receives it at its next attempt. If the authority never received the request, the device can ask again after 15 minutes.
 
 ## Read the audit log
 
@@ -112,6 +131,9 @@ On Windows, the services write to the Application event log. The number tells wh
 | 111 | `AegisEST.Service` | No authority is configured: certificates cannot be revoked |
 | 112 | `AegisEST.Service` | A certificate was revoked |
 | 113, 114 | `AegisEST.Service` | One revocation, or all of them, failed. They will be tried again |
+| 121 | `AegisEST.Service` | The records of the authority cannot be read. It will be tried again |
+| 122 | `AegisEST.Service` | **AegisEST did not approve a certificate requested as if by the gateway** |
+| 123 | `AegisEST.Service` | Certificates were issued with a template of AegisEST for other accounts |
 | 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
 | 203 | `AegisEST.Gateway` | The name of a template is not valid |
 | 301 | `AegisEST.Gateway` | A request was refused |

@@ -54,6 +54,9 @@ public enum AuditAction
 
     /// <summary>A revoked certificate was seen in a verified CRL.</summary>
     RevocationPublished,
+
+    /// <summary>The authority issued a certificate as if for AegisEST, which did not approve it.</summary>
+    UnknownCertificateFound,
 }
 
 /// <summary>How it ended.</summary>

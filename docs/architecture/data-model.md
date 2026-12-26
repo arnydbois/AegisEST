@@ -85,6 +85,8 @@ A replaced certificate is not revoked automatically: the device may not yet have
 
 The control process reads new records from the authority at regular intervals. This has two purposes: to know certificates issued outside EST, and to **detect a certificate issued with the request identity that AegisEST never approved**. The second case raises a security alert.
 
+In place: the second case, and the certificates issued with a template of AegisEST for another account. AD CS writes a number instead of the name of most templates, so AegisEST learns it from the certificates that it knows. Not yet: linking such a certificate to a device, so that a ban revokes it.
+
 ## Invariants
 
 The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and 7 are in place, with unique indexes and triggers. Rule 6 is in place in the code:
