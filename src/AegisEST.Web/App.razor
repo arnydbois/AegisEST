@@ -16,6 +16,7 @@
         <h1>AegisEST</h1>
         <p role="alert">@T.Failure(_failure)</p>
         <button class="b p" @onclick="LoadAsync">@T["Retry"]</button>
+        <a class="b" href="@Manual.Address("sign-in")" target="@Manual.Tab">@T["Manual_open"]</a>
     </main>
 }
 else if (_caller is not null)

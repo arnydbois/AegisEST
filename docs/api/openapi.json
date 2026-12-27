@@ -2215,14 +2215,14 @@
             "items": {
               "type": "string"
             },
-            "description": "DNS names that a request must contain."
+            "description": "DNS names that a request may contain."
           },
           "ipAddresses": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "IP addresses that a request must contain."
+            "description": "IP addresses that a request may contain."
           },
           "renewalAllowed": {
             "type": "boolean",
@@ -2455,14 +2455,14 @@
             "items": {
               "type": "string"
             },
-            "description": "DNS names that a request must contain."
+            "description": "DNS names that a request may contain."
           },
           "ipAddresses": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "IP addresses that a request must contain."
+            "description": "IP addresses that a request may contain."
           },
           "renewalAllowed": {
             "type": "boolean",

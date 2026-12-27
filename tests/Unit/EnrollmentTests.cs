@@ -159,6 +159,10 @@ public sealed class EnrollmentTests : IDisposable
         await _world.BeginEnroll(await _world.Open(), World.Request(_key, subject, dns)));
 
     [Fact]
+    public async Task Request_with_fewer_names_than_the_inventory_is_accepted() => Assert.IsType<EnrollmentDecision.Approved>(
+        await _world.BeginEnroll(await _world.Open(), World.Request(_key, dns: null)));
+
+    [Fact]
     public async Task Simultaneous_requests_cannot_share_a_code()
     {
         var code = await _world.Open();

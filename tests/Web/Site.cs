@@ -115,7 +115,7 @@ internal sealed class Site : IAsyncDisposable
         };
         page.PageError += (_, error) => Errors.Add($"{page.Url}: {error}");
         await page.GotoAsync(new Uri(Address, path).AbsoluteUri);
-        await page.Locator("h1").WaitForAsync();
+        await page.Locator("h1:visible").WaitForAsync();
         return page;
     }
 

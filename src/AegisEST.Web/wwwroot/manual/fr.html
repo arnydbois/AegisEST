@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<!--=============================================================================================================
+ Name        : fr.html
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Manual of the web interface, in French.
+ Description : Every topic, one article for each. Change both languages together: a test checks that they have the
+               same topics, paragraphs and lists.
+==============================================================================================================-->
+<html lang="fr" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manuel d’AegisEST</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../app.css">
+  <link rel="stylesheet" href="manual.css">
+  <script src="manual.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#text">Aller au texte</a>
+  <header class="top">
+    <a class="brand" href="#sign-in">
+      <img src="../logo.svg" alt="" width="48" height="48">
+      <span><strong>Aegis<span>EST</span></strong><small class="muted">Manuel</small></span>
+    </a>
+    <input id="search" type="search" aria-label="Rechercher dans le manuel" placeholder="Que voulez-vous faire ? Exemple : bannir un équipement" autocomplete="off">
+    <a id="other" class="b" lang="en" hreflang="en" href="en.html">English</a>
+  </header>
+  <div class="lay">
+    <nav aria-label="Sommaire">
+      <h2>Prise en main</h2>
+      <ul>
+        <li><a href="#sign-in">Ouvrir l’interface et se connecter</a></li>
+        <li><a href="#screen">L’écran et le menu</a></li>
+        <li><a href="#tasks">Je veux…</a></li>
+      </ul>
+      <h2>Tableau de bord</h2>
+      <ul>
+        <li><a href="#dashboard">Tableau de bord</a></li>
+      </ul>
+      <h2>Équipements</h2>
+      <ul>
+        <li><a href="#inventory">Inventaire des équipements</a></li>
+        <li><a href="#new-device">Ajouter un équipement</a></li>
+        <li><a href="#import">Importer des équipements</a></li>
+        <li><a href="#device">Page d’un équipement</a></li>
+      </ul>
+      <h2>Sécurité</h2>
+      <ul>
+        <li><a href="#late">Renouvellements en retard</a></li>
+        <li><a href="#unknown">Certificats inconnus</a></li>
+        <li><a href="#authority">Autorité et CRL</a></li>
+      </ul>
+      <h2>Administration</h2>
+      <ul>
+        <li><a href="#audit">Journal d’audit</a></li>
+        <li><a href="#profiles">Profils</a></li>
+      </ul>
+      <h2>Aide</h2>
+      <ul>
+        <li><a href="#messages">Messages d’erreur</a></li>
+        <li><a href="#words">Vocabulaire</a></li>
+      </ul>
+    </nav>
+    <main id="text" tabindex="-1">
+    <section id="results" aria-live="polite" data-title="Résultats" data-none="Rien trouvé. Essayez un autre mot." hidden></section>
+    <article id="sign-in">
+      <h1 tabindex="-1">Ouvrir l’interface et se connecter</h1>
+      <p>L’interface s’ouvre dans un navigateur, à l’adresse donnée par votre administrateur, par exemple <code>https://est.example.com:8444/</code>. Il n’y a rien à installer.</p>
+      <p>Il n’y a pas de mot de passe à saisir : AegisEST reconnaît votre compte Windows ou votre certificat.</p>
+      <h2 id="sign-in-windows" tabindex="-1">Avec un compte Windows</h2>
+      <ol>
+        <li>Ouvrez votre session Windows avec un compte du domaine.</li>
+        <li>Ouvrez l’adresse avec le <strong>nom complet</strong> du serveur, comme <code>est.example.com</code>. Avec une adresse IP ou un nom court, la connexion peut être refusée.</li>
+        <li>Si le navigateur propose de choisir un certificat, choisissez <strong>Annuler</strong>, sauf si on vous en a donné un pour AegisEST.</li>
+      </ol>
+      <p class="note">Votre rôle vient des groupes Windows. Après un changement de groupe, fermez puis rouvrez votre session Windows.</p>
+      <h2 id="sign-in-roles" tabindex="-1">Ce que votre rôle permet</h2>
+      <p>Votre nom et vos rôles sont affichés en haut de chaque page. Une même personne peut avoir plusieurs rôles.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Lecteur</th><th scope="col">Opérateur</th><th scope="col">Administrateur</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Voir toutes les pages, journal d’audit compris</th><td>Oui</td><td>Oui</td><td>Oui</td></tr>
+          <tr><th scope="row">Ajouter ou importer des équipements, changer ce qu’ils peuvent demander</th><td>Non</td><td>Oui</td><td>Non</td></tr>
+          <tr><th scope="row">Ouvrir une inscription, bannir, désactiver, réactiver</th><td>Non</td><td>Oui</td><td>Non</td></tr>
+          <tr><th scope="row">Arrêter les émissions</th><td>Non</td><td>Oui</td><td>Oui</td></tr>
+          <tr><th scope="row">Reprendre les émissions</th><td>Non</td><td>Non</td><td>Oui</td></tr>
+          <tr><th scope="row">Créer ou modifier un profil</th><td>Non</td><td>Non</td><td>Oui</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Un administrateur ne peut pas agir sur les équipements. Une personne qui fait les deux doit avoir les deux rôles.</p>
+      <h2 id="sign-in-problems" tabindex="-1">La connexion est refusée</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Message</th><th scope="col">Que faire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AegisEST ne sait pas qui vous êtes</th><td>Utilisez un compte du domaine ou un certificat accepté par AegisEST.</td></tr>
+          <tr><th scope="row">Votre compte n’a pas le rôle nécessaire</th><td>Demandez un rôle à l’administrateur d’AegisEST.</td></tr>
+          <tr><th scope="row">Windows a utilisé NTLM au lieu de Kerberos</th><td>Ouvrez la page avec le nom complet du serveur. Si le message reste, l’administrateur doit vérifier l’enregistrement du nom du serveur dans le domaine.</td></tr>
+          <tr><th scope="row">AegisEST ne répond pas</th><td>Le programme de contrôle est peut-être arrêté. Vérifiez le service <code>AegisEST.Service</code> sur le serveur.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article id="screen">
+      <h1 tabindex="-1">L’écran et le menu</h1>
+      <p>Toutes les pages ont la même disposition : une barre en haut, les domaines à gauche, puis le menu du domaine et la page.</p>
+      <figure id="shot-screen">
+        <img src="fr/screen.png" alt="Page de l’inventaire, avec les parties de l’écran numérotées" width="1160" height="460" loading="lazy">
+        <ol>
+          <li><strong>Votre nom et vos rôles</strong> Ils décident des boutons que vous voyez. Voir <a href="#sign-in-roles">les rôles</a>.</li>
+          <li><strong>Bouton ?</strong> Ouvre ce manuel, à la page qui explique l’écran affiché.</li>
+          <li><strong>Langue</strong> Français ou anglais. Le choix est gardé dans ce navigateur.</li>
+          <li><strong>Thème</strong> Clair, sombre ou celui du système. Le choix est aussi gardé.</li>
+          <li><strong>Domaines</strong> Tableau de bord, équipements, sécurité et administration.</li>
+          <li><strong>Menu du domaine</strong> Les pages du domaine choisi. Le tableau de bord n’en a pas.</li>
+        </ol>
+      </figure>
+      <p class="note">Une page montre l’état au moment où elle s’ouvre. Rechargez-la avec F5 pour voir ce qui a changé depuis.</p>
+      <h2 id="screen-forms" tabindex="-1">Formulaires et confirmations</h2>
+      <ul>
+        <li>Rien n’est enregistré avant le bouton bleu ou rouge du formulaire. <strong>Annuler</strong> n’enregistre rien.</li>
+        <li>Si l’enregistrement échoue, le message dit pourquoi et votre saisie reste à l’écran.</li>
+        <li>La touche Échap ferme une fenêtre de confirmation.</li>
+      </ul>
+    </article>
+    <article id="tasks">
+      <h1 tabindex="-1">Je veux…</h1>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Je veux…</th><th scope="col">Où aller</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Donner son premier certificat à un équipement</th><td><a href="#first-certificate">Donner un premier certificat</a></td></tr>
+          <tr><th scope="row">Ajouter beaucoup d’équipements d’un coup</th><td><a href="#import">Importer des équipements</a></td></tr>
+          <tr><th scope="row">Remplacer un équipement en panne</th><td><a href="#replace">Remplacer un équipement</a></td></tr>
+          <tr><th scope="row">Réagir à un vol ou à un piratage d’équipement</th><td><a href="#ban">Bannir un équipement</a></td></tr>
+          <tr><th scope="row">Suspendre un équipement quelque temps</th><td><a href="#disable">Désactiver un équipement</a></td></tr>
+          <tr><th scope="row">Comprendre pourquoi un équipement est refusé</th><td><a href="#refused">Un équipement est refusé</a></td></tr>
+          <tr><th scope="row">Traiter un renouvellement en retard</th><td><a href="#late">Renouvellements en retard</a></td></tr>
+          <tr><th scope="row">Tout arrêter en cas d’urgence</th><td><a href="#stop">Arrêt d’urgence</a></td></tr>
+          <tr><th scope="row">Savoir qui a fait quoi</th><td><a href="#audit">Journal d’audit</a></td></tr>
+        </tbody>
+      </table></div>
+      <h2 id="first-certificate" tabindex="-1">Donner un premier certificat</h2>
+      <ol>
+        <li>Vérifiez qu’un <a href="#profiles">profil</a> existe pour l’usage voulu. Sinon, un administrateur le crée.</li>
+        <li><a href="#new-device">Ajoutez l’équipement</a>, avec ce profil et les noms que son certificat doit contenir.</li>
+        <li>Sur la page de l’équipement, <a href="#enroll">ouvrez une inscription</a> et copiez l’identifiant et le code.</li>
+        <li>Saisissez-les sur l’équipement, avec l’adresse EST d’AegisEST, puis lancez l’inscription depuis l’équipement.</li>
+        <li>Rechargez la page de l’équipement : le certificat doit apparaître avec l’état <strong>Actif</strong>.</li>
+      </ol>
+      <p class="note">AegisEST ne se connecte jamais à l’équipement. C’est l’équipement qui demande son certificat.</p>
+      <h2 id="replace" tabindex="-1">Remplacer un équipement</h2>
+      <p>Si le nouvel équipement garde le même nom, il garde sa fiche dans AegisEST.</p>
+      <ol>
+        <li>Si l’ancien équipement a disparu ou n’est plus sous votre contrôle, <a href="#ban">bannissez-le</a> pour révoquer ses certificats, puis <a href="#reinstate">levez le bannissement</a>.</li>
+        <li>Ouvrez une inscription, puis saisissez le code sur le nouvel équipement.</li>
+      </ol>
+    </article>
+    <article id="dashboard">
+      <h1 tabindex="-1">Tableau de bord</h1>
+      <p>La première page dit ce qui demande une action.</p>
+      <figure id="shot-dashboard">
+        <img src="fr/dashboard.png" alt="Tableau de bord avec un renouvellement en retard et un certificat inconnu" width="1160" height="800" loading="lazy">
+        <ol>
+          <li><strong>Compteurs</strong> Nombre d’équipements dans chaque état. Un clic ouvre la liste.</li>
+          <li><strong>À traiter</strong> Ce qui demande une action, avec un bouton <strong>Voir</strong>. « Rien à traiter. » signifie que tout va bien.</li>
+          <li><strong>Derniers événements</strong> Les huit derniers événements du <a href="#audit">journal d’audit</a>.</li>
+        </ol>
+      </figure>
+      <h2 id="dashboard-issues" tabindex="-1">Ce qui peut être à traiter</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Message</th><th scope="col">Ce qu’il veut dire</th><th scope="col">Page</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">L’émission des certificats est arrêtée</th><td>Quelqu’un a déclenché l’arrêt d’urgence.</td><td><a href="#stop">Arrêt d’urgence</a></td></tr>
+          <tr><th scope="row">L’autorité ou sa CRL est à vérifier</th><td>AegisEST ne lit plus une CRL ou les registres de l’autorité, ou n’arrive pas à révoquer un certificat.</td><td><a href="#authority">Autorité et CRL</a></td></tr>
+          <tr><th scope="row">Renouvellements en retard</th><td>Des certificats auraient déjà dû être renouvelés.</td><td><a href="#late">Renouvellements en retard</a></td></tr>
+          <tr><th scope="row">Certificats inconnus</th><td>L’autorité a émis des certificats qu’AegisEST ne connaît pas.</td><td><a href="#unknown">Certificats inconnus</a></td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article id="inventory">
+      <h1 tabindex="-1">Inventaire des équipements</h1>
+      <p>Seuls les équipements de cette liste peuvent obtenir un certificat.</p>
+      <figure id="shot-inventory">
+        <img src="fr/inventory.png" alt="Liste des équipements" width="1160" height="450" loading="lazy">
+        <ol>
+          <li><strong>Rechercher par nom</strong> Saisissez une partie du nom, puis Entrée.</li>
+          <li><strong>État</strong> Ne montre que les équipements autorisés, désactivés ou bannis. Le menu de gauche fait la même chose.</li>
+          <li><strong>Ajouter un équipement</strong> Pour les opérateurs. Voir <a href="#new-device">Ajouter un équipement</a>.</li>
+          <li><strong>Importer des équipements</strong> Pour les opérateurs. Voir <a href="#import">Importer des équipements</a>.</li>
+          <li><strong>Nom</strong> Ouvre la <a href="#device">page de l’équipement</a>.</li>
+          <li><strong>Première échéance</strong> Date d’expiration du premier certificat qui expirera.</li>
+        </ol>
+      </figure>
+      <p>La liste montre 100 équipements à la fois. <strong>Page suivante</strong> affiche la suite.</p>
+      <h2 id="states" tabindex="-1">États d’un équipement</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">État</th><th scope="col">Ses demandes</th><th scope="col">Ses certificats</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Autorisé</th><td>Acceptées si elles respectent son profil</td><td>Valables</td></tr>
+          <tr><th scope="row">Désactivé</th><td>Refusées</td><td>Toujours valables</td></tr>
+          <tr><th scope="row">Banni</th><td>Refusées</td><td>Révoqués</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Un équipement ne peut pas être supprimé, car le journal d’audit parle de lui. Désactivez ou bannissez celui qui ne sert plus.</p>
+    </article>
+    <article id="new-device">
+      <h1 tabindex="-1">Ajouter un équipement</h1>
+      <p>Il faut le rôle d’opérateur.</p>
+      <figure id="shot-new-device">
+        <img src="fr/new-device.png" alt="Formulaire d’ajout d’un équipement" width="1160" height="860" loading="lazy">
+        <ol>
+          <li><strong>Nom</strong> Nom de l’équipement dans AegisEST. L’équipement s’en sert aussi comme identifiant pour s’inscrire. Il ne peut plus être modifié.</li>
+          <li><strong>Profil</strong> Règles du certificat. Vous pouvez en ajouter d’autres ensuite, depuis la page de l’équipement.</li>
+          <li><strong>Sujets acceptés</strong> Le sujet que l’équipement met dans sa demande. Voir <a href="#names">Écrire le sujet et les noms</a>.</li>
+          <li><strong>Noms DNS</strong> Noms que la demande peut contenir, un par ligne.</li>
+          <li><strong>Adresses IP</strong> Adresses que la demande peut contenir, une par ligne.</li>
+          <li><strong>Renouvellement</strong> Si la case est décochée, l’équipement a besoin d’un nouveau code pour chaque certificat.</li>
+          <li><strong>Ajouter l’équipement</strong> Enregistre et ouvre la page de l’équipement. Il reste à <a href="#enroll">ouvrir une inscription</a>.</li>
+        </ol>
+      </figure>
+      <h2 id="names" tabindex="-1">Écrire le sujet et les noms</h2>
+      <p>AegisEST compare la demande à ce que vous écrivez ici. Si un nom n’est pas accepté, la demande est refusée avec le détail <code>NamesNotAccepted</code>.</p>
+      <ul>
+        <li><strong>Sujet</strong> : l’ordre des éléments compte. <code>O=Example, CN=sw1.example.com</code> et <code>CN=sw1.example.com, O=Example</code> sont deux sujets différents.</li>
+        <li>Vous pouvez écrire plusieurs sujets, un par ligne, si l’équipement n’envoie pas toujours le même.</li>
+        <li><strong>Noms DNS et adresses IP</strong> : la demande ne peut contenir que ceux de ces listes. Si elle en contient moins, elle est acceptée, et le certificat n’a que les noms demandés.</li>
+        <li>Les jokers, comme <code>*.example.com</code>, sont refusés.</li>
+      </ul>
+      <p class="note">Pour connaître le sujet exact, affichez la demande sur l’équipement s’il le permet, ou lisez-la avec <code>openssl req -noout -subject</code>.</p>
+    </article>
+    <article id="import">
+      <h1 tabindex="-1">Importer des équipements</h1>
+      <p>Pour ajouter ou modifier jusqu’à 1000 équipements d’un coup. Il faut le rôle d’opérateur.</p>
+      <ol>
+        <li>Préparez un fichier JSON comme dans l’exemple ci-dessous.</li>
+        <li>Sur la page de l’inventaire, choisissez <strong>Importer des équipements</strong>.</li>
+        <li>Choisissez le fichier, puis <strong>Importer les équipements</strong>.</li>
+        <li>Lisez le résultat : nombre d’équipements ajoutés, modifiés et inchangés.</li>
+      </ol>
+      <pre>{
+  "devices": [
+    {
+      "name": "sw1",
+      "profiles": [
+        {
+          "profile": "web",
+          "subjects": ["O=Example, CN=sw1.example.com"],
+          "dnsNames": ["sw1.example.com"],
+          "ipAddresses": ["192.0.2.10"],
+          "renewalAllowed": true
+        }
+      ]
+    }
+  ]
+}</pre>
+      <ul>
+        <li>Tout est importé, ou rien : une seule erreur annule l’import, et le message dit laquelle.</li>
+        <li>Un équipement déjà présent reçoit les réglages du fichier pour les profils cités. Ses autres profils restent, et son état ne change pas.</li>
+        <li>Les profils nommés dans le fichier doivent déjà exister.</li>
+        <li>L’import ne crée pas de code. Ouvrez ensuite une inscription pour chaque nouvel équipement.</li>
+      </ul>
+    </article>
+    <article id="device">
+      <h1 tabindex="-1">Page d’un équipement</h1>
+      <figure id="shot-device">
+        <img src="fr/device.png" alt="Page d’un équipement" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>État</strong> Autorisé, désactivé ou banni. Voir <a href="#states">les états</a>.</li>
+          <li><strong>Ouvrir une inscription</strong> Crée un code pour demander un certificat. Voir <a href="#enroll">Ouvrir une inscription</a>.</li>
+          <li><strong>Désactiver</strong> Refuse l’équipement pour un temps. Voir <a href="#disable">Désactiver</a>.</li>
+          <li><strong>Bannir</strong> Refuse l’équipement et révoque ses certificats. Voir <a href="#ban">Bannir</a>.</li>
+          <li><strong>Certificat</strong> Son profil et son numéro de série.</li>
+          <li><strong>Durée de vie</strong> La barre se remplit avec le temps. Le trait, à 80 %, marque le moment où un renouvellement est considéré comme en retard.</li>
+          <li><strong>Ajouter un profil</strong> Pour un autre usage, donc un autre certificat.</li>
+          <li><strong>Modifier ou retirer</strong> Change ce que l’équipement peut demander avec ce profil. Voir <a href="#authorization">Changer ce qu’un équipement peut demander</a>.</li>
+        </ol>
+      </figure>
+      <p>Plus bas, <strong>Historique</strong> montre les derniers événements de cet équipement.</p>
+      <h2 id="certificate-states" tabindex="-1">États d’un certificat</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">État</th><th scope="col">Ce qu’il veut dire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Actif</th><td>Le dernier certificat du profil.</td></tr>
+          <tr><th scope="row">Remplacé</th><td>Un certificat plus récent existe. L’ancien reste valable jusqu’à son expiration.</td></tr>
+          <tr><th scope="row">Expiré</th><td>Sa date de fin est passée.</td></tr>
+          <tr><th scope="row">Révocation en cours</th><td>L’autorité ne l’a pas encore révoqué. Le nombre de tentatives et la dernière erreur sont affichés.</td></tr>
+          <tr><th scope="row">Révoqué, pas encore dans une CRL</th><td>L’autorité l’a révoqué, mais d’autres systèmes peuvent encore l’accepter.</td></tr>
+          <tr><th scope="row">Révoqué</th><td>AegisEST l’a vu dans une CRL.</td></tr>
+        </tbody>
+      </table></div>
+      <h2 id="enroll" tabindex="-1">Ouvrir une inscription</h2>
+      <p>Une inscription donne un code à l’équipement pour demander un certificat avec un profil. Il faut le rôle d’opérateur, et un équipement autorisé qui a au moins un profil.</p>
+      <figure id="shot-enroll">
+        <img src="fr/enroll.png" alt="Fenêtre qui affiche le code d’inscription" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>Identifiant</strong> C’est le nom de l’équipement.</li>
+          <li><strong>Code</strong> À saisir comme mot de passe. <strong>Il ne sera plus jamais affiché.</strong></li>
+          <li><strong>Expire</strong> Le code est valable 24 heures et sert une seule fois.</li>
+          <li><strong>J’ai copié le code</strong> Ferme la fenêtre. Copiez le code avant.</li>
+        </ol>
+      </figure>
+      <ul>
+        <li>Un nouveau code remplace le précédent pour ce profil. Un code perdu ne peut pas être retrouvé : ouvrez une nouvelle inscription.</li>
+        <li>L’adresse à saisir sur l’équipement est celle de la passerelle EST, pas celle de cette interface. Si le profil a une étiquette, l’adresse se termine par <code>/.well-known/est/</code> et l’étiquette.</li>
+      </ul>
+      <p class="warning">Transmettez le code par un moyen sûr. Qui le possède peut demander le certificat de cet équipement.</p>
+      <h2 id="authorization" tabindex="-1">Changer ce qu’un équipement peut demander</h2>
+      <p>La partie <strong>Identité autorisée</strong> liste les profils de l’équipement, avec les sujets et les noms acceptés.</p>
+      <ul>
+        <li><strong>Ajouter un profil</strong> et <strong>Modifier</strong> ouvrent le même formulaire que pour <a href="#new-device">un nouvel équipement</a>.</li>
+        <li>Une modification s’applique à la prochaine demande. Les certificats déjà émis ne changent pas.</li>
+        <li><strong>Retirer</strong> empêche l’équipement de s’inscrire et de se renouveler avec ce profil, et annule son code. Ses certificats restent valables.</li>
+      </ul>
+      <p class="warning">Un renouvellement garde les noms du certificat actuel. Si vous changez le sujet ou les noms, le renouvellement est refusé : ouvrez une nouvelle inscription.</p>
+      <h2 id="disable" tabindex="-1">Désactiver un équipement pour un temps</h2>
+      <p>Un équipement désactivé ne peut ni s’inscrire ni se renouveler, mais ses certificats restent valables. C’est utile pendant des travaux ou une vérification.</p>
+      <p><strong>Réactiver</strong> accepte de nouveau ses demandes. Un code ouvert avant la désactivation marche encore s’il n’a pas expiré.</p>
+      <p class="warning">Ne laissez pas un équipement désactivé trop longtemps : son certificat peut expirer.</p>
+      <h2 id="ban" tabindex="-1">Bannir un équipement</h2>
+      <p>À utiliser quand un équipement est volé, piraté ou perdu.</p>
+      <figure id="shot-ban">
+        <img src="fr/ban.png" alt="Fenêtre de confirmation d’un bannissement" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>Ce qui va se passer</strong> Lisez ce texte : une révocation est définitive.</li>
+          <li><strong>Motif</strong> Obligatoire. Il est gardé dans le journal d’audit.</li>
+          <li><strong>Bannir l’équipement</strong> AegisEST refuse l’équipement tout de suite, même si l’autorité ne répond pas.</li>
+        </ol>
+      </figure>
+      <p>AegisEST annule ensuite les codes de l’équipement et fait révoquer tous ses certificats non expirés. En cas d’échec, il recommence tout seul. Suivez l’état de chaque certificat sur la page de l’équipement.</p>
+      <p class="warning">Bannir ne déconnecte pas l’équipement du réseau. Les autres systèmes acceptent ses certificats jusqu’à ce qu’ils lisent la nouvelle CRL. Fermez aussi son port sur le réseau.</p>
+      <p>Les certificats obtenus sans AegisEST ne sont pas révoqués. Cherchez-les sur l’autorité.</p>
+      <h2 id="reinstate" tabindex="-1">Lever un bannissement</h2>
+      <p><strong>Lever le bannissement</strong> autorise de nouveau l’équipement. Ses anciens certificats restent révoqués : il doit s’inscrire avec un nouveau code.</p>
+      <h2 id="refused" tabindex="-1">Un équipement est refusé</h2>
+      <p>Un équipement ne reçoit qu’un message général, pour ne rien apprendre à un attaquant. La vraie raison est dans son historique, dans la colonne <strong>Détail</strong>.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Détail</th><th scope="col">Raison</th><th scope="col">Que faire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>CredentialsInvalid</code></th><td>Identifiant inconnu, ou code faux, expiré, annulé ou déjà utilisé</td><td>Ouvrez une nouvelle inscription.</td></tr>
+          <tr><th scope="row"><code>TooManyFailures</code></th><td>Trop de codes faux</td><td>Attendez 10 minutes, puis vérifiez le code.</td></tr>
+          <tr><th scope="row"><code>CodeInUse</code></th><td>Le code sert déjà à une demande faite avec une autre clé</td><td>Attendez la fin de cette demande, ou ouvrez une nouvelle inscription.</td></tr>
+          <tr><th scope="row"><code>NamesNotAccepted</code></th><td>Le sujet ou les noms ne sont pas ceux attendus</td><td>Corrigez l’équipement ou <a href="#names">son autorisation</a>.</td></tr>
+          <tr><th scope="row"><code>PolicyViolation</code></th><td>La clé, la signature ou les options demandées ne suivent pas les règles</td><td>Vérifiez le type de clé sur l’équipement.</td></tr>
+          <tr><th scope="row"><code>KeyNotAccepted</code></th><td>Clé déjà utilisée ou révoquée</td><td>Créez une nouvelle clé, ou acceptez la même clé dans <a href="#profile-form">le profil</a>.</td></tr>
+          <tr><th scope="row"><code>ChannelBinding</code></th><td>La liaison au canal TLS manque ou est fausse</td><td>Vérifiez l’équipement et le réglage du profil.</td></tr>
+          <tr><th scope="row"><code>DeviceNotAuthorized</code></th><td>Équipement désactivé ou banni, ou sans ce profil</td><td>Vérifiez son état et ses profils.</td></tr>
+          <tr><th scope="row"><code>EnrollmentRequired</code></th><td>Il doit s’inscrire à nouveau après un bannissement</td><td>Ouvrez une inscription.</td></tr>
+          <tr><th scope="row"><code>RenewalNotAllowed</code></th><td>Le renouvellement n’est pas permis avec ce profil</td><td>Ouvrez une inscription, ou modifiez l’autorisation.</td></tr>
+          <tr><th scope="row"><code>CertificateNotAccepted</code></th><td>Le certificat présenté est inconnu, expiré, révoqué ou d’un autre profil</td><td>Ouvrez une inscription.</td></tr>
+          <tr><th scope="row"><code>CertificateMissing</code></th><td>L’équipement n’a présenté aucun certificat</td><td>Vérifiez sa configuration EST.</td></tr>
+          <tr><th scope="row"><code>RevocationUnknown</code></th><td>Aucune CRL valable</td><td>Voir <a href="#authority">Autorité et CRL</a>.</td></tr>
+          <tr><th scope="row"><code>TooManyCertificates</code></th><td>Plus de cinq certificats en 24 heures pour ce profil</td><td>Cherchez pourquoi l’équipement recommence.</td></tr>
+          <tr><th scope="row"><code>UnknownLabel</code></th><td>L’adresse contient une étiquette inconnue</td><td>Corrigez l’adresse sur l’équipement.</td></tr>
+          <tr><th scope="row"><code>IssuanceStopped</code></th><td>Les émissions sont arrêtées</td><td>Voir <a href="#stop">Arrêt d’urgence</a>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Sur une ligne <strong>Certificat émis</strong> marquée « Refusé » ou « Échec », la raison vient de l’autorité, ou de la vérification du certificat qu’elle a émis.</p>
+      <p>Un refus qui se répète est noté une fois toutes les 10 minutes. Si l’historique ne montre rien, cherchez dans le <a href="#audit">journal d’audit</a> : certains refus arrivent avant que l’équipement soit reconnu. Si vous n’y trouvez rien non plus, la demande n’est pas arrivée jusqu’à AegisEST, ou la passerelle l’a refusée elle-même.</p>
+    </article>
+    <article id="late">
+      <h1 tabindex="-1">Renouvellements en retard</h1>
+      <p>La liste montre les certificats qui ont dépassé 80 % de leur durée sans être renouvelés. Certains équipements n’essaient qu’une fois et ne signalent rien : cette page est alors le seul avertissement.</p>
+      <ol>
+        <li>Ouvrez la page de l’équipement et lisez son historique.</li>
+        <li>S’il y a un refus, voir <a href="#refused">Un équipement est refusé</a>.</li>
+        <li>S’il n’y a rien, l’équipement n’a pas essayé, ou n’arrive pas à joindre AegisEST. Vérifiez sa configuration et le réseau, puis relancez le renouvellement depuis l’équipement.</li>
+        <li>Si le certificat a expiré, <a href="#enroll">ouvrez une inscription</a>.</li>
+      </ol>
+      <p class="note">La liste se vide seule quand l’équipement a un nouveau certificat.</p>
+    </article>
+    <article id="unknown">
+      <h1 tabindex="-1">Certificats inconnus</h1>
+      <p>Toutes les 10 minutes, AegisEST compare les registres de l’autorité à son inventaire. Cette page liste les certificats qu’il devrait connaître, mais ne connaît pas.</p>
+      <figure id="shot-unknown">
+        <img src="fr/unknown.png" alt="Liste des certificats inconnus" width="1160" height="450" loading="lazy">
+        <ol>
+          <li><strong>Raison</strong> Voir les deux cas ci-dessous.</li>
+          <li><strong>Demandé par</strong> Le compte qui a fait la demande à l’autorité.</li>
+          <li><strong>N° de demande</strong> Pour retrouver la demande dans la console de l’autorité.</li>
+        </ol>
+      </figure>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Raison</th><th scope="col">Ce qu’elle veut dire</th><th scope="col">Que faire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Non approuvé par AegisEST</th><td>Le certificat a été demandé avec le compte de la passerelle, sans accord d’AegisEST</td><td><strong>La passerelle est peut-être piratée.</strong> Arrêtez-la, cherchez la cause et révoquez le certificat sur l’autorité.</td></tr>
+          <tr><th scope="row">Émis sans AegisEST</th><td>Un autre compte a utilisé un modèle réservé à AegisEST</td><td>Demandez à cette personne pourquoi. Vérifiez qui peut utiliser le modèle sur l’autorité.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Un certificat disparaît de la liste moins d’un jour après sa révocation sur l’autorité. AegisEST ne le révoque jamais lui-même.</p>
+    </article>
+    <article id="authority">
+      <h1 tabindex="-1">Autorité et CRL</h1>
+      <p>Cette page montre si AegisEST a ce qu’il lui faut pour renouveler et révoquer. Une CRL est la liste des certificats révoqués, publiée par l’autorité.</p>
+      <figure id="shot-authority">
+        <img src="fr/authority.png" alt="Page de l’autorité et des CRL" width="1160" height="760" loading="lazy">
+        <ol>
+          <li><strong>Émission des certificats</strong> En marche ou arrêtée. Voir <a href="#stop">Arrêt d’urgence</a>.</li>
+          <li><strong>Arrêter les émissions</strong> Pour les opérateurs et les administrateurs.</li>
+          <li><strong>État de la CRL</strong> Voir le tableau ci-dessous.</li>
+          <li><strong>Valable jusqu’au</strong> Après cette date, les renouvellements sont refusés si l’autorité n’a pas publié une nouvelle CRL.</li>
+          <li><strong>Registres de l’autorité</strong> Date de la dernière comparaison, et raison de son échec s’il y en a un.</li>
+          <li><strong>Révocations non terminées</strong> Certificats à révoquer, ou révoqués mais pas encore vus dans une CRL.</li>
+        </ol>
+      </figure>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">État de la CRL</th><th scope="col">Ce qu’il veut dire</th><th scope="col">Que faire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Valide</th><td>Elle a été lue et vérifiée.</td><td>Rien.</td></tr>
+          <tr><th scope="row">Non actualisée</th><td>La dernière lecture a échoué, mais la CRL précédente est encore valable.</td><td>Corrigez le problème affiché avant la date de fin.</td></tr>
+          <tr><th scope="row">Indisponible</th><td>Aucune CRL valable : les renouvellements sont refusés.</td><td><strong>Urgent.</strong> Vérifiez que l’autorité publie sa CRL et que son adresse répond.</td></tr>
+          <tr><th scope="row">Pas encore lue</th><td>Le programme vient de démarrer.</td><td>Rechargez la page dans une minute.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Une révocation qui attend seulement la prochaine CRL est normale. Elle n’est pas signalée sur le tableau de bord.</p>
+      <p class="note">Le texte de <strong>Problème</strong> vient du serveur. Il peut être dans une autre langue que l’interface.</p>
+      <h2 id="stop" tabindex="-1">Arrêt d’urgence</h2>
+      <p>En cas de doute grave, par exemple si une intrusion est soupçonnée, un opérateur ou un administrateur peut refuser toutes les inscriptions et tous les renouvellements.</p>
+      <ol>
+        <li>Ouvrez <strong>Sécurité</strong>, puis <strong>Autorité et CRL</strong>.</li>
+        <li>Choisissez <strong>Arrêter les émissions</strong>.</li>
+        <li>Écrivez le motif, puis confirmez.</li>
+      </ol>
+      <p>Pendant l’arrêt :</p>
+      <ul>
+        <li>Les certificats déjà émis restent valables.</li>
+        <li>Les bannissements et les révocations marchent toujours.</li>
+        <li>Les codes d’inscription ne sont pas consommés, mais ils continuent d’expirer.</li>
+        <li>Tout le monde voit l’arrêt sur le tableau de bord, avec son motif et son auteur sur cette page.</li>
+      </ul>
+      <p class="warning">Si le serveur lui-même est piraté, cet arrêt ne suffit pas. Arrêtez aussi la passerelle et désactivez son compte sur l’autorité.</p>
+      <h2 id="resume" tabindex="-1">Reprendre les émissions</h2>
+      <p>Seul un administrateur voit le bouton <strong>Reprendre les émissions</strong>. Après la reprise, vérifiez les <a href="#late">renouvellements en retard</a> : certains équipements n’essaient qu’une fois.</p>
+    </article>
+    <article id="audit">
+      <h1 tabindex="-1">Journal d’audit</h1>
+      <p>Le journal dit qui a fait quoi, et quand. Personne ne peut le modifier depuis cette page, pas même un administrateur.</p>
+      <figure id="shot-audit">
+        <img src="fr/audit.png" alt="Journal d’audit" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>Date</strong> À l’heure de votre ordinateur. Les plus récents sont en haut.</li>
+          <li><strong>Événement</strong> Ce qui s’est passé. Une étiquette signale un refus, un échec ou une attente.</li>
+          <li><strong>Équipement</strong> Celui qui est concerné. Pour un refus, c’est parfois seulement le nom que le client a donné.</li>
+          <li><strong>Auteur</strong> Une personne, un équipement ou AegisEST. « Non identifié » : le client n’a pas prouvé qui il est. L’adresse réseau suit le nom.</li>
+          <li><strong>Détail</strong> Motif d’un bannissement, raison d’un refus, profil ou numéro de série.</li>
+        </ol>
+      </figure>
+      <p><strong>Page suivante</strong> affiche les événements plus anciens. Pour un seul équipement, l’historique de <a href="#device">sa page</a> est plus rapide.</p>
+      <p>Les codes d’inscription et les clés privées ne sont jamais dans le journal.</p>
+      <p class="note">Pour exporter le journal ou vérifier que personne ne l’a modifié, utilisez les commandes <code>aegisest audit-export</code> et <code>aegisest audit-check</code> sur le serveur.</p>
+    </article>
+    <article id="profiles">
+      <h1 tabindex="-1">Profils</h1>
+      <p>Un profil fixe les règles d’un type de certificat : modèle de l’autorité, durée, usages. Un équipement peut avoir plusieurs profils, donc plusieurs certificats. Tout le monde voit les profils, mais seul un administrateur peut les créer ou les modifier.</p>
+      <h2 id="profile-form" tabindex="-1">Créer ou modifier un profil</h2>
+      <figure id="shot-profile">
+        <img src="fr/profile.png" alt="Formulaire d’un profil" width="1160" height="860" loading="lazy">
+        <ol>
+          <li><strong>Modèle de l’autorité</strong> Avec AD CS, le nom du modèle, pas son nom d’affichage. Le compte de la passerelle doit pouvoir l’utiliser.</li>
+          <li><strong>Certificats des autorités</strong> Au format PEM, de l’autorité qui signe jusqu’à la racine. Copiez les blocs l’un après l’autre.</li>
+          <li><strong>Étiquettes EST</strong> Fin de l’adresse que l’équipement utilise. L’étiquette <code>web</code> donne <code>/.well-known/est/web/</code>. Une étiquette ne sert qu’à un seul profil.</li>
+          <li><strong>Profil par défaut</strong> Utilisé quand l’équipement n’envoie pas d’étiquette. Il n’y en a qu’un.</li>
+          <li><strong>Usages de la clé</strong> Usages que le certificat doit avoir. Serveur TLS pour une interface web, client TLS pour le 802.1X.</li>
+        </ol>
+      </figure>
+      <p>Plus bas dans le formulaire :</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Réglage</th><th scope="col">Explication</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Validité maximale</th><td>Si l’autorité émet un certificat plus long, il n’est pas remis à l’équipement et il est révoqué. Mettez au moins la durée du modèle.</td></tr>
+          <tr><th scope="row">Même clé au renouvellement</th><td>Refusée par défaut : une nouvelle clé à chaque renouvellement est plus sûre. Acceptez-la, avec un âge maximal, pour les équipements qui ne savent pas en changer.</td></tr>
+          <tr><th scope="row">Liaison au canal TLS</th><td>Protection en plus contre un intermédiaire malveillant. Elle impose TLS 1.2, et peu d’équipements savent la faire.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>Une modification s’applique à la prochaine demande de chaque équipement qui a ce profil. Les certificats déjà émis ne changent pas.</li>
+        <li>Un profil ne peut être ni renommé ni supprimé.</li>
+      </ul>
+      <p class="warning">Une erreur dans un profil peut bloquer tous ses équipements. Après une modification, essayez avec un seul équipement.</p>
+    </article>
+    <article id="messages">
+      <h1 tabindex="-1">Messages d’erreur</h1>
+      <p>Pour un équipement refusé, voir plutôt <a href="#refused">Un équipement est refusé</a>. Pour la connexion, voir <a href="#sign-in-problems">La connexion est refusée</a>.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Message</th><th scope="col">Que faire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">L’état de l’équipement a changé. Rechargez la page.</th><td>Une autre personne a agi en même temps que vous. Rechargez, puis vérifiez l’état avant de recommencer.</td></tr>
+          <tr><th scope="row">L’équipement n’est pas autorisé ou n’a pas ce profil.</th><td>Réactivez-le, levez le bannissement ou ajoutez-lui le profil.</td></tr>
+          <tr><th scope="row">Un équipement porte déjà ce nom.</th><td>Cherchez-le dans l’inventaire. Il est peut-être désactivé ou banni.</td></tr>
+          <tr><th scope="row">Un profil porte déjà ce nom.</th><td>Modifiez ce profil, ou choisissez un autre nom.</td></tr>
+          <tr><th scope="row">Un autre profil utilise déjà cette étiquette.</th><td>Retirez d’abord l’étiquette de l’autre profil.</td></tr>
+          <tr><th scope="row">Vérifiez votre saisie.</th><td>La précision, en anglais, dit quel champ corriger.</td></tr>
+          <tr><th scope="row">Ce fichier ne contient pas de liste d’équipements.</th><td>Comparez le fichier à <a href="#import">l’exemple</a>.</td></tr>
+          <tr><th scope="row">Le fichier est trop gros.</th><td>Coupez-le en plusieurs fichiers de 1000 équipements au plus.</td></tr>
+          <tr><th scope="row">L’opération a échoué.</th><td>Lisez le journal des événements de Windows sur le serveur, source <code>AegisEST.Service</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article id="words">
+      <h1 tabindex="-1">Vocabulaire</h1>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Mot</th><th scope="col">Sens</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">802.1X</th><td>Contrôle d’accès au réseau, avec un certificat par exemple.</td></tr>
+          <tr><th scope="row">Autorité</th><td>Serveur qui signe les certificats, comme AD CS de Microsoft. AegisEST lui transmet les demandes acceptées.</td></tr>
+          <tr><th scope="row">Certificat</th><td>Carte d’identité d’un équipement, avec une date de fin.</td></tr>
+          <tr><th scope="row">Clé privée</th><td>Secret qui va avec le certificat. Elle ne quitte jamais l’équipement et AegisEST ne la voit pas.</td></tr>
+          <tr><th scope="row">Code d’inscription</th><td>Mot de passe qui sert une fois, pour un premier certificat.</td></tr>
+          <tr><th scope="row">CRL</th><td>Liste des certificats révoqués, publiée par l’autorité.</td></tr>
+          <tr><th scope="row">EST</th><td>Protocole que l’équipement utilise pour demander et renouveler son certificat (RFC 7030).</td></tr>
+          <tr><th scope="row">Étiquette</th><td>Fin de l’adresse EST, qui choisit le profil.</td></tr>
+          <tr><th scope="row">Inscription</th><td>Première demande de certificat, avec un code.</td></tr>
+          <tr><th scope="row">Modèle</th><td>Réglages d’un type de certificat sur l’autorité.</td></tr>
+          <tr><th scope="row">Passerelle</th><td>Programme d’AegisEST auquel les équipements se connectent.</td></tr>
+          <tr><th scope="row">Profil</th><td>Règles d’AegisEST pour un type de certificat.</td></tr>
+          <tr><th scope="row">Renouvellement</th><td>Nouvelle demande, faite par l’équipement avec son certificat actuel.</td></tr>
+          <tr><th scope="row">Révocation</th><td>Annulation définitive d’un certificat avant sa date de fin.</td></tr>
+          <tr><th scope="row">Sujet</th><td>Nom principal écrit dans le certificat.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    </main>
+  </div>
+</body>
+</html>

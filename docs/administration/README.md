@@ -4,7 +4,7 @@
 
 Open the address of the [administration API](../configuration/README.md#administration-api) in a browser, such as `https://est.example.com:8444/`, with the name in the certificate of the server. There is nothing else to install.
 
-The interface is in French or English, as the browser prefers. The top of each page changes the language and the theme.
+The interface is in French or English, as the browser prefers. The top of each page changes the language and the theme. The `?` button opens the manual of the interface at the topic about this page.
 
 | Page | Use |
 |---|---|
@@ -59,7 +59,7 @@ Names of profiles and devices have at most 128 characters, without colon or slas
 |---|---|---|
 | `profile` | Required | Name of the profile |
 | `subjects` | Required | Accepted subjects. The order counts: write them as `openssl req -noout -subject` shows them |
-| `dnsNames`, `ipAddresses` | None | Alternative names that the request must contain, no more and no less. Wildcards are refused |
+| `dnsNames`, `ipAddresses` | None | Alternative names that the request may contain. It can contain fewer, but no other. Wildcards are refused |
 | `renewalAllowed` | `true` | Whether the device may renew by itself |
 
 ## Open an enrollment

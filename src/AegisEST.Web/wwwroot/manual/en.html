@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<!--=============================================================================================================
+ Name        : en.html
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Manual of the web interface, in English.
+ Description : Every topic, one article for each. Change both languages together: a test checks that they have the
+               same topics, paragraphs and lists.
+==============================================================================================================-->
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AegisEST manual</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../app.css">
+  <link rel="stylesheet" href="manual.css">
+  <script src="manual.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#text">Go to the text</a>
+  <header class="top">
+    <a class="brand" href="#sign-in">
+      <img src="../logo.svg" alt="" width="48" height="48">
+      <span><strong>Aegis<span>EST</span></strong><small class="muted">Manual</small></span>
+    </a>
+    <input id="search" type="search" aria-label="Search the manual" placeholder="What do you want to do? Example: ban a device" autocomplete="off">
+    <a id="other" class="b" lang="fr" hreflang="fr" href="fr.html">Français</a>
+  </header>
+  <div class="lay">
+    <nav aria-label="Contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="#sign-in">Open the interface and sign in</a></li>
+        <li><a href="#screen">The screen and the menu</a></li>
+        <li><a href="#tasks">I want to…</a></li>
+      </ul>
+      <h2>Dashboard</h2>
+      <ul>
+        <li><a href="#dashboard">Dashboard</a></li>
+      </ul>
+      <h2>Devices</h2>
+      <ul>
+        <li><a href="#inventory">Device inventory</a></li>
+        <li><a href="#new-device">Add a device</a></li>
+        <li><a href="#import">Import devices</a></li>
+        <li><a href="#device">Page of a device</a></li>
+      </ul>
+      <h2>Security</h2>
+      <ul>
+        <li><a href="#late">Late renewals</a></li>
+        <li><a href="#unknown">Unknown certificates</a></li>
+        <li><a href="#authority">Authority and CRL</a></li>
+      </ul>
+      <h2>Administration</h2>
+      <ul>
+        <li><a href="#audit">Audit log</a></li>
+        <li><a href="#profiles">Profiles</a></li>
+      </ul>
+      <h2>Help</h2>
+      <ul>
+        <li><a href="#messages">Error messages</a></li>
+        <li><a href="#words">Vocabulary</a></li>
+      </ul>
+    </nav>
+    <main id="text" tabindex="-1">
+    <section id="results" aria-live="polite" data-title="Results" data-none="Nothing found. Try another word." hidden></section>
+    <article id="sign-in">
+      <h1 tabindex="-1">Open the interface and sign in</h1>
+      <p>The interface opens in a browser, at the address given by your administrator, such as <code>https://est.example.com:8444/</code>. There is nothing to install.</p>
+      <p>There is no password to enter: AegisEST recognizes your Windows account or your certificate.</p>
+      <h2 id="sign-in-windows" tabindex="-1">With a Windows account</h2>
+      <ol>
+        <li>Open your Windows session with an account of the domain.</li>
+        <li>Open the address with the <strong>full name</strong> of the server, such as <code>est.example.com</code>. With an IP address or a short name, the connection may be refused.</li>
+        <li>If the browser asks you to choose a certificate, choose <strong>Cancel</strong>, unless you were given one for AegisEST.</li>
+      </ol>
+      <p class="note">Your role comes from the Windows groups. After a change of group, close your Windows session and open it again.</p>
+      <h2 id="sign-in-roles" tabindex="-1">What your role allows</h2>
+      <p>Your name and your roles are at the top of each page. A person can have several roles.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Reader</th><th scope="col">Operator</th><th scope="col">Administrator</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">See every page, audit log included</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Add or import devices, change what they may request</th><td>No</td><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">Open an enrollment, ban, disable, enable</th><td>No</td><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">Stop the issuance</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Resume the issuance</th><td>No</td><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Create or change a profile</th><td>No</td><td>No</td><td>Yes</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">An administrator cannot act on devices. A person who does both needs both roles.</p>
+      <h2 id="sign-in-problems" tabindex="-1">The connection is refused</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AegisEST does not know who you are</th><td>Use an account of the domain, or a certificate that AegisEST accepts.</td></tr>
+          <tr><th scope="row">Your account does not have the necessary role</th><td>Ask the administrator of AegisEST for a role.</td></tr>
+          <tr><th scope="row">Windows used NTLM instead of Kerberos</th><td>Open the page with the full name of the server. If the message stays, the administrator must check how the name of the server is registered in the domain.</td></tr>
+          <tr><th scope="row">AegisEST does not answer</th><td>The control program may be stopped. Check the service <code>AegisEST.Service</code> on the server.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article id="screen">
+      <h1 tabindex="-1">The screen and the menu</h1>
+      <p>Every page has the same layout: a bar at the top, the areas on the left, then the menu of the area and the page.</p>
+      <figure id="shot-screen">
+        <img src="en/screen.png" alt="Page of the inventory, with numbers on the parts of the screen" width="1160" height="460" loading="lazy">
+        <ol>
+          <li><strong>Your name and your roles</strong> They decide which buttons you see. See <a href="#sign-in-roles">the roles</a>.</li>
+          <li><strong>? button</strong> Opens this manual at the page that explains what is on the screen.</li>
+          <li><strong>Language</strong> English or French. This browser remembers the choice.</li>
+          <li><strong>Theme</strong> Light, dark, or that of the system. This choice is remembered too.</li>
+          <li><strong>Areas</strong> Dashboard, devices, security and administration.</li>
+          <li><strong>Menu of the area</strong> The pages of the area. The dashboard has none.</li>
+        </ol>
+      </figure>
+      <p class="note">A page shows the state when it was opened. Reload it with F5 to see what has changed since.</p>
+      <h2 id="screen-forms" tabindex="-1">Forms and confirmations</h2>
+      <ul>
+        <li>Nothing is saved before the blue or red button of the form. <strong>Cancel</strong> saves nothing.</li>
+        <li>If saving fails, the message says why and what you entered stays on the screen.</li>
+        <li>The Escape key closes a confirmation.</li>
+      </ul>
+    </article>
+    <article id="tasks">
+      <h1 tabindex="-1">I want to…</h1>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">I want to…</th><th scope="col">Where to go</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Give a device its first certificate</th><td><a href="#first-certificate">Give a first certificate</a></td></tr>
+          <tr><th scope="row">Add many devices at once</th><td><a href="#import">Import devices</a></td></tr>
+          <tr><th scope="row">Replace a broken device</th><td><a href="#replace">Replace a device</a></td></tr>
+          <tr><th scope="row">React to a stolen or compromised device</th><td><a href="#ban">Ban a device</a></td></tr>
+          <tr><th scope="row">Suspend a device for some time</th><td><a href="#disable">Disable a device</a></td></tr>
+          <tr><th scope="row">Understand why a device is refused</th><td><a href="#refused">A device is refused</a></td></tr>
+          <tr><th scope="row">Handle a late renewal</th><td><a href="#late">Late renewals</a></td></tr>
+          <tr><th scope="row">Stop everything in an emergency</th><td><a href="#stop">Emergency stop</a></td></tr>
+          <tr><th scope="row">Know who did what</th><td><a href="#audit">Audit log</a></td></tr>
+        </tbody>
+      </table></div>
+      <h2 id="first-certificate" tabindex="-1">Give a first certificate</h2>
+      <ol>
+        <li>Check that a <a href="#profiles">profile</a> exists for this use. If not, an administrator creates it.</li>
+        <li><a href="#new-device">Add the device</a>, with this profile and the names that its certificate must contain.</li>
+        <li>On the page of the device, <a href="#enroll">open an enrollment</a> and copy the user name and the code.</li>
+        <li>Enter them on the device, with the EST address of AegisEST, then start the enrollment from the device.</li>
+        <li>Reload the page of the device: the certificate must appear with the state <strong>Active</strong>.</li>
+      </ol>
+      <p class="note">AegisEST never connects to the device. The device requests its certificate.</p>
+      <h2 id="replace" tabindex="-1">Replace a device</h2>
+      <p>If the new device keeps the same name, it keeps its page in AegisEST.</p>
+      <ol>
+        <li>If the old device has disappeared or is no longer under your control, <a href="#ban">ban it</a> to revoke its certificates, then <a href="#reinstate">lift the ban</a>.</li>
+        <li>Open an enrollment, then enter the code on the new device.</li>
+      </ol>
+    </article>
+    <article id="dashboard">
+      <h1 tabindex="-1">Dashboard</h1>
+      <p>The first page says what needs an action.</p>
+      <figure id="shot-dashboard">
+        <img src="en/dashboard.png" alt="Dashboard with a late renewal and an unknown certificate" width="1160" height="800" loading="lazy">
+        <ol>
+          <li><strong>Counters</strong> Number of devices in each state. Click one to open the list.</li>
+          <li><strong>To do</strong> What needs an action, with a <strong>See</strong> button. “Nothing to do.” means that all is well.</li>
+          <li><strong>Last events</strong> The last eight events of the <a href="#audit">audit log</a>.</li>
+        </ol>
+      </figure>
+      <h2 id="dashboard-issues" tabindex="-1">What may need attention</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Message</th><th scope="col">What it means</th><th scope="col">Page</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The issuance of certificates is stopped</th><td>Someone started the emergency stop.</td><td><a href="#stop">Emergency stop</a></td></tr>
+          <tr><th scope="row">The authority or its CRL needs attention</th><td>AegisEST can no longer read a CRL or the records of the authority, or cannot revoke a certificate.</td><td><a href="#authority">Authority and CRL</a></td></tr>
+          <tr><th scope="row">Late renewals</th><td>Certificates should already have been renewed.</td><td><a href="#late">Late renewals</a></td></tr>
+          <tr><th scope="row">Unknown certificates</th><td>The authority issued certificates that AegisEST does not know.</td><td><a href="#unknown">Unknown certificates</a></td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article id="inventory">
+      <h1 tabindex="-1">Device inventory</h1>
+      <p>Only the devices in this list can obtain a certificate.</p>
+      <figure id="shot-inventory">
+        <img src="en/inventory.png" alt="List of devices" width="1160" height="450" loading="lazy">
+        <ol>
+          <li><strong>Search by name</strong> Enter a part of the name, then press Enter.</li>
+          <li><strong>State</strong> Shows only the authorized, disabled or banned devices. The menu on the left does the same.</li>
+          <li><strong>Add a device</strong> For operators. See <a href="#new-device">Add a device</a>.</li>
+          <li><strong>Import devices</strong> For operators. See <a href="#import">Import devices</a>.</li>
+          <li><strong>Name</strong> Opens the <a href="#device">page of the device</a>.</li>
+          <li><strong>First expiry</strong> Date when its first certificate will expire.</li>
+        </ol>
+      </figure>
+      <p>The list shows 100 devices at a time. <strong>Next page</strong> shows the following ones.</p>
+      <h2 id="states" tabindex="-1">States of a device</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">State</th><th scope="col">Its requests</th><th scope="col">Its certificates</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Authorized</th><td>Accepted if they follow its profile</td><td>Valid</td></tr>
+          <tr><th scope="row">Disabled</th><td>Refused</td><td>Still valid</td></tr>
+          <tr><th scope="row">Banned</th><td>Refused</td><td>Revoked</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A device cannot be deleted, because the audit log refers to it. Disable or ban one that is no longer used.</p>
+    </article>
+    <article id="new-device">
+      <h1 tabindex="-1">Add a device</h1>
+      <p>You need the operator role.</p>
+      <figure id="shot-new-device">
+        <img src="en/new-device.png" alt="Form that adds a device" width="1160" height="860" loading="lazy">
+        <ol>
+          <li><strong>Name</strong> Name of the device in AegisEST. The device also uses it as its user name to enroll. It cannot be changed later.</li>
+          <li><strong>Profile</strong> Rules of the certificate. You can add others later, from the page of the device.</li>
+          <li><strong>Accepted subjects</strong> The subject that the device puts in its request. See <a href="#names">Write the subject and the names</a>.</li>
+          <li><strong>DNS names</strong> Names that the request may contain, one on each line.</li>
+          <li><strong>IP addresses</strong> Addresses that the request may contain, one on each line.</li>
+          <li><strong>Renewal</strong> If the box is not checked, the device needs a new code for each certificate.</li>
+          <li><strong>Add the device</strong> Saves and opens the page of the device. You still have to <a href="#enroll">open an enrollment</a>.</li>
+        </ol>
+      </figure>
+      <h2 id="names" tabindex="-1">Write the subject and the names</h2>
+      <p>AegisEST compares the request with what you write here. If a name is not accepted, the request is refused with the detail <code>NamesNotAccepted</code>.</p>
+      <ul>
+        <li><strong>Subject</strong>: the order of the parts counts. <code>O=Example, CN=sw1.example.com</code> and <code>CN=sw1.example.com, O=Example</code> are two different subjects.</li>
+        <li>You can write several subjects, one on each line, if the device does not always send the same one.</li>
+        <li><strong>DNS names and IP addresses</strong>: the request can contain only those of these lists. If it contains fewer, it is accepted, and the certificate has only the names requested.</li>
+        <li>Wildcards, such as <code>*.example.com</code>, are refused.</li>
+      </ul>
+      <p class="note">To know the exact subject, show the request on the device if it allows it, or read it with <code>openssl req -noout -subject</code>.</p>
+    </article>
+    <article id="import">
+      <h1 tabindex="-1">Import devices</h1>
+      <p>To add or change up to 1000 devices at once. You need the operator role.</p>
+      <ol>
+        <li>Prepare a JSON file like the example below.</li>
+        <li>On the page of the inventory, choose <strong>Import devices</strong>.</li>
+        <li>Choose the file, then <strong>Import the devices</strong>.</li>
+        <li>Read the result: number of devices added, changed and unchanged.</li>
+      </ol>
+      <pre>{
+  "devices": [
+    {
+      "name": "sw1",
+      "profiles": [
+        {
+          "profile": "web",
+          "subjects": ["O=Example, CN=sw1.example.com"],
+          "dnsNames": ["sw1.example.com"],
+          "ipAddresses": ["192.0.2.10"],
+          "renewalAllowed": true
+        }
+      ]
+    }
+  ]
+}</pre>
+      <ul>
+        <li>Everything is imported, or nothing: a single error cancels the import, and the message says which one.</li>
+        <li>A device that already exists receives the settings of the file for the profiles named in it. Its other profiles stay, and its state does not change.</li>
+        <li>The profiles named in the file must already exist.</li>
+        <li>The import creates no code. Then open an enrollment for each new device.</li>
+      </ul>
+    </article>
+    <article id="device">
+      <h1 tabindex="-1">Page of a device</h1>
+      <figure id="shot-device">
+        <img src="en/device.png" alt="Page of a device" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>State</strong> Authorized, disabled or banned. See <a href="#states">the states</a>.</li>
+          <li><strong>Open an enrollment</strong> Creates a code to request a certificate. See <a href="#enroll">Open an enrollment</a>.</li>
+          <li><strong>Disable</strong> Refuses the device for a time. See <a href="#disable">Disable</a>.</li>
+          <li><strong>Ban</strong> Refuses the device and revokes its certificates. See <a href="#ban">Ban</a>.</li>
+          <li><strong>Certificate</strong> Its profile and its serial number.</li>
+          <li><strong>Lifetime</strong> The bar fills up with time. The mark, at 80 %, is where a renewal is considered late.</li>
+          <li><strong>Add a profile</strong> For another use, and therefore another certificate.</li>
+          <li><strong>Change or remove</strong> Changes what the device may request with this profile. See <a href="#authorization">Change what a device may request</a>.</li>
+        </ol>
+      </figure>
+      <p>Below, <strong>History</strong> shows the last events of this device.</p>
+      <h2 id="certificate-states" tabindex="-1">States of a certificate</h2>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">State</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Active</th><td>The last certificate of the profile.</td></tr>
+          <tr><th scope="row">Replaced</th><td>There is a newer certificate. The old one stays valid until it expires.</td></tr>
+          <tr><th scope="row">Expired</th><td>Its end date has passed.</td></tr>
+          <tr><th scope="row">Revocation in progress</th><td>The authority has not revoked it yet. The number of attempts and the last error are shown.</td></tr>
+          <tr><th scope="row">Revoked, not in a CRL yet</th><td>The authority has revoked it, but other systems may still accept it.</td></tr>
+          <tr><th scope="row">Revoked</th><td>AegisEST has seen it in a CRL.</td></tr>
+        </tbody>
+      </table></div>
+      <h2 id="enroll" tabindex="-1">Open an enrollment</h2>
+      <p>An enrollment gives the device a code to request a certificate with a profile. You need the operator role, and an authorized device with at least one profile.</p>
+      <figure id="shot-enroll">
+        <img src="en/enroll.png" alt="Dialog that shows the enrollment code" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>User name</strong> It is the name of the device.</li>
+          <li><strong>Code</strong> Enter it as the password. <strong>It is never shown again.</strong></li>
+          <li><strong>Expires</strong> The code is valid for 24 hours and works once.</li>
+          <li><strong>I have copied the code</strong> Closes the dialog. Copy the code first.</li>
+        </ol>
+      </figure>
+      <ul>
+        <li>A new code replaces the previous one for this profile. A lost code cannot be found again: open a new enrollment.</li>
+        <li>The address to enter on the device is that of the EST gateway, not that of this interface. If the profile has a label, the address ends with <code>/.well-known/est/</code> and the label.</li>
+      </ul>
+      <p class="warning">Send the code in a safe way. Whoever has it can request the certificate of this device.</p>
+      <h2 id="authorization" tabindex="-1">Change what a device may request</h2>
+      <p>The part <strong>Authorized identity</strong> lists the profiles of the device, with the accepted subjects and names.</p>
+      <ul>
+        <li><strong>Add a profile</strong> and <strong>Change</strong> open the same form as for <a href="#new-device">a new device</a>.</li>
+        <li>A change applies to the next request. The certificates already issued do not change.</li>
+        <li><strong>Remove</strong> prevents the device from enrolling and renewing with this profile, and cancels its code. Its certificates stay valid.</li>
+      </ul>
+      <p class="warning">A renewal keeps the names of the current certificate. If you change the subject or the names, the renewal is refused: open a new enrollment.</p>
+      <h2 id="disable" tabindex="-1">Disable a device for a time</h2>
+      <p>A disabled device can neither enroll nor renew, but its certificates stay valid. This is useful during works or a check.</p>
+      <p><strong>Enable</strong> accepts its requests again. A code opened before still works if it has not expired.</p>
+      <p class="warning">Do not leave a device disabled for too long: its certificate may expire.</p>
+      <h2 id="ban" tabindex="-1">Ban a device</h2>
+      <p>Use it when a device is stolen, compromised or lost.</p>
+      <figure id="shot-ban">
+        <img src="en/ban.png" alt="Confirmation of a ban" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>What will happen</strong> Read this text: a revocation cannot be undone.</li>
+          <li><strong>Reason</strong> Required. It is kept in the audit log.</li>
+          <li><strong>Ban the device</strong> AegisEST refuses the device at once, even if the authority does not answer.</li>
+        </ol>
+      </figure>
+      <p>AegisEST then cancels the codes of the device and has all its unexpired certificates revoked. After a failure, it tries again by itself. Follow the state of each certificate on the page of the device.</p>
+      <p class="warning">A ban does not disconnect the device from the network. Other systems accept its certificates until they read the new CRL. Close its network port as well.</p>
+      <p>Certificates obtained without AegisEST are not revoked. Look for them at the authority.</p>
+      <h2 id="reinstate" tabindex="-1">Lift a ban</h2>
+      <p><strong>Lift the ban</strong> authorizes the device again. Its old certificates stay revoked: it must enroll with a new code.</p>
+      <h2 id="refused" tabindex="-1">A device is refused</h2>
+      <p>A device only receives a general message, so that an attacker learns nothing. The real reason is in its history, in the column <strong>Detail</strong>.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Detail</th><th scope="col">Reason</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>CredentialsInvalid</code></th><td>Unknown user name, or a code that is wrong, expired, cancelled or already used</td><td>Open a new enrollment.</td></tr>
+          <tr><th scope="row"><code>TooManyFailures</code></th><td>Too many wrong codes</td><td>Wait 10 minutes, then check the code.</td></tr>
+          <tr><th scope="row"><code>CodeInUse</code></th><td>The code is already in use for a request made with another key</td><td>Wait until this request ends, or open a new enrollment.</td></tr>
+          <tr><th scope="row"><code>NamesNotAccepted</code></th><td>The subject or the names are not those expected</td><td>Correct the device or <a href="#names">its authorization</a>.</td></tr>
+          <tr><th scope="row"><code>PolicyViolation</code></th><td>The key, the signature or the options requested do not follow the rules</td><td>Check the type of key on the device.</td></tr>
+          <tr><th scope="row"><code>KeyNotAccepted</code></th><td>Key already used or revoked</td><td>Create a new key, or accept the same key in <a href="#profile-form">the profile</a>.</td></tr>
+          <tr><th scope="row"><code>ChannelBinding</code></th><td>The TLS channel binding is missing or wrong</td><td>Check the device and the setting of the profile.</td></tr>
+          <tr><th scope="row"><code>DeviceNotAuthorized</code></th><td>Device disabled or banned, or without this profile</td><td>Check its state and its profiles.</td></tr>
+          <tr><th scope="row"><code>EnrollmentRequired</code></th><td>It must enroll again after a ban</td><td>Open an enrollment.</td></tr>
+          <tr><th scope="row"><code>RenewalNotAllowed</code></th><td>Renewal is not allowed with this profile</td><td>Open an enrollment, or change the authorization.</td></tr>
+          <tr><th scope="row"><code>CertificateNotAccepted</code></th><td>The certificate presented is unknown, expired, revoked or from another profile</td><td>Open an enrollment.</td></tr>
+          <tr><th scope="row"><code>CertificateMissing</code></th><td>The device presented no certificate</td><td>Check its EST configuration.</td></tr>
+          <tr><th scope="row"><code>RevocationUnknown</code></th><td>No valid CRL</td><td>See <a href="#authority">Authority and CRL</a>.</td></tr>
+          <tr><th scope="row"><code>TooManyCertificates</code></th><td>More than five certificates in 24 hours for this profile</td><td>Find out why the device keeps asking.</td></tr>
+          <tr><th scope="row"><code>UnknownLabel</code></th><td>The address contains an unknown label</td><td>Correct the address on the device.</td></tr>
+          <tr><th scope="row"><code>IssuanceStopped</code></th><td>The issuance is stopped</td><td>See <a href="#stop">Emergency stop</a>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>On a line <strong>Certificate issued</strong> marked “Refused” or “Failed”, the reason comes from the authority, or from the check of the certificate that it issued.</p>
+      <p>A refusal that repeats itself is recorded once every 10 minutes. If the history shows nothing, look in the <a href="#audit">audit log</a>: some refusals happen before the device is recognized. If there is nothing there either, the request did not reach AegisEST, or the gateway refused it by itself.</p>
+    </article>
+    <article id="late">
+      <h1 tabindex="-1">Late renewals</h1>
+      <p>The list shows the certificates that have passed 80 % of their lifetime without being renewed. Some devices try only once and report nothing: this page is then the only warning.</p>
+      <ol>
+        <li>Open the page of the device and read its history.</li>
+        <li>If there is a refusal, see <a href="#refused">A device is refused</a>.</li>
+        <li>If there is nothing, the device did not try, or cannot reach AegisEST. Check its configuration and the network, then start the renewal again from the device.</li>
+        <li>If the certificate has expired, <a href="#enroll">open an enrollment</a>.</li>
+      </ol>
+      <p class="note">A certificate leaves the list by itself once the device has a new one.</p>
+    </article>
+    <article id="unknown">
+      <h1 tabindex="-1">Unknown certificates</h1>
+      <p>Every 10 minutes, AegisEST compares the records of the authority with its inventory. This page lists the certificates that it should know, but does not.</p>
+      <figure id="shot-unknown">
+        <img src="en/unknown.png" alt="List of unknown certificates" width="1160" height="450" loading="lazy">
+        <ol>
+          <li><strong>Reason</strong> See the two cases below.</li>
+          <li><strong>Requested by</strong> The account that sent the request to the authority.</li>
+          <li><strong>Request no.</strong> To find the request in the console of the authority.</li>
+        </ol>
+      </figure>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Reason</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Not approved by AegisEST</th><td>The certificate was requested with the account of the gateway, without the approval of AegisEST</td><td><strong>The gateway may be compromised.</strong> Stop it, find the cause and revoke the certificate at the authority.</td></tr>
+          <tr><th scope="row">Issued without AegisEST</th><td>Another account used a template reserved for AegisEST</td><td>Ask this person why. Check who can use the template at the authority.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A certificate leaves the list less than a day after it is revoked at the authority. AegisEST never revokes it by itself.</p>
+    </article>
+    <article id="authority">
+      <h1 tabindex="-1">Authority and CRL</h1>
+      <p>This page shows whether AegisEST has what it needs to renew and revoke. A CRL is the list of revoked certificates, published by the authority.</p>
+      <figure id="shot-authority">
+        <img src="en/authority.png" alt="Page of the authority and its CRLs" width="1160" height="760" loading="lazy">
+        <ol>
+          <li><strong>Issuance of certificates</strong> Running or stopped. See <a href="#stop">Emergency stop</a>.</li>
+          <li><strong>Stop the issuance</strong> For operators and administrators.</li>
+          <li><strong>State of the CRL</strong> See the table below.</li>
+          <li><strong>Valid until</strong> After this date, renewals are refused if the authority has not published a new CRL.</li>
+          <li><strong>Records of the authority</strong> Date of the last comparison, and why it failed if it did.</li>
+          <li><strong>Unfinished revocations</strong> Certificates to revoke, or revoked but not seen in a CRL yet.</li>
+        </ol>
+      </figure>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">State of the CRL</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Valid</th><td>It was read and verified.</td><td>Nothing.</td></tr>
+          <tr><th scope="row">Not refreshed</th><td>The last reading failed, but the previous CRL is still valid.</td><td>Correct the problem shown before the end date.</td></tr>
+          <tr><th scope="row">Unavailable</th><td>No valid CRL: renewals are refused.</td><td><strong>Urgent.</strong> Check that the authority publishes its CRL and that its address answers.</td></tr>
+          <tr><th scope="row">Not read yet</th><td>The program has just started.</td><td>Reload the page in a minute.</td></tr>
+        </tbody>
+      </table></div>
+      <p>A revocation that only waits for the next CRL is normal. The dashboard does not report it.</p>
+      <p class="note">The text of <strong>Problem</strong> comes from the server. It may be in another language than the interface.</p>
+      <h2 id="stop" tabindex="-1">Emergency stop</h2>
+      <p>In case of serious doubt, such as a suspected intrusion, an operator or an administrator can refuse every enrollment and renewal.</p>
+      <ol>
+        <li>Open <strong>Security</strong>, then <strong>Authority and CRL</strong>.</li>
+        <li>Choose <strong>Stop the issuance</strong>.</li>
+        <li>Write the reason, then confirm.</li>
+      </ol>
+      <p>During the stop:</p>
+      <ul>
+        <li>The certificates already issued stay valid.</li>
+        <li>Bans and revocations still work.</li>
+        <li>Enrollment codes are not used, but they still expire.</li>
+        <li>Everyone sees the stop on the dashboard, and its reason and author on this page.</li>
+      </ul>
+      <p class="warning">If the server itself is compromised, this stop is not enough. Also stop the gateway and disable its account at the authority.</p>
+      <h2 id="resume" tabindex="-1">Resume the issuance</h2>
+      <p>Only an administrator sees the button <strong>Resume the issuance</strong>. Afterwards, check the <a href="#late">late renewals</a>: some devices try only once.</p>
+    </article>
+    <article id="audit">
+      <h1 tabindex="-1">Audit log</h1>
+      <p>The log says who did what, and when. Nobody can change it from this page, not even an administrator.</p>
+      <figure id="shot-audit">
+        <img src="en/audit.png" alt="Audit log" width="1160" height="560" loading="lazy">
+        <ol>
+          <li><strong>Date</strong> In the time of your computer. The most recent events are at the top.</li>
+          <li><strong>Event</strong> What happened. A label marks a refusal, a failure or something pending.</li>
+          <li><strong>Device</strong> The device concerned. For a refusal, it is sometimes only the name that the client gave.</li>
+          <li><strong>Author</strong> A person, a device or AegisEST. “Not identified”: the client did not prove who it is. The network address follows the name.</li>
+          <li><strong>Detail</strong> Reason of a ban or of a refusal, profile or serial number.</li>
+        </ol>
+      </figure>
+      <p><strong>Next page</strong> shows older events. For a single device, the history on <a href="#device">its page</a> is quicker.</p>
+      <p>Enrollment codes and private keys are never in the log.</p>
+      <p class="note">To export the log, or to check that nobody has altered it, use the commands <code>aegisest audit-export</code> and <code>aegisest audit-check</code> on the server.</p>
+    </article>
+    <article id="profiles">
+      <h1 tabindex="-1">Profiles</h1>
+      <p>A profile sets the rules of one type of certificate: template at the authority, duration, usages. A device can have several profiles, and therefore several certificates. Everyone sees the profiles, but only an administrator can create or change them.</p>
+      <h2 id="profile-form" tabindex="-1">Create or change a profile</h2>
+      <figure id="shot-profile">
+        <img src="en/profile.png" alt="Form of a profile" width="1160" height="860" loading="lazy">
+        <ol>
+          <li><strong>Template at the authority</strong> With AD CS, the name of the template, not its display name. The account of the gateway must be allowed to use it.</li>
+          <li><strong>Certificates of the authorities</strong> In PEM, from the authority that signs to the root. Copy the blocks one after the other.</li>
+          <li><strong>EST labels</strong> End of the address that the device uses. The label <code>web</code> gives <code>/.well-known/est/web/</code>. A label belongs to one profile only.</li>
+          <li><strong>Default profile</strong> Used when the device sends no label. There is only one.</li>
+          <li><strong>Key usages</strong> Usages that the certificate must have. TLS server for a web interface, TLS client for 802.1X.</li>
+        </ol>
+      </figure>
+      <p>Further down in the form:</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Setting</th><th scope="col">Explanation</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Maximum validity</th><td>If the authority issues a longer certificate, it is not delivered to the device and is revoked. Enter at least the validity of the template.</td></tr>
+          <tr><th scope="row">Same key at renewal</th><td>Refused by default: a new key at each renewal is safer. Accept it, with a maximum age, for the devices that cannot change their key.</td></tr>
+          <tr><th scope="row">TLS channel binding</th><td>Additional protection against a malicious intermediary. It requires TLS 1.2, and few devices support it.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>A change applies to the next request of every device that has this profile. The certificates already issued do not change.</li>
+        <li>A profile can be neither renamed nor deleted.</li>
+      </ul>
+      <p class="warning">A mistake in a profile can block all its devices. After a change, try with a single device.</p>
+    </article>
+    <article id="messages">
+      <h1 tabindex="-1">Error messages</h1>
+      <p>For a device that is refused, see <a href="#refused">A device is refused</a> instead. For the connection, see <a href="#sign-in-problems">The connection is refused</a>.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The state of the device has changed. Reload the page.</th><td>Someone else acted at the same time as you. Reload, then check the state before you try again.</td></tr>
+          <tr><th scope="row">The device is not authorized, or does not have this profile.</th><td>Enable it, lift the ban or add the profile to it.</td></tr>
+          <tr><th scope="row">A device already has this name.</th><td>Search the inventory for it. It may be disabled or banned.</td></tr>
+          <tr><th scope="row">A profile already has this name.</th><td>Change this profile, or choose another name.</td></tr>
+          <tr><th scope="row">Another profile already uses this label.</th><td>Remove the label from the other profile first.</td></tr>
+          <tr><th scope="row">Check what you have entered.</th><td>The rest of the message says which field to correct.</td></tr>
+          <tr><th scope="row">This file does not contain a list of devices.</th><td>Compare the file with <a href="#import">the example</a>.</td></tr>
+          <tr><th scope="row">The file is too large.</th><td>Split it into several files of at most 1000 devices.</td></tr>
+          <tr><th scope="row">The operation failed.</th><td>Read the Windows event log on the server, source <code>AegisEST.Service</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article id="words">
+      <h1 tabindex="-1">Vocabulary</h1>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">802.1X</th><td>Control of the access to the network, with a certificate for example.</td></tr>
+          <tr><th scope="row">Authority</th><td>Server that signs the certificates, such as Microsoft AD CS. AegisEST sends it the accepted requests.</td></tr>
+          <tr><th scope="row">Certificate</th><td>Identity card of a device, with an end date.</td></tr>
+          <tr><th scope="row">CRL</th><td>List of the revoked certificates, published by the authority.</td></tr>
+          <tr><th scope="row">Enrollment</th><td>First request for a certificate, with a code.</td></tr>
+          <tr><th scope="row">Enrollment code</th><td>Password that works once, for a first certificate.</td></tr>
+          <tr><th scope="row">EST</th><td>Protocol that the device uses to request and renew its certificate (RFC 7030).</td></tr>
+          <tr><th scope="row">Gateway</th><td>Program of AegisEST to which the devices connect.</td></tr>
+          <tr><th scope="row">Label</th><td>End of the EST address, which selects the profile.</td></tr>
+          <tr><th scope="row">Private key</th><td>Secret that goes with the certificate. It never leaves the device and AegisEST does not see it.</td></tr>
+          <tr><th scope="row">Profile</th><td>Rules of AegisEST for one type of certificate.</td></tr>
+          <tr><th scope="row">Renewal</th><td>New request, made by the device with its current certificate.</td></tr>
+          <tr><th scope="row">Revocation</th><td>Permanent cancellation of a certificate before its end date.</td></tr>
+          <tr><th scope="row">Subject</th><td>Main name written in the certificate.</td></tr>
+          <tr><th scope="row">Template</th><td>Settings of a type of certificate at the authority.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    </main>
+  </div>
+</body>
+</html>

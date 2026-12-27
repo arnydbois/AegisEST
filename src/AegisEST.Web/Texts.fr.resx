@@ -144,7 +144,7 @@
   <data name="Identity" xml:space="preserve"><value>Identité autorisée</value></data>
   <data name="No_authorization" xml:space="preserve"><value>Cet équipement n’a pas de profil : il ne peut rien demander.</value></data>
   <data name="Subjects" xml:space="preserve"><value>Sujets acceptés</value></data>
-  <data name="Names" xml:space="preserve"><value>Noms alternatifs exigés</value></data>
+  <data name="Names" xml:space="preserve"><value>Noms alternatifs acceptés</value></data>
   <data name="Renewal_allowed" xml:space="preserve"><value>Peut se renouveler seul</value></data>
   <data name="History" xml:space="preserve"><value>Historique</value></data>
   <data name="Open_enrollment" xml:space="preserve"><value>Ouvrir une inscription</value></data>
@@ -185,7 +185,7 @@
   <data name="Lines_help" xml:space="preserve"><value>Une valeur par ligne.</value></data>
   <data name="Subjects_help" xml:space="preserve"><value>Un par ligne. L’ordre des éléments compte : écrivez-les comme l’équipement.</value></data>
   <data name="Dns_names" xml:space="preserve"><value>Noms DNS</value></data>
-  <data name="Names_help" xml:space="preserve"><value>Un par ligne. La demande doit contenir ces noms et ces adresses, ni plus ni moins.</value></data>
+  <data name="Names_help" xml:space="preserve"><value>Un par ligne. La demande ne peut contenir que ces noms et ces adresses.</value></data>
   <data name="Ip_addresses" xml:space="preserve"><value>Adresses IP</value></data>
   <data name="Renewal_choice" xml:space="preserve"><value>L’équipement peut se renouveler seul</value></data>
   <data name="Add_profile" xml:space="preserve"><value>Ajouter un profil</value></data>
@@ -269,4 +269,6 @@
   <data name="Problem_invalid-file" xml:space="preserve"><value>Ce fichier ne contient pas de liste d’équipements.</value></data>
   <data name="Problem_not-found" xml:space="preserve"><value>Cette adresse n’existe pas.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>L’opération a échoué. Le journal du serveur en donne la raison.</value></data>
+  <data name="Manual" xml:space="preserve"><value>Manuel : aide sur cette page</value></data>
+  <data name="Manual_open" xml:space="preserve"><value>Ouvrir le manuel</value></data>
 </root>
