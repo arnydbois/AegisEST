@@ -4,10 +4,10 @@
  Author      : GASTIGER Arnaud
  Function    : Shows and searches the manual.
  Description : Shows one topic at a time, finds words in both languages without accents, and prints everything.
-               The manual can also be read without this file.
+               The manual can also be read in a browser that runs no script.
 ===============================================================================================================*/
 
-// Shows one topic of the manual at a time, and searches in all of them. Without this file, the page shows everything.
+// Shows one topic of the manual at a time, and searches in all of them. Without scripts, the page shows everything.
 (() => {
   const root = document.documentElement;
   const theme = () => {
@@ -29,10 +29,12 @@
   // Shows the topic of the address, at the right paragraph.
   const show = () => {
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1))) ?? topics[0];
-    const topic = target.closest('article');
-    if (!topic) return; // The link that goes to the text.
+    // The link that goes to the text is not a topic: what is shown does not change, except for the first page.
+    const topic = target.closest('article') ?? ('ready' in root.dataset ? null : topics[0]);
+    if (!topic) return;
     results.hidden = true;
     for (const each of topics) each.hidden = each !== topic;
+    root.dataset.ready = ''; // Until now, manual.css hides every topic.
     for (const link of links) {
       if (link.hash === `#${topic.id}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

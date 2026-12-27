@@ -55,6 +55,10 @@ figure li strong { display: block; }
   nav { position: static; width: auto; max-height: 220px; border-bottom: 1px solid var(--border); }
   main { padding: 16px; border: 0; }
 }
+/* While the page loads, all the topics would appear for a moment. A browser that runs no script shows them. */
+@media (scripting: enabled) {
+  html:not([data-ready]) article { display: none; }
+}
 @media print {
   .top, nav, .skip { display: none; }
   main { max-width: none; padding: 0; border: 0; }

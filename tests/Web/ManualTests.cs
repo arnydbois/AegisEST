@@ -92,6 +92,26 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
         await Expect(manual.Locator("h1:visible")).ToHaveTextAsync("Open the interface and sign in");
     }
 
+    [Fact]
+    public async Task Topics_do_not_all_appear_while_the_page_loads()
+    {
+        // Opened first in the application, whose page is then left for the manual with a slow script.
+        var page = await _site.OpenAsync(chrome, identity: null);
+        var release = new TaskCompletionSource();
+        await page.RouteAsync("**/manual.js", async route =>
+        {
+            await release.Task;
+            await route.ContinueAsync();
+        });
+        var address = new Uri(new Uri(page.Url), "/manual/en.html").AbsoluteUri;
+        await page.GotoAsync(address, new() { WaitUntil = WaitUntilState.Commit });
+        await Expect(page.Locator("article")).ToHaveCountAsync(15);
+        await Expect(page.Locator("article:visible")).ToHaveCountAsync(0);
+
+        release.SetResult();
+        await Expect(page.Locator("article:visible")).ToHaveCountAsync(1);
+    }
+
     [Theory]
     [InlineData("fr", "équipement volé", "Bannir un équipement")]
     [InlineData("fr", "revoquer", "Révocation")]
