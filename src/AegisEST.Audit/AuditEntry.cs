@@ -78,6 +78,9 @@ public enum AuditAction
 
     /// <summary>The issuance of certificates was resumed.</summary>
     IssuanceResumed,
+
+    /// <summary>The oldest events were removed at the end of the retention period.</summary>
+    AuditLogShortened,
 }
 
 /// <summary>How it ended.</summary>

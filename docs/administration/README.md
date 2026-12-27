@@ -171,7 +171,15 @@ If a [syslog server](../configuration/README.md#syslog) is configured, `audit-ch
 
 `audit-export` writes the whole log to a new file, with one JSON object on each line, and does the same check. See [what is recorded](../security/README.md#audit-log).
 
-The log only grows. There is no automatic deletion yet.
+### Remove the old events
+
+By default, the log only grows. With [`auditRetentionDays`](../configuration/README.md#retention-of-the-audit-log), the control program removes the events that are too old:
+
+- About once a week, and never before the syslog server has received them, if one is configured.
+- The removal is itself an event, `AuditLogShortened`, which holds the number and the hash of the last event removed. `audit-check` can therefore still check the rest, and shows where the log now begins.
+- If the log was altered, nothing is removed, so that the evidence remains. The control program then writes the critical error 135.
+
+A removal is final. To keep the old events longer, export the log regularly or use a syslog server. The backups made before a removal still hold the events. The file of the database does not become smaller: the space is used again for the next events.
 
 ## Watch the event log
 
@@ -191,6 +199,9 @@ On Windows, the services write to the Application event log. The number tells wh
 | 131 | `AegisEST.Service` | The audit log cannot be sent to the syslog server. The events are kept. Repeated every hour |
 | 132 | `AegisEST.Service` | The syslog server receives the audit log again |
 | 133 | `AegisEST.Service` | **The audit log was altered since it was sent to the syslog server** |
+| 134 | `AegisEST.Service` | The old events of the audit log were removed |
+| 135 | `AegisEST.Service` | **The audit log was altered: the old events are kept as evidence.** Repeated every hour |
+| 136 | `AegisEST.Service` | The old events cannot be removed. It will be tried again |
 | 141 | `AegisEST.Service` | A known caller of the API does not have the role for an operation |
 | 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
 | 203 | `AegisEST.Gateway` | The name of a template is not valid |

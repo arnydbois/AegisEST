@@ -293,4 +293,30 @@ public sealed class AuditTests : IDisposable
 
     private IEnumerable<(AuditResult Result, string? Detail)> Answers() =>
         Events.Where(e => e.Action == AuditAction.CertificateIssued).Select(e => (e.Result, e.Detail));
+
+    [Fact]
+    public void Shortened_log_is_intact_only_if_the_removal_is_recorded()
+    {
+        var events = new List<AuditEvent>();
+        for (var i = 1; i <= 4; i++)
+        {
+            events.Add(AuditChain.Append(events.LastOrDefault(), Example with { Detail = $"{i}" }));
+        }
+
+        events.Add(AuditChain.Append(events[^1], AuditChain.Shorten(events[1], Example.At)));
+        Assert.Equal(new(5, events[4].Hash, true) { First = 3 }, AuditChain.Check(events.Skip(2)));
+
+        // The whole log, as the syslog server has it, is intact as well.
+        Assert.Equal(new(5, events[4].Hash, true), AuditChain.Check(events));
+
+        // More was removed than recorded, or less, or the first event was changed.
+        Assert.Equal(new(0, AuditChain.Start, false), AuditChain.Check(events.Skip(3)));
+        Assert.Equal(new(0, AuditChain.Start, false), AuditChain.Check(events.Skip(1)));
+        Assert.False(AuditChain.Check([events[2] with { PreviousHash = events[0].Hash }, .. events.Skip(3)]).IsIntact);
+        Assert.False(AuditChain.Check([events[2] with { Entry = Example }, .. events.Skip(3)]).IsIntact);
+
+        // Only AegisEST itself removes events.
+        var forged = AuditChain.Append(events[3], events[4].Entry with { Author = new(AuditAuthorKind.Operator, "x") });
+        Assert.False(AuditChain.Check([events[2], events[3], forged]).IsIntact);
+    }
 }

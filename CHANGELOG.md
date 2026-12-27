@@ -21,6 +21,7 @@ Notable changes to the project are recorded in this file.
 - `AegisEST.Lifecycle`: commands to ban, reinstate, disable and enable a device. The control program revokes its certificates in AD CS, tries again after a failure, and looks for them in the CRL.
 - Installation guide for Windows services with one gMSA each, tried on an enterprise AD CS authority in a lab.
 - `AegisEST.CrlPublisher`: program for the server of the authority, which publishes the CRL when it lacks a revoked certificate. AegisEST reads the CRL every minute while it waits for one.
+- Retention period of the audit log. A removal is recorded, waits for the syslog server, and leaves a log that can still be checked.
 - First interoperability results, for two vendors.
 - Contribution rules, security policy and code of conduct.
 - Header in each file written by hand, and more comments in the code. The rule is in `CONTRIBUTING.md`.

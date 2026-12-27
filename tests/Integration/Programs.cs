@@ -104,6 +104,8 @@ internal sealed class Programs : IAsyncDisposable
 
     public SyslogOptions? Syslog { get; set; }
 
+    public int? AuditRetentionDays { get; set; }
+
     /// <summary>Starts the control program.</summary>
     public Task<WebApplication> StartControl(params string[] crls) => Start(ControlHost.Build(
         new()
@@ -113,6 +115,7 @@ internal sealed class Programs : IAsyncDisposable
             Crls = crls,
             Authority = Revoking,
             Syslog = Syslog,
+            AuditRetentionDays = AuditRetentionDays,
         },
         Revoker));
 

@@ -104,7 +104,7 @@ The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and
 ## Retention and backup
 
 - Certificates and enrollments are kept for as long as the device exists, then for a configurable period.
-- Audit retention is configurable. One year is proposed.
+- Audit retention is configurable, and one year is proposed. Without this setting, no event is removed. A removal starts from the oldest event, waits for the syslog server, and is recorded so that the rest can still be checked.
 - Backups use the database's online copy mechanism, without stopping the service. They contain no private key and no code.
 - Updates apply versioned migrations after an automatic backup. A database already used by a newer version is refused.
 - Each transaction is written to disk before it is confirmed, so that a power failure cannot lift a ban.

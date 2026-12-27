@@ -39,6 +39,11 @@ public sealed record ControlOptions
     /// <summary>Server that receives a copy of the audit log.</summary>
     public SyslogOptions? Syslog { get; init; }
 
+    /// <summary>
+    /// Days during which the events of the audit log are kept, from 30 to 36500. Without it, they are never removed.
+    /// </summary>
+    public int? AuditRetentionDays { get; init; }
+
     /// <summary>Administration API. Without it, only the command can be used.</summary>
     public AdministrationOptions? Administration { get; init; }
 }
@@ -59,6 +64,11 @@ public static class ControlHost
             throw new InvalidDataException($"{address} is not a supported CRL address.");
         }
 
+        if (options.AuditRetentionDays is < 30 or > 36500)
+        {
+            throw new InvalidDataException("The audit log can be kept from 30 to 36500 days.");
+        }
+
         // One object of each kind for the whole program: the lists of revocations and the counters of failures are in
         // memory, and must be shared by every request.
         var builder = LocalTransport.CreateBuilder("AegisEST.Service");
@@ -77,6 +87,7 @@ public static class ControlHost
             .AddHostedService<RevocationRun>()
             .AddHostedService<RecordsRun>()
             .AddHostedService<SyslogRun>()
+            .AddHostedService<RetentionRun>()
             .AddSingleton<EnrollmentService>()
             .AddSingleton<IEnrollmentDecisions>(s => s.GetRequiredService<EnrollmentService>());
         if (options.Administration is { } administration)

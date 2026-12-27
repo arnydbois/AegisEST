@@ -74,13 +74,13 @@ Requests, refusals, revocations, state changes and configuration changes are rec
 - Each wrong code is recorded, up to the [attempt limits](../architecture/est-flows.md#attempt-limits). Any other refusal is recorded once in 10 minutes for the same address, reason and device. A first request without credentials is normal and is not recorded.
 - What the gateway refuses by itself, such as a request that is too large, is not in this log.
 
-The database refuses to change or remove an event. Each event also holds the hash of the previous one, so `aegisest audit-check` finds a change made by bypassing the database. This does not stop someone who controls the server from writing the whole log again. Only a copy kept elsewhere reveals it.
+The database refuses to change an event. It only accepts the removal of the oldest ones, at the end of the [retention period](../administration/README.md#remove-the-old-events), once that removal is recorded in the log. Each event also holds the hash of the previous one, so `aegisest audit-check` finds a change made by bypassing the database. This does not stop someone who controls the server from writing the whole log again. Only a copy kept elsewhere reveals it.
 
 ### Copy on a syslog server
 
 Each event can be sent to a [syslog server](../configuration/README.md#syslog), which should have other administrators than AegisEST.
 
-- The text of the message is the same JSON object as in an export, so the server or an auditor can check the hashes. A missing `sequence` number means that events were lost or removed.
+- The text of the message is the same JSON object as in an export, so the server or an auditor can check the hashes. A missing `sequence` number means that events were lost or removed. The syslog server applies its own retention period: AegisEST never removes anything there.
 - The facility is 13, "log audit". The severity is 6 for a success, 4 for a refusal, 3 for a failure, and 1 (alert) for a certificate that AegisEST never approved. The message type is the action, such as `DeviceBanned`.
 - If the last event sent is no longer the same in the database, AegisEST writes the critical error 133 to its log and sends the whole log again, so that the server holds both versions. Someone who controls the server can avoid this: compare the copy with the database from time to time.
 - The events still waiting when an attacker takes control of the server can be changed before they are sent.
@@ -91,7 +91,7 @@ To check an exported log with another program, join the 14 values below, then co
 
 `aegisest-audit-1`, `sequence`, `previousHash`, `at`, `authorKind`, `authorName`, `action`, `result`, `source`, `device`, `profile`, `serialNumber`, `operationId`, `detail`.
 
-The first event has 64 zeros as its `previousHash`.
+The first event has 64 zeros as its `previousHash`. If the log begins later, its first event must follow a recorded removal: an `AuditLogShortened` event by the service, whose `detail` is `Events up to <sequence> removed. Last hash: <hash>`, with the previous number and the `previousHash` of that first event.
 
 ## Emergency stop
 
