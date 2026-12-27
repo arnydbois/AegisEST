@@ -129,6 +129,7 @@ internal sealed partial class Operations
         EditAsync(
             (session, editor) =>
             {
+                CheckEntries(request);
                 if (session.FindDevice(request.Name) is not null)
                 {
                     return Problems.DeviceExists;
@@ -167,6 +168,7 @@ internal sealed partial class Operations
     /// <summary>Adds or changes a device. What the request does not mention stays as it is.</summary>
     private static Saved Save(StorageSession session, InventoryEditor editor, DeviceRequest request)
     {
+        CheckEntries(request);
         var existing = session.FindDevice(request.Name);
         var device = existing ?? editor.AddDevice(request.Name);
         var result = existing is null ? Saved.Added : Saved.Unchanged;
@@ -179,6 +181,15 @@ internal sealed partial class Operations
         }
 
         return result;
+    }
+
+    /// <summary>Refuses null entries: the JSON reader checks that a list is not null, but not what it contains.</summary>
+    private static void CheckEntries(DeviceRequest? request)
+    {
+        if (request is null || request.Profiles.Any(p => p is null))
+        {
+            throw new InvalidDataException("A device or one of its profiles is empty.");
+        }
     }
 
     /// <summary>Changes the inventory in one transaction, which a mistake in the request cancels.</summary>

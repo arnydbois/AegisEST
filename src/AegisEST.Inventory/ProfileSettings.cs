@@ -57,8 +57,11 @@ public abstract partial record ProfileSettings
         Check(
             !string.IsNullOrWhiteSpace(AuthorityProfile) && !AuthorityProfile.Any(char.IsControl),
             "the name of the authority profile is not valid.");
+
+        // A null label would stand for the default one.
+        Check(Labels.All(l => l is not null), "a label is empty.");
         Check(
-            ExtendedKeyUsages.Count > 0 && ExtendedKeyUsages.All(u => ObjectIdentifier().IsMatch(u)),
+            ExtendedKeyUsages.Count > 0 && ExtendedKeyUsages.All(u => u is not null && ObjectIdentifier().IsMatch(u)),
             "the extended key usages must be object identifiers.");
         Check(
             MaximumValidityDays is > 0 and <= LongestPeriod && MaximumKeyAgeDays is > 0 and <= LongestPeriod,

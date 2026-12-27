@@ -27,3 +27,10 @@ Notable changes to the project are recorded in this file.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.
 - Project icon, with a simplified version for sizes of 32 px and below.
 - Project website, published by GitHub Pages.
+
+### Fixed
+
+- A certificate request is refused when its public key declares unused bits. The same key could otherwise be written in two ways, and pass for a new one.
+- The administration API answers 400, and no longer 500, when a list contains `null`.
+- Many sources that fail at once no longer slow down the limit on attempts and the record of refusals.
+- Leaving the page of a device during an action no longer stops the web interface.

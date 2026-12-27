@@ -24,6 +24,9 @@ internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings sett
     // For each source, and for each source and device name: the dates of the recent failures.
     private readonly Dictionary<(string Address, string? Device), Queue<DateTimeOffset>> _failures = [];
 
+    // Doubles with what remains, so that many sources at once do not make each call read the whole table.
+    private int _cleanupAt = CleanupThreshold;
+
     /// <summary>Tells whether a source failed too often, for this device or for all of them.</summary>
     public bool IsLimited(IPAddress source, string device)
     {
@@ -41,12 +44,14 @@ internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings sett
         var address = Normalize(source);
         lock (_lock)
         {
-            if (_failures.Count >= CleanupThreshold)
+            if (_failures.Count >= _cleanupAt)
             {
                 foreach (var key in _failures.Keys.ToList())
                 {
                     Count(key);
                 }
+
+                _cleanupAt = Math.Max(CleanupThreshold, 2 * _failures.Count);
             }
 
             Record((address, null));

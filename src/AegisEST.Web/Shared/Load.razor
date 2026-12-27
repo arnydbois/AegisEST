@@ -31,6 +31,7 @@ else
     private TAnswer? _answer;
     private ApiException? _failure;
     private CancellationTokenSource _reading = new();
+    private bool _disposed;
 
     /// <summary>What to read.</summary>
     [Parameter, EditorRequired]
@@ -61,6 +62,12 @@ else
     /// <summary>Reads again. The previous answer stays on the screen until then.</summary>
     public async Task ReloadAsync()
     {
+        // An action can end after its user has left the page: there is nothing left to refresh.
+        if (_disposed)
+        {
+            return;
+        }
+
         // The answer to an older question must not replace that of the last one.
         await _reading.CancelAsync();
         _reading.Dispose();
@@ -91,6 +98,7 @@ else
     /// <summary>Stops the reading in progress when the page is left.</summary>
     public void Dispose()
     {
+        _disposed = true;
         _reading.Cancel();
         _reading.Dispose();
     }

@@ -27,6 +27,9 @@ internal sealed class RefusalJournal(TimeProvider clock, EnrollmentSettings sett
     // Date of the last record, for each source, reason and device.
     private readonly Dictionary<(string Source, RefusalReason Reason, Guid? Device), DateTimeOffset> _recorded = [];
 
+    // Doubles with what remains, so that many sources at once do not make each call read the whole table.
+    private int _cleanupAt = CleanupThreshold;
+
     /// <summary>Records a refusal, unless the same one was recorded a short time ago.</summary>
     public void Record(
         IEnrollmentSession session, IPAddress address, RefusalReason reason, Device? device, bool authenticated,
@@ -67,7 +70,7 @@ internal sealed class RefusalJournal(TimeProvider clock, EnrollmentSettings sett
         var now = clock.GetUtcNow();
         lock (_lock)
         {
-            if (_recorded.Count >= CleanupThreshold)
+            if (_recorded.Count >= _cleanupAt)
             {
                 foreach (var (key, date) in _recorded.ToList())
                 {
@@ -76,6 +79,8 @@ internal sealed class RefusalJournal(TimeProvider clock, EnrollmentSettings sett
                         _recorded.Remove(key);
                     }
                 }
+
+                _cleanupAt = Math.Max(CleanupThreshold, 2 * _recorded.Count);
             }
 
             if (_recorded.TryGetValue((source, reason, device), out var last) && now < last + settings.FailureWindow)

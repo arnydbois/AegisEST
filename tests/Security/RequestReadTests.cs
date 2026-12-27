@@ -64,6 +64,10 @@ public class RequestReadTests
         Assert.Single(Requests.Read(Requests.CreateRaw(w => Requests.WriteNames(w, "a.example.com"))).AlternativeNames);
 
     [Fact]
+    public void Key_with_a_second_encoding_is_refused() =>
+        AssertMalformed(Requests.CreateRaw(_ => { }, unusedBit: true));
+
+    [Fact]
     public void Damaged_input_never_throws()
     {
         var der = Requests.Create();
