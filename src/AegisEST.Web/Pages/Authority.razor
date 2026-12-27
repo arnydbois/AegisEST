@@ -1,6 +1,7 @@
 @page "/authority"
 
 <Heading Title="@T["Authority_and_crl"]" Icon="shield" Text="@T["Authority_and_crl_text"]" />
+<IssuancePanel />
 <Load TAnswer="AuthorityStatus" Path="authority-status">
     @if (context.RefusesRenewals)
     {

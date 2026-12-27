@@ -23,6 +23,9 @@ internal static class Commands
           aegisest enable <database> <device>          Accepts a disabled device again.
           aegisest ban <database> <device> <reason>    Refuses a device and revokes its certificates.
           aegisest reinstate <database> <device>       Lifts a ban. The device must enroll again.
+          aegisest issuance <database>                 Tells whether certificates are issued.
+          aegisest issuance-stop <database> <reason>   Refuses every enrollment and renewal.
+          aegisest issuance-resume <database>          Accepts them again.
           aegisest status <database> <device>          Shows a device and its certificates.
           aegisest late <database>                     Lists the certificates that should have been renewed.
           aegisest unknown <database>                  Lists the certificates that AegisEST should know but does not.
@@ -54,6 +57,19 @@ internal static class Commands
                     return 0;
                 case ["reinstate", var database, var device]:
                     await ChangeAsync(database, device, DeviceLifecycle.Reinstate, output).ConfigureAwait(false);
+                    return 0;
+                case ["issuance", var database]:
+                    await ShowIssuanceAsync(database, null, output).ConfigureAwait(false);
+                    return 0;
+                case ["issuance-stop", var database, var reason] when !string.IsNullOrWhiteSpace(reason):
+                    await ShowIssuanceAsync(
+                        database, s => IssuanceControl.Stop(s, reason, Author, TimeProvider.System.GetUtcNow()), output)
+                        .ConfigureAwait(false);
+                    return 0;
+                case ["issuance-resume", var database]:
+                    await ShowIssuanceAsync(
+                        database, s => IssuanceControl.Resume(s, Author, TimeProvider.System.GetUtcNow()), output)
+                        .ConfigureAwait(false);
                     return 0;
                 case ["status", var database, var device]:
                     await ShowAsync(database, device, output).ConfigureAwait(false);
@@ -164,6 +180,23 @@ internal static class Commands
             This does not disconnect the device: its certificates may be accepted until each system reads the next CRL.
             Certificates obtained without AegisEST are not known here, and are not revoked.
             """).ConfigureAwait(false);
+    }
+
+    private static async Task ShowIssuanceAsync(
+        string database, Action<IEnrollmentSession>? change, TextWriter output)
+    {
+        using var store = OpenExisting(database);
+        var stop = await store.ChangeAsync(
+            session =>
+            {
+                change?.Invoke(session);
+                return session.FindIssuanceStop();
+            },
+            default).ConfigureAwait(false);
+        await output.WriteLineAsync(stop is null
+            ? "The issuance is not stopped."
+            : $"The issuance is STOPPED since {Format(stop.At)}, by {Clean(stop.Author ?? "-")}: {Clean(stop.Reason)}")
+            .ConfigureAwait(false);
     }
 
     private static async Task ShowAsync(string database, string name, TextWriter output)

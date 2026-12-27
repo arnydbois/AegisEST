@@ -52,6 +52,17 @@ internal sealed partial class Operations(
         api.MapGet("/audit-events", ListAuditEventsAsync).WithName("listAuditEvents").WithTags("Supervision")
             .ProducesProblem(404).WithSummary("Reads the audit log from the end.");
 
+        api.MapGet("/issuance", GetIssuanceAsync).WithName("getIssuance").WithTags("Issuance")
+            .WithSummary("Tells whether certificates are issued.");
+
+        // In an emergency, either role is enough to stop.
+        api.MapPost("/issuance/stop", StopIssuanceAsync).WithName("stopIssuance").WithTags("Issuance")
+            .RequireAuthorization(p => p.RequireRole(nameof(Role.Operator), nameof(Role.Administrator)))
+            .WithSummary("Refuses every enrollment and renewal. Bans and revocations go on. Can be repeated.");
+        api.MapPost("/issuance/resume", ResumeIssuanceAsync).WithName("resumeIssuance").WithTags("Issuance")
+            .RequireAuthorization(p => p.RequireRole(nameof(Role.Administrator)))
+            .WithSummary("Accepts enrollments and renewals again. Can be repeated.");
+
         var operate = api.MapGroup("/devices/{name}").WithTags("Devices").ProducesProblem(404)
             .RequireAuthorization(p => p.RequireRole(nameof(Role.Operator)));
         operate.MapPost("/enrollments", OpenEnrollmentAsync).WithName("openEnrollment").ProducesProblem(409)
@@ -98,6 +109,11 @@ internal sealed partial class Operations(
         ? null
         : Problems.Invalid($"The limit must be between 1 and {LongestPage}.");
 
+    private static ProblemHttpResult? CheckReason(string reason) =>
+        string.IsNullOrWhiteSpace(reason) || reason.Length > LongestReason
+            ? Problems.Invalid($"A reason is required, of {LongestReason} characters at most.")
+            : null;
+
     private async Task<Results<Ok<DevicePage>, ProblemHttpResult>> ListDevicesAsync(
         CancellationToken cancellationToken, string? after = null, string? search = null, string? state = null,
         int limit = 100)
@@ -136,6 +152,30 @@ internal sealed partial class Operations(
         TypedResults.Ok(await store.ChangeAsync<IReadOnlyList<UnknownCertificateView>>(
             s => [.. s.ListUnknownCertificates(clock.GetUtcNow()).Select(UnknownCertificateView.From)],
             cancellationToken).ConfigureAwait(false));
+
+    private async Task<Ok<IssuanceView>> GetIssuanceAsync(CancellationToken cancellationToken) =>
+        TypedResults.Ok(IssuanceView.From(
+            await store.ChangeAsync(s => s.FindIssuanceStop(), cancellationToken).ConfigureAwait(false)));
+
+    private async Task<Results<Ok<IssuanceView>, ProblemHttpResult>> StopIssuanceAsync(
+        IssuanceStopRequest request, HttpContext context, CancellationToken cancellationToken)
+    {
+        if (CheckReason(request.Reason) is { } problem)
+        {
+            return problem;
+        }
+
+        return TypedResults.Ok(IssuanceView.From(await store.ChangeAsync(
+            s => IssuanceControl.Stop(s, request.Reason, Author(context), clock.GetUtcNow()), cancellationToken)
+            .ConfigureAwait(false)));
+    }
+
+    private async Task<Ok<IssuanceView>> ResumeIssuanceAsync(HttpContext context, CancellationToken cancellationToken)
+    {
+        await store.ChangeAsync(
+            s => IssuanceControl.Resume(s, Author(context), clock.GetUtcNow()), cancellationToken).ConfigureAwait(false);
+        return TypedResults.Ok(IssuanceView.From(null));
+    }
 
     private async Task<Ok<AuthorityStatus>> GetAuthorityStatusAsync(CancellationToken cancellationToken)
     {
@@ -192,9 +232,9 @@ internal sealed partial class Operations(
     private async Task<Results<Ok<BanView>, ProblemHttpResult>> BanAsync(
         string name, BanRequest request, HttpContext context, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Length > LongestReason)
+        if (CheckReason(request.Reason) is { } problem)
         {
-            return Problems.Invalid($"A reason is required, of {LongestReason} characters at most.");
+            return problem;
         }
 
         var count = await store.ChangeAsync<int?>(

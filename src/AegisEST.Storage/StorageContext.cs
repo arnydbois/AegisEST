@@ -27,6 +27,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
 
     public DbSet<AlertRow> Alerts => Set<AlertRow>();
 
+    public DbSet<IssuanceStopRow> IssuanceStops => Set<IssuanceStopRow>();
+
     public DbSet<SentPositionRow> SentPositions => Set<SentPositionRow>();
 
     public DbSet<AuditRow> AuditEvents => Set<AuditRow>();
@@ -93,6 +95,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
             .HasForeignKey(a => a.EnrollmentId).OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<UnknownCertificateRow>().HasKey(c => c.SerialNumber);
+
+        modelBuilder.Entity<IssuanceStopRow>().Property(s => s.Id).ValueGeneratedNever();
 
         modelBuilder.Entity<SentPositionRow>().HasKey(p => p.Server);
 

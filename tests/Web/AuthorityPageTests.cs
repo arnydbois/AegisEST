@@ -53,4 +53,35 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
         var page = await _site.OpenAsync(chrome, "/authority");
         await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("AegisEST refuses the renewals");
     }
+
+    [Fact]
+    public async Task Issuance_is_stopped_by_an_operator_and_resumed_by_an_administrator()
+    {
+        var page = await _site.OpenAsync(chrome, "/authority");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Stop the issuance" }).ClickAsync();
+        var confirm = page.Locator("dialog").GetByRole(AriaRole.Button, new() { Name = "Stop the issuance" });
+        await Expect(confirm).ToBeDisabledAsync();
+        await page.GetByLabel("Reason (required)").FillAsync("suspected intrusion");
+        await confirm.ClickAsync();
+        await Expect(page.GetByText("Issuance stopped: suspected intrusion")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+        Assert.Equal("certificate:operator", _site.World.Store.Current.IssuanceStop!.Author);
+
+        page = await _site.OpenAsync(chrome, identity: "administrator", language: "fr-FR");
+        await page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "émission des certificats est arrêtée" })
+            .GetByRole(AriaRole.Link).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Reprendre les émissions" }).ClickAsync();
+        await page.Locator("dialog").GetByRole(AriaRole.Button, new() { Name = "Reprendre les émissions" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Arrêter les émissions" })).ToBeVisibleAsync();
+        Assert.Null(_site.World.Store.Current.IssuanceStop);
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
+    public async Task Reader_only_sees_the_state_of_the_issuance()
+    {
+        var page = await _site.OpenAsync(chrome, "/authority", identity: "reader");
+        await Expect(page.GetByText("Certificates are issued normally.")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+    }
 }

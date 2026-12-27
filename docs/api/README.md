@@ -6,10 +6,12 @@ The control program can serve an HTTPS API to operators, to other programs and t
 
 | Operation | Role |
 |---|---|
-| Read profiles, devices, certificates, late renewals, unknown certificates, the state of the authority and the audit log | Any |
+| Read profiles, devices, certificates, late renewals, unknown certificates, the state of the authority and of the issuance, and the audit log | Any |
 | Open an enrollment, ban, reinstate, disable or enable a device | Operator |
 | Add or import devices, and set what each one may request | Operator |
 | Create or change a profile | Administrator |
+| Stop the issuance for every device | Operator or administrator |
+| Resume the issuance | Administrator |
 
 The settings have the same meaning as in a [file to import](../administration/README.md#import-profiles-and-devices), with these differences:
 

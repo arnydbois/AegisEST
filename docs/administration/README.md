@@ -10,10 +10,10 @@ The interface is in French or English, as the browser prefers. The top of each p
 |---|---|
 | Dashboard | Number of devices by state, what needs attention, last events |
 | Devices | Search the inventory, add devices one by one or from a file. The page of a device shows its certificates, what it may request and its history |
-| Security | Late renewals, [certificates that AegisEST does not know](#find-unknown-certificates), and the state of the authority |
+| Security | Late renewals, [certificates that AegisEST does not know](#find-unknown-certificates), the state of the authority and the [emergency stop](#stop-the-issuance) |
 | Administration | Audit log and profiles |
 
-An operator can open an enrollment, ban, reinstate, disable or enable a device from its page, and change what it may request. An administrator can create and change profiles.
+An operator can open an enrollment, ban, reinstate, disable or enable a device from its page, and change what it may request. An administrator can create and change profiles. Both can [stop the issuance](#stop-the-issuance).
 
 The file of an import is the same as [for the command](#import-profiles-and-devices), but only its devices are read.
 
@@ -106,6 +106,27 @@ aegisest enable <database> <device>
 ```
 
 A disabled device can neither enroll nor renew. Its certificates are not revoked.
+
+## Stop the issuance
+
+In an emergency, such as a suspected intrusion on the server, one action refuses every enrollment and renewal:
+
+```
+aegisest issuance-stop <database> "suspected intrusion"
+aegisest issuance <database>
+aegisest issuance-resume <database>
+```
+
+The page *Authority and CRL* of the web interface does the same. An operator or an administrator can stop, but only an administrator can resume. The command only needs access to the database, for when the interface is not available.
+
+- Devices receive the HTTP status 503 and are asked to try again 15 minutes later. Their enrollment codes are not used, but they still expire.
+- Bans, revocations and the verification of the CRL go on.
+- Certificates already issued stay valid. A request that the authority had already received when the stop began is completed.
+- The stop survives a restart. A restored backup contains the state that it had when it was made.
+
+After resuming, look at the [late renewals](#find-late-renewals): some devices try only once.
+
+AegisEST does not check here what the gateway does by itself. If the server may be compromised, also stop the service of the gateway and disable its account at the authority.
 
 ## Find late renewals
 

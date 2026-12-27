@@ -95,4 +95,4 @@ The first event has 64 zeros as its `previousHash`.
 
 ## Emergency stop
 
-A global stop of certificate issuance is planned. Revocation and banning must remain possible during that stop.
+An operator or an administrator can [stop the issuance](../administration/README.md#stop-the-issuance) for every device. Revocation and banning remain possible during that stop. Only an administrator can resume. Not yet: an automatic stop after a restore or when the CRL has expired. Renewals are already refused without a valid CRL.

@@ -175,8 +175,8 @@ public sealed class EnrollmentService(
 
             authenticated = true;
             var allowed = session.FindDeviceProfile(device!.Id, profile.Name);
-            return CheckDevice(device, allowed, attempt.Operation) is { } blocked
-                ? Refuse(blocked)
+            return CheckDevice(device, allowed, attempt.Operation) is { } blocked ? Refuse(blocked)
+                : session.FindIssuanceStop() is not null ? Refuse(RefusalReason.IssuanceStopped, settings.StoppedRetry)
                 : Decide(session, attempt, profile, device, allowed!, code, current);
         }
     }

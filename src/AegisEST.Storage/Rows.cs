@@ -153,6 +153,20 @@ internal sealed class AlertRow
     public required string? Detail { get; init; }
 }
 
+/// <summary>The only row exists while the issuance is stopped.</summary>
+internal sealed class IssuanceStopRow
+{
+    public const int OnlyId = 1;
+
+    public int Id { get; init; } = OnlyId;
+
+    public required string Reason { get; init; }
+
+    public required string? Author { get; init; }
+
+    public required DateTimeOffset At { get; init; }
+}
+
 internal sealed class SentPositionRow
 {
     public required string Server { get; init; }

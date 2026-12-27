@@ -7,4 +7,4 @@ Web interface, in French and English. It runs in the browser with Blazor WebAsse
 - `Include.targets` puts the published interface next to the control program, which serves it.
 - The server forbids code and styles written in the pages. Use `app.css`, and SVG attributes for drawings.
 
-Available: dashboard, inventory, operations on devices, profiles, late renewals, unknown certificates, state of the authority and its CRLs, and audit log. Not yet: emergency stop.
+Available: dashboard, inventory, operations on devices, profiles, late renewals, unknown certificates, state of the authority and its CRLs, emergency stop and audit log.

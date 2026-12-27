@@ -87,6 +87,10 @@ internal sealed class MemoryStore : ITestStore
         public void Save(DeviceKey key) =>
             Data = Data with { Keys = Data.Keys.SetItem(key.PublicKeyHash, key) };
 
+        public IssuanceStop? FindIssuanceStop() => Data.IssuanceStop;
+
+        public void SaveIssuanceStop(IssuanceStop? value) => Data = Data with { IssuanceStop = value };
+
         public void Add(EnrollmentAlert alert) => Data = Data with { Alerts = Data.Alerts.Add(alert) };
 
         public void Record(AuditEntry entry) => Data = Data with { Events = Data.Events.Add(entry) };
