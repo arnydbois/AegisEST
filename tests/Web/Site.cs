@@ -70,6 +70,9 @@ internal sealed class Site : IAsyncDisposable
     /// <summary>What the program knows of the authority, chosen by the test.</summary>
     public AuthorityMonitor Monitor { get; } = new([CrlAddress], canRevoke: true, canReadRecords: true);
 
+    /// <summary>Records of the authority, chosen by the test.</summary>
+    public AuthorityRecords Records { get; } = new();
+
     /// <summary>Errors that the browser has shown, such as something that the security policy refused.</summary>
     public List<string> Errors { get; } = [];
 
@@ -162,7 +165,7 @@ internal sealed class Site : IAsyncDisposable
                 Clients = clients,
             },
             ((SqliteTestStore)World.Store).Store, World.Service, Monitor, TimeProvider.System, NullLoggerFactory.Instance,
-            Path.Combine(AppContext.BaseDirectory, "web"));
+            Path.Combine(AppContext.BaseDirectory, "web"), Records);
         await _application.StartAsync(TestContext.Current.CancellationToken);
     }
 

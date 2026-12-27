@@ -147,3 +147,18 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
         return request;
     }
 }
+
+/// <summary>Records of an authority that only gives the result of a request, chosen by the test.</summary>
+internal sealed class AuthorityRecords : IAuthorityReader
+{
+    public Func<AuthorityRequestId, AuthorityOutcome> Outcome { get; set; } = id => new AuthorityOutcome.Pending(id);
+
+    public Task<IReadOnlyList<AuthorityRecord>> ListRequestsAsync(DateTimeOffset since, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(DateTimeOffset? since, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<AuthorityOutcome> ReadAsync(AuthorityRequestId id, CancellationToken cancellationToken) =>
+        Task.FromResult(Outcome(id));
+}

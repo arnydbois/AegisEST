@@ -242,6 +242,32 @@ public sealed class RecordsTests : IDisposable
     }
 
     [Fact]
+    public async Task Linked_certificate_is_not_reported_again()
+    {
+        // The command uses the real date.
+        _world.Clock.Now = DateTimeOffset.UtcNow;
+        using var outsideKey = World.NewKey();
+        var issued = _world.Authority.Issue(World.Request(outsideKey)).Certificate;
+        using var parsed = X509CertificateLoader.LoadCertificate(issued);
+        _records.Add(
+            Issued("20", "LAB\\other").Record with { SerialNumber = parsed.SerialNumber, Template = "LabWeb" }, issued);
+        await _run.RunOnceAsync(Cancellation);
+        var found = Assert.Single(Unknown);
+        Database.Run(s =>
+        {
+            s.Remove(found);
+            return DeviceLifecycle.Link(s, _world.Device.Id, issued, "Request 20", World.Operator, _world.Clock.Now);
+        });
+        _world.Clock.Now += TimeSpan.FromDays(1);
+        await _run.RunOnceAsync(Cancellation);
+        Assert.Empty(Unknown);
+
+        var (_, output, _) = await Programs.Command("status", Database.File, "sw-lab-01");
+        Assert.Contains($"issued elsewhere\t{parsed.SerialNumber}\t", output, StringComparison.Ordinal);
+        Assert.Contains("\tlinked, still valid", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Everything_is_read_once_a_day_and_the_last_day_every_ten_minutes()
     {
         await _run.RunOnceAsync(Cancellation);

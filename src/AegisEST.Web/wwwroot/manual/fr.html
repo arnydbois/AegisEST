@@ -286,6 +286,7 @@
           <tr><th scope="row">Révocation en cours</th><td>L’autorité ne l’a pas encore révoqué. Le nombre de tentatives et la dernière erreur sont affichés.</td></tr>
           <tr><th scope="row">Révoqué, pas encore dans une CRL</th><td>L’autorité l’a révoqué, mais d’autres systèmes peuvent encore l’accepter.</td></tr>
           <tr><th scope="row">Révoqué</th><td>AegisEST l’a vu dans une CRL.</td></tr>
+          <tr><th scope="row">Rattaché</th><td>Il a été émis sans AegisEST, puis <a href="#link">rattaché à cet équipement</a>. Un bannissement le révoque, mais l’équipement ne peut pas le renouveler.</td></tr>
         </tbody>
       </table></div>
       <h2 id="enroll" tabindex="-1">Ouvrir une inscription</h2>
@@ -328,7 +329,7 @@
       </figure>
       <p>AegisEST annule ensuite les codes de l’équipement et fait révoquer tous ses certificats non expirés. En cas d’échec, il recommence tout seul. Suivez l’état de chaque certificat sur la page de l’équipement.</p>
       <p class="warning">Bannir ne déconnecte pas l’équipement du réseau. Les autres systèmes acceptent ses certificats jusqu’à ce qu’ils lisent la nouvelle CRL. Fermez aussi son port sur le réseau.</p>
-      <p>Les certificats obtenus sans AegisEST ne sont pas révoqués. Cherchez-les sur l’autorité.</p>
+      <p>Les certificats obtenus sans AegisEST ne sont pas révoqués, sauf ceux qui ont été <a href="#link">rattachés à l’équipement</a>. Cherchez les autres sur l’autorité.</p>
       <h2 id="reinstate" tabindex="-1">Lever un bannissement</h2>
       <p><strong>Lever le bannissement</strong> autorise de nouveau l’équipement. Ses anciens certificats restent révoqués : il doit s’inscrire avec un nouveau code.</p>
       <h2 id="refused" tabindex="-1">Un équipement est refusé</h2>
@@ -377,6 +378,7 @@
           <li><strong>Raison</strong> Voir les deux cas ci-dessous.</li>
           <li><strong>Demandé par</strong> Le compte qui a fait la demande à l’autorité.</li>
           <li><strong>N° de demande</strong> Pour retrouver la demande dans la console de l’autorité.</li>
+          <li><strong>Rattacher</strong> Pour les opérateurs. Voir <a href="#link">Rattacher un certificat à un équipement</a>.</li>
         </ol>
       </figure>
       <div class="wide"><table>
@@ -387,6 +389,19 @@
         </tbody>
       </table></div>
       <p class="note">Un certificat disparaît de la liste moins d’un jour après sa révocation sur l’autorité. AegisEST ne le révoque jamais lui-même.</p>
+      <h2 id="link" tabindex="-1">Rattacher un certificat à un équipement</h2>
+      <p>À utiliser quand vous savez quel équipement a ce certificat. Si l’équipement est banni plus tard, AegisEST révoquera ce certificat avec les autres.</p>
+      <ol>
+        <li>Cherchez qui a fait la demande, et quel équipement a reçu le certificat.</li>
+        <li>Choisissez <strong>Rattacher</strong> sur sa ligne.</li>
+        <li>Vérifiez le nom de l’équipement. Celui qui est proposé vient du certificat, et n’importe qui peut le choisir.</li>
+        <li>Choisissez <strong>Rattacher le certificat</strong>. La page de l’équipement s’ouvre, avec le certificat à l’état <strong>Rattaché</strong>.</li>
+      </ol>
+      <ul>
+        <li>Si l’équipement est déjà banni, la révocation commence tout de suite.</li>
+        <li>L’équipement ne peut pas renouveler ce certificat par AegisEST. <a href="#enroll">Ouvrez une inscription</a> pour lui en donner un autre.</li>
+      </ul>
+      <p class="warning">Un rattachement ne peut pas être annulé. Avec le mauvais équipement, un bannissement révoquerait le certificat d’un autre.</p>
     </article>
     <article id="authority">
       <h1 tabindex="-1">Autorité et CRL</h1>
@@ -490,6 +505,9 @@
           <tr><th scope="row">Un profil porte déjà ce nom.</th><td>Modifiez ce profil, ou choisissez un autre nom.</td></tr>
           <tr><th scope="row">Un autre profil utilise déjà cette étiquette.</th><td>Retirez d’abord l’étiquette de l’autre profil.</td></tr>
           <tr><th scope="row">Vérifiez votre saisie.</th><td>La précision, en anglais, dit quel champ corriger.</td></tr>
+          <tr><th scope="row">Ce certificat n’est plus dans la liste, ou l’autorité l’a révoqué.</th><td>Rechargez la page. Quelqu’un d’autre l’a peut-être rattaché.</td></tr>
+          <tr><th scope="row">Ce certificat, ou sa clé, appartient déjà à un équipement.</th><td>Cherchez dans l’inventaire l’équipement qui a cette clé. Deux équipements ne doivent jamais en partager une.</td></tr>
+          <tr><th scope="row">L’autorité n’a pas donné le certificat.</th><td>Regardez <a href="#authority">Autorité et CRL</a>, puis réessayez.</td></tr>
           <tr><th scope="row">Ce fichier ne contient pas de liste d’équipements.</th><td>Comparez le fichier à <a href="#import">l’exemple</a>.</td></tr>
           <tr><th scope="row">Le fichier est trop gros.</th><td>Coupez-le en plusieurs fichiers de 1000 équipements au plus.</td></tr>
           <tr><th scope="row">L’opération a échoué.</th><td>Lisez le journal des événements de Windows sur le serveur, source <code>AegisEST.Service</code>.</td></tr>

@@ -37,4 +37,14 @@ public sealed record UnknownCertificate(
 
     /// <summary>Whether the authority has revoked it since.</summary>
     public bool Revoked { get; init; }
+
+    /// <summary>
+    /// Tells whether a serial number is that of this certificate. Not every program writes the first zeros and the
+    /// letters in the same way.
+    /// </summary>
+    public bool HasSerialNumber(string serialNumber)
+    {
+        ArgumentNullException.ThrowIfNull(serialNumber);
+        return SerialNumber.TrimStart('0').Equals(serialNumber.TrimStart('0'), StringComparison.OrdinalIgnoreCase);
+    }
 }

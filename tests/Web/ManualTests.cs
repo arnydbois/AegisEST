@@ -251,7 +251,7 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
                 await page.Locator("#reason").FillAsync("INC-0042");
             },
         },
-        new("unknown", "/unknown", 450, ["thead th:nth-child(2)", "thead th:nth-child(3)", "thead th:nth-child(4)"]),
+        new("unknown", "/unknown", 450, ["thead th:nth-child(2)", "thead th:nth-child(3)", "thead th:nth-child(4)", "tbody button"]),
         new("authority", "/authority", 760,
         [
             "main > section h2", "main .b.d", "main h3 .pill", "main .card dl > div:nth-child(4)",

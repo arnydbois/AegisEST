@@ -239,7 +239,7 @@ internal static class Commands
         {
             using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
             await output.WriteLineAsync(
-                $"{certificate.Profile}\t{parsed.SerialNumber}\texpires {Format(certificate.NotAfter)}\t{Describe(certificate)}")
+                $"{(certificate.Profile.Length > 0 ? certificate.Profile : "issued elsewhere")}\t{parsed.SerialNumber}\texpires {Format(certificate.NotAfter)}\t{Describe(certificate)}")
                 .ConfigureAwait(false);
         }
     }
@@ -255,6 +255,7 @@ internal static class Commands
     {
         { State: CertificateState.Active } => "active",
         { State: CertificateState.Replaced } => "replaced, still valid",
+        { State: CertificateState.Linked } => "linked, still valid",
         { State: CertificateState.Revoked, PublishedAt: { } seen } => $"revoked, seen in the CRL {Format(seen)}",
         { State: CertificateState.Revoked } => "revoked, not seen in a CRL yet",
         { RevocationError: { } error } => $"NOT REVOKED, {certificate.RevocationAttempts} attempts: {error}",

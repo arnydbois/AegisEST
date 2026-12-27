@@ -26,6 +26,9 @@ internal static class Problems
     public static ProblemHttpResult UnknownAuthorization =>
         Create(404, "unknown-authorization", "The device does not have this profile.");
 
+    public static ProblemHttpResult UnknownCertificate => Create(
+        404, "unknown-certificate", "This certificate is not in the list of unknown certificates, or was revoked.");
+
     // What the current state does not allow.
     public static ProblemHttpResult DeviceExists => Create(409, "device-exists", "A device already has this name.");
 
@@ -37,6 +40,13 @@ internal static class Problems
 
     public static ProblemHttpResult EnrollmentNotPossible => Create(
         409, "enrollment-not-possible", "The device is not authorized, or does not have this profile.");
+
+    public static ProblemHttpResult CertificateInUse => Create(
+        409, "certificate-in-use", "This certificate or its key already belongs to a device.");
+
+    // What another server prevents.
+    public static ProblemHttpResult AuthorityUnavailable =>
+        Create(503, "authority-unavailable", "The authority did not give the certificate. Try again later.");
 
     // What is wrong in the request itself.
     public static ProblemHttpResult Invalid(string title) => Create(400, "invalid-request", title);

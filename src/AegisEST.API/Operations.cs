@@ -11,6 +11,7 @@
 
 using System.Text.Json;
 using AegisEST.Audit;
+using AegisEST.CA;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Lifecycle;
@@ -20,12 +21,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
 
 namespace AegisEST.API;
 
 /// <summary>Operations of the API. The address of each one begins with its version.</summary>
 internal sealed partial class Operations(
-    SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor, TimeProvider clock)
+    SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor, IAuthorityReader? records,
+    TimeProvider clock, ILogger<Operations> logger)
 {
     /// <summary>Most devices or events in one answer.</summary>
     private const int LongestPage = 500;
@@ -92,6 +95,9 @@ internal sealed partial class Operations(
             .WithSummary("Refuses a device for a time.");
         operate.MapPost("/enable", EnableAsync).WithName("enableDevice").ProducesProblem(409)
             .WithSummary("Accepts a disabled device again.");
+        operate.MapPost("/certificates", LinkCertificateAsync).WithName("linkCertificate").ProducesProblem(409)
+            .ProducesProblem(503)
+            .WithSummary("Links an unknown certificate to a device. A ban then revokes it, but it cannot be renewed.");
         operate.MapPut("/profiles/{profile}", SaveAuthorizationAsync).WithName("saveAuthorization")
             .Produces<DeviceAuthorization>()
             .WithSummary("Sets what a device may request with a profile.");

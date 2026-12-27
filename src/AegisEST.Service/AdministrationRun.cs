@@ -8,6 +8,7 @@
 //===============================================================================================================
 
 using AegisEST.API;
+using AegisEST.CA;
 using AegisEST.Enrollment;
 using AegisEST.Storage;
 using Microsoft.AspNetCore.Builder;
@@ -27,8 +28,8 @@ internal sealed class AdministrationRun : IHostedService, IAsyncDisposable
     /// <summary>Prepares the API. A wrong setting is an exception, so that the program does not start.</summary>
     public AdministrationRun(
         AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
-        TimeProvider clock, ILoggerFactory logs) => _application = AdministrationHost.Build(
-        options, store, enrollments, monitor, clock, logs, Path.Combine(AppContext.BaseDirectory, "web"));
+        TimeProvider clock, ILoggerFactory logs, IAuthorityReader? records = null) => _application = AdministrationHost.Build(
+        options, store, enrollments, monitor, clock, logs, Path.Combine(AppContext.BaseDirectory, "web"), records);
 
     /// <summary>Address in use, once started.</summary>
     internal Uri Address => new(_application.Urls.Single());

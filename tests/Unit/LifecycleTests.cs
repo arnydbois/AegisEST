@@ -63,6 +63,68 @@ public sealed class LifecycleTests : IDisposable
     }
 
     [Fact]
+    public async Task Linked_certificate_is_revoked_by_a_ban_but_never_renews()
+    {
+        var outside = _world.Authority.Issue(World.Request(_key)).Certificate;
+        Assert.True(await Link(outside, _world.Device));
+        var record = _world.Record(outside);
+        Assert.Equal((CertificateState.Linked, ""), (record.State, record.Profile));
+        var entry = _world.Store.Current.Events[^1];
+        Assert.Equal(
+            (AuditAction.CertificateLinked, AuditResult.Success, World.Operator, _world.Device.Name, "Request 20"),
+            (entry.Action, entry.Result, entry.Author, entry.Device, entry.Detail));
+        Assert.NotNull(entry.SerialNumber);
+
+        // It was issued without the checks of AegisEST, so it proves nothing here.
+        using var newKey = World.NewKey();
+        Expect.Refused(
+            RefusalReason.CertificateNotAccepted, await _world.BeginRenew(outside, World.Request(newKey)));
+
+        Assert.Equal(1, await Ban());
+        Assert.Equal(CertificateState.Revoking, _world.Record(outside).State);
+    }
+
+    [Fact]
+    public async Task Certificate_linked_to_a_banned_device_is_to_be_revoked_at_once()
+    {
+        await Ban();
+        var outside = _world.Authority.Issue(World.Request(_key)).Certificate;
+        Assert.True(await Link(outside, _world.Device));
+        Assert.Equal(CertificateState.Revoking, _world.Record(outside).State);
+    }
+
+    [Fact]
+    public async Task Known_certificate_or_key_is_not_linked_again()
+    {
+        var known = await _world.Enroll(_key);
+        var events = _world.Store.Current.Events.Count;
+        Assert.False(await Link(known, _world.Device));
+
+        // The same key in another certificate would belong to two devices.
+        var sameKey = _world.Authority.Issue(World.Request(_key)).Certificate;
+        Assert.False(await Link(sameKey, _world.OtherDevice));
+        Assert.Equal(CertificateState.Active, _world.Record(known).State);
+        Assert.Equal(events, _world.Store.Current.Events.Count);
+        Assert.True(await Link(sameKey, _world.Device));
+    }
+
+    [Fact]
+    public async Task Age_of_the_key_of_a_linked_certificate_starts_with_the_certificate()
+    {
+        var outside = _world.Authority.Issue(World.Request(_key)).Certificate;
+        _world.Clock.Now += TimeSpan.FromDays(30);
+        Assert.True(await Link(outside, _world.Device));
+        var record = _world.Record(outside);
+        Assert.Equal(
+            new DeviceKey(record.PublicKeyHash, _world.Device.Id, record.NotBefore),
+            _world.Store.Current.Keys[record.PublicKeyHash]);
+
+        // Known from now on, the key follows the rule of the profile, which refuses to use one twice.
+        Expect.Refused(
+            RefusalReason.KeyNotAccepted, await _world.BeginEnroll(await _world.Open(), World.Request(_key)));
+    }
+
+    [Fact]
     public async Task Code_given_before_a_ban_is_useless_after_reinstatement()
     {
         var code = await _world.Open();
@@ -108,6 +170,10 @@ public sealed class LifecycleTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() => Change(DeviceLifecycle.Disable));
         Assert.Equal(DeviceState.Banned, _world.Store.Current.Devices[_world.Device.Id].State);
     }
+
+    private Task<bool> Link(byte[] certificate, Device device) => _world.Store.TransactAsync(
+        s => DeviceLifecycle.Link(s, device.Id, certificate, "Request 20", World.Operator, _world.Clock.Now),
+        TestContext.Current.CancellationToken);
 
     private Task<int> Ban() => _world.Store.TransactAsync(
         s => DeviceLifecycle.Ban(s, _world.Device.Id, "stolen", World.Operator, _world.Clock.Now), TestContext.Current.CancellationToken);

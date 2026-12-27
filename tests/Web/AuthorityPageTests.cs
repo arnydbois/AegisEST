@@ -7,6 +7,8 @@
 // Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.AuthorityPageTests
 //===============================================================================================================
 
+using System.Security.Cryptography.X509Certificates;
+using AegisEST.CA;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 using Microsoft.Playwright;
@@ -87,10 +89,66 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Operator_links_an_unknown_certificate_to_a_device()
+    {
+        await AddUnknownAsync(UnknownCertificateKind.IssuedElsewhere);
+        var page = await _site.OpenAsync(chrome, "/unknown");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Link sw-lab-01.example.com to a device" }).ClickAsync();
+        var dialog = page.Locator("dialog");
+        var name = dialog.GetByLabel("Name of the device");
+
+        // The name in the certificate is only a suggestion: this one is not the name of a device.
+        await Expect(name).ToHaveValueAsync("sw-lab-01.example.com");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Link the certificate" }).ClickAsync();
+        await Expect(dialog.GetByRole(AriaRole.Alert)).ToContainTextAsync("This device does not exist.");
+        await name.FillAsync("sw-lab-01");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Link the certificate" }).ClickAsync();
+
+        // The page of the device shows the result.
+        await Expect(page.Locator("h1")).ToContainTextAsync("sw-lab-01");
+        await Expect(page.Locator(".cert h3")).ToHaveTextAsync("Issued without AegisEST");
+        await Expect(page.Locator(".cert .pill")).ToHaveTextAsync("Linked");
+        await Expect(page.GetByRole(AriaRole.Rowheader, new() { Name = "Certificate linked to a device" })).ToBeVisibleAsync();
+        Assert.Equal(CertificateState.Linked, Assert.Single(_site.World.Store.Current.Certificates.Values).State);
+    }
+
+    [Fact]
+    public async Task Certificate_that_nobody_approved_is_linked_with_a_warning_and_only_by_an_operator()
+    {
+        await AddUnknownAsync(UnknownCertificateKind.NotApproved);
+        var page = await _site.OpenAsync(chrome, "/unknown", language: "fr-FR");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Rattacher" }).ClickAsync();
+        await Expect(page.Locator("dialog .alert")).ToContainTextAsync("La passerelle est peut-être piratée");
+
+        page = await _site.OpenAsync(chrome, "/unknown", identity: "reader");
+        await Expect(page.GetByRole(AriaRole.Cell, new() { Name = "Not approved by AegisEST" })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+    }
+
+    [Fact]
     public async Task Reader_only_sees_the_state_of_the_issuance()
     {
         var page = await _site.OpenAsync(chrome, "/authority", identity: "reader");
         await Expect(page.GetByText("Certificates are issued normally.")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+    }
+
+    /// <summary>Has the authority issue a certificate that AegisEST does not know.</summary>
+    private async Task AddUnknownAsync(UnknownCertificateKind kind)
+    {
+        using var key = World.NewKey();
+        var issued = _site.World.Authority.Issue(World.Request(key)).Certificate;
+        using var parsed = X509CertificateLoader.LoadCertificate(issued);
+        _site.Records.Outcome = id => new AuthorityOutcome.Issued(issued, id);
+        await ((SqliteTestStore)_site.World.Store).Store.ChangeAsync(
+            s =>
+            {
+                s.Save(new UnknownCertificate(parsed.SerialNumber, kind, "18", @"LAB\alice", parsed.NotAfter, _site.World.Clock.Now)
+                {
+                    CommonName = "sw-lab-01.example.com",
+                });
+                return 0;
+            },
+            TestContext.Current.CancellationToken);
     }
 }

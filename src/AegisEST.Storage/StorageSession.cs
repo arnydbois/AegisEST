@@ -332,6 +332,13 @@ public sealed class StorageSession : IEnrollmentSession
         });
     }
 
+    /// <summary>Takes a certificate off the list of those that should have been known.</summary>
+    public void Remove(UnknownCertificate certificate)
+    {
+        ArgumentNullException.ThrowIfNull(certificate);
+        Remove(_context.UnknownCertificates.Find(certificate.SerialNumber));
+    }
+
     /// <summary>
     /// Lists the certificates that should have been known, and that are neither expired nor revoked. The oldest come
     /// first.

@@ -8,7 +8,7 @@
 <article class="card cert">
     <Icon Name="cert" Size="32" />
     <div class="what">
-        <h3>@Certificate.Profile</h3>
+        <h3>@(Certificate.Profile.Length > 0 ? Certificate.Profile : T["Kind_issuedElsewhere"])</h3>
         <span class="mono muted">@Certificate.SerialNumber</span>
     </div>
     <div class="life">
@@ -48,6 +48,7 @@
         "revoked" => "Certificate_revoked",
         _ when Certificate.NotAfter <= DateTimeOffset.UtcNow => "Certificate_expired",
         "replaced" => "Certificate_replaced",
+        "linked" => "Certificate_linked",
         _ => "Certificate_active",
     };
 

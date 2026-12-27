@@ -92,7 +92,7 @@ What a ban does not do:
 
 - It does not disconnect the device from the network. A certificate may be accepted until each system reads the next CRL. Close the port or disable the account as well.
 - It does not publish the CRL by itself. The [CRL publisher](../configuration/README.md#crl-publisher) does it within a minute. Without this program, AegisEST waits for the next publication by the authority.
-- It does not revoke certificates obtained without AegisEST. Look for them in the records of the authority. [`aegisest unknown`](#find-unknown-certificates) lists some of them.
+- It does not revoke certificates obtained without AegisEST, unless someone [linked them to the device](#find-unknown-certificates). Look for the others in the records of the authority.
 
 `reinstate` lifts the ban. The old certificates stay revoked, so the device needs a new code to enroll.
 
@@ -149,7 +149,15 @@ Every 10 minutes, the control program compares the records of the authority with
 | `NOT APPROVED` | Requested with the account of the gateway, or with the identifier of an enrollment, but never approved. **The gateway may be compromised**: stop it, find the cause, and revoke the certificate on the authority |
 | `issued elsewhere` | Issued with a template of AegisEST, on the request of another account. The security of this template is probably too open |
 
-A certificate leaves the list within a day after the authority has revoked it. AegisEST never revokes it by itself, and a ban does not include it. The first case is also in the audit log.
+A certificate leaves the list within a day after the authority has revoked it. AegisEST never revokes it by itself. The first case is also in the audit log.
+
+If the certificate is really that of a device, link it to this device: open **Unknown certificates** in the web interface, then select **Link**. The [API](../api/README.md) does the same with `POST /api/v1/devices/<device>/certificates`. There is no command for it, because only the control program can read the authority.
+
+- A ban of the device then revokes this certificate too. If the device is already banned, the revocation starts at once.
+- The certificate leaves the list, and appears on the page of the device as *Linked*.
+- The device cannot renew it through AegisEST. Open an enrollment to give it a certificate that it can renew.
+- A link cannot be undone. Check the device first: the name in the certificate may have been chosen by anyone.
+- A certificate whose key already belongs to another device is refused.
 
 The account of the gateway is the `peerAccount` of the control program. Without this setting, only the identifier is checked.
 

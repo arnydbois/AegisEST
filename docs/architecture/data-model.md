@@ -82,11 +82,16 @@ A replaced certificate is not revoked automatically: the device may not yet have
 | Origin | Link to the device |
 |---|---|
 | Issued through AegisEST | Certain |
-| Found in the authority's records | Confirmed by an operator, or suggested by name |
+| Found in the authority's records | Confirmed by an operator. The name in the certificate is only a suggestion |
 
 The control process reads new records from the authority at regular intervals. This has two purposes: to know certificates issued outside EST, and to **detect a certificate issued with the request identity that AegisEST never approved**. The second case raises a security alert.
 
-In place: the second case, and the certificates issued with a template of AegisEST for another account. AD CS writes a number instead of the name of most templates, so AegisEST learns it from the certificates that it knows. Not yet: linking such a certificate to a device, so that a ban revokes it.
+In place: the second case, and the certificates issued with a template of AegisEST for another account. AD CS writes a number instead of the name of most templates, so AegisEST learns it from the certificates that it knows. An operator can link both kinds to a device, from the web interface or the API:
+
+- The control process asks the authority for the certificate itself, and compares its serial number. The operator only gives the name of the device.
+- The certificate takes the state `Linked`, without a profile. A ban revokes it with the others. If the device is already banned, its revocation starts at once.
+- It never authenticates a renewal, because it did not pass the checks of AegisEST. The device enrolls with a code to obtain a certificate that it can renew.
+- Its key then belongs to the device, and its age counts from the start of the certificate. A certificate whose key belongs to another device is refused.
 
 ## Invariants
 

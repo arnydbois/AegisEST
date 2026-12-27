@@ -7,6 +7,8 @@
 //               certificates to revoke.
 //===============================================================================================================
 
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
@@ -50,7 +52,7 @@ public static class DeviceLifecycle
             .Where(c => c.NotAfter > now && c.State != CertificateState.Revoked))
         {
             count++;
-            if (certificate.State is CertificateState.Active or CertificateState.Replaced)
+            if (certificate.State is CertificateState.Active or CertificateState.Replaced or CertificateState.Linked)
             {
                 session.Save(certificate with { State = CertificateState.Revoking });
             }
@@ -58,6 +60,53 @@ public static class DeviceLifecycle
 
         Record(session, device, AuditAction.DeviceBanned, author, now, reason);
         return count;
+    }
+
+    /// <summary>
+    /// Links a certificate issued without AegisEST to a device, so that a ban revokes it too. If the device is already
+    /// banned, it is to be revoked at once. The device cannot renew it: it never passed the checks of AegisEST.
+    /// </summary>
+    /// <param name="session">Transaction.</param>
+    /// <param name="deviceId">Device.</param>
+    /// <param name="certificate">Certificate as the authority issued it, DER encoded.</param>
+    /// <param name="origin">Where it comes from, for the audit log.</param>
+    /// <param name="author">Operator.</param>
+    /// <param name="now">Current date.</param>
+    /// <returns>
+    /// <see langword="false"/> if the inventory already holds the certificate, or if its key belongs to another device.
+    /// </returns>
+    public static bool Link(
+        IEnrollmentSession session, Guid deviceId, byte[] certificate, string origin, AuditAuthor author,
+        DateTimeOffset now)
+    {
+        var device = Find(session, deviceId);
+        using var parsed = X509CertificateLoader.LoadCertificate(certificate);
+        var thumbprint = Convert.ToHexString(SHA256.HashData(certificate));
+        var keyHash = Convert.ToHexString(SHA256.HashData(parsed.PublicKey.ExportSubjectPublicKeyInfo()));
+        var key = session.FindKey(keyHash);
+        if (session.FindCertificate(thumbprint) is not null || (key is not null && key.DeviceId != deviceId))
+        {
+            return false;
+        }
+
+        DateTimeOffset start = parsed.NotBefore.ToUniversalTime();
+        session.Save(new CertificateRecord(
+            thumbprint, certificate, deviceId, "", keyHash, start, parsed.NotAfter.ToUniversalTime(),
+            device.State == DeviceState.Banned ? CertificateState.Revoking : CertificateState.Linked));
+
+        // The key has been in use since the certificate was issued, not since today.
+        if (key is null)
+        {
+            session.Save(new DeviceKey(keyHash, deviceId, start));
+        }
+
+        session.Record(new(now, author, AuditAction.CertificateLinked, AuditResult.Success)
+        {
+            Device = device.Name,
+            SerialNumber = parsed.SerialNumber,
+            Detail = origin,
+        });
+        return true;
     }
 
     /// <summary>

@@ -35,6 +35,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     private readonly Programs _programs = new();
     private readonly Dictionary<string, X509Certificate2> _identities = [];
     private readonly AuthorityMonitor _monitor = new(["http://pki.example.com/lab.crl"], canRevoke: true, canReadRecords: true);
+    private readonly AuthorityRecords _records = new();
     private SqliteStore _store = null!;
     private WebApplication _application = null!;
 
@@ -286,6 +287,66 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         Assert.Equal(("sw-lab-01", "web"), (late.GetProperty("device").GetString(), late.GetProperty("profile").GetString()));
     }
 
+    [Fact]
+    public async Task Unknown_certificate_is_linked_to_a_device_and_leaves_the_list()
+    {
+        var serial = await AddUnknown("12");
+        var response = await Link("sw-lab-01", serial);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var device = await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
+        var linked = Assert.Single(device.GetProperty("certificates").EnumerateArray());
+        Assert.Equal(
+            (serial, "", "linked"),
+            (linked.GetProperty("serialNumber").GetString()!.TrimStart('0'), linked.GetProperty("profile").GetString(), linked.GetProperty("state").GetString()));
+        Assert.Empty((await Get("reader", "unknown-certificates")).EnumerateArray());
+        var recorded = (await Get("reader", "audit-events")).GetProperty("events")[0];
+        Assert.Equal(
+            ("certificateLinked", "certificate:operator", "sw-lab-01", serial, @"Request 12 of LAB\alice"),
+            (recorded.GetProperty("action").GetString(), recorded.GetProperty("authorName").GetString(),
+                recorded.GetProperty("device").GetString(), recorded.GetProperty("serialNumber").GetString()!.TrimStart('0'),
+                recorded.GetProperty("detail").GetString()));
+
+        // A ban now includes it.
+        var ban = await Send("operator", HttpMethod.Post, "devices/sw-lab-01/ban", new { reason = "stolen" });
+        Assert.Equal(1, (await ban.Content.ReadFromJsonAsync<JsonElement>(Cancellation)).GetProperty("certificatesToRevoke").GetInt32());
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-certificate"), await Read(await Link("sw-lab-01", serial)));
+    }
+
+    [Fact]
+    public async Task Certificate_that_cannot_be_linked_stays_in_the_list()
+    {
+        var serial = await AddUnknown("12");
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-device"), await Read(await Link("other", serial)));
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-certificate"), await Read(await Link("sw-lab-01", "1A")));
+
+        // The authority does not answer, in the two ways that this can be reported.
+        _records.Outcome = _ => throw new InvalidOperationException("The authority is stopped.");
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "authority-unavailable"), await Read(await Link("sw-lab-01", serial)));
+        _records.Outcome = _ => new AuthorityOutcome.Unavailable(false);
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "authority-unavailable"), await Read(await Link("sw-lab-01", serial)));
+
+        // Revoked since the last comparison, or another certificate under the same number of request.
+        _records.Outcome = _ => new AuthorityOutcome.Denied("revoked");
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-certificate"), await Read(await Link("sw-lab-01", serial)));
+        using var key = World.NewKey();
+        var other = _programs.Authority.Issue(World.Request(key)).Certificate;
+        _records.Outcome = id => new AuthorityOutcome.Issued(other, id);
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-certificate"), await Read(await Link("sw-lab-01", serial)));
+        Assert.Single((await Get("reader", "unknown-certificates")).EnumerateArray());
+        Assert.Empty((await Get("reader", "devices/sw-lab-01")).GetProperty("certificates").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Certificate_with_the_key_of_another_device_is_not_linked()
+    {
+        using var key = World.NewKey();
+        Assert.Equal(HttpStatusCode.OK, (await Link("sw-lab-01", await AddUnknown("12", key))).StatusCode);
+        await Send("operator", HttpMethod.Post, "devices", new { name = "sw-lab-02" });
+        var serial = await AddUnknown("13", key);
+        Assert.Equal((HttpStatusCode.Conflict, "certificate-in-use"), await Read(await Link("sw-lab-02", serial)));
+        Assert.Single((await Get("reader", "unknown-certificates")).EnumerateArray());
+    }
+
     [Theory]
     [InlineData("GET", "devices/other", null, 404, "unknown-device")]
     [InlineData("POST", "devices/other/disable", null, 404, "unknown-device")]
@@ -516,7 +577,32 @@ public sealed partial class AdministrationTests : IAsyncLifetime
 
     private WebApplication Build(AdministrationOptions options, TimeProvider? clock = null) => AdministrationHost.Build(
         options, _store, new EnrollmentService(_store, new Unavailable(), TimeProvider.System, new()), _monitor,
-        clock ?? TimeProvider.System, NullLoggerFactory.Instance);
+        clock ?? TimeProvider.System, NullLoggerFactory.Instance, records: _records);
+
+    /// <summary>Asks to link a certificate as an operator.</summary>
+    private Task<HttpResponseMessage> Link(string device, string serialNumber) =>
+        Send("operator", HttpMethod.Post, $"devices/{device}/certificates", new { serialNumber });
+
+    /// <summary>Has the authority issue a certificate that AegisEST does not know, and gives its serial number.</summary>
+    private async Task<string> AddUnknown(string request, ECDsa? key = null)
+    {
+        using var created = World.NewKey();
+        var issued = _programs.Authority.Issue(World.Request(key ?? created)).Certificate;
+        using var parsed = X509CertificateLoader.LoadCertificate(issued);
+
+        // AD CS may write the number without its first zeros.
+        var serial = parsed.SerialNumber.TrimStart('0');
+        var now = DateTimeOffset.UtcNow;
+        await _store.ChangeAsync(
+            s =>
+            {
+                s.Save(new UnknownCertificate(serial, UnknownCertificateKind.IssuedElsewhere, request, @"LAB\alice", now.AddDays(1), now));
+                return 0;
+            },
+            Cancellation);
+        _records.Outcome = id => id.Value == request ? new AuthorityOutcome.Issued(issued, id) : new AuthorityOutcome.Pending(id);
+        return serial;
+    }
 
     private HttpClient Client(string? name) => _programs.Client(Address, name is null ? null : _identities[name]);
 

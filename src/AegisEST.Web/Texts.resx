@@ -64,6 +64,14 @@
   <data name="Unknown_text" xml:space="preserve"><value>The authority issued them, but AegisEST does not know them.</value></data>
   <data name="Unknown_advice" xml:space="preserve"><value>Find out who made the request. If nobody can explain it, revoke the certificate at the authority.</value></data>
   <data name="No_unknown" xml:space="preserve"><value>No unknown certificate.</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Link_certificate" xml:space="preserve"><value>Link {0} to a device</value></data>
+  <data name="Link_title" xml:space="preserve"><value>Link to a device</value></data>
+  <data name="Link_text" xml:space="preserve"><value>If this device is banned, AegisEST will also revoke this certificate. If it is already banned, the revocation starts at once. The device cannot renew this certificate through AegisEST. A link cannot be undone.</value></data>
+  <data name="Link_not_approved" xml:space="preserve"><value>The gateway may be compromised. Find the cause first: once linked, this certificate leaves this list.</value></data>
+  <data name="Device_name" xml:space="preserve"><value>Name of the device</value></data>
+  <data name="Link_help" xml:space="preserve"><value>The name suggested comes from the certificate. Check it: anyone can choose it.</value></data>
+  <data name="Link_do" xml:space="preserve"><value>Link the certificate</value></data>
   <data name="Common_name" xml:space="preserve"><value>Name in the certificate</value></data>
   <data name="Why" xml:space="preserve"><value>Reason</value></data>
   <data name="Requester" xml:space="preserve"><value>Requested by</value></data>
@@ -137,6 +145,7 @@
   <data name="Certificate_active" xml:space="preserve"><value>Active</value></data>
   <data name="Certificate_expired" xml:space="preserve"><value>Expired</value></data>
   <data name="Certificate_replaced" xml:space="preserve"><value>Replaced</value></data>
+  <data name="Certificate_linked" xml:space="preserve"><value>Linked</value></data>
   <data name="Certificate_revoking" xml:space="preserve"><value>Revocation in progress</value></data>
   <data name="Certificate_revoked_not_published" xml:space="preserve"><value>Revoked, not in a CRL yet</value></data>
   <data name="Certificate_revoked" xml:space="preserve"><value>Revoked</value></data>
@@ -251,6 +260,7 @@
   <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificate revoked</value></data>
   <data name="Action_revocationPublished" xml:space="preserve"><value>Revocation published</value></data>
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Unknown certificate found</value></data>
+  <data name="Action_certificateLinked" xml:space="preserve"><value>Certificate linked to a device</value></data>
   <data name="Action_issuanceStopped" xml:space="preserve"><value>Issuance stopped</value></data>
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Issuance resumed</value></data>
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Old events removed</value></data>
@@ -261,6 +271,9 @@
   <data name="Problem_unknown-device" xml:space="preserve"><value>This device does not exist.</value></data>
   <data name="Problem_unknown-profile" xml:space="preserve"><value>This profile does not exist.</value></data>
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>The device does not have this profile.</value></data>
+  <data name="Problem_unknown-certificate" xml:space="preserve"><value>This certificate is no longer in the list, or the authority has revoked it. Reload the page.</value></data>
+  <data name="Problem_certificate-in-use" xml:space="preserve"><value>This certificate, or its key, already belongs to a device.</value></data>
+  <data name="Problem_authority-unavailable" xml:space="preserve"><value>The authority did not give the certificate. Try again later.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>A device already has this name.</value></data>
   <data name="Problem_profile-exists" xml:space="preserve"><value>A profile already has this name.</value></data>
   <data name="Problem_wrong-state" xml:space="preserve"><value>The state of the device has changed. Reload the page.</value></data>

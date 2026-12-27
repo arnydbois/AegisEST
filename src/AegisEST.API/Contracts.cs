@@ -59,9 +59,9 @@ public sealed record DeviceView(
 /// <param name="ExpiresAt">End of validity.</param>
 public sealed record OpenEnrollment(string Profile, DateTimeOffset ExpiresAt);
 
-/// <summary>A certificate issued through AegisEST.</summary>
+/// <summary>A certificate of a device.</summary>
 /// <param name="SerialNumber">Serial number, in hexadecimal.</param>
-/// <param name="Profile">Profile.</param>
+/// <param name="Profile">Profile. Empty if the certificate was issued without AegisEST, then linked.</param>
 /// <param name="NotBefore">Start of validity.</param>
 /// <param name="NotAfter">End of validity. The state does not show that a certificate has expired.</param>
 /// <param name="State">State.</param>
@@ -122,6 +122,10 @@ public sealed record UnknownCertificateView(
         new(c.SerialNumber, c.Kind, c.Request, c.Requester, c.CommonName, c.NotAfter, c.FoundAt);
 }
 
+/// <summary>Unknown certificate to link to a device.</summary>
+/// <param name="SerialNumber">Serial number, as the list of unknown certificates gives it.</param>
+public sealed record CertificateLinkRequest(string SerialNumber);
+
 /// <summary>Whether certificates are issued.</summary>
 /// <param name="Stopped">Whether every enrollment and renewal is refused.</param>
 /// <param name="Reason">Reason of the stop.</param>
@@ -147,7 +151,7 @@ public sealed record AuthorityStatus(
 
 /// <summary>A revocation that is not finished.</summary>
 /// <param name="Device">Name of the device.</param>
-/// <param name="Profile">Profile.</param>
+/// <param name="Profile">Profile. Empty if the certificate was issued without AegisEST, then linked.</param>
 /// <param name="SerialNumber">Serial number, in hexadecimal.</param>
 /// <param name="State">State.</param>
 /// <param name="RevokedAt">Date on which the authority confirmed the revocation.</param>
