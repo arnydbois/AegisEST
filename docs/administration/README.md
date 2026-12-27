@@ -68,7 +68,7 @@ Names of profiles and devices have at most 128 characters, without colon or slas
 aegisest enroll <database> <device> <profile>
 ```
 
-Shows the user name and the code to enter on the device. The code works once, for 24 hours, and cannot be shown again. Clear the terminal afterwards.
+Shows the user name and the code to enter on the device. The code works once, for 24 hours, and cannot be shown again. Clear the terminal afterwards. The commands to enter on Cisco and Allied Telesis switches are in [Tested devices](../tested-devices/README.md).
 
 ## Ban a device
 

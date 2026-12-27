@@ -39,6 +39,8 @@ Development of the gateway starts only if **at least two vendors renew an ECDSA 
 
 These results date from December 24 and 25, 2026. Models and versions are not published because the devices belong to a real network. With these two vendors, the criterion is met.
 
+The commands are in the guides for [Allied Telesis](../tested-devices/network/allied-telesis.md) and [Cisco](../tested-devices/network/cisco.md).
+
 ### Behavior to know
 
 These observations guide the interoperability tests. They do not change what the standard requires.

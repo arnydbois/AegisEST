@@ -33,6 +33,7 @@ AegisEST aims to provide that gateway, along with the tools to operate it:
 |---|---|
 | [Architecture](docs/architecture/README.md) | Modules, flows and proposed choices |
 | [Security](docs/security/README.md) | Privilege separation, enrollment, banning, CRLs |
+| [Tested devices](docs/tested-devices/README.md) | Commands and procedure for Cisco and Allied Telesis switches |
 | [Interoperability](docs/interoperability/README.md) | Device test method and target RFCs |
 | [Roadmap](docs/roadmap.md) | Phases, exit criteria and what is still to be proven |
 
