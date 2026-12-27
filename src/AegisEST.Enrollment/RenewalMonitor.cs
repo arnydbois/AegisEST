@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : RenewalMonitor.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Finds the renewals that did not take place.
+// Description : Uses the dates of the certificates only, because a device that has given up sends nothing.
+//===============================================================================================================
+
 using AegisEST.Inventory;
 
 namespace AegisEST.Enrollment;

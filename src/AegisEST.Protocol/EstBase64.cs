@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : EstBase64.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Base64 of the EST messages.
+// Description : Accepts line breaks and spaces as the clients send them, and refuses everything else.
+//===============================================================================================================
+
 using System.Buffers;
 using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
@@ -23,6 +31,8 @@ public static class EstBase64
     {
         der = null;
         var buffer = new byte[Base64.GetMaxDecodedFromUtf8Length(body.Length)];
+
+        // The Content-Transfer-Encoding header is not needed: RFC 8951 says to ignore it.
         var status = Base64.DecodeFromUtf8(body, buffer, out _, out var written);
         if (status != OperationStatus.Done || written == 0)
         {

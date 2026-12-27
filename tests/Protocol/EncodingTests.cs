@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EncodingTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the encoding of the EST messages.
+// Description : Compared with the platform and with the example of RFC 8951.
+// Usage       : dotnet run --project tests/Protocol -- -class AegisEST.Tests.Protocol.EncodingTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -5,6 +14,7 @@ using AegisEST.Protocol;
 
 namespace AegisEST.Tests.Protocol;
 
+/// <summary>Bodies of the EST messages: base64, certificates and request attributes.</summary>
 public class EncodingTests
 {
     [Theory, Trait("Requirement", "T-14")]

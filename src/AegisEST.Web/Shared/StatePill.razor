@@ -1,6 +1,14 @@
+@*===============================================================================================================
+ Name        : StatePill.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : State of a device, in color.
+ Description : Used by the list of devices and by the page of a device.
+===============================================================================================================*@
 <span class="@($"pill {(State switch { "authorized" => "ok", "banned" => "err", _ => "" })}")">@T.Word("State", State)</span>
 
 @code {
+    /// <summary>State of the device, as the API writes it.</summary>
     [Parameter, EditorRequired]
     public required string State { get; set; }
 }

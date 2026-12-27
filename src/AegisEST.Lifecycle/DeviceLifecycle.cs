@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : DeviceLifecycle.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Bans, reinstates, disables and enables a device.
+// Description : Same operations for the commands and for the API. A ban also cancels the codes and marks the
+//               certificates to revoke.
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
@@ -25,6 +34,8 @@ public static class DeviceLifecycle
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
         var device = Find(session, deviceId);
         session.Save(device with { State = DeviceState.Banned, StateReason = reason });
+
+        // A code that was already given must not open enrollment again after a reinstatement.
         foreach (var code in session.ListCodes(deviceId)
             .Where(c => c.State is EnrollmentCodeState.Open or EnrollmentCodeState.Reserved))
         {
@@ -32,6 +43,9 @@ public static class DeviceLifecycle
         }
 
         var count = 0;
+
+        // Only marked here: the control program revokes them, and tries again as long as the authority does not answer.
+        // A withheld certificate is counted, but its revocation has been asked for already.
         foreach (var certificate in session.ListCertificates(deviceId)
             .Where(c => c.NotAfter > now && c.State != CertificateState.Revoked))
         {
@@ -78,11 +92,13 @@ public static class DeviceLifecycle
         Record(session, device, AuditAction.DeviceEnabled, author, now);
     }
 
+    /// <summary>Writes the change in the audit log, in the same transaction.</summary>
     private static void Record(
         IEnrollmentSession session, Device device, AuditAction action, AuditAuthor author, DateTimeOffset now,
         string? reason = null) =>
         session.Record(new(now, author, action, AuditResult.Success) { Device = device.Name, Detail = reason });
 
+    /// <summary>Finds a device, and checks the state that the change starts from.</summary>
     private static Device Find(IEnrollmentSession session, Guid id, DeviceState? expected = null)
     {
         ArgumentNullException.ThrowIfNull(session);

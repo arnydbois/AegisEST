@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : ChangeForm.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Form that changes something.
+ Description : Shows the failures, prevents a double sending, and explains when the role is missing.
+===============================================================================================================*@
 @if (!Caller.Roles.Contains(Role))
 {
     <p class="alert err" role="alert">@T["Problem_not-allowed"]</p>
@@ -19,15 +26,19 @@ else
 
 @code {
     private ApiException? _failure;
+
+    // A second click while the first one is being handled must not send the form twice.
     private bool _running;
 
     /// <summary>Role that the API requires. The form only avoids a useless attempt.</summary>
     [Parameter, EditorRequired]
     public required string Role { get; set; }
 
+    /// <summary>Text of the button.</summary>
     [Parameter, EditorRequired]
     public required string Do { get; set; }
 
+    /// <summary>Page to go back to without changing anything.</summary>
     [Parameter, EditorRequired]
     public required string Back { get; set; }
 
@@ -35,12 +46,14 @@ else
     [Parameter, EditorRequired]
     public required Func<Task> Submit { get; set; }
 
+    /// <summary>Fields of the form.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     [CascadingParameter]
     public required Caller Caller { get; set; }
 
+    /// <summary>Sends the form, and shows the failure if there is one.</summary>
     private async Task RunAsync()
     {
         if (_running)

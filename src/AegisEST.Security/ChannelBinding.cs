@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : ChannelBinding.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Links a request to its TLS connection.
+// Description : Compares the value that the client wrote in its request with the one of the connection (RFC
+//               7030, section 3.5), so that a request cannot be sent again by someone else.
+//===============================================================================================================
+
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
@@ -45,6 +54,7 @@ public static class ChannelBinding
             return ChannelBindingResult.NotVerifiable;
         }
 
+        // The client writes the value in base64 in its request (RFC 7030, section 3.5).
         var expected = Encoding.UTF8.GetBytes(Convert.ToBase64String(tlsUnique));
         return CryptographicOperations.FixedTimeEquals(expected, Encoding.UTF8.GetBytes(sent))
             ? ChannelBindingResult.Verified

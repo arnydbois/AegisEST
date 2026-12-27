@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuthorityStatusTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the state of the authority.
+// Description : CRLs and comparison with the records, after successes and failures.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.AuthorityStatusTests
+//===============================================================================================================
+
 using AegisEST.API;
 using AegisEST.CA;
 using AegisEST.Revocation;

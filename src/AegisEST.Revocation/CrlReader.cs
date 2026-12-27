@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : CrlReader.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Fetches a CRL.
+// Description : Over HTTP or HTTPS, or in a file, with a limit on its size and on the time.
+//===============================================================================================================
+
 namespace AegisEST.Revocation;
 
 /// <summary>Reads CRLs where the authorities publish them: over HTTP or in a file.</summary>
@@ -34,6 +42,7 @@ public sealed class CrlReader : IDisposable
             return await _client.GetByteArrayAsync(new Uri(address), cancellationToken).ConfigureAwait(false);
         }
 
+        // The size is checked first, so that a wrong path does not load a huge file.
         return new FileInfo(address).Length > MaximumSize
             ? throw new IOException("The file is too large.")
             : await File.ReadAllBytesAsync(address, cancellationToken).ConfigureAwait(false);
@@ -42,6 +51,7 @@ public sealed class CrlReader : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _client.Dispose();
 
+    /// <summary>Tells an address of a server from the path of a file.</summary>
     private static bool IsWeb(string address) =>
         Uri.TryCreate(address, UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);

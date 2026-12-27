@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AdministrationRun.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Runs the administration API with the control program.
+// Description : Starts and stops it as an application of its own, so that the channel of the gateway and the
+//               network of the operators never meet.
+//===============================================================================================================
+
 using AegisEST.API;
 using AegisEST.Enrollment;
 using AegisEST.Storage;
@@ -24,6 +33,7 @@ internal sealed class AdministrationRun : IHostedService, IAsyncDisposable
     /// <summary>Address in use, once started.</summary>
     internal Uri Address => new(_application.Urls.Single());
 
+    // Started and stopped with the control program that contains it.
     public Task StartAsync(CancellationToken cancellationToken) => _application.StartAsync(cancellationToken);
 
     public Task StopAsync(CancellationToken cancellationToken) => _application.StopAsync(cancellationToken);

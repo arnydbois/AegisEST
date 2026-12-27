@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Storage.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the database.
+ Description : Library with the SQLite database and its migrations.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="AegisEST.Tests.Integration" />

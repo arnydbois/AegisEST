@@ -1,3 +1,13 @@
+/*===============================================================================================================
+ Name        : app.css
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Style of the web interface.
+ Description : Light and dark themes, without any file from another site. Sizes are written so that the page also
+               works on a small screen.
+===============================================================================================================*/
+
+/* Colors. Every rule below uses these names, so that a theme only changes them here. */
 :root {
   --bg: #f5f6f8; --surface: #fff; --soft: #eef0f4; --border: #d6dae2; --text: #1c2430; --muted: #5d6878;
   --accent: #1f5fae; --on-accent: #fff; --selected: #e3edf9; --domain: #0d7c86;
@@ -20,6 +30,7 @@
   }
 }
 
+/* Base elements */
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
@@ -35,12 +46,14 @@ h1:focus { outline: none; }
 .start { max-width: 60ch; margin: 15vh auto; padding: 0 16px; text-align: center; }
 .start > * { margin-bottom: 14px; }
 
+/* Header: name of the product, person, language and theme */
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; line-height: 1.25; }
 .brand strong { display: block; font-size: 20px; }
 .brand strong span { color: var(--accent); }
 .user { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+/* Navigation: the areas (.rail, .dom), then the pages of an area (.sub, .nl), then the content */
 #app { min-height: 100vh; display: flex; flex-direction: column; }
 .lay { flex: 1; display: flex; }
 .rail { flex: none; width: 104px; display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; background: var(--soft); border-right: 1px solid var(--border); }
@@ -54,6 +67,7 @@ h1:focus { outline: none; }
 .nl[aria-current] { background: var(--selected); font-weight: 600; }
 main { flex: 1; max-width: 1240px; padding: 16px 20px 28px; }
 
+/* Title of a page, and general blocks: cards, states and alerts */
 .ph { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
 .ph > div:nth-child(2) { flex: 1 1 300px; }
 h1 { font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
@@ -72,6 +86,7 @@ main > h2 { margin-top: 20px; }
 #blazor-error-ui { display: none; position: fixed; inset: auto 0 0; margin: 0; }
 #blazor-error-ui span { display: block; }
 
+/* Dashboard: counters and things to do */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .tile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--domain); border-radius: 8px; color: var(--text); text-decoration: none; }
 .tile:hover { border-color: var(--domain); }
@@ -81,6 +96,7 @@ main > h2 { margin-top: 20px; }
 .issues div { flex: 1 1 220px; }
 .issues strong { display: block; }
 
+/* Filters, forms and buttons (.p main, .d dangerous, .r dangerous and confirmed) */
 .filters, .pages, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .filters { margin-bottom: 12px; }
 .filters input { flex: 0 1 360px; }
@@ -103,6 +119,7 @@ input, select, textarea { min-height: 34px; padding: 6px 8px; background: var(--
 .b.r { background: #b42318; border-color: #b42318; color: #fff; }
 .b:disabled { opacity: .45; cursor: not-allowed; }
 
+/* Tables, and lists of names and values */
 .tw { overflow-x: auto; }
 table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 7px 8px; border-bottom: 1px solid var(--soft); text-align: left; }
@@ -116,6 +133,7 @@ dl > div:last-child { border-bottom: 0; }
 dt { flex: 0 0 220px; color: var(--muted); }
 dd { flex: 1 1 260px; overflow-wrap: anywhere; }
 
+/* Certificate: what it is, how much of its life has passed, and its state */
 .cert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .cert .what { flex: 1 1 220px; }
 .cert .life { flex: 3 1 260px; }
@@ -130,6 +148,7 @@ dd { flex: 1 1 260px; overflow-wrap: anywhere; }
 .life .whole { opacity: .25; }
 .life .mark { fill: var(--surface); }
 
+/* Dialogs, and the enrollment code that one of them shows */
 dialog { width: min(560px, 94vw); max-height: 92vh; padding: 18px 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog h2 { font-size: 18px; }
@@ -141,6 +160,7 @@ dialog .alert { margin: 14px 0 0; }
 .code dt { flex-basis: 110px; }
 #code { font-size: 18px; font-weight: 600; user-select: all; }
 
+/* Small screens: the two levels of navigation move above the content. */
 @media (max-width: 860px) {
   .lay { flex-direction: column; }
   .rail { width: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border); }

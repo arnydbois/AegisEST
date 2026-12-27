@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Audit.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page of the audit log.
+ Description : Shows the events from the most recent one, page by page.
+===============================================================================================================*@
 @page "/audit"
 @inject NavigationManager Navigation
 
@@ -17,9 +24,11 @@
 </Load>
 
 @code {
+    /// <summary>Number of an event: the page shows those that come before. Without it, the last ones.</summary>
     [SupplyParameterFromQuery]
     public long? Before { get; set; }
 
+    /// <summary>Writes the address of a part of the log, for the API and for this page.</summary>
     private string Address(string path, long? before) => Navigation.GetUriWithQueryParameters(
         path, new Dictionary<string, object?> { ["before"] = before });
 }

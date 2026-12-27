@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : ChannelTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the channel between the two programs.
+// Description : Every question and every answer must arrive unchanged.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.ChannelTests
+//===============================================================================================================
+
 using System.Net;
 using AegisEST.CA;
 using AegisEST.Channel;

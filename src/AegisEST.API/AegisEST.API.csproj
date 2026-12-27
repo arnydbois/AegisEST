@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.API.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the administration API.
+ Description : Library used by the control program. The OpenAPI description is made from its comments.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="AegisEST.Tests.Integration" />

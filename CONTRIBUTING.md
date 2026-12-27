@@ -28,6 +28,30 @@ The maintainer reviews and merges pull requests.
 
 Everything in this repository is written in English: documentation, code, comments, commit messages and pull requests.
 
+## File headers and comments
+
+Each file written by hand begins with a header. Copy the one of a file of the same type, and describe the new file:
+
+```
+//===============================================================================================================
+// Name        : EstPath.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads the path of an EST request.
+// Description : Separates the operation from the optional label, and tells whether a label can be configured.
+//===============================================================================================================
+```
+
+- `Version` is the version of the product (`Directory.Build.props`) in which the file was last changed.
+- `Author` is the person who wrote the file.
+- `Function` says in one sentence what the file is for. `Description` gives what a reader must know before opening it, as a list if there are several points.
+- `Usage` is added to the programs and tests, with the command that runs them.
+- The header is a comment in the syntax of the file. In HTML and XML, it comes after the first line if this line is `<!DOCTYPE html>` or `<?xml …?>`.
+
+There is no header in JSON files, which cannot contain comments, in Markdown documents, in images and fonts, in license texts, nor in the files that a tool writes (`packages.lock.json`, database migrations).
+
+In the code, a class or a function has a summary, unless its name, its log message or its neighbours already say everything. Inside a function, a comment explains a step, a rule of a standard or a reason. It does not repeat the code.
+
 ## Data that must never be published
 
 The repository and its history are public. Deleting a file in a later commit does not erase it. Never publish:

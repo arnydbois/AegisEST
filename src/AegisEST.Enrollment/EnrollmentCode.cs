@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : EnrollmentCode.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Single-use code for a first enrollment.
+// Description : Creates a random code of 128 bits and recognizes it. Only its hash is stored.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Text;
 
@@ -36,6 +44,7 @@ public sealed record EnrollmentCode(Guid Id, Guid DeviceId, string Profile, byte
     /// <summary>Creates a code. The text is shown once and must not be stored.</summary>
     public static (EnrollmentCode Code, string Text) Create(Guid deviceId, string profile, DateTimeOffset expiresAt)
     {
+        // 16 random bytes: 128 bits, written with digits and letters that every device accepts in a password.
         var text = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
         return (new(Guid.NewGuid(), deviceId, profile, ComputeHash(text), expiresAt), text);
     }
@@ -43,5 +52,6 @@ public sealed record EnrollmentCode(Guid Id, Guid DeviceId, string Profile, byte
     /// <summary>Tells whether a text is that of this code, in constant time.</summary>
     public bool Matches(string text) => CryptographicOperations.FixedTimeEquals(Hash, ComputeHash(text));
 
+    /// <summary>Computes the hash that is stored instead of the text.</summary>
     private static byte[] ComputeHash(string text) => SHA256.HashData(Encoding.UTF8.GetBytes(text));
 }

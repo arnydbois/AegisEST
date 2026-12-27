@@ -1,1 +1,8 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Audit.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the audit log.
+ Description : Library without any dependency: events, hashes, export and syslog.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk" />

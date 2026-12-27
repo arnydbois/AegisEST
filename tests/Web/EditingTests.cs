@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EditingTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the forms.
+// Description : Devices, authorizations, import and profiles, according to the role.
+// Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.EditingTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;

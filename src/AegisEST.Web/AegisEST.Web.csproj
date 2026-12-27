@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Web.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the web interface.
+ Description : Blazor WebAssembly program, published into the folder of the control program by Include.targets.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
   <PropertyGroup>
     <!-- Runs in the browser only. -->

@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : IssuanceStop.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Emergency stop of the issuance.
+// Description : Reason, author and date of the stop in force.
+//===============================================================================================================
+
 namespace AegisEST.Enrollment;
 
 /// <summary>Emergency stop: every request is refused until an administrator resumes the issuance.</summary>

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : IEnrollmentStore.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Storage needed by the decisions.
+// Description : Interface implemented by AegisEST.Storage, and by a store in memory for the tests. All the work
+//               of a decision is done in one transaction.
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Inventory;
 

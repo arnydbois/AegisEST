@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AdcsCrlPublisher.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Publishes the CRL of AD CS.
+// Description : Reads the last CRL and the list of revoked certificates, and asks for a new CRL. The account
+//               needs the right "Manage CA".
+//===============================================================================================================
+
 using System.Runtime.Versioning;
 
 namespace AegisEST.CA.ADCS;
@@ -10,8 +19,10 @@ namespace AegisEST.CA.ADCS;
 [SupportedOSPlatform("windows")]
 public sealed class AdcsCrlPublisher(string config) : ICrlPublisher
 {
+    /// <summary>Class of the administration component (CertAdmin).</summary>
     private const string AdminClass = "37EABAF0-7FB6-11D0-8817-00A0C903B83C";
 
+    // Constants of the Windows headers. A period of zero means the one that is configured at the authority.
     private const int Base64 = 1;
     private const int BaseCrl = 1;
     private const int DefaultPeriod = 0;
@@ -31,6 +42,7 @@ public sealed class AdcsCrlPublisher(string config) : ICrlPublisher
             _config,
             ["SerialNumber"],
             row => (string)row[0]!,
+            // The certificates that have expired leave the CRL: they would be missing from it for ever.
             ("Request.Disposition", AdcsView.Equal, Revoked),
             ("Request.RevokedWhen", AdcsView.GreaterOrEqual, AdcsView.Before(since)),
             ("NotAfter", AdcsView.GreaterOrEqual, AdcsView.Before(DateTimeOffset.UtcNow)));
@@ -44,6 +56,7 @@ public sealed class AdcsCrlPublisher(string config) : ICrlPublisher
     });
 
     // Late binding: this component has many methods, and only a few are used here.
+    // DANGER: a mistyped method name is only seen when it runs. The tests on a real authority cover each call.
     private static Task<T> CallAsync<T>(Func<dynamic, T> call) =>
         Adcs.CallAsync(() => Adcs.Create<object>(AdminClass), call);
 }

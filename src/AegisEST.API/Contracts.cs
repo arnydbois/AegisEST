@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : Contracts.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Requests and answers of the API.
+// Description : Types that are written in JSON. Their comments are the descriptions published in
+//               docs/api/openapi.json, which a test compares with the program: a change here must be made there
+//               too.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : SyslogRun.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Copies the audit log to a syslog server.
+// Description : Reads the settings of the server and sends the events in order. The database remembers the last
+//               one that the server received.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
@@ -27,6 +36,8 @@ public sealed record SyslogOptions
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     internal SyslogSender CreateSender()
     {
+        // Read as an address, which handles names, IPv4, and IPv6 between brackets. Anything other than a host and a
+        // port is refused.
         if (!Uri.TryCreate($"syslog://{Server}", UriKind.Absolute, out var address) || address.Host.Length == 0
             || address.Port == 0 || address.PathAndQuery is not ("" or "/") || address.UserInfo.Length > 0
             || Server.EndsWith('/'))
@@ -47,6 +58,7 @@ public sealed record SyslogOptions
         };
     }
 
+    /// <summary>Reads the accepted authorities.</summary>
     private static X509Certificate2Collection ReadAuthorities(string file)
     {
         var authorities = new X509Certificate2Collection();
@@ -74,8 +86,10 @@ internal sealed partial class SyslogRun(
     SqliteStore store, TimeProvider clock, ILogger<SyslogRun> logger, SyslogSender? sender = null)
     : BackgroundService
 {
+    /// <summary>Most events sent on one connection.</summary>
     private const int GroupSize = 500;
 
+    // A failure is written once in the log, then once an hour: a server that is stopped for a night must not fill it.
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan TickAfterFailure = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan ReminderPeriod = TimeSpan.FromHours(1);
@@ -99,6 +113,8 @@ internal sealed partial class SyslogRun(
                 return;
             }
 
+            // The position is saved after the sending. If the program stops between the two, the events are sent twice,
+            // never lost.
             await sender.SendAsync(events, cancellationToken).ConfigureAwait(false);
             await store.ChangeAsync(
                 s =>

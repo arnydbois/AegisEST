@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : CsrAttributes.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Writes what the server expects in a request.
+// Description : Answer of csrattrs, as corrected by RFC 8951 and RFC 9908.
+//===============================================================================================================
+
 using System.Formats.Asn1;
 
 namespace AegisEST.Protocol;
@@ -8,10 +16,12 @@ namespace AegisEST.Protocol;
 /// </summary>
 public sealed class CsrAttributes
 {
+    // Attributes that have a rule of their own.
     private const string ChallengePassword = "1.2.840.113549.1.9.7";
     private const string ExtensionRequest = "1.2.840.113549.1.9.14";
     private const string EcPublicKey = "1.2.840.10045.2.1";
 
+    // Without values, an item is a simple object identifier. With values, it is an attribute.
     private readonly List<(string Oid, string[]? Values)> _items = [];
 
     /// <summary>Asks the client to include the channel binding value.</summary>

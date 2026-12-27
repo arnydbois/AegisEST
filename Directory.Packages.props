@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : Directory.Packages.props
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Versions of the dependencies.
+ Description : One place for all the projects. A new one must also be added to THIRD-PARTY-NOTICES.md.
+==============================================================================================================-->
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>

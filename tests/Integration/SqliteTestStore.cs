@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : SqliteTestStore.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Real database for the shared tests.
+// Description : Takes the place of MemoryStore, so that the same tests check the decisions on both stores.
+//===============================================================================================================
+
 using System.Collections.Immutable;
 using AegisEST.Enrollment;
 using AegisEST.Storage;
@@ -10,6 +18,7 @@ internal static class TestStores
     public static ITestStore Create() => new SqliteTestStore();
 }
 
+/// <summary>Real database in a temporary folder, deleted at the end of the test.</summary>
 internal sealed class SqliteTestStore : ITestStore
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("aegisest-");
@@ -25,6 +34,9 @@ internal sealed class SqliteTestStore : ITestStore
     public Task<T> TransactAsync<T>(Func<IEnrollmentSession, T> work, CancellationToken cancellationToken) =>
         Store.TransactAsync(work, cancellationToken);
 
+    /// <summary>
+    /// Saves what a test changed. The codes and the enrollments only change through the program itself.
+    /// </summary>
     public void Change(Func<StoreData, StoreData> change) => Run(session =>
     {
         var before = Read(session);
@@ -67,6 +79,7 @@ internal sealed class SqliteTestStore : ITestStore
         _folder.Delete(recursive: true);
     }
 
+    /// <summary>Reads the whole database.</summary>
     private static StoreData Read(StorageSession session)
     {
         var context = session.Context;

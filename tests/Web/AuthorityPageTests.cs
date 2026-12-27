@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuthorityPageTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the page of the authority.
+// Description : Problems shown to the operators, and emergency stop according to the role.
+// Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.AuthorityPageTests
+//===============================================================================================================
+
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 using Microsoft.Playwright;

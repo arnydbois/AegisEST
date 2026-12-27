@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuthorityOutcome.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Possible answers of an authority.
+// Description : Issued, pending, refused, or unavailable. The last one tells whether the authority may have
+//               received the request, because it must then not be sent twice.
+//===============================================================================================================
+
 namespace AegisEST.CA;
 
 /// <summary>Answer of an authority to a submission or a retrieval.</summary>

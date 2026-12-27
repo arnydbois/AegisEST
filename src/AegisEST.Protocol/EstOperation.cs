@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : EstOperation.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Operations of EST.
+// Description : All those of RFC 7030, including the optional ones that AegisEST does not offer.
+//===============================================================================================================
+
 namespace AegisEST.Protocol;
 
 /// <summary>Operations defined by RFC 7030.</summary>

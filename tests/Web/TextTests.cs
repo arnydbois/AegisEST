@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : TextTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the translations.
+// Description : Same texts in both languages, and a text for each word that the pages or the API use.
+// Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.TextTests
+//===============================================================================================================
+
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -9,6 +18,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace AegisEST.Tests.Web;
 
+/// <summary>Texts of the interface: both languages must have all of them.</summary>
 public partial class TextTests
 {
     public static readonly string Source = Path.Combine(AppContext.BaseDirectory, "source");

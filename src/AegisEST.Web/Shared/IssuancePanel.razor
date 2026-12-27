@@ -1,3 +1,11 @@
+@*===============================================================================================================
+ Name        : IssuancePanel.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Emergency stop of the issuance.
+ Description : Tells whether certificates are issued. Operators and administrators can stop, and only
+               administrators can resume.
+===============================================================================================================*@
 @inject Api Api
 
 <section>
@@ -27,6 +35,7 @@
     </Load>
 </section>
 
+@* Both operations affect every device: each one is confirmed in a dialog, and a stop needs a reason. *@
 @if (_asked is { } asked)
 {
     <Dialog Title="@T[$"{asked}_title"]" Icon="@(asked == Action.Stop ? "stop" : "cert")" Failure="_failure" OnClose="Close" @key="asked">
@@ -47,24 +56,31 @@
 
 @code {
     private Load<IssuanceView>? _load;
+
+    // Operation that waits for its confirmation, or nothing.
     private Action? _asked;
     private ApiException? _failure;
     private string _reason = "";
     private bool _running;
 
+    /// <summary>What can be asked. The names are also the beginning of the names of the texts.</summary>
     private enum Action
     {
         Stop,
         Resume,
     }
 
+    /// <summary>Person who uses the interface.</summary>
     [CascadingParameter]
     public required Caller Caller { get; set; }
 
+    /// <summary>Shows the confirmation of an operation.</summary>
     private void Ask(Action action) => (_asked, _failure, _reason) = (action, null, "");
 
+    /// <summary>Closes the confirmation.</summary>
     private void Close() => _asked = null;
 
+    /// <summary>Runs the confirmed operation, then reads the state again.</summary>
     private async Task RunAsync()
     {
         if (_running)

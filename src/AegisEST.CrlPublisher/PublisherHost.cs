@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : PublisherHost.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Builds the CRL publisher.
+// Description : Settings and components of the program. It runs on the server of the authority, opens no port
+//               and receives no order.
+//===============================================================================================================
+
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +31,8 @@ public static class PublisherHost
     public static IHost Build(PublisherOptions options, ICrlPublisher? publisher = null)
     {
         ArgumentNullException.ThrowIfNull(options);
+
+        // An empty builder reads no other configuration file or variable.
         var builder = Host.CreateEmptyApplicationBuilder(null);
         builder.Logging.AddConsole();
         builder.Services
@@ -32,6 +43,7 @@ public static class PublisherHost
         return builder.Build();
     }
 
+    /// <summary>Connects to the configured authority.</summary>
     private static AdcsCrlPublisher Create(AuthorityOptions options) =>
         OperatingSystem.IsWindows() ? new(options.Adcs)
         : throw new InvalidDataException("AD CS can only be reached from Windows.");

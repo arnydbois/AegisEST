@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : LabAuthority.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Certification authority for the tests.
+// Description : Created in memory for each test. It can make mistakes on purpose, and publishes CRLs.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.CA;
@@ -27,13 +35,16 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
             .Create(_root, now.AddDays(-30), now.AddYears(15), [1]);
     }
 
+    /// <summary>Issuing authority, then root.</summary>
     public IReadOnlyList<byte[]> Chain => [_issuer.RawData, _root.RawData];
 
+    /// <summary>Number of requests received, to check that none is sent twice.</summary>
     public int Submissions { get; private set; }
 
     /// <summary>Answer to give instead of a certificate.</summary>
     public AuthorityOutcome? Answer { get; set; }
 
+    // Mistakes that a badly configured authority could make. By default, there is none.
     public HashAlgorithmName Hash { get; set; } = HashAlgorithmName.SHA384;
 
     public string? Subject { get; set; }
@@ -62,8 +73,10 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
     public Task<AuthorityOutcome> RetrieveAsync(AuthorityRequestId id, CancellationToken cancellationToken) =>
         Task.FromResult<AuthorityOutcome>(Held is null ? new AuthorityOutcome.Pending(id) : Issue(Held));
 
+    /// <summary>Issues a certificate, with the chosen mistakes.</summary>
     public AuthorityOutcome.Issued Issue(byte[] der)
     {
+        // The signature of the request was checked before, so this authority only copies what it needs.
         var request = CertificateRequest.LoadSigningRequest(
             der, Hash, CertificateRequestLoadOptions.UnsafeLoadCertificateExtensions);
         using var other = ECDsa.Create(ECCurve.NamedCurves.nistP384);
@@ -114,6 +127,7 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
             now.AddMinutes(-10));
     }
 
+    /// <summary>Signs data made by a test, such as a CRL that .NET would not produce.</summary>
     public byte[] Sign(byte[] data, HashAlgorithmName hash) =>
         _key.SignData(data, hash, DSASignatureFormat.Rfc3279DerSequence);
 
@@ -125,6 +139,7 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
         _key.Dispose();
     }
 
+    /// <summary>Describes the certificate of an authority.</summary>
     private static CertificateRequest AuthorityRequest(string subject, ECDsa key)
     {
         var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA384);

@@ -1,7 +1,15 @@
+@*===============================================================================================================
+ Name        : Heading.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Title of a page.
+ Description : Icon, title, explanation and buttons.
+===============================================================================================================*@
 <PageTitle>@Title - AegisEST</PageTitle>
 <div class="ph">
     <Icon Name="@Icon" Size="44" />
     <div>
+        @* The focus comes here after each navigation, so that a screen reader reads the title first. *@
         <h1 tabindex="-1">@Title @Mark</h1>
         <p class="muted">@Text</p>
     </div>
@@ -9,18 +17,23 @@
 </div>
 
 @code {
+    /// <summary>Title, also shown on the tab of the browser.</summary>
     [Parameter, EditorRequired]
     public required string Title { get; set; }
 
+    /// <summary>Name of the icon.</summary>
     [Parameter, EditorRequired]
     public required string Icon { get; set; }
 
+    /// <summary>Sentence that explains the page.</summary>
     [Parameter]
     public string? Text { get; set; }
 
+    /// <summary>What follows the title, such as a state.</summary>
     [Parameter]
     public RenderFragment? Mark { get; set; }
 
+    /// <summary>Buttons on the right.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 }

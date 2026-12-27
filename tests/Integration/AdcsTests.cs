@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : AdcsTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests on a real AD CS authority.
+// Description : DANGER: they change the settings of the authority and stop it. They only run where
+//               AEGISEST_DISPOSABLE_ADCS names an authority installed for them, as in the "adcs" job of GitHub
+//               Actions.
+//===============================================================================================================
+
 using System.Diagnostics;
 using System.Net;
 using System.Runtime.Versioning;

@@ -1,4 +1,12 @@
 <!DOCTYPE html>
+<!--=============================================================================================================
+ Name        : index.html
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page that loads the web interface.
+ Description : The only HTML file of the interface: the server gives it for every address, and the program draws
+               the rest. No code can be written here, because the security policy refuses it.
+==============================================================================================================-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,11 +17,14 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <!-- Replaced by the interface once it has started. -->
   <div id="app"><p class="start">AegisEST</p></div>
+  <!-- Shown by .NET after an unexpected error. The program no longer runs, so both languages are written here. -->
   <div id="blazor-error-ui" class="alert err" role="alert">
     <span lang="en">The interface has stopped. Reload the page.</span>
     <span lang="fr">L'interface s'est arrêtée. Rechargez la page.</span>
   </div>
+  <!-- Not started by itself: start.js chooses the language first. -->
   <script src="_framework/blazor.webassembly.js" autostart="false"></script>
   <script src="start.js"></script>
 </body>

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuditChain.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Links the events of the audit log by their hashes.
+// Description : Each hash covers the event and the hash of the previous one: a changed, removed or inserted
+//               event is found by computing them again. The format is documented in docs/security.
+//===============================================================================================================
+
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -29,6 +38,8 @@ public static class AuditChain
     public static AuditEvent Append(AuditEvent? last, AuditEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
+
+        // The number and the previous hash are covered too: an event cannot be moved, removed or inserted.
         var sequence = (last?.Sequence ?? 0) + 1;
         var previous = last?.Hash ?? Start;
         return new(sequence, entry, previous, Hash(sequence, previous, entry));
@@ -39,6 +50,9 @@ public static class AuditChain
     {
         ArgumentNullException.ThrowIfNull(events);
         AuditEvent? last = null;
+
+        // Each event is computed again from the previous one that was correct. The first difference ends the check,
+        // since every hash after it depends on it.
         foreach (var found in events)
         {
             if (found != Append(last, found.Entry))
@@ -55,6 +69,7 @@ public static class AuditChain
     /// <summary>Writes a date in the format that the hash covers.</summary>
     internal static string Format(DateTimeOffset date) => date.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
 
+    /// <summary>Describes the part of the log that was found intact.</summary>
     private static AuditCheck Result(AuditEvent? last, bool intact) =>
         new(last?.Sequence ?? 0, last?.Hash ?? Start, intact);
 
@@ -83,6 +98,7 @@ public static class AuditChain
             entry.Detail,
         })
         {
+            // An absent value is not the same as an empty one, which is written "0:,".
             text.Append(value is null
                 ? "-,"
                 : string.Create(CultureInfo.InvariantCulture, $"{Encoding.UTF8.GetByteCount(value)}:{value},"));

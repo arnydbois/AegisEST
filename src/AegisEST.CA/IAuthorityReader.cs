@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : IAuthorityReader.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reading of the records of an authority.
+// Description : Interface used by the control program to find lost results and unknown certificates.
+//===============================================================================================================
+
 namespace AegisEST.CA;
 
 /// <summary>Reads the records of an authority. Loaded by the control process. Every failure is an exception.</summary>

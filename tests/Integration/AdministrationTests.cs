@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : AdministrationTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the administration API.
+// Description : Identities, roles, protection against other sites, operations, errors, published description and
+//               configuration.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.AdministrationTests
+//===============================================================================================================
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;

@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : EstMediaTypes.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Media types of the EST messages.
+// Description : Values of the Content-Type header given by RFC 7030.
+//===============================================================================================================
+
 namespace AegisEST.Protocol;
 
 /// <summary>Media types of EST messages.</summary>

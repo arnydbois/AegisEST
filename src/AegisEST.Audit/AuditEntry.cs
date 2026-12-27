@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuditEntry.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Content of an event of the audit log.
+// Description : Who did what, when, from where, on which device, and with which result. An event never contains
+//               a code, a password or a private key.
+//===============================================================================================================
+
 namespace AegisEST.Audit;
 
 /// <summary>Who caused an event.</summary>

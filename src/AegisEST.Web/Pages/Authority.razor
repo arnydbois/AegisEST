@@ -1,3 +1,11 @@
+@*===============================================================================================================
+ Name        : Authority.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page of the authority and its CRLs.
+ Description : State of the issuance, of each CRL, of the comparison with the records, and revocations that are
+               not finished.
+===============================================================================================================*@
 @page "/authority"
 
 <Heading Title="@T["Authority_and_crl"]" Icon="shield" Text="@T["Authority_and_crl_text"]" />
@@ -99,6 +107,7 @@
 </Load>
 
 @code {
+    /// <summary>Color of the state of a CRL.</summary>
     private static string Tone(string state) => state switch
     {
         "valid" => "ok",

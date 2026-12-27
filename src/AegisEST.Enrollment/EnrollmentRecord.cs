@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EnrollmentRecord.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Enrollment or renewal, with its state.
+// Description : What the database keeps of an approved request, from its submission to its result, and the
+//               alerts for the operators.
+//===============================================================================================================
+
 using AegisEST.CA;
 using AegisEST.Protocol;
 

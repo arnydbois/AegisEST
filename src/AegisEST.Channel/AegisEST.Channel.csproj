@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Channel.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the local channel.
+ Description : Library shared by the gateway and the control program. Generates the classes of decisions.proto.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- The classes generated from the .proto file have no comments. -->

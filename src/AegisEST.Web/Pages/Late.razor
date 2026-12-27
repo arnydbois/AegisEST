@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Late.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : List of the late renewals.
+ Description : Certificates that should have been renewed by their device.
+===============================================================================================================*@
 @page "/late"
 
 <Heading Title="@T["Late_renewals"]" Icon="clock" Text="@T["Late_text"]" />
@@ -14,6 +21,7 @@
                     <tr><th scope="col">@T["Device"]</th><th scope="col">@T["Profile"]</th><th scope="col">@T["Expires"]</th></tr>
                 </thead>
                 <tbody>
+                    @* The closest to expiry comes first: the API gives them in this order. *@
                     @foreach (var item in context)
                     {
                         <tr>

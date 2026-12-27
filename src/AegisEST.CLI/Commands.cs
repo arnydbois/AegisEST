@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : Commands.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Commands of the program "aegisest".
+// Description : Imports, enrollments, bans, stop of the issuance, supervision, audit log and backup, directly on
+//               the database. The access rights of its file are the only control, so the program is for the
+//               administrators of the server.
+//===============================================================================================================
+
 using System.Data.Common;
 using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
@@ -13,8 +23,10 @@ namespace AegisEST.CLI;
 /// <summary>Local commands. They open the database directly, so the right to read its file is the only control.</summary>
 internal static class Commands
 {
+    /// <summary>Events shown by "audit". The export gives them all.</summary>
     private const int ShownEvents = 50;
 
+    /// <summary>Help, shown when the arguments do not match a command.</summary>
     private const string Usage = """
         Usage:
           aegisest import <database> <file>            Adds or updates profiles and devices.
@@ -35,10 +47,14 @@ internal static class Commands
           aegisest backup <database> <file>            Copies the database.
         """;
 
+    /// <summary>
+    /// Runs a command. The result is 0 if it succeeded, 1 if it failed, and 2 if the arguments are wrong.
+    /// </summary>
     public static async Task<int> RunAsync(string[] arguments, TextWriter output, TextWriter error)
     {
         try
         {
+            // The form of each command is checked here once: its name, and the exact number of arguments.
             switch (arguments)
             {
                 case ["import", var database, var file]:
@@ -102,6 +118,8 @@ internal static class Commands
                     return 2;
             }
         }
+
+        // Expected failures: one line is enough. Anything else is a defect, and keeps its details.
         catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException
             or UnauthorizedAccessException or DbException)
         {
@@ -114,10 +132,12 @@ internal static class Commands
     private static AuditAuthor Author { get; } =
         new(AuditAuthorKind.Operator, $"{Environment.UserDomainName}\\{Environment.UserName}");
 
+    /// <summary>Opens the database. A mistyped path must not create an empty one.</summary>
     private static SqliteStore OpenExisting(string database) => File.Exists(database)
         ? SqliteStore.Open(database, TimeProvider.System)
         : throw new FileNotFoundException($"{database} does not exist.");
 
+    /// <summary>Adds or updates the content of a file. It is the only command that can create the database.</summary>
     private static async Task ImportAsync(string database, string file, TextWriter output)
     {
         var inventory = ConfigurationFile.Read<InventoryFile>(file);
@@ -128,6 +148,7 @@ internal static class Commands
             .ConfigureAwait(false);
     }
 
+    /// <summary>Opens enrollment and shows the code, which is not kept anywhere.</summary>
     private static async Task<int> EnrollAsync(
         string database, string name, string profile, TextWriter output, TextWriter error)
     {
@@ -137,6 +158,8 @@ internal static class Commands
         var code = device is null
             ? null
             : await service.OpenEnrollmentAsync(device.Id, profile, Author, default).ConfigureAwait(false);
+
+        // One message for the three cases: the command "status" tells which one it is.
         if (code is null)
         {
             await error.WriteLineAsync("This device does not exist, is not authorized, or does not have this profile.")
@@ -150,9 +173,11 @@ internal static class Commands
         return 0;
     }
 
+    /// <summary>Finds a device, or cancels the command.</summary>
     private static Device Find(StorageSession session, string name) =>
         session.FindDevice(name) ?? throw new InvalidDataException($"The device {name} does not exist.");
 
+    /// <summary>Changes the state of a device, then shows it.</summary>
     private static async Task ChangeAsync(
         string database, string name, Action<IEnrollmentSession, Guid, AuditAuthor, DateTimeOffset> change, TextWriter output)
     {
@@ -167,6 +192,7 @@ internal static class Commands
         await output.WriteLineAsync(Describe(device)).ConfigureAwait(false);
     }
 
+    /// <summary>Bans a device, and says what a ban does not do.</summary>
     private static async Task BanAsync(string database, string name, string reason, TextWriter output)
     {
         using var store = OpenExisting(database);
@@ -182,6 +208,7 @@ internal static class Commands
             """).ConfigureAwait(false);
     }
 
+    /// <summary>Changes the issuance if asked, then tells whether it is stopped.</summary>
     private static async Task ShowIssuanceAsync(
         string database, Action<IEnrollmentSession>? change, TextWriter output)
     {
@@ -199,6 +226,7 @@ internal static class Commands
             .ConfigureAwait(false);
     }
 
+    /// <summary>Shows a device and its certificates that have not expired.</summary>
     private static async Task ShowAsync(string database, string name, TextWriter output)
     {
         using var store = OpenExisting(database);
@@ -216,11 +244,13 @@ internal static class Commands
         }
     }
 
+    /// <summary>Describes the state of a device.</summary>
     private static string Describe(Device device) =>
         $"{device.Name}: {device.State}"
         + (device.StateReason is { } reason ? $" ({reason})" : "")
         + (device.EnrollmentRequired ? ", new enrollment required" : "");
 
+    /// <summary>Describes a certificate. A revocation is only certain once it was seen in a CRL.</summary>
     private static string Describe(CertificateRecord certificate) => certificate switch
     {
         { State: CertificateState.Active } => "active",
@@ -231,9 +261,11 @@ internal static class Commands
         _ => "NOT REVOKED, waiting for the control program",
     };
 
+    /// <summary>Writes a date, always in UTC and in the same format, whatever the settings of the computer.</summary>
     private static string Format(DateTimeOffset date) =>
         date.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
 
+    /// <summary>Lists the renewals that did not take place.</summary>
     private static async Task ListLateAsync(string database, TextWriter output)
     {
         using var store = OpenExisting(database);
@@ -249,6 +281,7 @@ internal static class Commands
         }
     }
 
+    /// <summary>Lists the certificates of the authority that AegisEST did not issue.</summary>
     private static async Task ListUnknownAsync(string database, TextWriter output)
     {
         using var store = OpenExisting(database);
@@ -267,6 +300,7 @@ internal static class Commands
         }
     }
 
+    /// <summary>Shows the last events, for all the devices or one of them.</summary>
     private static async Task ShowAuditAsync(string database, string? name, TextWriter output)
     {
         using var store = OpenExisting(database);
@@ -291,6 +325,7 @@ internal static class Commands
     /// <summary>A text from elsewhere must not be able to imitate another line or to control the terminal.</summary>
     private static string Clean(string text) => string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c));
 
+    /// <summary>Checks the whole log, and writes it to a file first if asked.</summary>
     private static async Task<int> CheckAuditAsync(
         string database, string? target, TextWriter output, TextWriter error)
     {
@@ -320,6 +355,8 @@ internal static class Commands
         }
 
         await output.WriteLineAsync($"{check.Count} events, intact. Last hash: {check.LastHash}").ConfigureAwait(false);
+
+        // An administrator can compare the last hash with the one that the syslog server received.
         foreach (var position in sent)
         {
             await output.WriteLineAsync(string.Create(

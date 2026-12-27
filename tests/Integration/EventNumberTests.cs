@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EventNumberTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Test of the numbers of the log messages.
+// Description : Each message needs a number of its own that the Windows event log can show.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.EventNumberTests
+//===============================================================================================================
+
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 

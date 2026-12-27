@@ -1,3 +1,15 @@
+//===============================================================================================================
+// Name        : AdcsIssuer.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Submits requests to AD CS.
+// Description : - Sends the request of the device unchanged, with the name of the template and the identifier of
+//                 the enrollment.
+//               - Tells a refusal from a failure, and a failure where nothing was sent from one whose result is
+//                 unknown.
+//               - Limits the number of calls at the same time.
+//===============================================================================================================
+
 using System.Globalization;
 using System.Runtime.Versioning;
 using Microsoft.Extensions.Logging;
@@ -10,9 +22,11 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
     /// <summary>Name of the request attribute that carries the enrollment identifier.</summary>
     internal const string CorrelationAttribute = "AegisEstEnrollment";
 
+    // Flags of certcli.h: the format of the text, and the kind of request.
     private const int Base64 = 0x1;
     private const int Pkcs10 = 0x100;
 
+    /// <summary>Class of the request component (CertRequest).</summary>
     private const string RequestClass = "98AFF3F0-5524-11D0-8812-00A0C903B83C";
 
     private readonly string _config;
@@ -36,6 +50,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
         (_config, _connect, _logger) = (Adcs.CheckConfig(config), connect, logger);
     }
 
+    /// <summary>What the authority did with a request (certcli.h).</summary>
     private enum Disposition
     {
         Incomplete = 0,
@@ -61,6 +76,8 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
             return Task.FromResult<AuthorityOutcome>(new AuthorityOutcome.Unavailable(MayHaveBeenSubmitted: false));
         }
 
+        // The second attribute is ours. The authority stores it, which allows the control program to find a lost
+        // result.
         var attributes = $"CertificateTemplate:{request.AuthorityProfile}\n{CorrelationAttribute}:{request.CorrelationId}";
         return CallAsync(
             com =>
@@ -73,6 +90,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
                     return new AuthorityOutcome.Unavailable(!IsConnectionRefused(error));
                 }
 
+                // Without its number, the request exists but cannot be followed: its result is unknown.
                 return com.GetRequestId(out var id) < 0
                     ? new AuthorityOutcome.Unavailable(MayHaveBeenSubmitted: true)
                     : Read(com, (Disposition)disposition, id);
@@ -113,6 +131,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
         or 0x800706D9 // EPT_S_NOT_REGISTERED
         or 0x80070005; // E_ACCESSDENIED
 
+    /// <summary>Turns the state of a request into an answer that does not depend on AD CS.</summary>
     private static AuthorityOutcome Read(ICertRequest com, Disposition disposition, int number)
     {
         var id = new AuthorityRequestId(number.ToString(CultureInfo.InvariantCulture));
@@ -134,6 +153,7 @@ public sealed partial class AdcsIssuer : ICertificateIssuer, IDisposable
         }
     }
 
+    /// <summary>Makes a call, with a limit on the number of calls at the same time.</summary>
     private async Task<AuthorityOutcome> CallAsync(
         Func<ICertRequest, AuthorityOutcome> call, CancellationToken cancellationToken)
     {

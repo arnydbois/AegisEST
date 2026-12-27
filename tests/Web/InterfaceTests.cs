@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : InterfaceTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the interface as a whole.
+// Description : Languages, themes, navigation, search, and files that need no identity.
+// Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.InterfaceTests
+//===============================================================================================================
+
 using System.Net;
 using AegisEST.API;
 using AegisEST.Inventory;

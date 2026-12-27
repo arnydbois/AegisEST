@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : InventoryOperations.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Operations of the API on profiles, devices and what they may request.
+// Description : Second part of the class Operations. Every change is made in one transaction and written in the
+//               audit log. A mistake in the request cancels the whole of it.
+//===============================================================================================================
+
 using AegisEST.Inventory;
 using AegisEST.Storage;
 using Microsoft.AspNetCore.Http;
@@ -8,16 +17,24 @@ namespace AegisEST.API;
 /// <content>Profiles, and what devices may request.</content>
 internal sealed partial class Operations
 {
+    /// <summary>
+    /// Longest content of an import, in bytes. The other requests have a lower limit, set for the whole server.
+    /// </summary>
     private const int LongestImport = 4 * 1024 * 1024;
+
+    /// <summary>Most devices in one import, which holds the database during its whole transaction.</summary>
     private const int MostDevices = 1000;
 
+    /// <summary>Gives a profile with its labels, which are stored apart.</summary>
     private static ProfileView Show(StorageSession session, CertificateProfile profile) =>
         ProfileView.From(profile, session.ListLabels(profile.Name));
 
+    /// <summary>Lists the profiles.</summary>
     private async Task<Ok<IReadOnlyList<ProfileView>>> ListProfilesAsync(CancellationToken cancellationToken) =>
         TypedResults.Ok(await store.ChangeAsync<IReadOnlyList<ProfileView>>(
             s => [.. s.ListProfiles().Select(p => Show(s, p))], cancellationToken).ConfigureAwait(false));
 
+    /// <summary>Gives one profile.</summary>
     private async Task<Results<Ok<ProfileView>, ProblemHttpResult>> FindProfileAsync(
         string name, CancellationToken cancellationToken) =>
         await store.ChangeAsync(s => s.FindProfile(name) is { } profile ? Show(s, profile) : null, cancellationToken)
@@ -25,12 +42,15 @@ internal sealed partial class Operations
             ? TypedResults.Ok(found)
             : Problems.UnknownProfile;
 
+    /// <summary>Creates or replaces a profile. Its labels become exactly those of the request.</summary>
     private Task<IResult> SaveProfileAsync(
         string name, ProfileRequest request, HttpContext context, CancellationToken cancellationToken) =>
         EditAsync(
             (session, editor) =>
             {
                 var profile = request.Convert(name);
+
+                // A label designates one profile. Taking it from another one would change what its devices receive.
                 foreach (var label in request.Labels)
                 {
                     if (session.FindProfileByLabel(label) is { } owner && owner.Name != name)
@@ -39,6 +59,7 @@ internal sealed partial class Operations
                     }
                 }
 
+                // The default profile is the one that answers without a label, stored as an empty label.
                 var isNew = session.FindProfile(name) is null;
                 editor.Save(profile);
                 List<string?> labels = request.Default ? [null, .. request.Labels] : [.. request.Labels];
@@ -47,6 +68,7 @@ internal sealed partial class Operations
                     editor.SaveLabel(label, name);
                 }
 
+                // What the request does not name any more is removed.
                 foreach (var label in session.ListLabels(name).Except(labels))
                 {
                     editor.RemoveLabel(label, name);
@@ -59,6 +81,7 @@ internal sealed partial class Operations
             },
             context, cancellationToken);
 
+    /// <summary>Gives what a device may request, for each of its profiles.</summary>
     private async Task<Results<Ok<IReadOnlyList<DeviceAuthorization>>, ProblemHttpResult>> ListAuthorizationsAsync(
         string name, CancellationToken cancellationToken) =>
         await store.ChangeAsync(
@@ -69,6 +92,7 @@ internal sealed partial class Operations
             ? TypedResults.Ok<IReadOnlyList<DeviceAuthorization>>(found)
             : Problems.UnknownDevice;
 
+    /// <summary>Sets what a device may request with one profile.</summary>
     private Task<IResult> SaveAuthorizationAsync(
         string name, string profile, AuthorizationSettings request, HttpContext context,
         CancellationToken cancellationToken) =>
@@ -90,6 +114,7 @@ internal sealed partial class Operations
             },
             context, cancellationToken);
 
+    /// <summary>Removes a profile from a device.</summary>
     private Task<IResult> RemoveAuthorizationAsync(
         string name, string profile, HttpContext context, CancellationToken cancellationToken) =>
         EditAsync(
@@ -98,6 +123,7 @@ internal sealed partial class Operations
                 : Problems.UnknownAuthorization,
             context, cancellationToken);
 
+    /// <summary>Adds a device, which must not exist yet.</summary>
     private Task<IResult> AddDeviceAsync(
         DeviceRequest request, HttpContext context, CancellationToken cancellationToken) =>
         EditAsync(
@@ -115,6 +141,7 @@ internal sealed partial class Operations
             },
             context, cancellationToken);
 
+    /// <summary>Adds or changes several devices in one transaction: all of them, or none.</summary>
     private async Task<IResult> ImportDevicesAsync(
         DeviceImport request, HttpContext context, CancellationToken cancellationToken) =>
         request.Devices.Count is 0 or > MostDevices
@@ -129,6 +156,7 @@ internal sealed partial class Operations
                 },
                 context, cancellationToken).ConfigureAwait(false);
 
+    /// <summary>What an import did with a device.</summary>
     private enum Saved
     {
         Added,
@@ -136,6 +164,7 @@ internal sealed partial class Operations
         Unchanged,
     }
 
+    /// <summary>Adds or changes a device. What the request does not mention stays as it is.</summary>
     private static Saved Save(StorageSession session, InventoryEditor editor, DeviceRequest request)
     {
         var existing = session.FindDevice(request.Name);

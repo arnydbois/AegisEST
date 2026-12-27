@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : CrlPublicationTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the CRL publisher.
+// Description : When it asks for a CRL, and when it does not, with a simulated authority.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.CrlPublicationTests
+//===============================================================================================================
+
 using AegisEST.CA;
 using AegisEST.CrlPublisher;
 using AegisEST.Tests.Unit;

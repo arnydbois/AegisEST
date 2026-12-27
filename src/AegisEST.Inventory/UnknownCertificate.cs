@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : UnknownCertificate.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Certificate that AegisEST should know but does not.
+// Description : Found in the records of the authority: either issued on the request of the gateway without an
+//               approval, or with a template of AegisEST for another account.
+//===============================================================================================================
+
 namespace AegisEST.Inventory;
 
 /// <summary>Why a certificate should have been known.</summary>

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : SubjectName.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads and compares the names of certificates.
+// Description : Two names are equal if they have the same values in the same order, even when their texts are
+//               encoded differently.
+//===============================================================================================================
+
 using System.Formats.Asn1;
 
 namespace AegisEST.Security;
@@ -5,6 +14,7 @@ namespace AegisEST.Security;
 /// <summary>Reads and compares distinguished names and subject alternative names.</summary>
 public static class SubjectName
 {
+    /// <summary>Types of text that a name can use. The same text can be written with any of them.</summary>
     private static readonly UniversalTagNumber[] TextTags =
     [
         UniversalTagNumber.UTF8String, UniversalTagNumber.PrintableString, UniversalTagNumber.IA5String,
@@ -75,6 +85,7 @@ public static class SubjectName
                 throw new AsnContentException();
             }
 
+            // Inside one element of a name, the order of the values means nothing. Between elements, it does.
             parts.Sort(StringComparer.Ordinal);
             result.Add(string.Concat(parts));
         }

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : StorageTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the database.
+// Description : Transactions, restarts, backups, migrations, and rules that the database checks by itself.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.StorageTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
@@ -8,6 +17,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AegisEST.Tests.Integration;
 
+/// <summary>Real database: transactions, rules checked by the database itself, backups and migrations.</summary>
 public sealed class StorageTests : IDisposable
 {
     private readonly World _world = new();

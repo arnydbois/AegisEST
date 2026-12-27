@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : Programs.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Starts the programs for the integration tests.
+// Description : Prepares a temporary folder with certificates, a configuration and a database, and gives the
+//               client of a device.
+//===============================================================================================================
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -22,6 +31,9 @@ internal sealed class Programs : IAsyncDisposable
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("aegisest-");
     private readonly List<WebApplication> _running = [];
 
+    /// <summary>
+    /// Writes the certificates of the server and of the authority, as files that the programs will read.
+    /// </summary>
     public Programs()
     {
         using var key = World.NewKey();
@@ -58,8 +70,10 @@ internal sealed class Programs : IAsyncDisposable
         },
     };
 
+    /// <summary>Path of a file of this test.</summary>
     public string In(string name) => Path.Combine(_folder.FullName, name);
 
+    /// <summary>Runs a command as in a console.</summary>
     public static async Task<(int Code, string Output, string Error)> Command(params string[] arguments)
     {
         var output = new StringWriter();
@@ -68,12 +82,14 @@ internal sealed class Programs : IAsyncDisposable
         return (code, output.ToString(), error.ToString());
     }
 
+    /// <summary>Writes an inventory file and imports it.</summary>
     public Task<(int Code, string Output, string Error)> Import(object content)
     {
         File.WriteAllText(In("inventory.json"), JsonSerializer.Serialize(content));
         return Command("import", Database, In("inventory.json"));
     }
 
+    /// <summary>Opens enrollment with the command, and reads the code that it shows.</summary>
     public async Task<string> Open()
     {
         var (code, output, error) = await Command("enroll", Database, "sw-lab-01", "web");
@@ -88,6 +104,7 @@ internal sealed class Programs : IAsyncDisposable
 
     public SyslogOptions? Syslog { get; set; }
 
+    /// <summary>Starts the control program.</summary>
     public Task<WebApplication> StartControl(params string[] crls) => Start(ControlHost.Build(
         new()
         {
@@ -99,6 +116,7 @@ internal sealed class Programs : IAsyncDisposable
         },
         Revoker));
 
+    /// <summary>Starts the gateway on a free port, and gives the address of its EST service.</summary>
     public async Task<Uri> StartGateway(ChannelOptions? channel = null, string? adcs = null)
     {
         var gateway = await Start(GatewayHost.Build(
@@ -113,6 +131,7 @@ internal sealed class Programs : IAsyncDisposable
         return new(new Uri(gateway.Urls.Single()), "/.well-known/est/");
     }
 
+    /// <summary>Reads the database while the programs may be using it.</summary>
     public async Task<T> Read<T>(Func<StorageSession, T> read)
     {
         using var store = SqliteStore.Open(Database, TimeProvider.System);
@@ -143,6 +162,7 @@ internal sealed class Programs : IAsyncDisposable
         }
     }
 
+    /// <summary>Creates the client of a device. It only trusts the authority of this test.</summary>
     public HttpClient Client(Uri address, X509Certificate2? identity = null, ICredentials? credentials = null) => new(new SocketsHttpHandler
     {
         Credentials = credentials,
@@ -155,6 +175,7 @@ internal sealed class Programs : IAsyncDisposable
     })
     { BaseAddress = address };
 
+    /// <summary>Writes an EST request, with a code if one is given.</summary>
     public static HttpRequestMessage Post(string path, byte[] request, string? code = null)
     {
         var message = new HttpRequestMessage(HttpMethod.Post, path)
@@ -178,9 +199,11 @@ internal sealed class Programs : IAsyncDisposable
         _folder.Delete(recursive: true);
     }
 
+    /// <summary>Writes certificates in PEM.</summary>
     private static string Pem(params byte[][] certificates) =>
         string.Join('\n', certificates.Select(c => PemEncoding.WriteString("CERTIFICATE", c)));
 
+    /// <summary>Starts a program, which is stopped at the end of the test.</summary>
     private async Task<WebApplication> Start(WebApplication program)
     {
         _running.Add(program);

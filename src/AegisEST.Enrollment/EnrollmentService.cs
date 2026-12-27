@@ -1,3 +1,16 @@
+//===============================================================================================================
+// Name        : EnrollmentService.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Takes every enrollment and renewal decision.
+// Description : Heart of the program. A decision has two steps:
+//               - Begin, before the authority: identity, state of the device, request, names, key and limits.
+//               - Complete, after its answer: the certificate and the device are checked again before anything
+//                 is delivered.
+//               - Each step is one transaction. A stop between the two loses nothing, and no request is
+//                 submitted twice.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
@@ -17,6 +30,7 @@ public sealed class EnrollmentService(
     IEnrollmentStore store, IRevocationStatus revocation, TimeProvider clock, EnrollmentSettings settings)
     : IEnrollmentDecisions
 {
+    /// <summary>Period of the limit on the number of certificates.</summary>
     private static readonly TimeSpan Day = TimeSpan.FromHours(24);
 
     private readonly FailureLimiter _failures = new(clock, settings);
@@ -37,6 +51,8 @@ public sealed class EnrollmentService(
                     return null;
                 }
 
+                // One code at a time for a device and a profile: an old one that was lost or seen cannot be used any
+                // more.
                 foreach (var previous in session.ListCodes(deviceId, profile)
                     .Where(c => c.State is EnrollmentCodeState.Open or EnrollmentCodeState.Reserved))
                 {
@@ -99,11 +115,14 @@ public sealed class EnrollmentService(
         },
         cancellationToken);
 
+    /// <summary>Hash that designates a key or a certificate in the database.</summary>
     private static string Hash(byte[] value) => Convert.ToHexString(SHA256.HashData(value));
 
+    /// <summary>Refuses a request, before the authority is contacted.</summary>
     private static EnrollmentDecision.Refused Refuse(RefusalReason reason, TimeSpan? retryAfter = null) =>
         new(new Refusal(reason, retryAfter));
 
+    /// <summary>Refuses to deliver, after the authority answered.</summary>
     private static DeliveryDecision.Refused Withhold(RefusalReason reason, TimeSpan? retryAfter = null) =>
         new(new Refusal(reason, retryAfter));
 
@@ -115,10 +134,12 @@ public sealed class EnrollmentService(
         : allowed.RenewalAllowed ? null
         : RefusalReason.RenewalNotAllowed;
 
+    /// <summary>Checks that the request only has names that the inventory gives to the device.</summary>
     private static bool AreNamesAllowed(EstCertificationRequest request, DeviceProfile allowed) =>
         allowed.Subjects.Any(s => SubjectName.AreEqual(s, request.Subject))
         && request.AlternativeNames.All(n => allowed.AlternativeNames.Any(a => a.AsSpan().SequenceEqual(n)));
 
+    /// <summary>Decides on a request, and records the refusals in the audit log.</summary>
     private EnrollmentDecision Begin(IEnrollmentSession session, EnrollmentAttempt attempt)
     {
         var decision = Begin(session, attempt, out var profile, out var device, out var authenticated);
@@ -130,6 +151,9 @@ public sealed class EnrollmentService(
         return decision;
     }
 
+    /// <summary>
+    /// Finds the profile, authenticates the client, checks the state of its device, then examines the request.
+    /// </summary>
     private EnrollmentDecision Begin(
         IEnrollmentSession session, EnrollmentAttempt attempt,
         out CertificateProfile? profile, out Device? device, out bool authenticated)
@@ -142,6 +166,7 @@ public sealed class EnrollmentService(
             return Refuse(RefusalReason.UnsupportedOperation);
         }
 
+        // 1. The label of the address chooses the profile, therefore every rule that follows.
         profile = session.FindProfileByLabel(attempt.Label);
         if (profile is null)
         {
@@ -152,6 +177,8 @@ public sealed class EnrollmentService(
         EnrollmentCode? code = null;
         X509Certificate2? current = null;
         RefusalReason? refusal;
+
+        // 2. A code proves the identity for a first enrollment, and the current certificate for a renewal.
         if (attempt.Operation == EstOperation.SimpleEnroll)
         {
             refusal = AuthenticateWithCode(session, attempt, profile, out device, out code);
@@ -173,6 +200,7 @@ public sealed class EnrollmentService(
                 });
             }
 
+            // 3. The client is known: its device must be authorized, and the issuance must not be stopped.
             authenticated = true;
             var allowed = session.FindDeviceProfile(device!.Id, profile.Name);
             return CheckDevice(device, allowed, attempt.Operation) is { } blocked ? Refuse(blocked)
@@ -181,6 +209,7 @@ public sealed class EnrollmentService(
         }
     }
 
+    /// <summary>Examines the request of an authenticated client, and reserves what it uses if it is approved.</summary>
     private EnrollmentDecision Decide(
         IEnrollmentSession session,
         EnrollmentAttempt attempt,
@@ -190,6 +219,8 @@ public sealed class EnrollmentService(
         EnrollmentCode? code,
         X509Certificate2? current)
     {
+        // 4. The request itself: its structure, its signature, its link to the TLS connection, the policy and the
+        // names.
         if (!EstCertificationRequest.TryRead(attempt.Request, out var request, out var error))
         {
             return Refuse(error == RequestReadError.InvalidSignature
@@ -223,6 +254,8 @@ public sealed class EnrollmentService(
             return Refuse(RefusalReason.KeyNotAccepted);
         }
 
+        // 5. Is it a repeated request? A device whose response was lost receives the same certificate again. It must
+        // neither use a second one, nor lose its code.
         var same = sameKey
             .Where(e => e.DeviceId == device.Id && e.Profile == profile.Name && e.Operation == attempt.Operation)
             .OrderByDescending(e => e.StartedAt)
@@ -232,6 +265,7 @@ public sealed class EnrollmentService(
             return new EnrollmentDecision.AlreadyIssued(issued.Der);
         }
 
+        // 6. A code gives one certificate, for the first key that used it.
         if (code is { State: EnrollmentCodeState.Consumed })
         {
             return Refuse(RefusalReason.CredentialsInvalid);
@@ -242,16 +276,20 @@ public sealed class EnrollmentService(
             return Refuse(RefusalReason.CodeInUse);
         }
 
+        // The same request is already at the authority: it is followed, and never submitted twice.
         if (same.Find(e => e.InProgress) is { } started)
         {
             return Resume(session, started, code, profile);
         }
 
+        // 7. The key must be new, unless the profile lets a renewal keep it.
         if (sameKey.Any(e => e.InProgress) || !IsKeyAllowed(session, key, device, profile, current, now))
         {
             return Refuse(RefusalReason.KeyNotAccepted);
         }
 
+        // 8. A device that asks in a loop cannot fill the database of the authority. A refusal by the authority does
+        // not count.
         var recent = session.ListEnrollments(device.Id, profile.Name, now - Day)
             .Where(e => e.State is not (EnrollmentState.Denied or EnrollmentState.NotSubmitted))
             .ToList();
@@ -260,11 +298,14 @@ public sealed class EnrollmentService(
             return Refuse(RefusalReason.TooManyCertificates, recent.Min(e => e.StartedAt) + Day - now);
         }
 
+        // The code is now tied to this key, and no other request can use it.
         if (code is not null)
         {
             session.Save(code with { State = EnrollmentCodeState.Reserved, PublicKeyHash = key });
         }
 
+        // 9. Everything is written before the authority is contacted: if this program stops now, the request is known,
+        // and its result will be looked for.
         var enrollment = new EnrollmentRecord(
             Guid.NewGuid(), device.Id, profile.Name, attempt.Operation, key, request.Der, now)
         {
@@ -283,6 +324,7 @@ public sealed class EnrollmentService(
         return new EnrollmentDecision.Approved(enrollment.Id, profile.AuthorityProfile);
     }
 
+    /// <summary>Authenticates a device by its name and its code (RFC 7030, section 3.2.3).</summary>
     private RefusalReason? AuthenticateWithCode(
         IEnrollmentSession session,
         EnrollmentAttempt attempt,
@@ -307,6 +349,9 @@ public sealed class EnrollmentService(
         if (device is not null)
         {
             var now = clock.GetUtcNow();
+
+            // A reserved or consumed code still authenticates after its expiry, so that a lost response can be sent
+            // again. The checks that follow limit what it gives.
             code = session.ListCodes(device.Id, profile.Name).FirstOrDefault(c =>
                 c.Matches(credentials.Code)
                 && c.State != EnrollmentCodeState.Cancelled
@@ -318,10 +363,14 @@ public sealed class EnrollmentService(
             return null;
         }
 
+        // The same answer for an unknown device and for a wrong code.
         _failures.Add(attempt.Source, credentials.DeviceName);
         return RefusalReason.CredentialsInvalid;
     }
 
+    /// <summary>
+    /// Authenticates a device by the certificate it showed during the TLS handshake (RFC 7030, section 3.3.2).
+    /// </summary>
     private RefusalReason? AuthenticateWithCertificate(
         IEnrollmentSession session,
         EnrollmentAttempt attempt,
@@ -343,6 +392,8 @@ public sealed class EnrollmentService(
         }
 
         device = session.FindDevice(known.DeviceId);
+
+        // A replaced certificate still authenticates: a device may not have installed the last one yet.
         if (known.State is not (CertificateState.Active or CertificateState.Replaced) || known.Profile != profile.Name)
         {
             return RefusalReason.CertificateNotAccepted;
@@ -354,6 +405,7 @@ public sealed class EnrollmentService(
             return RefusalReason.CertificateNotAccepted;
         }
 
+        // Without a valid CRL, the answer is unknown and the renewal is refused, never accepted by default.
         return revocation.Check(certificate) switch
         {
             RevocationAnswer.Good when device is not null => null,
@@ -377,6 +429,7 @@ public sealed class EnrollmentService(
         return certificate is { State: CertificateState.Active } ? certificate : null;
     }
 
+    /// <summary>Continues a request that the authority already received, or may have received.</summary>
     private EnrollmentDecision Resume(
         IEnrollmentSession session, EnrollmentRecord started, EnrollmentCode? code, CertificateProfile profile)
     {
@@ -387,11 +440,16 @@ public sealed class EnrollmentService(
             session.Save(started with { CodeId = code.Id });
         }
 
+        // With its number, the result can be asked for. Without it, the device waits until the records of the authority
+        // are compared.
         return started.State == EnrollmentState.Pending
             ? new EnrollmentDecision.Approved(started.Id, profile.AuthorityProfile, started.AuthorityRequest)
             : new EnrollmentDecision.Deferred(settings.BusyRetry);
     }
 
+    /// <summary>
+    /// Tells whether a key may be certified: a new key always, a known one only for a renewal by the same device.
+    /// </summary>
     private static bool IsKeyAllowed(
         IEnrollmentSession session,
         string key,
@@ -405,6 +463,8 @@ public sealed class EnrollmentService(
             return true;
         }
 
+        // Every condition is needed: the owner, the choice made in the profile, the age of the key, the certificate
+        // that is being renewed, and no revocation, which would mean that the key may be stolen.
         return known.DeviceId == device.Id
             && profile.KeyReuse == KeyReuse.AllowedUntilAge
             && now < known.FirstCertifiedAt + profile.MaximumKeyAge
@@ -413,6 +473,7 @@ public sealed class EnrollmentService(
                 c.PublicKeyHash == key && c.State is CertificateState.Revoking or CertificateState.Revoked);
     }
 
+    /// <summary>Records the answer of the authority, and decides what the device receives.</summary>
     private DeliveryDecision Complete(IEnrollmentSession session, Guid enrollmentId, AuthorityOutcome outcome)
     {
         var enrollment = session.FindEnrollment(enrollmentId)
@@ -464,6 +525,8 @@ public sealed class EnrollmentService(
                     session, enrollment, AuditResult.Failed, now, nameof(RefusalReason.AuthorityUnavailable));
                 return Withhold(RefusalReason.AuthorityUnavailable, settings.BusyRetry);
 
+            // The request may exist at the authority. The code stays reserved, and the records of the authority will
+            // tell.
             default:
                 if (enrollment.State != EnrollmentState.Unknown)
                 {
@@ -487,6 +550,7 @@ public sealed class EnrollmentService(
             throw new InvalidOperationException("This enrollment already has another result.");
         }
 
+        // The device may have been blocked since the first delivery.
         var refusal = CheckDevice(
             session.FindDevice(enrollment.DeviceId),
             session.FindDeviceProfile(enrollment.DeviceId, enrollment.Profile),
@@ -497,9 +561,11 @@ public sealed class EnrollmentService(
                 : Withhold(RefusalReason.CertificateWithheld);
     }
 
+    /// <summary>Checks a new certificate and the device again, then records the certificate and releases it.</summary>
     private DeliveryDecision Deliver(
         IEnrollmentSession session, EnrollmentRecord enrollment, byte[] der, DateTimeOffset now)
     {
+        // The device may have been banned while the authority was working.
         var device = session.FindDevice(enrollment.DeviceId);
         var refusal = CheckDevice(
             device, session.FindDeviceProfile(enrollment.DeviceId, enrollment.Profile), enrollment.Operation);
@@ -528,6 +594,8 @@ public sealed class EnrollmentService(
                 CertificateState.Active);
             var code = session.ListCodes(enrollment.DeviceId, enrollment.Profile)
                 .FirstOrDefault(c => c.Id == enrollment.CodeId);
+
+            // The first cause found is recorded. Any of them is enough to withhold the certificate.
             var cause = refusal is not null ? "device no longer authorized"
                 : enrollment.CodeId is not null && code is not { State: EnrollmentCodeState.Reserved } ? "code cancelled"
                 : FindDifference(session, enrollment, certificate, now);
@@ -536,6 +604,8 @@ public sealed class EnrollmentService(
                 return WithholdCertificate(session, enrollment, record, refusal, cause, now);
             }
 
+            // The previous certificate is replaced and not revoked: the device needs it until it has installed the new
+            // one.
             foreach (var previous in session.ListCertificates(enrollment.DeviceId)
                 .Where(c => c.Profile == enrollment.Profile && c.State == CertificateState.Active))
             {
@@ -543,17 +613,21 @@ public sealed class EnrollmentService(
             }
 
             session.Save(record);
+
+            // The first date is kept, because it gives the age of the key.
             if (session.FindKey(record.PublicKeyHash) is null)
             {
                 session.Save(new DeviceKey(record.PublicKeyHash, enrollment.DeviceId, now));
             }
 
+            // The code has served. This is also what ends the need to enroll again after a reinstatement.
             if (code is not null)
             {
                 session.Save(code with { State = EnrollmentCodeState.Consumed });
                 session.Save(device! with { EnrollmentRequired = false });
             }
 
+            // A device whose clock is late would refuse a certificate that has just started.
             if (record.NotBefore > now - settings.ValidityMargin)
             {
                 session.Add(new(EnrollmentAlertKind.ValidityStartsTooLate, enrollment.Id, now, null));
@@ -570,6 +644,7 @@ public sealed class EnrollmentService(
         }
     }
 
+    /// <summary>Compares a certificate with the request and the profile that led to it.</summary>
     private static string? FindDifference(
         IEnrollmentSession session, EnrollmentRecord enrollment, X509Certificate2 certificate, DateTimeOffset now)
     {
@@ -580,6 +655,7 @@ public sealed class EnrollmentService(
             : "profile removed";
     }
 
+    /// <summary>Keeps a certificate instead of delivering it, alerts the operators, and has it revoked.</summary>
     private static DeliveryDecision.Refused WithholdCertificate(
         IEnrollmentSession session,
         EnrollmentRecord enrollment,
@@ -588,6 +664,7 @@ public sealed class EnrollmentService(
         string cause,
         DateTimeOffset now)
     {
+        // The state "withheld" is enough: the control program revokes these certificates by itself.
         if (certificate is not null)
         {
             session.Save(certificate with { State = CertificateState.Withheld });
@@ -607,6 +684,7 @@ public sealed class EnrollmentService(
         return Withhold(refusal ?? RefusalReason.CertificateWithheld);
     }
 
+    /// <summary>Writes the answer of the authority in the audit log.</summary>
     private static void RecordAnswer(
         IEnrollmentSession session,
         EnrollmentRecord enrollment,
@@ -626,6 +704,7 @@ public sealed class EnrollmentService(
         });
     }
 
+    /// <summary>Makes a reserved code usable again, when the request that reserved it gave nothing.</summary>
     private static void ReopenCode(IEnrollmentSession session, EnrollmentRecord enrollment)
     {
         var code = session.ListCodes(enrollment.DeviceId, enrollment.Profile)

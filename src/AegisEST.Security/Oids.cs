@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : Oids.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Object identifiers used by the programs.
+// Description : Keys, signatures, request attributes, and extensions of certificates and CRLs.
+//===============================================================================================================
+
 namespace AegisEST.Security;
 
 /// <summary>Object identifiers used in certificate requests, certificates and CRLs.</summary>

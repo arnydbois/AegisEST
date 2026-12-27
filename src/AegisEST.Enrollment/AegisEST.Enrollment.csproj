@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Enrollment.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the enrollment decisions.
+ Description : Library that depends neither on a database nor on an authority: a test checks it.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\AegisEST.Audit\AegisEST.Audit.csproj" />

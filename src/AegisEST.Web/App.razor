@@ -1,5 +1,14 @@
+@*===============================================================================================================
+ Name        : App.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Root of the interface.
+ Description : Asks the API who the user is, then shows the page of the current address. Explains why if the API
+               refuses or does not answer.
+===============================================================================================================*@
 @inject Api Api
 
+@* Without a caller there is nothing to show: every page needs to know the roles. *@
 @if (_failure is not null)
 {
     <main class="start">
@@ -22,11 +31,13 @@ else if (_caller is not null)
 }
 
 @code {
+    // Neither a caller nor a failure: the API has not answered yet, and the text of index.html is gone.
     private Caller? _caller;
     private ApiException? _failure;
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    /// <summary>Asks the API who the caller is. This first call also makes the browser give its identity.</summary>
     private async Task LoadAsync()
     {
         try

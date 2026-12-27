@@ -1,3 +1,15 @@
+//===============================================================================================================
+// Name        : AdministrationHost.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Builds the administration API and the server that answers for it.
+// Description : - Opens an HTTPS port apart from the one of the devices, for operators, administrators and
+//                 programs.
+//               - Identity: client certificate known by its fingerprint, or Windows account with Kerberos.
+//               - Protection against the pages of other sites, and answers that no cache keeps.
+//               - Also publishes the OpenAPI description and the files of the web interface.
+//===============================================================================================================
+
 using System.Net;
 using System.Security.Authentication;
 using System.Text.Json;
@@ -32,7 +44,12 @@ public static partial class AdministrationHost
     /// </summary>
     internal const string RequestHeader = "AegisEST-Request";
 
+    /// <summary>
+    /// First part of every address. A new version of the API would have another one, next to this one.
+    /// </summary>
     private const string Root = "/api/v1";
+
+    /// <summary>Name of the scheme that chooses between a certificate and a Windows account.</summary>
     private const string AnyIdentity = "AegisEST";
 
     /// <summary>Prepares the API without starting it.</summary>
@@ -50,6 +67,8 @@ public static partial class AdministrationHost
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
+
+        // "192.0.2.1" alone would be accepted with the port 0, which means any free port: the port must be written.
         if (!IPEndPoint.TryParse(options.Listen, out var endpoint)
             || !options.Listen.EndsWith($":{endpoint.Port}", StringComparison.Ordinal))
         {
@@ -65,8 +84,12 @@ public static partial class AdministrationHost
         builder.Services.AddSingleton(logs).AddSingleton(clock).AddSingleton(clients)
             .AddSingleton<IHostLifetime, NoLifetime>();
         AddIdentification(builder.Services, options, clients);
+
+        // By default, an address requires one of the roles. What is open to everyone must say so.
         builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
             new AuthorizationPolicyBuilder().RequireRole(Enum.GetNames<Role>()).Build());
+
+        // Strict reading: an unknown, missing or null value is a mistake of the caller, never a silent default.
         builder.Services.ConfigureHttpJsonOptions(json =>
         {
             json.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
@@ -81,6 +104,9 @@ public static partial class AdministrationHost
 
         var application = builder.Build();
         var logger = logs.CreateLogger(typeof(AdministrationHost).FullName!);
+
+        // The order matters: the answers to errors surround everything, then come the header that protects against
+        // other sites, the identity, and the role.
         application.UseExceptionHandler(e => e.Run(c => Problems.FromStatus(c.Response.StatusCode).ExecuteAsync(c)));
         application.UseStatusCodePages(p => DescribeAsync(p.HttpContext, logger));
         application.Use(CheckAsync);
@@ -88,11 +114,16 @@ public static partial class AdministrationHost
         application.UseAuthentication();
         application.UseAuthorization();
         application.MapOpenApi($"{Root}/openapi.json");
+
+        // The operations share one group, so that they share one prefix and the same possible errors.
         new Operations(store, enrollments, monitor, clock).Map(application.MapGroup(Root));
         web?.Map(application);
         return application;
     }
 
+    /// <summary>
+    /// Sets up the two ways to be known: a certificate, everywhere, and a Windows account, on Windows only.
+    /// </summary>
     private static void AddIdentification(IServiceCollection services, AdministrationOptions options, KnownClients clients)
     {
         var authentication = services.AddAuthentication(AnyIdentity)
@@ -113,18 +144,21 @@ public static partial class AdministrationHost
             throw new InvalidDataException("Nobody could use the API: give roles to Windows accounts or to clients.");
         }
 
+        // A known certificate comes first. Without one, the browser is asked for a Windows account, if any has a role.
         authentication.AddPolicyScheme(AnyIdentity, null, policy => policy.ForwardDefaultSelector = context =>
             !windows || clients.Find(context, context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow()) is not null
                 ? CertificateIdentification.Name
                 : NegotiateDefaults.AuthenticationScheme);
     }
 
+    /// <summary>Opens the HTTPS port of the API, apart from the one of the devices.</summary>
     private static void Listen(
         WebApplicationBuilder builder, IPEndPoint endpoint, AdministrationOptions options, KnownClients clients)
     {
         var (certificate, intermediates) = options.Certificate.Load();
         builder.WebHost.ConfigureKestrel(kestrel =>
         {
+            // Nothing tells which server answers, and one caller cannot use up the memory or the connections.
             kestrel.AddServerHeader = false;
             kestrel.Limits.MaxRequestBodySize = 64 * 1024;
             kestrel.Limits.MaxConcurrentConnections = 200;
@@ -150,6 +184,7 @@ public static partial class AdministrationHost
         });
     }
 
+    /// <summary>Completes the OpenAPI description with what the code of the operations does not say.</summary>
     private static void AddDescription(IServiceCollection services) => services.AddOpenApi("v1", description =>
     {
         description.AddDocumentTransformer((document, _, _) =>
@@ -160,6 +195,8 @@ public static partial class AdministrationHost
             document.Servers = [];
             return Task.CompletedTask;
         });
+
+        // The word that designates each problem is an extension of the standard format (RFC 9457).
         description.AddSchemaTransformer((schema, context, _) =>
         {
             if (context.JsonTypeInfo.Type == typeof(ProblemDetails))
@@ -175,6 +212,7 @@ public static partial class AdministrationHost
         });
         description.AddOperationTransformer((operation, context, _) =>
         {
+            // The header is checked for all the operations at once, so that no operation declares it.
             if (context.Description.HttpMethod != HttpMethods.Get)
             {
                 (operation.Parameters ??= []).Add(new OpenApiParameter
@@ -187,6 +225,7 @@ public static partial class AdministrationHost
                 });
             }
 
+            // The state is read as a text, for a clear error. The description still lists the accepted values.
             if (operation.Parameters?.FirstOrDefault(p => p.Name == "state")?.Schema is OpenApiSchema state)
             {
                 state.Enum = [.. Enum.GetValues<DeviceState>().Select(s => JsonValue.Create(Operations.Write(s)))];
@@ -196,8 +235,10 @@ public static partial class AdministrationHost
         });
     });
 
+    /// <summary>Protects every answer, and refuses the changes that a page of another site could ask for.</summary>
     private static async Task CheckAsync(HttpContext context, RequestDelegate next)
     {
+        // The answers of the API contain names and states: no browser or proxy may keep them.
         if (context.Request.Path.StartsWithSegments(Root))
         {
             context.Response.Headers.CacheControl = "no-store";
@@ -215,6 +256,7 @@ public static partial class AdministrationHost
         await next(context).ConfigureAwait(false);
     }
 
+    /// <summary>Gives a content to the errors that have none, and records who was refused.</summary>
     private static Task DescribeAsync(HttpContext context, ILogger logger)
     {
         var status = context.Response.StatusCode;
@@ -237,6 +279,7 @@ public static partial class AdministrationHost
     private static partial void LogRefused(
         ILogger logger, string? name, IPAddress? address, string method, string? operation);
 
+    /// <summary>Leaves Ctrl+C and the stop of the service to the program that contains the API.</summary>
     private sealed class NoLifetime : IHostLifetime
     {
         public Task WaitForStartAsync(CancellationToken cancellationToken) => Task.CompletedTask;

@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Import.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page that imports devices.
+ Description : Sends the devices of a JSON file, in the format of the command "import".
+===============================================================================================================*@
 @page "/import"
 @using System.Text.Json
 @inject Api Api
@@ -20,6 +27,7 @@
     private IBrowserFile? _file;
     private DeviceImportResult? _result;
 
+    /// <summary>Sends the devices of the file. The rest of the file, such as the profiles, is ignored.</summary>
     private async Task SendAsync()
     {
         _result = null;
@@ -33,6 +41,8 @@
         try
         {
             using var file = await JsonDocument.ParseAsync(content);
+
+            // Only the shape is checked here, for a clear message. The API checks each device, and accepts all or none.
             if (file.RootElement.ValueKind != JsonValueKind.Object
                 || !file.RootElement.TryGetProperty("devices", out var devices))
             {

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : Site.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Interface and browser for the tests.
+// Description : Starts the real server with one certificate for each role, and opens pages in Chrome or in the
+//               program named by AEGISEST_BROWSER.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.API;
@@ -58,6 +67,7 @@ internal sealed class Site : IAsyncDisposable
 
     public World World { get; } = new();
 
+    /// <summary>What the program knows of the authority, chosen by the test.</summary>
     public AuthorityMonitor Monitor { get; } = new([CrlAddress], canRevoke: true, canReadRecords: true);
 
     /// <summary>Errors that the browser has shown, such as something that the security policy refused.</summary>
@@ -65,6 +75,7 @@ internal sealed class Site : IAsyncDisposable
 
     public Uri Address => new UriBuilder(_application.Urls.Single()) { Host = "localhost" }.Uri;
 
+    /// <summary>Starts the server in a state where all is well.</summary>
     public static async Task<Site> StartAsync()
     {
         var site = new Site();
@@ -120,6 +131,7 @@ internal sealed class Site : IAsyncDisposable
         _folder.Delete(recursive: true);
     }
 
+    /// <summary>Starts the API and the interface, with one client certificate for each role.</summary>
     private async Task StartServerAsync()
     {
         var server = Issue("localhost");
@@ -154,6 +166,7 @@ internal sealed class Site : IAsyncDisposable
         await _application.StartAsync(TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Creates a certificate and its key, in PEM.</summary>
     private (byte[] Certificate, byte[] Key) Issue(string name)
     {
         using var key = World.NewKey();
@@ -163,5 +176,6 @@ internal sealed class Site : IAsyncDisposable
             System.Text.Encoding.ASCII.GetBytes(key.ExportPkcs8PrivateKeyPem()));
     }
 
+    /// <summary>Path of a file of this test.</summary>
     private string In(string name) => Path.Combine(_folder.FullName, name);
 }

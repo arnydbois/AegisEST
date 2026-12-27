@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : Requests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Builds certificate requests for the tests.
+// Description : Valid ones with .NET, and unusual ones by hand. The keys are created while the tests run.
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -10,6 +18,7 @@ internal static class Requests
 {
     public const string Subject = "CN=sw-lab-01.example.com, O=Example";
 
+    /// <summary>Creates a valid request. Each parameter changes one thing.</summary>
     public static byte[] Create(
         string subject = Subject,
         string? dns = "sw-lab-01.example.com",
@@ -45,12 +54,14 @@ internal static class Requests
         return request.CreateSigningRequest();
     }
 
+    /// <summary>Reads a request that must be accepted.</summary>
     public static EstCertificationRequest Read(byte[] der)
     {
         Assert.True(EstCertificationRequest.TryRead(der, out var request, out var error), error.ToString());
         return request;
     }
 
+    /// <summary>Writes an attribute that contains a text.</summary>
     public static AsnEncodedData TextAttribute(string oid, string value)
     {
         var writer = new AsnWriter(AsnEncodingRules.DER);
@@ -91,6 +102,7 @@ internal static class Requests
         return writer.Encode();
     }
 
+    /// <summary>Writes a key in the compressed form, which the program refuses: X, and only the parity of Y.</summary>
     private static byte[] CompressedKey(ECDsa key)
     {
         var point = key.ExportParameters(false).Q;

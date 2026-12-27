@@ -1,9 +1,18 @@
+//===============================================================================================================
+// Name        : MemoryStore.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Store in memory for the tests.
+// Description : Behaves like the database: one transaction at a time, and nothing written after an exception.
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>Chooses the store of the shared tests: memory here, a real database in the integration tests.</summary>
 internal static class TestStores
 {
     public static ITestStore Create() => new MemoryStore();
@@ -12,6 +21,7 @@ internal static class TestStores
 /// <summary>Store in memory, with one transaction at a time and a rollback when the work throws.</summary>
 internal sealed class MemoryStore : ITestStore
 {
+    // The whole content is one immutable value: a transaction that fails simply does not replace it.
     private readonly Lock _lock = new();
 
     public StoreData Current { get; private set; } = new();
@@ -33,6 +43,7 @@ internal sealed class MemoryStore : ITestStore
     {
     }
 
+    /// <summary>Transaction, which works on its own copy of the content.</summary>
     private sealed class Session(StoreData data) : IEnrollmentSession
     {
         public StoreData Data { get; private set; } = data;

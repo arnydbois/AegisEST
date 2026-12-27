@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : EstServiceTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the EST service.
+// Description : Follows docs/architecture/est-conformance.md, whose numbers begin the names of the tests (E01,
+//               T08 for the lines E-01, T-08 and so on).
+// Usage       : dotnet run --project tests/Protocol -- -class AegisEST.Tests.Protocol.EstServiceTests
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Net;
 using System.Net.Http.Headers;
@@ -18,6 +28,7 @@ using AegisEST.Tests.Unit;
 
 namespace AegisEST.Tests.Protocol;
 
+/// <summary>EST over real HTTPS connections. The numbers in the names are those of the conformance matrix.</summary>
 public sealed class EstServiceTests : IDisposable
 {
     private readonly World _world = new();

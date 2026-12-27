@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--=============================================================================================================
+ Name        : Texts.fr.resx
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Texts of the interface in French.
+ Description : Same names as in Texts.resx: a test compares the two files.
+==============================================================================================================-->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>

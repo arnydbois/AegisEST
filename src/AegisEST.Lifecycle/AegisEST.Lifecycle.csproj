@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Lifecycle.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the life of the devices.
+ Description : Library with the operations shared by the commands and the API.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\AegisEST.Enrollment\AegisEST.Enrollment.csproj" />

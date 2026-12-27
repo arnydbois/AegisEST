@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EstServer.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : EST server for the tests.
+// Description : Real HTTPS connection on this computer, with a simulated authority, a store in memory and a log
+//               that can be read.
+//===============================================================================================================
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Security;
@@ -41,12 +50,15 @@ internal sealed class EstServer : IAsyncDisposable
         _application.Run(_application.Services.GetRequiredService<EstHandler>().HandleAsync);
     }
 
+    /// <summary>Devices, authority and decisions behind this server.</summary>
     public World World { get; }
 
+    /// <summary>Log, to check that it holds no secret.</summary>
     public LogStore Log { get; } = new();
 
     public Uri Address => new(_application.Urls.Single());
 
+    /// <summary>Starts a server. A test can replace the decisions or the authority, to make them fail.</summary>
     public static async Task<EstServer> Start(
         World world, IEnrollmentDecisions? decisions = null, ICertificateIssuer? issuer = null)
     {
@@ -55,6 +67,7 @@ internal sealed class EstServer : IAsyncDisposable
         return server;
     }
 
+    /// <summary>Joins a certificate and its key.</summary>
     public static X509Certificate2 WithKey(byte[] certificate, ECDsa key)
     {
         using var loaded = X509CertificateLoader.LoadCertificate(certificate);
@@ -64,6 +77,7 @@ internal sealed class EstServer : IAsyncDisposable
         return X509CertificateLoader.LoadPkcs12(joined.Export(X509ContentType.Pfx), null);
     }
 
+    /// <summary>Creates the client of a device, with the chosen version of TLS.</summary>
     public HttpClient Client(SslProtocols protocol = SslProtocols.Tls13, X509Certificate2? certificate = null) =>
         new(new SocketsHttpHandler
         {
@@ -76,6 +90,7 @@ internal sealed class EstServer : IAsyncDisposable
         })
         { BaseAddress = new(Address, "/.well-known/est/") };
 
+    /// <summary>Checks that the server shows its certificate and its intermediate.</summary>
     public bool IsExpectedServer(object _, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors errors) =>
         certificate!.GetRawCertData().AsSpan().SequenceEqual(_certificate.RawData)
         && chain!.ChainPolicy.ExtraStore.Any(c => c.RawData.AsSpan().SequenceEqual(World.Authority.Chain[0]));
@@ -86,6 +101,7 @@ internal sealed class EstServer : IAsyncDisposable
         _certificate.Dispose();
     }
 
+    /// <summary>Writes an EST request, with a name and a code if they are given.</summary>
     public static HttpRequestMessage Post(string path, byte[] request, string? code = null, string name = "sw-lab-01")
     {
         var message = new HttpRequestMessage(HttpMethod.Post, path)

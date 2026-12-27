@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : DevicePageTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the page of a device.
+// Description : Bans, enrollment code, changes made by someone else, and roles.
+// Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.DevicePageTests
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;

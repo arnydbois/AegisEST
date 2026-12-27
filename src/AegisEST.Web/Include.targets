@@ -1,9 +1,19 @@
+<!--=============================================================================================================
+ Name        : Include.targets
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Adds the web interface to another program.
+ Description : Imported by the control program and by the tests. Publishes the interface and copies it to the
+               folder "web" of the program.
+==============================================================================================================-->
 <Project>
   <!-- Puts the published web interface in the "web" folder of the program that serves it. -->
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)AegisEST.Web.csproj" ReferenceOutputAssembly="false" Private="false"
                       SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework;RuntimeIdentifier;SelfContained" />
   </ItemGroup>
+  <!-- Publishes the interface with its own settings: those of the calling program (its platform, its folders) would
+       not suit code that runs in a browser. -->
   <Target Name="PublishWebInterface" DependsOnTargets="ResolveProjectReferences">
     <MSBuild Projects="$(MSBuildThisFileDirectory)AegisEST.Web.csproj" Targets="Publish"
              RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained;PublishDir;PublishSingleFile;_IsPublishing;NoBuild;OutputPath;OutDir" />
@@ -12,11 +22,13 @@
                                  $(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish\*.endpoints.json" />
     </ItemGroup>
   </Target>
+  <!-- After a build, next to the program, for the tests and for running it from the sources. -->
   <Target Name="CopyWebInterface" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="PublishWebInterface">
     <!-- An older version has other file names. -->
     <RemoveDir Directories="$(OutDir)web" />
     <Copy SourceFiles="@(WebInterfaceFile)" DestinationFolder="$(OutDir)web\$([System.IO.Path]::GetRelativePath('$(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish', '%(RootDir)%(Directory)'))" UseHardlinksIfPossible="false" />
   </Target>
+  <!-- After a publication, in the folder that is delivered. -->
   <Target Name="PublishCopyWebInterface" AfterTargets="CopyFilesToPublishDirectory" DependsOnTargets="PublishWebInterface">
     <RemoveDir Directories="$(PublishDir)web" />
     <Copy SourceFiles="@(WebInterfaceFile)" DestinationFolder="$(PublishDir)web\$([System.IO.Path]::GetRelativePath('$(MSBuildThisFileDirectory)bin\$(Configuration)\net10.0\publish', '%(RootDir)%(Directory)'))" />

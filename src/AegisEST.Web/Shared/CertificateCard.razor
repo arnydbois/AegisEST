@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : CertificateCard.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Card of a certificate.
+ Description : Shows how much of its validity has passed, its state, and the progress of its revocation.
+===============================================================================================================*@
 <article class="card cert">
     <Icon Name="cert" Size="32" />
     <div class="what">
@@ -25,12 +32,15 @@
 </article>
 
 @code {
+    /// <summary>Certificate to show.</summary>
     [Parameter, EditorRequired]
     public required CertificateView Certificate { get; set; }
 
+    /// <summary>Part of the validity period that has passed, in percent.</summary>
     private double Spent => Math.Clamp(
         100 * (DateTimeOffset.UtcNow - Certificate.NotBefore) / (Certificate.NotAfter - Certificate.NotBefore), 0, 100);
 
+    /// <summary>Text that describes the certificate. A revocation is only complete once it was seen in a CRL.</summary>
     private string State => Certificate.State switch
     {
         "revoking" => "Certificate_revoking",
@@ -41,6 +51,7 @@
         _ => "Certificate_active",
     };
 
+    /// <summary>Color of the card. From 80 %, a certificate still in use should have been renewed.</summary>
     private string Tone => State switch
     {
         "Certificate_active" => Spent >= 80 ? "warn" : "ok",

@@ -23,6 +23,7 @@ Notable changes to the project are recorded in this file.
 - `AegisEST.CrlPublisher`: program for the server of the authority, which publishes the CRL when it lacks a revoked certificate. AegisEST reads the CRL every minute while it waits for one.
 - First interoperability results, for two vendors.
 - Contribution rules, security policy and code of conduct.
+- Header in each file written by hand, and more comments in the code. The rule is in `CONTRIBUTING.md`.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.
 - Project icon, with a simplified version for sizes of 32 px and below.
 - Project website, published by GitHub Pages.

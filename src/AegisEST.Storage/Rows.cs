@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : Rows.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Rows of the tables of the database.
+// Description : One class for each table, used by Entity Framework Core inside this module only. A change here
+//               needs a migration.
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
@@ -6,6 +15,7 @@ using AegisEST.Protocol;
 namespace AegisEST.Storage;
 
 // One class for each table. The business modules never see them.
+/// <summary>Label of an EST address, and the profile that it selects.</summary>
 internal sealed class LabelRow
 {
     /// <summary>Label, or an empty text for the default one.</summary>
@@ -14,6 +24,7 @@ internal sealed class LabelRow
     public required string Profile { get; set; }
 }
 
+/// <summary>Profile. Its rules are always read together, so they need no column of their own.</summary>
 internal sealed class ProfileRow
 {
     public required string Name { get; init; }
@@ -22,6 +33,7 @@ internal sealed class ProfileRow
     public required string Definition { get; set; }
 }
 
+/// <summary>Device and its state.</summary>
 internal sealed class DeviceRow
 {
     public required Guid Id { get; init; }
@@ -38,6 +50,7 @@ internal sealed class DeviceRow
     public required string? StateReason { get; set; }
 }
 
+/// <summary>What a device may request with a profile.</summary>
 internal sealed class DeviceProfileRow
 {
     public required Guid DeviceId { get; init; }
@@ -51,6 +64,7 @@ internal sealed class DeviceProfileRow
     public required bool RenewalAllowed { get; set; }
 }
 
+/// <summary>Enrollment code. Only its hash is stored.</summary>
 internal sealed class CodeRow
 {
     public required Guid Id { get; init; }
@@ -68,6 +82,7 @@ internal sealed class CodeRow
     public required string? PublicKeyHash { get; set; }
 }
 
+/// <summary>Enrollment or renewal that was approved, from its request to its result.</summary>
 internal sealed class EnrollmentRow
 {
     public required Guid Id { get; init; }
@@ -97,6 +112,7 @@ internal sealed class EnrollmentRow
     public required string? Detail { get; set; }
 }
 
+/// <summary>Certificate of the inventory, with the progress of its revocation.</summary>
 internal sealed class CertificateRow
 {
     public required string Thumbprint { get; init; }
@@ -131,6 +147,7 @@ internal sealed class CertificateRow
     public required string? RevocationError { get; set; }
 }
 
+/// <summary>Key that has been certified, and the only device that may use it.</summary>
 internal sealed class KeyRow
 {
     public required string PublicKeyHash { get; init; }
@@ -140,6 +157,7 @@ internal sealed class KeyRow
     public required DateTimeOffset FirstCertifiedAt { get; init; }
 }
 
+/// <summary>Alert for the operators.</summary>
 internal sealed class AlertRow
 {
     public long Id { get; init; }
@@ -167,6 +185,7 @@ internal sealed class IssuanceStopRow
     public required DateTimeOffset At { get; init; }
 }
 
+/// <summary>Last event of the audit log that a syslog server received.</summary>
 internal sealed class SentPositionRow
 {
     public required string Server { get; init; }
@@ -178,6 +197,7 @@ internal sealed class SentPositionRow
     public required DateTimeOffset At { get; init; }
 }
 
+/// <summary>Event of the audit log, linked to the previous one by its hash.</summary>
 internal sealed class AuditRow
 {
     public required long Sequence { get; init; }
@@ -209,6 +229,7 @@ internal sealed class AuditRow
     public required string Hash { get; init; }
 }
 
+/// <summary>Certificate found at the authority that AegisEST should have known.</summary>
 internal sealed class UnknownCertificateRow
 {
     public required string SerialNumber { get; init; }

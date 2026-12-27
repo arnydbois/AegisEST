@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : AuditTable.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Table of audit events.
+ Description : Used by the audit log, the dashboard and the page of a device.
+===============================================================================================================*@
 @if (Events.Count == 0)
 {
     <p class="muted">@T["No_event"]</p>
@@ -52,9 +59,11 @@ else
 }
 
 @code {
+    /// <summary>Events to show, in the order given by the API.</summary>
     [Parameter, EditorRequired]
     public required IReadOnlyList<AuditEvent> Events { get; set; }
 
+    /// <summary>Whether to show the device. It is useless on the page of one device.</summary>
     [Parameter]
     public bool ShowDevice { get; set; } = true;
 }

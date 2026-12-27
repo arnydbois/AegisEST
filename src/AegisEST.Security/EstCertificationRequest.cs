@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EstCertificationRequest.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads a certificate request.
+// Description : Strict reader of PKCS #10 (RFC 2986), which also checks the signature. Anything that the
+//               authority could read in another way is refused.
+//===============================================================================================================
+
 using System.Diagnostics.CodeAnalysis;
 using System.Formats.Asn1;
 using System.Security.Cryptography;
@@ -71,6 +80,7 @@ public sealed class EstCertificationRequest
         var candidate = new EstCertificationRequest(der.ToArray());
         try
         {
+            // Read here first, strictly. .NET is more tolerant, and only checks the signature afterwards.
             candidate.Parse();
         }
         catch (Exception e) when (e is AsnContentException or CryptographicException)
@@ -98,6 +108,7 @@ public sealed class EstCertificationRequest
         return true;
     }
 
+    /// <summary>Refuses the request as malformed if a condition is not met.</summary>
     private static void Require(bool condition)
     {
         if (!condition)
@@ -106,6 +117,7 @@ public sealed class EstCertificationRequest
         }
     }
 
+    /// <summary>Reads the structure (RFC 2986, section 4). Nothing may follow it, at any level.</summary>
     private void Parse()
     {
         var reader = new AsnReader(Der, AsnEncodingRules.DER);
@@ -116,6 +128,7 @@ public sealed class EstCertificationRequest
         outer.ReadBitString(out _);
         outer.ThrowIfNotEmpty();
 
+        // The version 1 of the standard is written as 0, and there is no other one.
         Require(info.TryReadInt32(out var version) && version == 0);
         Subject = info.ReadEncodedValue().ToArray();
         SubjectName.Read(Subject);
@@ -131,6 +144,7 @@ public sealed class EstCertificationRequest
         }
     }
 
+    /// <summary>Reads the algorithm, the curve and the form of the public key.</summary>
     private void ParsePublicKey()
     {
         var reader = new AsnReader(PublicKeyInfo, AsnEncodingRules.DER);
@@ -151,6 +165,7 @@ public sealed class EstCertificationRequest
         Require(KeyAlgorithm != Oids.EcPublicKey || point is [4, ..]);
     }
 
+    /// <summary>Reads the attributes. Each type can appear only once.</summary>
     private void ParseAttributes(AsnReader attributes)
     {
         var types = new List<string>();
@@ -179,6 +194,7 @@ public sealed class EstCertificationRequest
         Attributes = types;
     }
 
+    /// <summary>Reads the requested extensions. Each one can appear only once.</summary>
     private void ParseExtensions(AsnReader extensions)
     {
         var list = new List<X509Extension>();

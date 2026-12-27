@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : SqliteStore.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Opens the SQLite database and runs the transactions.
+// Description : One transaction at a time, written to the disk before it is confirmed. Applies the migrations
+//               after a backup, and copies the database while the program runs.
+//===============================================================================================================
+
 using AegisEST.Enrollment;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +18,8 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<StorageContext> _options;
+
+    // One transaction at a time: a decision never sees half of another one.
     private readonly SemaphoreSlim _turn = new(1);
     private bool _closed;
 
@@ -53,6 +64,8 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
             ObjectDisposedException.ThrowIf(_closed, this);
             using var context = new StorageContext(_options);
             using var transaction = context.Database.BeginTransaction();
+
+            // If the work throws, the transaction is not committed: nothing of what it wrote remains.
             var result = work(new StorageSession(context));
             transaction.Commit();
             return result;
@@ -95,6 +108,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         }
     }
 
+    /// <summary>Opens the file. SQLite only checks the links between tables if it is asked to.</summary>
     private static SqliteConnection Connect(string path)
     {
         var connection = new SqliteConnection(new SqliteConnectionStringBuilder
@@ -109,6 +123,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         return connection;
     }
 
+    /// <summary>Runs a command that has no result.</summary>
     private static void Execute(SqliteConnection connection, string sql)
     {
         using var command = connection.CreateCommand();
@@ -116,6 +131,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         command.ExecuteNonQuery();
     }
 
+    /// <summary>Copies the database into a new file.</summary>
     private void Backup(string target)
     {
         // Creating the file first guarantees that nothing is overwritten.
@@ -124,11 +140,14 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         _connection.BackupDatabase(copy);
     }
 
+    /// <summary>Brings the tables to the version of this program.</summary>
     private void Migrate(string path, TimeProvider clock)
     {
         using var context = new StorageContext(_options);
         var known = context.Database.GetMigrations().ToList();
         var applied = context.Database.GetAppliedMigrations().ToList();
+
+        // An older program could ignore a rule that a newer one wrote, so it refuses to start.
         if (applied.Except(known).Any())
         {
             throw new InvalidOperationException("This database was used by a newer version of AegisEST.");
@@ -139,6 +158,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
             return;
         }
 
+        // A new database has nothing to save.
         if (applied.Count > 0)
         {
             Backup($"{path}.{clock.GetUtcNow():yyyyMMddHHmmss}.bak");

@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : SyslogServer.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Syslog server for the tests.
+// Description : Receives messages over TLS, and can refuse, stop in the middle or close badly.
+//===============================================================================================================
+
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Security;
@@ -24,11 +32,13 @@ internal sealed class SyslogServer : IAsyncDisposable
         _running = RunAsync();
     }
 
+    /// <summary>Port, chosen by the system.</summary>
     public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
 
     /// <summary>Contents of the messages.</summary>
     public ConcurrentQueue<JsonElement> Received { get; } = [];
 
+    /// <summary>Numbers of the events received, in the order of their arrival.</summary>
     public IEnumerable<long> Numbers => Received.Select(r => r.GetProperty("sequence").GetInt64());
 
     /// <summary>Clients seen, by the thumbprint of their certificate.</summary>
@@ -59,6 +69,7 @@ internal sealed class SyslogServer : IAsyncDisposable
         _stop.Dispose();
     }
 
+    /// <summary>Accepts one connection after the other, until the end of the test.</summary>
     private async Task RunAsync()
     {
         while (!_stop.IsCancellationRequested)
@@ -75,6 +86,7 @@ internal sealed class SyslogServer : IAsyncDisposable
         }
     }
 
+    /// <summary>Receives the messages of a connection, then closes it in the chosen way.</summary>
     private async Task ServeAsync(TcpClient client)
     {
         await using var tls = new SslStream(client.GetStream());
@@ -96,6 +108,7 @@ internal sealed class SyslogServer : IAsyncDisposable
         {
             if (count == BreakAfter)
             {
+                // Without waiting: the client sees a cut connection (TCP reset), as after a crash.
                 client.Client.LingerState = new(true, 0);
                 client.Client.Close();
                 return;
@@ -120,6 +133,7 @@ internal sealed class SyslogServer : IAsyncDisposable
         }
     }
 
+    /// <summary>Reads a message: its length in digits, a space, then its content (RFC 5425, section 4.3).</summary>
     private async Task<string?> ReadAsync(SslStream tls)
     {
         var (length, digit) = (0, new byte[1]);

@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.slnx
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Solution: every project of the repository.
+ Description : Lets "dotnet build" and "dotnet test" handle the programs and the tests together.
+==============================================================================================================-->
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AegisEST.API/AegisEST.API.csproj" />

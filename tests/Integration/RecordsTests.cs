@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RecordsTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the comparison with the records of the authority.
+// Description : Lost answers, unknown certificates and failures, with simulated records.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.RecordsTests
+//===============================================================================================================
+
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;

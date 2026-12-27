@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AdministrationOptions.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Settings of the administration API.
+// Description : "administration" part of control.json: listening address, certificate, roles of the Windows
+//               accounts, and programs that connect with a certificate.
+//===============================================================================================================
+
 using AegisEST.Security;
 
 namespace AegisEST.API;
