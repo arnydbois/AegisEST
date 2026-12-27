@@ -1,6 +1,8 @@
 {
   // Absolute paths. In JSON, each backslash is written twice.
   "database": "C:\\ProgramData\\AegisEST\\data\\aegisest.db",
+  // Any folder of any partition of the server. It must exist.
+  "logs": { "folder": "C:\\ProgramData\\AegisEST\\logs\\control", "keptDays": 30 },
   "channel": {
     "address": "AegisEST",
     // Account of the gateway.

@@ -12,5 +12,7 @@
     "address": "AegisEST",
     // Account of the control process.
     "peerAccount": "EXAMPLE\\est-control$"
-  }
+  },
+  // Any folder of any partition of the server. It must exist.
+  "logs": { "folder": "C:\\ProgramData\\AegisEST\\logs\\gateway", "keptDays": 30 }
 }

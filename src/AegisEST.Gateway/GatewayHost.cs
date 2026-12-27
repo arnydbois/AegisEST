@@ -36,6 +36,9 @@ public sealed record GatewayOptions
 
     /// <summary>Channel to the control process.</summary>
     public required ChannelOptions Channel { get; init; }
+
+    /// <summary>Files that receive the technical log. Without them, it goes to the Windows event log or the console.</summary>
+    public LogOptions? Logs { get; init; }
 }
 
 /// <summary>Builds the gateway.</summary>
@@ -59,7 +62,7 @@ public static class GatewayHost
         }
 
         var (certificate, intermediates) = options.Certificate.Load();
-        var builder = LocalTransport.CreateBuilder("AegisEST.Gateway");
+        var builder = LocalTransport.CreateBuilder("AegisEST.Gateway", options.Logs);
         builder.Services
             .AddSingleton(s => issuer ?? CreateIssuer(options.Authority, s))
             // The gateway has no database: every decision comes from the other process.

@@ -9,6 +9,7 @@
 
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
+using AegisEST.Channel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -20,6 +21,9 @@ public sealed record PublisherOptions
 {
     /// <summary>Authority whose CRL is published.</summary>
     public required AuthorityOptions Authority { get; init; }
+
+    /// <summary>Files that receive the technical log. Without them, it goes to the Windows event log or the console.</summary>
+    public LogOptions? Logs { get; init; }
 }
 
 /// <summary>Builds the publisher. It opens no port, and talks to the authority only.</summary>
@@ -34,7 +38,7 @@ public static class PublisherHost
 
         // An empty builder reads no other configuration file or variable.
         var builder = Host.CreateEmptyApplicationBuilder(null);
-        builder.Logging.AddConsole();
+        builder.Logging.AddConsole().AddFiles(options.Logs, "AegisEST.CrlPublisher");
         builder.Services
             .AddWindowsService(s => s.ServiceName = "AegisEST.CrlPublisher")
             .AddSingleton(TimeProvider.System)

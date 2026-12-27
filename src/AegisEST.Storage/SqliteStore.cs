@@ -34,6 +34,13 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
     public static SqliteStore Open(string path, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
+
+        // SQLite would only say that it is unable to open the file.
+        if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } folder && !Directory.Exists(folder))
+        {
+            throw new DirectoryNotFoundException($"The folder of the database, {folder}, does not exist.");
+        }
+
         var connection = Connect(path);
         try
         {
