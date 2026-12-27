@@ -157,11 +157,12 @@ public sealed class EstCertificationRequest
             algorithm.ThrowIfNotEmpty();
         }
 
-        var point = key.ReadBitString(out _);
+        var point = key.ReadBitString(out var unused);
         key.ThrowIfNotEmpty();
 
-        // Keys are recognized by the hash of their encoding. A point can also be compressed, which would give the same
-        // key a second hash, so only the usual form is accepted.
+        // Keys are recognized by the hash of their encoding. A point can also be compressed, or be written with unused
+        // bits, which would give the same key a second hash. So only the usual form is accepted.
+        Require(unused == 0);
         Require(KeyAlgorithm != Oids.EcPublicKey || point is [4, ..]);
     }
 

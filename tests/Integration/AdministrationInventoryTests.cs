@@ -88,7 +88,9 @@ public sealed partial class AdministrationTests
     [InlineData("authorities", "\"device\"")]
     [InlineData("labels", "[\"cacerts\"]")]
     [InlineData("labels", "[\"a/b\"]")]
+    [InlineData("labels", "[null]")]
     [InlineData("extendedKeyUsages", "[]")]
+    [InlineData("extendedKeyUsages", "[null]")]
     [InlineData("extendedKeyUsages", "[\"serverAuth\"]")]
     [InlineData("maximumValidityDays", "0")]
     [InlineData("maximumValidityDays", "100000")]
@@ -211,6 +213,9 @@ public sealed partial class AdministrationTests
     [InlineData("dnsNames", "[\"*.example.com\"]")]
     [InlineData("ipAddresses", "[\"192.0.2.300\"]")]
     [InlineData("ipAddresses", "[\"1\"]")]
+    [InlineData("subjects", "[null]")]
+    [InlineData("dnsNames", "[null]")]
+    [InlineData("ipAddresses", "[null]")]
     public async Task Device_with_a_mistake_is_refused(string setting, string value)
     {
         var device = JsonSerializer.SerializeToNode(NewDevice("ap-01"))!.AsObject();
@@ -218,6 +223,13 @@ public sealed partial class AdministrationTests
         Assert.Equal((HttpStatusCode.BadRequest, "invalid-request"), await Read(await Send("operator", HttpMethod.Post, "devices", device)));
         Assert.Equal(5, (await _programs.Read(s => s.ListAuditEvents())).Count);
     }
+
+    [Theory]
+    [InlineData("devices", "{\"name\":\"ap-01\",\"profiles\":[null]}")]
+    [InlineData("devices/import", "{\"devices\":[null]}")]
+    public async Task Empty_entry_is_refused(string path, string body) => Assert.Equal(
+        (HttpStatusCode.BadRequest, "invalid-request"),
+        await Read(await Send("operator", HttpMethod.Post, path, JsonNode.Parse(body)!)));
 
     [Fact]
     public async Task Missing_profile_or_device_has_its_own_code()

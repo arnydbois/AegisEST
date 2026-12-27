@@ -70,6 +70,12 @@ public record AuthorizationSettings
             throw new InvalidDataException("A device needs at least one subject for each profile, and none can be empty.");
         }
 
+        // The JSON reader checks that a list is not null, but not that its entries are not.
+        if (DnsNames.Concat(IpAddresses).Any(n => n is null))
+        {
+            throw new InvalidDataException($"A name for the profile {profile} is empty.");
+        }
+
         var names = new SubjectAlternativeNameBuilder();
         try
         {

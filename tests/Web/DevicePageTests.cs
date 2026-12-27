@@ -99,6 +99,28 @@ public sealed class DevicePageTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Page_left_during_an_action_does_not_stop_the_interface()
+    {
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        var held = new TaskCompletionSource<IRoute>();
+        await page.RouteAsync("**/disable", held.SetResult);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable the device" }).ClickAsync();
+        var route = await held.Task;
+        await page.Keyboard.PressAsync("Escape");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Back to the inventory" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Inventory" })).ToBeVisibleAsync();
+
+        var answered = page.WaitForResponseAsync("**/disable");
+        await route.ContinueAsync();
+        await answered;
+        await page.GetByRole(AriaRole.Link, new() { Name = "sw-lab-01" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Enable" })).ToBeVisibleAsync();
+        await Expect(page.Locator("#blazor-error-ui")).ToBeHiddenAsync();
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
     public async Task Reader_sees_no_action()
     {
         var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01", "reader");

@@ -70,15 +70,23 @@ internal static class Requests
     }
 
     /// <summary>Signs a hand-made CertificationRequestInfo, to test structures that .NET does not produce.</summary>
-    public static byte[] CreateRaw(Action<AsnWriter> writeAttributes, int version = 0, bool sha1 = false, bool compressed = false)
+    public static byte[] CreateRaw(Action<AsnWriter> writeAttributes, int version = 0, bool sha1 = false, bool compressed = false,
+        bool unusedBit = false)
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+        while (unusedBit && (key.ExportParameters(false).Q.Y![^1] & 1) != 0)
+        {
+            // Only a bit that is zero can be declared as unused.
+            key.GenerateKey(ECCurve.NamedCurves.nistP384);
+        }
+
         var info = new AsnWriter(AsnEncodingRules.DER);
         using (info.PushSequence())
         {
             info.WriteInteger(version);
             info.WriteEncodedValue(new X500DistinguishedName(Subject).RawData);
-            info.WriteEncodedValue(compressed ? CompressedKey(key) : key.ExportSubjectPublicKeyInfo());
+            info.WriteEncodedValue(compressed ? CompressedKey(key)
+                : unusedBit ? KeyWithUnusedBit(key) : key.ExportSubjectPublicKeyInfo());
             using (info.PushSetOf(new Asn1Tag(TagClass.ContextSpecific, 0)))
             {
                 writeAttributes(info);
@@ -100,6 +108,16 @@ internal static class Requests
         }
 
         return writer.Encode();
+    }
+
+    /// <summary>Writes the same key, but declares that the last bit of the point does not count.</summary>
+    private static byte[] KeyWithUnusedBit(ECDsa key)
+    {
+        var encoded = key.ExportSubjectPublicKeyInfo();
+        var start = encoded.Length - 98;
+        Assert.Equal((0, 4), (encoded[start], encoded[start + 1]));
+        encoded[start] = 1;
+        return encoded;
     }
 
     /// <summary>Writes a key in the compressed form, which the program refuses: X, and only the parity of Y.</summary>
