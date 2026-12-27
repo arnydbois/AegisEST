@@ -67,13 +67,18 @@ Programs and data are kept apart, as Windows recommends:
 | `C:\Program Files\AegisEST` | The published folders, as `control`, `gateway` and `cli` | Administrators |
 | `C:\ProgramData\AegisEST` | [`control.json`](../../samples/control.json) and [`gateway.json`](../../samples/gateway.json) | Administrators |
 | `C:\ProgramData\AegisEST\data` | The database and its backups | Administrators and the control account |
+| `C:\ProgramData\AegisEST\logs\control`, `C:\ProgramData\AegisEST\logs\gateway` | The technical log of each program | Administrators and the account of the program |
+
+The data and the logs can be in [other folders or on other partitions](../configuration/README.md#folders-and-partitions), such as `D:\AegisEST\data`. Then change their paths in the commands below and in the configuration files.
 
 By default, any user can create files in `C:\ProgramData`. The commands below therefore remove the inherited rights: run them before writing any file there. In each configuration file, `peerAccount` is the account of the other program. If IIS already uses port 443, choose another one. In PowerShell as an administrator:
 
 ```powershell
-New-Item -ItemType Directory 'C:\ProgramData\AegisEST\data'
+New-Item -ItemType Directory 'C:\ProgramData\AegisEST\data','C:\ProgramData\AegisEST\logs\control','C:\ProgramData\AegisEST\logs\gateway'
 icacls C:\ProgramData\AegisEST /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-control$:(OI)(CI)RX' 'EXAMPLE\est-gateway$:(OI)(CI)RX'
 icacls C:\ProgramData\AegisEST\data /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-control$:(OI)(CI)M'
+icacls C:\ProgramData\AegisEST\logs\control /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-control$:(OI)(CI)M'
+icacls C:\ProgramData\AegisEST\logs\gateway /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-gateway$:(OI)(CI)M'
 New-EventLog -LogName Application -Source AegisEST.Service,AegisEST.Gateway
 New-Service AegisEST.Service -StartupType Automatic -BinaryPathName '"C:\Program Files\AegisEST\control\AegisEST.Service.exe" --config C:\ProgramData\AegisEST\control.json'
 New-Service AegisEST.Gateway -StartupType Automatic -BinaryPathName '"C:\Program Files\AegisEST\gateway\AegisEST.Gateway.exe" --config C:\ProgramData\AegisEST\gateway.json'
@@ -108,8 +113,9 @@ Optional, on the server of the authority. Publish `src/AegisEST.CrlPublisher` li
 3. Create the event source and the service, then set the account in the Services console, as above:
 
 ```powershell
-New-Item -ItemType Directory 'C:\ProgramData\AegisEST'
+New-Item -ItemType Directory 'C:\ProgramData\AegisEST\logs\publisher'
 icacls C:\ProgramData\AegisEST /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-publish$:(OI)(CI)RX'
+icacls C:\ProgramData\AegisEST\logs\publisher /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'EXAMPLE\est-publish$:(OI)(CI)M'
 New-EventLog -LogName Application -Source AegisEST.CrlPublisher
 New-Service AegisEST.CrlPublisher -StartupType Automatic -BinaryPathName '"C:\Program Files\AegisEST\publisher\AegisEST.CrlPublisher.exe" --config C:\ProgramData\AegisEST\publisher.json'
 ```

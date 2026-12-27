@@ -4,11 +4,34 @@ Each program reads one JSON file, given with `--config`. Without it, the control
 
 An unknown or missing setting stops the program with a message that names it. These files contain no secret. Use absolute paths, because a Windows service does not start in its own folder. Complete examples are in [samples](../../samples/README.md).
 
+## Folders and partitions
+
+The data and the logs each have their own setting. Each can be on any local partition, such as `D:` or `E:`. Without another choice, use the folders of the [installation guide](../installation/README.md#3-prepare-the-server), under `C:\ProgramData\AegisEST`.
+
+| What | Setting | Program |
+|---|---|---|
+| Database: devices, certificates, audit log. The copy made before each update is written next to it | `database` | Control |
+| Technical log | `logs.folder` | Control, gateway and publisher, each in its own file |
+
+| Setting | Meaning |
+|---|---|
+| `logs.folder` | Optional: absolute path of a folder that receives one text file a day, such as `AegisEST.Service-2026-12-27.log`. The Windows event log still receives the same messages |
+| `logs.keptDays` | Days during which a file is kept, from 1 to 3650. 30 by default |
+
+- Each folder must exist, with the right to write for the account of the program and for nobody else but the administrators. AegisEST does not create it, because a new folder may let any user in. A program that cannot use its folder does not start, and says why.
+- Do not use a network share. The database would not be reliable there, and a cut would slow down the programs.
+- Give the gateway a log folder of its own, so that it cannot change the log of the control program.
+- A file stops at 100 MB until the next day, so that repeated requests cannot fill the partition. If the disk fails, the program goes on without its file, then writes how many messages are missing.
+- Dates and names of files are in UTC.
+
+To move the data or the logs later, follow the [guide](../administration/README.md#move-the-data-or-the-logs).
+
 ## Control program
 
 | Setting | Meaning |
 |---|---|
-| `database` | Path of the database. It is created if it does not exist |
+| `database` | Path of the database. It is created if it does not exist, but its folder must exist |
+| `logs` | Optional: files of the technical log, see [above](#folders-and-partitions) |
 | `channel.address` | Name of the pipe on Windows, path of the socket elsewhere |
 | `channel.peerAccount` | Windows only: account of the gateway, the only other account admitted. Without it, both programs must run under the same account |
 | `authority.adcs` | AD CS authority that revokes the certificates, written as for the gateway. Windows only. Without it, revocations stay pending |
@@ -80,6 +103,7 @@ This small program is optional. It runs on the server of the authority, and read
 | Setting | Meaning |
 |---|---|
 | `authority.adcs` | AD CS authority, written as for the gateway |
+| `logs` | Optional: files of the technical log, see [above](#folders-and-partitions) |
 
 Every 30 seconds, it compares the last CRL of the authority with the certificates revoked since. If one is missing, it asks for a new complete CRL, which the authority writes to its usual publication locations. Without the publisher, a revocation reaches the CRL at the next scheduled publication.
 
@@ -95,6 +119,7 @@ It does not publish delta CRLs, and does not check that the copy to each locatio
 | `authority.adcs` | AD CS authority, written `server\\name` in JSON: the computer, then the common name of the authority. `certutil -dump` shows both. The template comes from the `authorityProfile` of each profile |
 | `certificate.thumbprint` | Windows: thumbprint of a certificate in the Personal store of the computer. The gateway's account must be able to read its private key |
 | `certificate.certificateFile`, `certificate.keyFile` | Instead of the thumbprint: two PEM files. The first holds the certificate, followed by its intermediates. The second holds the private key, without a password |
+| `logs` | Optional: files of the technical log, see [above](#folders-and-partitions) |
 | `channel.address` | Same value as for the control program |
 | `channel.peerAccount` | Windows only: account of the control program. The gateway refuses a pipe that belongs to another account |
 

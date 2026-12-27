@@ -51,11 +51,12 @@ public static class LocalTransport
     /// Starts the preparation of a program. Only the configuration file of AegisEST counts: a file or a variable read by
     /// ASP.NET Core could otherwise add a listener.
     /// </summary>
-    public static WebApplicationBuilder CreateBuilder(string serviceName)
+    public static WebApplicationBuilder CreateBuilder(string serviceName, LogOptions? logs = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Configuration.Sources.Clear();
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        builder.Logging.AddFiles(logs, serviceName);
         builder.Services.AddWindowsService(s => s.ServiceName = serviceName);
         return builder;
     }

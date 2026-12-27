@@ -68,18 +68,18 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
     {
         var page = await _site.OpenAsync(chrome, "/late", language: "fr-FR");
         var manual = await page.RunAndWaitForPopupAsync(() => page.Locator(".help").ClickAsync());
-        await Expect(manual.Locator("h1:visible")).ToHaveTextAsync("Renouvellements en retard");
+        await Expect(Title(manual)).ToHaveTextAsync("Renouvellements en retard");
         await Expect(manual.Locator("nav [aria-current]")).ToHaveTextAsync("Renouvellements en retard");
 
         // The same tab shows the next page.
         await page.GetByRole(AriaRole.Link, new() { Name = "Journal d’audit" }).Or(page.Locator(".dom.last")).First.ClickAsync();
         await Expect(page.Locator("h1")).ToHaveTextAsync("Journal d’audit");
         await page.Locator(".help").ClickAsync();
-        await Expect(manual.Locator("h1:visible")).ToHaveTextAsync("Journal d’audit");
+        await Expect(Title(manual)).ToHaveTextAsync("Journal d’audit");
         Assert.Equal(2, page.Context.Pages.Count);
 
         await manual.Locator("#other").ClickAsync();
-        await Expect(manual.Locator("h1:visible")).ToHaveTextAsync("Audit log");
+        await Expect(Title(manual)).ToHaveTextAsync("Audit log");
         Assert.Empty(_site.Errors);
     }
 
@@ -89,7 +89,27 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
         var page = await _site.OpenAsync(chrome, identity: null);
         var manual = await page.RunAndWaitForPopupAsync(
             () => page.GetByRole(AriaRole.Link, new() { Name = "Open the manual" }).ClickAsync());
-        await Expect(manual.Locator("h1:visible")).ToHaveTextAsync("Open the interface and sign in");
+        await Expect(Title(manual)).ToHaveTextAsync("Open the interface and sign in");
+    }
+
+    [Fact]
+    public async Task Topics_do_not_all_appear_while_the_page_loads()
+    {
+        // Opened first in the application, whose page is then left for the manual with a slow script.
+        var page = await _site.OpenAsync(chrome, identity: null);
+        var release = new TaskCompletionSource();
+        await page.RouteAsync("**/manual.js", async route =>
+        {
+            await release.Task;
+            await route.ContinueAsync();
+        });
+        var address = new Uri(new Uri(page.Url), "/manual/en.html").AbsoluteUri;
+        await page.GotoAsync(address, new() { WaitUntil = WaitUntilState.Commit });
+        await Expect(page.Locator("article")).ToHaveCountAsync(15);
+        await Expect(page.Locator("article:visible")).ToHaveCountAsync(0);
+
+        release.SetResult();
+        await Expect(page.Locator("article:visible")).ToHaveCountAsync(1);
     }
 
     [Theory]
@@ -300,4 +320,10 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
 
         public Func<IPage, Task> Prepare { get; init; } = _ => Task.CompletedTask;
     }
+
+    /// <summary>
+    /// Finds the title of the topic shown. Until the manual is ready, all of them can seem visible, because its style is
+    /// not read yet.
+    /// </summary>
+    private static ILocator Title(IPage manual) => manual.Locator("html[data-ready] h1:visible");
 }

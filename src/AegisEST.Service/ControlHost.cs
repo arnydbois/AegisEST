@@ -46,6 +46,9 @@ public sealed record ControlOptions
 
     /// <summary>Administration API. Without it, only the command can be used.</summary>
     public AdministrationOptions? Administration { get; init; }
+
+    /// <summary>Files that receive the technical log. Without them, it goes to the Windows event log or the console.</summary>
+    public LogOptions? Logs { get; init; }
 }
 
 /// <summary>Builds the control process.</summary>
@@ -71,7 +74,7 @@ public static class ControlHost
 
         // One object of each kind for the whole program: the lists of revocations and the counters of failures are in
         // memory, and must be shared by every request.
-        var builder = LocalTransport.CreateBuilder("AegisEST.Service");
+        var builder = LocalTransport.CreateBuilder("AegisEST.Service", options.Logs);
         builder.Services
             .AddSingleton(TimeProvider.System)
             .AddSingleton(new EnrollmentSettings())

@@ -181,6 +181,19 @@ By default, the log only grows. With [`auditRetentionDays`](../configuration/REA
 
 A removal is final. To keep the old events longer, export the log regularly or use a syslog server. The backups made before a removal still hold the events. The file of the database does not become smaller: the space is used again for the next events.
 
+## Move the data or the logs
+
+For example, to another partition. In PowerShell as an administrator, with the paths of your server:
+
+1. Create the new folder and give it the same rights as the old one, with the `icacls` commands of the [installation guide](../installation/README.md#3-prepare-the-server).
+2. Stop both services: `Stop-Service AegisEST.Gateway, AegisEST.Service`.
+3. For the data, copy **every** file whose name begins with the name of the database, such as `aegisest.db`, `aegisest.db-wal` and `aegisest.db-shm`: `Copy-Item C:\ProgramData\AegisEST\data\aegisest.db* D:\AegisEST\data`. The last changes can be in the second one.
+4. Write the new path in `database`, in `control.json`. For the logs, write it in `logs.folder` of each program. The old log files can stay where they are.
+5. Check the copy: `aegisest audit-check D:\AegisEST\data\aegisest.db` must answer "intact".
+6. Start the services: `Start-Service AegisEST.Service, AegisEST.Gateway`. Look at a device with `aegisest status`, with the new path, then remove the old files.
+
+Never let two copies of the database be used: a ban recorded in one would be missing from the other.
+
 ## Watch the event log
 
 On Windows, the services write to the Application event log. The number tells what happened:
@@ -209,6 +222,8 @@ On Windows, the services write to the Application event log. The number tells wh
 | 302 | `AegisEST.Gateway` | A request failed because of an error |
 | 401 | `AegisEST.CrlPublisher` | The CRL was published |
 | 402 | `AegisEST.CrlPublisher` | The CRL cannot be checked or published |
+
+With [`logs.folder`](../configuration/README.md#folders-and-partitions), the same messages are also written to text files, with the same numbers.
 
 This log helps to find a failure. It does not replace the audit log.
 
