@@ -8,7 +8,9 @@
 //===============================================================================================================
 
 using AegisEST.API;
+using AegisEST.Audit;
 using AegisEST.CA;
+using AegisEST.Enrollment;
 using AegisEST.Revocation;
 using AegisEST.Service;
 using AegisEST.Storage;
@@ -99,6 +101,48 @@ public sealed class AuthorityStatusTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Restored_database_can_resume_once_every_record_was_read()
+    {
+        await _programs.Import(Programs.Inventory);
+        using var store = SqliteStore.Open(_programs.Database, _clock);
+        var reader = new Reader();
+        using var run = new RecordsRun(
+            new() { Database = "", Channel = new() { Address = "" } }, store,
+            new(store, new RevocationLists(_clock), _clock, new()), Monitor, _clock, NullLogger<RecordsRun>.Instance, reader);
+        await run.RunOnceAsync(Cancellation);
+
+        // The program had already read everything, but before the restore was declared.
+        await store.ChangeAsync(s => s.DeclareRestored(new(AuditAuthorKind.Service), _clock.Now), Cancellation);
+        reader.Broken = true;
+        _clock.Now += TimeSpan.FromMinutes(10);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.RunOnceAsync(Cancellation));
+        Assert.Equal(RestoreState.RecordsNotRead, await Restore());
+
+        // A second restore during the reading starts everything again.
+        (reader.Broken, reader.Since) = (false, _clock.Now);
+        reader.Reading = () => store.ChangeAsync(
+            s => s.DeclareRestored(new(AuditAuthorKind.Service), _clock.Now.AddMinutes(1)), Cancellation);
+        _clock.Now += TimeSpan.FromMinutes(10);
+        await run.RunOnceAsync(Cancellation);
+        Assert.Equal(RestoreState.RecordsNotRead, await Restore());
+
+        reader.Reading = null;
+        _clock.Now += TimeSpan.FromMinutes(10);
+        await run.RunOnceAsync(Cancellation);
+        Assert.Null(reader.Since);
+        Assert.Equal(RestoreState.RecordsRead, await Restore());
+
+        // Only an administrator resumes. The next readings are partial again.
+        _clock.Now += TimeSpan.FromMinutes(10);
+        await run.RunOnceAsync(Cancellation);
+        Assert.NotNull(reader.Since);
+        Assert.Equal(RestoreState.RecordsRead, await Restore());
+
+        async Task<RestoreState?> Restore() =>
+            (await store.ChangeAsync(s => s.FindIssuanceStop(), Cancellation))?.Restore;
+    }
+
+    [Fact]
     public void Records_are_absent_without_an_authority() =>
         Assert.Null(new AuthorityMonitor([], canRevoke: false, canReadRecords: false).Records);
 
@@ -106,11 +150,20 @@ public sealed class AuthorityStatusTests : IAsyncDisposable
     {
         public bool Broken { get; set; }
 
+        public DateTimeOffset? Since { get; set; }
+
+        public Func<Task>? Reading { get; set; }
+
         public Task<IReadOnlyList<AuthorityRecord>> ListRequestsAsync(
             DateTimeOffset since, CancellationToken cancellationToken) => List();
 
-        public Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(
-            DateTimeOffset? since, CancellationToken cancellationToken) => List();
+        public async Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(
+            DateTimeOffset? since, CancellationToken cancellationToken)
+        {
+            Since = since;
+            await (Reading?.Invoke() ?? Task.CompletedTask);
+            return await List();
+        }
 
         public Task<AuthorityOutcome> ReadAsync(AuthorityRequestId request, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

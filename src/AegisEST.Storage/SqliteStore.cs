@@ -7,6 +7,7 @@
 //               after a backup, and copies the database while the program runs.
 //===============================================================================================================
 
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,9 @@ namespace AegisEST.Storage;
 public sealed class SqliteStore : IEnrollmentStore, IDisposable
 {
     private readonly SqliteConnection _connection;
+    // Value of user_version in a copy that was never opened.
+    private const int BackupMark = 1;
+
     private readonly DbContextOptions<StorageContext> _options;
 
     // One transaction at a time: a decision never sees half of another one.
@@ -48,6 +52,7 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
             Execute(connection, "PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;");
             var store = new SqliteStore(connection);
             store.Migrate(path, clock);
+            store.DetectRestore(clock);
             return store;
         }
         catch
@@ -138,13 +143,35 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         command.ExecuteNonQuery();
     }
 
-    /// <summary>Copies the database into a new file.</summary>
+    /// <summary>Copies the database into a new file, and marks it as a backup.</summary>
     private void Backup(string target)
     {
         // Creating the file first guarantees that nothing is overwritten.
         new FileStream(target, FileMode.CreateNew).Dispose();
         using var copy = Connect(target);
         _connection.BackupDatabase(copy);
+
+        // SQLite keeps this number for the application. The mark is outside the tables, so the copy stays exact.
+        Execute(copy, $"PRAGMA user_version = {BackupMark};");
+    }
+
+    /// <summary>
+    /// Stops the issuance if this file is a backup: the bans made since could be missing. The mark is then removed, so
+    /// that the next start does not stop it again.
+    /// </summary>
+    private void DetectRestore(TimeProvider clock)
+    {
+        using var context = new StorageContext(_options);
+        using var transaction = context.Database.BeginTransaction();
+        if (context.Database.SqlQueryRaw<int>("SELECT user_version AS Value FROM pragma_user_version").Single()
+            != BackupMark)
+        {
+            return;
+        }
+
+        new StorageSession(context).DeclareRestored(new(AuditAuthorKind.Service), clock.GetUtcNow());
+        context.Database.ExecuteSqlRaw("PRAGMA user_version = 0;");
+        transaction.Commit();
     }
 
     /// <summary>Brings the tables to the version of this program.</summary>

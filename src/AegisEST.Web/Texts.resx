@@ -87,6 +87,9 @@
   <data name="Issuance_running" xml:space="preserve"><value>Certificates are issued normally.</value></data>
   <data name="Issuance_stopped" xml:space="preserve"><value>The issuance of certificates is stopped</value></data>
   <data name="Issuance_stopped_because" xml:space="preserve"><value>Issuance stopped: {0}</value></data>
+  <data name="Issuance_restored" xml:space="preserve"><value>Issuance stopped: the database was restored from a backup</value></data>
+  <data name="Restore_recordsNotRead" xml:space="preserve"><value>This database was restored from a backup. The bans and the certificates made since that backup are missing. AegisEST has not read the records of the authority again yet: it does so within a few minutes, if the authority answers. The issuance cannot be resumed before that.</value></data>
+  <data name="Restore_recordsRead" xml:space="preserve"><value>This database was restored from a backup, and AegisEST has read the records of the authority again. Check the unknown certificates and ban again the devices banned since that backup. Then an administrator can resume the issuance.</value></data>
   <data name="Issuance_stopped_by" xml:space="preserve"><value>By {0}, {1}.</value></data>
   <data name="Issuance_stopped_text" xml:space="preserve"><value>Every enrollment and renewal is refused. Bans and revocations still work.</value></data>
   <data name="Stop_title" xml:space="preserve"><value>Stop the issuance for every device</value></data>
@@ -265,6 +268,7 @@
   <data name="Action_certificateLinked" xml:space="preserve"><value>Certificate linked to a device</value></data>
   <data name="Action_issuanceStopped" xml:space="preserve"><value>Issuance stopped</value></data>
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Issuance resumed</value></data>
+  <data name="Action_databaseRestored" xml:space="preserve"><value>Database restored</value></data>
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Old events removed</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST does not answer. Check that the control program is running.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST does not know who you are. Use a Windows account of the domain, or an accepted certificate.</value></data>
@@ -275,6 +279,7 @@
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>The device does not have this profile.</value></data>
   <data name="Problem_unknown-certificate" xml:space="preserve"><value>This certificate is no longer in the list, or the authority has revoked it. Reload the page.</value></data>
   <data name="Problem_certificate-in-use" xml:space="preserve"><value>This certificate, or its key, already belongs to a device.</value></data>
+  <data name="Problem_records-not-read" xml:space="preserve"><value>AegisEST has not read the records of the authority since the restore. Try again in a few minutes.</value></data>
   <data name="Problem_authority-unavailable" xml:space="preserve"><value>The authority did not give the certificate. Try again later.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>A device already has this name.</value></data>
   <data name="Problem_profile-exists" xml:space="preserve"><value>A profile already has this name.</value></data>

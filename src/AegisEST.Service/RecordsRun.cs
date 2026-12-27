@@ -73,6 +73,11 @@ internal sealed partial class RecordsRun(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (await store.ChangeAsync(FindRestore, stoppingToken).ConfigureAwait(false) is not null)
+        {
+            LogRestored();
+        }
+
         while (reader is not null && !stoppingToken.IsCancellationRequested)
         {
             try
@@ -108,11 +113,38 @@ internal sealed partial class RecordsRun(
             // Set first: a failure must not make the program read everything again each minute.
             _comparedAt = now;
             await FollowPendingAsync(authority, cancellationToken).ConfigureAwait(false);
-            var full = _fullyComparedAt is not { } lastFull || now >= lastFull + FullPeriod;
+
+            // A restored database may lack any certificate, not only those of the last day.
+            var restored = await store.ChangeAsync(FindRestore, cancellationToken).ConfigureAwait(false);
+            var full = restored is not null || _fullyComparedAt is not { } lastFull || now >= lastFull + FullPeriod;
             await CompareAsync(authority, full ? null : now - FullPeriod, cancellationToken).ConfigureAwait(false);
             _fullyComparedAt = full ? now : _fullyComparedAt;
+            if (restored is not null
+                && await store.ChangeAsync(s => ConfirmRecords(s, restored), cancellationToken).ConfigureAwait(false))
+            {
+                LogReadAfterRestore();
+            }
+
             monitor.AcceptRecords(now);
         }
+    }
+
+    /// <summary>Finds the stop of a restored database that waits for the records, or nothing.</summary>
+    private static IssuanceStop? FindRestore(StorageSession session) =>
+        session.FindIssuanceStop() is { Restore: RestoreState.RecordsNotRead } stop ? stop : null;
+
+    /// <summary>
+    /// Allows an administrator to resume the issuance, unless something else happened while the records were read.
+    /// </summary>
+    private static bool ConfirmRecords(StorageSession session, IssuanceStop expected)
+    {
+        if (session.FindIssuanceStop() != expected)
+        {
+            return false;
+        }
+
+        session.SaveIssuanceStop(expected with { Restore = RestoreState.RecordsRead });
+        return true;
     }
 
     /// <summary>Looks for the requests whose answer never came back.</summary>
@@ -277,4 +309,13 @@ internal sealed partial class RecordsRun(
     [LoggerMessage(EventId = 123, Level = LogLevel.Warning,
         Message = "{Count} certificates were issued with a template of AegisEST on the request of other accounts")]
     private partial void LogIssuedElsewhere(int count);
+
+    [LoggerMessage(EventId = 124, Level = LogLevel.Warning,
+        Message = "The database was restored: nothing is issued until the records of the authority are read and an "
+            + "administrator resumes the issuance")]
+    private partial void LogRestored();
+
+    [LoggerMessage(EventId = 125, Level = LogLevel.Information,
+        Message = "The records of the authority were read after the restore. An administrator can resume the issuance")]
+    private partial void LogReadAfterRestore();
 }

@@ -451,6 +451,23 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Issuance_is_not_resumed_after_a_restore_before_the_records_were_read()
+    {
+        await _store.ChangeAsync(s => s.DeclareRestored(new(AuditAuthorKind.Service), DateTimeOffset.UtcNow), Cancellation);
+        Assert.Equal("recordsNotRead", (await Get("reader", "issuance")).GetProperty("restore").GetString());
+        Assert.Equal((HttpStatusCode.Conflict, "records-not-read"), await Error("administrator", HttpMethod.Post, "issuance/resume"));
+        Assert.True((await Get("reader", "issuance")).GetProperty("stopped").GetBoolean());
+        await _store.ChangeAsync(
+            s =>
+            {
+                s.SaveIssuanceStop(s.FindIssuanceStop()! with { Restore = RestoreState.RecordsRead });
+                return 0;
+            },
+            Cancellation);
+        Assert.Equal(HttpStatusCode.OK, (await Send("administrator", HttpMethod.Post, "issuance/resume")).StatusCode);
+    }
+
+    [Fact]
     public async Task Program_serves_the_api_apart_from_the_channel()
     {
         var control = AegisEST.Service.ControlHost.Build(new()

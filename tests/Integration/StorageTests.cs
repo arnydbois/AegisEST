@@ -8,12 +8,17 @@
 //===============================================================================================================
 
 using System.Security.Cryptography;
+using AegisEST.Audit;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
+using AegisEST.Lifecycle;
 using AegisEST.Security;
 using AegisEST.Storage;
 using AegisEST.Tests.Unit;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace AegisEST.Tests.Integration;
 
@@ -245,6 +250,43 @@ public sealed class StorageTests : IDisposable
     }
 
     [Fact]
+    public async Task Restored_backup_stops_the_issuance_when_it_is_first_opened()
+    {
+        var (plain, stopped) = (Database.File + ".1", Database.File + ".2");
+        await Database.Store.BackupAsync(plain, Cancellation);
+        Database.Run(s => IssuanceControl.Stop(s, "drill", World.Operator, _world.Clock.Now));
+        await Database.Store.BackupAsync(stopped, Cancellation);
+        Assert.Equal(RestoreState.None, Database.Run(s => s.FindIssuanceStop())!.Restore);
+
+        var restoredAt = _world.Clock.Now += TimeSpan.FromDays(3);
+        await Open(plain, new("The database was restored from a backup.", null, restoredAt) { Restore = RestoreState.RecordsNotRead });
+
+        // The reason of the first stop is still to be dealt with.
+        await Open(stopped, Database.Run(s => s.FindIssuanceStop())! with { Restore = RestoreState.RecordsNotRead });
+
+        // Once an administrator has resumed the issuance, a restart does not stop it again.
+        using var again = SqliteStore.Open(plain, _world.Clock);
+        await again.ChangeAsync(s => IssuanceControl.Resume(s, World.Operator, _world.Clock.Now, true), Cancellation);
+        again.Dispose();
+        using var last = SqliteStore.Open(plain, _world.Clock);
+        Assert.Null(await last.ChangeAsync(s => s.FindIssuanceStop(), Cancellation));
+
+        async Task Open(string file, IssuanceStop expected)
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                using var store = SqliteStore.Open(file, _world.Clock);
+                Assert.Equal(expected, await store.ChangeAsync(s => s.FindIssuanceStop(), Cancellation));
+                var restored = await store.ChangeAsync(
+                    s => s.ListAuditEvents().Where(e => e.Entry.Action == AuditAction.DatabaseRestored).ToList(), Cancellation);
+                Assert.Equal(
+                    new AuditEntry(restoredAt, new(AuditAuthorKind.Service), AuditAction.DatabaseRestored, AuditResult.Success),
+                    Assert.Single(restored).Entry);
+            }
+        }
+    }
+
+    [Fact]
     public void Database_of_a_newer_version_is_refused()
     {
         Database.Run(s => s.Context.Database.ExecuteSqlRaw(
@@ -262,6 +304,31 @@ public sealed class StorageTests : IDisposable
         Database.Store.Dispose();
         Assert.ThrowsAny<Exception>(() => SqliteStore.Open(Database.File, _world.Clock));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(Database.File)!, "test.db.*.bak"));
+
+        // This copy may be restored as well.
+        using var backup = new SqliteConnection(
+            $"Data Source={Directory.GetFiles(Path.GetDirectoryName(Database.File)!, "test.db.*.bak").Single()};Pooling=False");
+        backup.Open();
+        using var command = backup.CreateCommand();
+        command.CommandText = "PRAGMA user_version";
+        Assert.Equal(1L, command.ExecuteScalar());
+    }
+
+    [Fact]
+    public async Task Stop_made_with_an_older_version_is_kept()
+    {
+        Database.Run(s => IssuanceControl.Stop(s, "drill", World.Operator, _world.Clock.Now));
+        Database.Store.Dispose();
+        using (var old = new StorageContext(new DbContextOptionsBuilder<StorageContext>()
+            .UseSqlite($"Data Source={Database.File};Pooling=False").Options))
+        {
+            await old.GetService<IMigrator>().MigrateAsync("20261227093528_ShortenAuditLog", Cancellation);
+        }
+
+        using var store = SqliteStore.Open(Database.File, _world.Clock);
+        Assert.Equal(
+            new("drill", World.Operator.Name, _world.Clock.Now),
+            await store.ChangeAsync(s => s.FindIssuanceStop(), Cancellation));
     }
 
     [Fact]

@@ -122,7 +122,7 @@ The page *Authority and CRL* of the web interface does the same. An operator or 
 - Devices receive the HTTP status 503 and are asked to try again 15 minutes later. Their enrollment codes are not used, but they still expire.
 - Bans, revocations and the verification of the CRL go on.
 - Certificates already issued stay valid. A request that the authority had already received when the stop began is completed.
-- The stop survives a restart. A restored backup contains the state that it had when it was made.
+- The stop survives a restart. A restored database is [always stopped](#restore-a-backup).
 
 After resuming, look at the [late renewals](#find-late-renewals): some devices try only once.
 
@@ -217,6 +217,8 @@ On Windows, the services write to the Application event log. The number tells wh
 | 121 | `AegisEST.Service` | The records of the authority cannot be read. It will be tried again |
 | 122 | `AegisEST.Service` | **AegisEST did not approve a certificate requested as if by the gateway** |
 | 123 | `AegisEST.Service` | Certificates were issued with a template of AegisEST for other accounts |
+| 124 | `AegisEST.Service` | The database was restored: nothing is issued for now. See [Restore a backup](#restore-a-backup) |
+| 125 | `AegisEST.Service` | The records of the authority were read after the restore. An administrator can resume the issuance |
 | 131 | `AegisEST.Service` | The audit log cannot be sent to the syslog server. The events are kept. Repeated every hour |
 | 132 | `AegisEST.Service` | The syslog server receives the audit log again |
 | 133 | `AegisEST.Service` | **The audit log was altered since it was sent to the syslog server** |
@@ -242,3 +244,21 @@ aegisest backup <database> <file>
 ```
 
 Copies the database while it is in use. Copying the file itself could give an unusable result.
+
+Keep the backups like the database: they hold the inventory and the audit log. Take one regularly, for example each night.
+
+## Restore a backup
+
+What happened since the backup is not in it: a device banned yesterday is authorized again, and the last certificates are unknown. So AegisEST issues nothing until this is checked.
+
+1. Stop the service of the control program. Keep a copy of the current database if there is one: its audit log is evidence.
+2. Put the backup in the place of the database, without the files that end with `-wal` and `-shm`. The control account must be able to change it.
+3. If the copy was not made by `aegisest backup`, run `aegisest restored <database>`. This is also needed after the restore of a whole virtual machine. **Do it before starting the service**: AegisEST cannot detect these copies.
+4. Start the service. AegisEST stops the issuance by itself, then reads all the records of the authority. The page *Authority and CRL* and `aegisest issuance <database>` tell when this is done.
+5. Check the [unknown certificates](#find-unknown-certificates). Those issued since the backup appear as `NOT APPROVED`: link each one to its device, or revoke it.
+6. Ban again the devices banned since the backup. The syslog server, or the old audit log, gives their names. A certificate that was revoked stays revoked at the authority, but its device could otherwise enroll again.
+7. An administrator resumes the issuance, on the page or with `aegisest issuance-resume <database>`.
+
+Bans, revocations and the verification of the CRL work during that time. If the authority no longer exists, `aegisest issuance-resume <database> --without-records` resumes without step 4. The audit log keeps the trace of this choice.
+
+The copy that an update makes before it changes the database, `<database>.<date>.bak`, is a backup like the others. So is a backup that is only opened with `aegisest`: the first command stops the issuance in that copy. Backups made with a version that did not have this function need step 3.

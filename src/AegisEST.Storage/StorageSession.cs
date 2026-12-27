@@ -486,7 +486,7 @@ public sealed class StorageSession : IEnrollmentSession
 
     /// <inheritdoc/>
     public IssuanceStop? FindIssuanceStop() => _context.IssuanceStops.Find(IssuanceStopRow.OnlyId) is { } row
-        ? new(row.Reason, row.Author, row.At)
+        ? new(row.Reason, row.Author, row.At) { Restore = row.Restore }
         : null;
 
     /// <inheritdoc/>
@@ -501,9 +501,34 @@ public sealed class StorageSession : IEnrollmentSession
 
         if (value is not null)
         {
-            _context.IssuanceStops.Add(new() { Reason = value.Reason, Author = value.Author, At = value.At });
+            _context.IssuanceStops.Add(new()
+            {
+                Reason = value.Reason,
+                Author = value.Author,
+                At = value.At,
+                Restore = value.Restore,
+            });
             _context.SaveChanges();
         }
+    }
+
+    /// <summary>
+    /// Stops the issuance because this database was restored: the last bans and the last certificates are not in it.
+    /// </summary>
+    /// <returns>The stop in force. The reason of an earlier stop is kept.</returns>
+    public IssuanceStop DeclareRestored(AuditAuthor author, DateTimeOffset now)
+    {
+        var stop = FindIssuanceStop() ?? new("The database was restored from a backup.", author.Name, now);
+
+        // The date tells a second restore from the first one, whose records may be being read.
+        stop = stop with
+        {
+            At = stop.Restore == RestoreState.None ? stop.At : now,
+            Restore = RestoreState.RecordsNotRead,
+        };
+        SaveIssuanceStop(stop);
+        Record(new(now, author, AuditAction.DatabaseRestored, AuditResult.Success));
+        return stop;
     }
 
     /// <summary>Saves the last event sent to a syslog server.</summary>

@@ -39,18 +39,36 @@ public static class IssuanceControl
     }
 
     /// <summary>Accepts requests again.</summary>
+    /// <param name="session">Transaction.</param>
+    /// <param name="author">Administrator.</param>
+    /// <param name="now">Current date.</param>
+    /// <param name="withoutRecords">
+    /// Accepts a restored database even if the records of the authority were not read, for when it no longer exists.
+    /// </param>
     /// <returns>Whether the issuance was stopped.</returns>
-    public static bool Resume(IEnrollmentSession session, AuditAuthor author, DateTimeOffset now)
+    /// <exception cref="InvalidOperationException">The records must be read first.</exception>
+    public static bool Resume(
+        IEnrollmentSession session, AuditAuthor author, DateTimeOffset now, bool withoutRecords = false)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(author);
-        if (session.FindIssuanceStop() is null)
+        if (session.FindIssuanceStop() is not { } stop)
         {
             return false;
         }
 
+        var recordsMissing = stop.Restore == RestoreState.RecordsNotRead;
+        if (recordsMissing && !withoutRecords)
+        {
+            throw new InvalidOperationException(
+                "This database was restored, and the records of the authority have not been read since.");
+        }
+
         session.SaveIssuanceStop(null);
-        session.Record(new(now, author, AuditAction.IssuanceResumed, AuditResult.Success));
+        session.Record(new(now, author, AuditAction.IssuanceResumed, AuditResult.Success)
+        {
+            Detail = recordsMissing ? "The records of the authority were not read after the restore." : null,
+        });
         return true;
     }
 }

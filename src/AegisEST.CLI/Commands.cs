@@ -37,7 +37,7 @@ internal static class Commands
           aegisest reinstate <database> <device>       Lifts a ban. The device must enroll again.
           aegisest issuance <database>                 Tells whether certificates are issued.
           aegisest issuance-stop <database> <reason>   Refuses every enrollment and renewal.
-          aegisest issuance-resume <database>          Accepts them again.
+          aegisest issuance-resume <database> [--without-records]  Accepts them again.
           aegisest status <database> <device>          Shows a device and its certificates.
           aegisest late <database>                     Lists the certificates that should have been renewed.
           aegisest unknown <database>                  Lists the certificates that AegisEST should know but does not.
@@ -45,6 +45,7 @@ internal static class Commands
           aegisest audit-check <database>              Checks that the audit log was not altered.
           aegisest audit-export <database> <file>      Writes the whole audit log to a new file.
           aegisest backup <database> <file>            Copies the database.
+          aegisest restored <database>                 Stops the issuance after a restore made with another tool.
         """;
 
     /// <summary>
@@ -83,8 +84,14 @@ internal static class Commands
                         .ConfigureAwait(false);
                     return 0;
                 case ["issuance-resume", var database]:
+                    await ShowIssuanceAsync(database, s => Resume(s, false), output).ConfigureAwait(false);
+                    return 0;
+                case ["issuance-resume", var database, "--without-records"]:
+                    await ShowIssuanceAsync(database, s => Resume(s, true), output).ConfigureAwait(false);
+                    return 0;
+                case ["restored", var database]:
                     await ShowIssuanceAsync(
-                        database, s => IssuanceControl.Resume(s, Author, TimeProvider.System.GetUtcNow()), output)
+                        database, s => s.DeclareRestored(Author, TimeProvider.System.GetUtcNow()), output)
                         .ConfigureAwait(false);
                     return 0;
                 case ["status", var database, var device]:
@@ -210,7 +217,7 @@ internal static class Commands
 
     /// <summary>Changes the issuance if asked, then tells whether it is stopped.</summary>
     private static async Task ShowIssuanceAsync(
-        string database, Action<IEnrollmentSession>? change, TextWriter output)
+        string database, Action<StorageSession>? change, TextWriter output)
     {
         using var store = OpenExisting(database);
         var stop = await store.ChangeAsync(
@@ -224,6 +231,27 @@ internal static class Commands
             ? "The issuance is not stopped."
             : $"The issuance is STOPPED since {Format(stop.At)}, by {Clean(stop.Author ?? "-")}: {Clean(stop.Reason)}")
             .ConfigureAwait(false);
+        if (stop is { Restore: not RestoreState.None })
+        {
+            await output.WriteLineAsync(stop.Restore == RestoreState.RecordsRead
+                ? "This database was restored. The records of the authority have been read since: see \"aegisest unknown\"."
+                : "This database was restored. The records of the authority have not been read since.")
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Resumes the issuance, or tells what to do first.</summary>
+    private static void Resume(StorageSession session, bool withoutRecords)
+    {
+        if (!withoutRecords && session.FindIssuanceStop() is { Restore: RestoreState.RecordsNotRead })
+        {
+            throw new InvalidOperationException("""
+                This database was restored, and the records of the authority have not been read since. Start the control
+                program: it reads them within a few minutes. If the authority no longer exists, add --without-records.
+                """);
+        }
+
+        IssuanceControl.Resume(session, Author, TimeProvider.System.GetUtcNow(), withoutRecords);
     }
 
     /// <summary>Shows a device and its certificates that have not expired.</summary>

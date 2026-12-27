@@ -9,6 +9,7 @@
 
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.CA;
+using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 using Microsoft.Playwright;
@@ -75,7 +76,9 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
         await page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "authority or its CRL" })
             .GetByRole(AriaRole.Link).ClickAsync();
         await Expect(page.GetByText("404 (Not Found)")).ToBeVisibleAsync();
-        await Expect(page.GetByText("Delta CRL", new() { Exact = true })).ToBeVisibleAsync();
+        Assert.Equal(
+            [$"{Site.CrlAddress} Valid", $"{Site.DeltaCrlAddress} Delta CRL Unavailable"],
+            await page.Locator(".card h3").AllTextContentsAsync());
         await Expect(page.GetByText("Renewals continue with the complete CRL")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
     }
@@ -101,6 +104,31 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Arrêter les émissions" })).ToBeVisibleAsync();
         Assert.Null(_site.World.Store.Current.IssuanceStop);
         Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
+    public async Task Restored_database_is_explained_and_resumes_only_after_the_records_were_read()
+    {
+        await Restore(RestoreState.RecordsNotRead);
+        var page = await _site.OpenAsync(chrome, "/authority", identity: "administrator");
+        await Expect(page.GetByText("Issuance stopped: the database was restored from a backup")).ToBeVisibleAsync();
+        await Expect(page.GetByText("AegisEST has not read the records of the authority again yet")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+
+        await Restore(RestoreState.RecordsRead);
+        page = await _site.OpenAsync(chrome, "/authority", identity: "administrator", language: "fr-FR");
+        await Expect(page.GetByText("Vérifiez les certificats inconnus")).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Reprendre les émissions" }).ClickAsync();
+        await page.Locator("dialog").GetByRole(AriaRole.Button, new() { Name = "Reprendre les émissions" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Arrêter les émissions" })).ToBeVisibleAsync();
+
+        Task Restore(RestoreState state) => _site.World.Store.TransactAsync(
+            s =>
+            {
+                s.SaveIssuanceStop(new("", null, _site.World.Clock.Now) { Restore = state });
+                return 0;
+            },
+            TestContext.Current.CancellationToken);
     }
 
     [Fact]

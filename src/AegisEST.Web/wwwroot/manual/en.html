@@ -446,6 +446,15 @@
       <p class="warning">If the server itself is compromised, this stop is not enough. Also stop the gateway and disable its account at the authority.</p>
       <h2 id="resume" tabindex="-1">Resume the issuance</h2>
       <p>Only an administrator sees the button <strong>Resume the issuance</strong>. Afterwards, check the <a href="#late">late renewals</a>: some devices try only once.</p>
+      <h2 id="restored" tabindex="-1">After the restore of a backup</h2>
+      <p>What happened since the backup is no longer in AegisEST: the last bans and the last certificates are missing. The issuance therefore stops by itself.</p>
+      <ol>
+        <li>Wait until AegisEST has read the records of the authority again. This page tells you when.</li>
+        <li>Open <a href="#unknown">Unknown certificates</a>. Link each certificate issued since the backup to its device, or have it revoked.</li>
+        <li>Ban again the devices banned since the backup.</li>
+        <li>An administrator chooses <strong>Resume the issuance</strong>.</li>
+      </ol>
+      <p class="warning">AegisEST recognizes only the backups that it made. After another kind of copy, such as the restore of the whole server, run the command <code>aegisest restored</code> before the program starts.</p>
     </article>
     <article id="audit">
       <h1 tabindex="-1">Audit log</h1>

@@ -95,4 +95,4 @@ The first event has 64 zeros as its `previousHash`. If the log begins later, its
 
 ## Emergency stop
 
-An operator or an administrator can [stop the issuance](../administration/README.md#stop-the-issuance) for every device. Revocation and banning remain possible during that stop. Only an administrator can resume. Not yet: an automatic stop after a restore or when the CRL has expired. Renewals are already refused without a valid CRL.
+An operator or an administrator can [stop the issuance](../administration/README.md#stop-the-issuance) for every device. Revocation and banning remain possible during that stop. Only an administrator can resume. After a restore, the issuance stops by itself until the records of the authority were read and an administrator resumes it. AegisEST recognizes the backups that it made. After another kind of copy, such as the restore of a virtual machine, [a command](../administration/README.md#restore-a-backup) must be run. Not yet: an automatic stop when the CRL has expired. Renewals are already refused without a valid CRL.

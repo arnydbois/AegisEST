@@ -80,6 +80,7 @@ internal sealed partial class Operations(
             .WithSummary("Refuses every enrollment and renewal. Bans and revocations go on. Can be repeated.");
         api.MapPost("/issuance/resume", ResumeIssuanceAsync).WithName("resumeIssuance").WithTags("Issuance")
             .RequireAuthorization(p => p.RequireRole(nameof(Role.Administrator)))
+            .ProducesProblem(409)
             .WithSummary("Accepts enrollments and renewals again. Can be repeated.");
 
         // Changes on one device: the operators only. An administrator does not manage the devices.
@@ -206,12 +207,21 @@ internal sealed partial class Operations(
     }
 
     /// <summary>Resumes the issuance.</summary>
-    private async Task<Ok<IssuanceView>> ResumeIssuanceAsync(HttpContext context, CancellationToken cancellationToken)
-    {
-        await store.ChangeAsync(
-            s => IssuanceControl.Resume(s, Author(context), clock.GetUtcNow()), cancellationToken).ConfigureAwait(false);
-        return TypedResults.Ok(IssuanceView.From(null));
-    }
+    private Task<Results<Ok<IssuanceView>, ProblemHttpResult>> ResumeIssuanceAsync(
+        HttpContext context, CancellationToken cancellationToken) =>
+        store.ChangeAsync<Results<Ok<IssuanceView>, ProblemHttpResult>>(
+            s =>
+            {
+                // Only the command, on the server, can do without the records.
+                if (s.FindIssuanceStop() is { Restore: RestoreState.RecordsNotRead })
+                {
+                    return Problems.RecordsNotRead;
+                }
+
+                IssuanceControl.Resume(s, Author(context), clock.GetUtcNow());
+                return TypedResults.Ok(IssuanceView.From(null));
+            },
+            cancellationToken);
 
     /// <summary>Gathers what the program remembers of the authority and what the database still has to do.</summary>
     private async Task<Ok<AuthorityStatus>> GetAuthorityStatusAsync(CancellationToken cancellationToken)
