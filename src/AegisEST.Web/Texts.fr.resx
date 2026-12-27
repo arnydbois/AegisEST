@@ -252,6 +252,7 @@
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Certificat inconnu trouvé</value></data>
   <data name="Action_issuanceStopped" xml:space="preserve"><value>Émissions arrêtées</value></data>
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Émissions reprises</value></data>
+  <data name="Action_auditLogShortened" xml:space="preserve"><value>Anciens événements supprimés</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>

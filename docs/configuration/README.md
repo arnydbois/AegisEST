@@ -15,6 +15,7 @@ An unknown or missing setting stops the program with a message that names it. Th
 | `crls` | Addresses of the CRLs, see below. Without them, every renewal is refused |
 | `administration` | Optional: administration API, see below |
 | `syslog` | Optional: server that receives a copy of the audit log, see below |
+| `auditRetentionDays` | Optional: days during which the events of the audit log are kept, see below. Without it, they are never removed |
 
 ### Revocation
 
@@ -62,7 +63,15 @@ The control program sends each event of the [audit log](../security/README.md#au
 - The server must frame messages by their length ("octet counting"), and close the TLS connection when AegisEST does, as the standard requires. This is how AegisEST knows that the events arrived.
 - If the server cannot be reached, the events stay in the database and are sent when it is back. An error is written to the log at the first failure, then every hour.
 - After a cut, the server may receive some events twice. The `sequence` number shows it.
-- A new server receives the whole log from its first event.
+- A new server receives the whole log from the first event that the database still holds.
+
+### Retention of the audit log
+
+`auditRetentionDays` is a number of days from 30 to 36500, such as `365`. Each event is kept at least that long, and removed about a week later at most: see [remove the old events](../administration/README.md#remove-the-old-events). A removal is final.
+
+- Without this setting, nothing is removed.
+- If a syslog server is configured, an event stays until that server has received it, even if that takes longer.
+- The age is computed with the clock of the server. Keep it synchronized: a clock set years ahead would make every event look old.
 
 ## CRL publisher
 

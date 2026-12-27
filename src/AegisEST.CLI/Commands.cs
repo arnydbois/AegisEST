@@ -350,11 +350,18 @@ internal static class Commands
         var check = AuditChain.Check(events);
         if (!check.IsIntact)
         {
-            await error.WriteLineAsync($"The audit log was ALTERED after event {check.Count}.").ConfigureAwait(false);
+            await error.WriteLineAsync($"The audit log was ALTERED after event {check.Last}.").ConfigureAwait(false);
             return 1;
         }
 
-        await output.WriteLineAsync($"{check.Count} events, intact. Last hash: {check.LastHash}").ConfigureAwait(false);
+        var count = check.Last - check.First + 1;
+        await output.WriteLineAsync($"{count} events, intact. Last hash: {check.LastHash}").ConfigureAwait(false);
+        if (check.First > 1)
+        {
+            await output.WriteLineAsync(
+                $"The events up to {check.First - 1} were removed at the end of the retention period.")
+                .ConfigureAwait(false);
+        }
 
         // An administrator can compare the last hash with the one that the syslog server received.
         foreach (var position in sent)

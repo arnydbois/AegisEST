@@ -427,6 +427,51 @@ public sealed class StorageSession : IEnrollmentSession
         [.. _context.AuditEvents.AsNoTracking().Where(a => a.Sequence > sequence).OrderBy(a => a.Sequence).Take(count)
             .AsEnumerable().Select(Convert)];
 
+    /// <summary>Tells whether the last event sent to a syslog server is still in the audit log, unchanged.</summary>
+    public bool IsInAuditLog(SentPosition position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        return _context.AuditEvents.AsNoTracking()
+            .Any(a => a.Sequence == position.Sequence && a.Hash == position.Hash);
+    }
+
+    /// <summary>
+    /// Finds the first event of the audit log, if a removal of all those that came before it is recorded.
+    /// </summary>
+    public AuditEvent? FindStartAfterRemoval()
+    {
+        return ListAuditEventsAfter(0, 1) is [var first] && _context.AuditEvents.AsNoTracking()
+            .Where(a => a.Action == AuditAction.AuditLogShortened).AsEnumerable()
+            .Any(a => AuditChain.IsRemovalBefore(Convert(a).Entry, first))
+            ? first
+            : null;
+    }
+
+    /// <summary>
+    /// Removes the oldest events of the audit log, up to the first one that must be kept, and records it.
+    /// </summary>
+    /// <param name="limit">Date from which an event is kept.</param>
+    /// <param name="before">Number from which every event is kept, whatever its date.</param>
+    /// <param name="now">Date of the removal.</param>
+    /// <returns>Number of the last event removed, or <see langword="null"/> if there was none.</returns>
+    public long? RemoveAuditEvents(DateTimeOffset limit, long before, DateTimeOffset now)
+    {
+        // The dates can go back if the clock was corrected, but the numbers cannot. The log must have no gap.
+        var events = _context.AuditEvents.AsNoTracking();
+        var kept = events.Where(a => a.At >= limit).OrderBy(a => a.Sequence).FirstOrDefault()?.Sequence ?? before;
+        var last = events.Where(a => a.Sequence < Math.Min(kept, before)).OrderByDescending(a => a.Sequence)
+            .FirstOrDefault();
+        if (last is null)
+        {
+            return null;
+        }
+
+        // In this order: the database only accepts a removal that has just been recorded.
+        Record(AuditChain.Shorten(Convert(last), now));
+        events.Where(a => a.Sequence <= last.Sequence).ExecuteDelete();
+        return last.Sequence;
+    }
+
     /// <summary>Lists the last event sent to each syslog server.</summary>
     public IReadOnlyList<SentPosition> ListSentPositions() =>
         [.. _context.SentPositions.AsNoTracking().OrderBy(p => p.Server).AsEnumerable()

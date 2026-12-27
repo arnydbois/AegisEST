@@ -253,6 +253,7 @@
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Unknown certificate found</value></data>
   <data name="Action_issuanceStopped" xml:space="preserve"><value>Issuance stopped</value></data>
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Issuance resumed</value></data>
+  <data name="Action_auditLogShortened" xml:space="preserve"><value>Old events removed</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST does not answer. Check that the control program is running.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST does not know who you are. Use a Windows account of the domain, or an accepted certificate.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Your account does not have the necessary role.</value></data>

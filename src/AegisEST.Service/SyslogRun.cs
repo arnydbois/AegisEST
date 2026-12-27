@@ -168,12 +168,19 @@ internal sealed partial class SyslogRun(
     private static (IReadOnlyList<AuditEvent> Events, SentPosition? Altered) ListWaiting(
         StorageSession session, string server)
     {
-        var sent = session.ListSentPositions().FirstOrDefault(p => p.Server == server);
-        return sent is null ? (session.ListAuditEventsAfter(0, GroupSize), null)
-            : session.ListAuditEventsAfter(sent.Sequence - 1, 1) is [var last] && last.Sequence == sent.Sequence
-                && last.Hash == sent.Hash
-                ? (session.ListAuditEventsAfter(sent.Sequence, GroupSize), null)
-                : (session.ListAuditEventsAfter(0, GroupSize), sent);
+        if (session.ListSentPositions().FirstOrDefault(p => p.Server == server) is not { } sent)
+        {
+            return (session.ListAuditEventsAfter(0, GroupSize), null);
+        }
+
+        if (session.IsInAuditLog(sent))
+        {
+            return (session.ListAuditEventsAfter(sent.Sequence, GroupSize), null);
+        }
+
+        // A server that was not used for a time can miss events that were removed since then: this is normal.
+        var removed = session.FindStartAfterRemoval() is { } first && sent.Sequence < first.Sequence;
+        return (session.ListAuditEventsAfter(0, GroupSize), removed ? null : sent);
     }
 
     [LoggerMessage(EventId = 131, Level = LogLevel.Error,

@@ -21,10 +21,14 @@ namespace AegisEST.Audit;
 public sealed record AuditEvent(long Sequence, AuditEntry Entry, string PreviousHash, string Hash);
 
 /// <summary>Result of a check.</summary>
-/// <param name="Count">Number of events that were found intact, from the first one.</param>
-/// <param name="LastHash">Hash of the last of them.</param>
+/// <param name="Last">Number of the last event found intact, or 0.</param>
+/// <param name="LastHash">Hash of this event.</param>
 /// <param name="IsIntact">Whether every event was intact.</param>
-public sealed record AuditCheck(long Count, string LastHash, bool IsIntact);
+public sealed record AuditCheck(long Last, string LastHash, bool IsIntact)
+{
+    /// <summary>Number of the first event. It is more than 1 if older events were removed.</summary>
+    public long First { get; init; } = 1;
+}
 
 /// <summary>Links each event to the previous one, so that a later change is visible.</summary>
 public static class AuditChain
@@ -39,39 +43,83 @@ public static class AuditChain
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        // The number and the previous hash are covered too: an event cannot be moved, removed or inserted.
-        var sequence = (last?.Sequence ?? 0) + 1;
-        var previous = last?.Hash ?? Start;
-        return new(sequence, entry, previous, Hash(sequence, previous, entry));
+        return Append(last?.Sequence ?? 0, last?.Hash ?? Start, entry);
     }
 
-    /// <summary>Checks a whole log. The end of a log that was cut can only be seen by comparing with a copy.</summary>
+    /// <summary>
+    /// Describes the removal of the oldest events. Once recorded in the log, it proves where the log now begins.
+    /// </summary>
+    /// <param name="lastRemoved">Last of the removed events.</param>
+    /// <param name="at">Date of the removal.</param>
+    public static AuditEntry Shorten(AuditEvent lastRemoved, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(lastRemoved);
+        return new(at, new(AuditAuthorKind.Service), AuditAction.AuditLogShortened, AuditResult.Success)
+        {
+            Detail = Describe(lastRemoved.Sequence, lastRemoved.Hash),
+        };
+    }
+
+    /// <summary>Tells whether an event records the removal of everything that came before another one.</summary>
+    /// <param name="entry">Event that may record it.</param>
+    /// <param name="first">First event that remains.</param>
+    public static bool IsRemovalBefore(AuditEntry entry, AuditEvent first)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(first);
+        return entry.Action == AuditAction.AuditLogShortened && entry.Author.Kind == AuditAuthorKind.Service
+            && entry.Detail == Describe(first.Sequence - 1, first.PreviousHash);
+    }
+
+    /// <summary>
+    /// Checks a whole log, or what remains of it after a recorded removal. The end of a log that was cut can only be
+    /// seen by comparing with a copy.
+    /// </summary>
     public static AuditCheck Check(IEnumerable<AuditEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
-        AuditEvent? last = null;
+        IReadOnlyList<AuditEvent> log = [.. events];
+
+        // A log that does not begin with event 1 must say so itself. The hash of the last event removed is then the
+        // link to the first one that remains.
+        var (last, hash, start) = (0L, Start, 1L);
+        if (log is [{ Sequence: > 1 } first, ..] && log.Any(e => IsRemovalBefore(e.Entry, first)))
+        {
+            (last, hash, start) = (first.Sequence - 1, first.PreviousHash, first.Sequence);
+        }
 
         // Each event is computed again from the previous one that was correct. The first difference ends the check,
         // since every hash after it depends on it.
-        foreach (var found in events)
+        foreach (var found in log)
         {
-            if (found != Append(last, found.Entry))
+            if (found != Append(last, hash, found.Entry))
             {
-                return Result(last, false);
+                return new(last, hash, false) { First = start };
             }
 
-            last = found;
+            (last, hash) = (found.Sequence, found.Hash);
         }
 
-        return Result(last, true);
+        return new(last, hash, true) { First = start };
     }
 
     /// <summary>Writes a date in the format that the hash covers.</summary>
     internal static string Format(DateTimeOffset date) => date.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
 
-    /// <summary>Describes the part of the log that was found intact.</summary>
-    private static AuditCheck Result(AuditEvent? last, bool intact) =>
-        new(last?.Sequence ?? 0, last?.Hash ?? Start, intact);
+    /// <summary>Links an event to the number and the hash of the previous one.</summary>
+    private static AuditEvent Append(long last, string previous, AuditEntry entry)
+    {
+        // The number and the previous hash are covered too: an event cannot be moved, removed or inserted.
+        var sequence = last + 1;
+        return new(sequence, entry, previous, Hash(sequence, previous, entry));
+    }
+
+    /// <summary>
+    /// Writes a removal. The database reads the number in this text before it accepts one: see the migration
+    /// ShortenAuditLog.
+    /// </summary>
+    private static string Describe(long sequence, string hash) =>
+        string.Create(CultureInfo.InvariantCulture, $"Events up to {sequence} removed. Last hash: {hash}");
 
     /// <summary>
     /// Each value is written with its length in bytes, so that two different events never give the same text. The

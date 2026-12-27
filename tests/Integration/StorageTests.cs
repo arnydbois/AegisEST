@@ -256,9 +256,9 @@ public sealed class StorageTests : IDisposable
     [Fact]
     public void Migration_starts_with_a_backup()
     {
-        // The last migration runs again. It fails because its objects exist, which also shows that the backup is first.
+        // The first migration runs again. It fails because its tables exist, which also shows that the backup is first.
         Database.Run(s => s.Context.Database.ExecuteSqlRaw(
-            "DELETE FROM __EFMigrationsHistory WHERE MigrationId = (SELECT max(MigrationId) FROM __EFMigrationsHistory)"));
+            "DELETE FROM __EFMigrationsHistory WHERE MigrationId = (SELECT min(MigrationId) FROM __EFMigrationsHistory)"));
         Database.Store.Dispose();
         Assert.ThrowsAny<Exception>(() => SqliteStore.Open(Database.File, _world.Clock));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(Database.File)!, "test.db.*.bak"));
