@@ -66,6 +66,21 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Missing_delta_crl_is_reported_without_saying_that_renewals_are_refused()
+    {
+        await using var site = await Site.StartAsync(
+            new([Site.CrlAddress], canRevoke: true, canReadRecords: true, [Site.DeltaCrlAddress]));
+        site.Monitor.FailCrl(Site.DeltaCrlAddress, "404 (Not Found)");
+        var page = await site.OpenAsync(chrome);
+        await page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "authority or its CRL" })
+            .GetByRole(AriaRole.Link).ClickAsync();
+        await Expect(page.GetByText("404 (Not Found)")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Delta CRL", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByText("Renewals continue with the complete CRL")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+    }
+
+    [Fact]
     public async Task Issuance_is_stopped_by_an_operator_and_resumed_by_an_administrator()
     {
         var page = await _site.OpenAsync(chrome, "/authority");

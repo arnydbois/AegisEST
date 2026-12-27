@@ -97,6 +97,8 @@
   <data name="Resume_do" xml:space="preserve"><value>Resume the issuance</value></data>
   <data name="Crls" xml:space="preserve"><value>CRLs</value></data>
   <data name="No_crl" xml:space="preserve"><value>No CRL address is configured.</value></data>
+  <data name="Delta_crl" xml:space="preserve"><value>Delta CRL</value></data>
+  <data name="Delta_crl_missing" xml:space="preserve"><value>Renewals continue with the complete CRL. A certificate revoked since then may still be accepted until the next one.</value></data>
   <data name="Crl_notReadYet" xml:space="preserve"><value>Not read yet</value></data>
   <data name="Crl_valid" xml:space="preserve"><value>Valid</value></data>
   <data name="Crl_notRefreshed" xml:space="preserve"><value>Not refreshed</value></data>

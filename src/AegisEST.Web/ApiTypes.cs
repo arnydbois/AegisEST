@@ -108,17 +108,17 @@ public sealed record AuthorityStatus(
     IReadOnlyList<UnfinishedRevocation> Revocations)
 {
     /// <summary>Whether a renewal that needs a CRL could be refused now.</summary>
-    public bool RefusesRenewals => Crls.Count == 0 || Crls.Any(c => c.State == "unavailable");
+    public bool RefusesRenewals => Crls.Count == 0 || Crls.Any(c => !c.Delta && c.State == "unavailable");
 
     /// <summary>Whether someone has to do something. A revocation that is only in progress is normal.</summary>
     public bool NeedsAttention =>
-        RefusesRenewals || !CanRevoke || Crls.Any(c => c.State == "notRefreshed") || Records?.Problem is not null
+        RefusesRenewals || !CanRevoke || Crls.Any(c => c.State is "notRefreshed" or "unavailable") || Records?.Problem is not null
         || Revocations.Any(r => r.State != "revoked" && r.Error is not null);
 }
 
 /// <summary>State of a configured CRL.</summary>
 public sealed record CrlStatus(
-    string Address, string State, string? Authority, DateTimeOffset? VerifiedAt, DateTimeOffset? ThisUpdate,
+    string Address, bool Delta, string State, string? Authority, DateTimeOffset? VerifiedAt, DateTimeOffset? ThisUpdate,
     DateTimeOffset? NextUpdate, string? Problem);
 
 /// <summary>Last comparison with the records of the authority.</summary>

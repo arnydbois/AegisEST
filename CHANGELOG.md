@@ -22,6 +22,7 @@ Notable changes to the project are recorded in this file.
 - Installation guide for Windows services with one gMSA each, tried on an enterprise AD CS authority in a lab.
 - `AegisEST.CrlPublisher`: program for the server of the authority, which publishes the CRL when it lacks a revoked certificate. AegisEST reads the CRL every minute while it waits for one.
 - Link of an unknown certificate to a device, from the web interface or the API. A ban of the device then revokes it too.
+- Delta CRLs, with the setting `deltaCrls`. A certificate revoked at the authority is refused without waiting for the next complete CRL.
 - Folder of the technical log, chosen for each program on any partition, with one file a day.
 - Retention period of the audit log. A removal is recorded, waits for the syslog server, and leaves a log that can still be checked.
 - First interoperability results, for two vendors.

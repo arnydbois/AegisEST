@@ -21,7 +21,7 @@ The file of an import is the same as [for the command](#import-profiles-and-devi
 
 This page shows, since the control program started:
 
-- **CRLs**: whether each configured CRL could be read and verified, and until when it is valid. *Not refreshed* means that the last attempt failed, but that the last verified CRL is still in use. *Unavailable* means that there is none: AegisEST refuses the renewals that depend on it.
+- **CRLs**: whether each configured CRL could be read and verified, and until when it is valid. *Not refreshed* means that the last attempt failed, but that the last verified CRL is still in use. *Unavailable* means that there is none: AegisEST refuses the renewals that depend on it. For a *Delta CRL*, renewals continue with the complete CRL, but a recent revocation may be missed.
 - **Records of the authority**: date of the last comparison, and why it has failed since.
 - **Unfinished revocations**: certificates to revoke, with the last error of the authority, and those that AegisEST has not seen in a CRL yet.
 

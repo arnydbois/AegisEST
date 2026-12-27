@@ -47,9 +47,13 @@ internal sealed partial class CrlRefresh(
     internal async Task RunOnceAsync(CancellationToken cancellationToken)
     {
         // One authority that does not answer must not delay the others.
-        var results = await Task.WhenAll(options.Crls.Select(a => RefreshAsync(a, cancellationToken)))
+        var complete = await Task.WhenAll(options.Crls.Select(a => RefreshAsync(a, false, cancellationToken)))
             .ConfigureAwait(false);
-        _readAt = results.All(r => r) ? clock.GetUtcNow() : null;
+
+        // Read afterwards: a delta CRL is only accepted if the complete one is known.
+        var delta = await Task.WhenAll(options.DeltaCrls.Select(a => RefreshAsync(a, true, cancellationToken)))
+            .ConfigureAwait(false);
+        _readAt = complete.Concat(delta).All(r => r) ? clock.GetUtcNow() : null;
     }
 
     /// <inheritdoc/>
@@ -95,13 +99,17 @@ internal sealed partial class CrlRefresh(
     /// Reads one CRL and tells whether it was accepted. The accepted authorities are read each time, because a profile
     /// may have changed.
     /// </summary>
-    private async Task<bool> RefreshAsync(string address, CancellationToken stoppingToken)
+    private async Task<bool> RefreshAsync(string address, bool delta, CancellationToken stoppingToken)
     {
         try
         {
             var crl = await _reader.ReadAsync(address, stoppingToken).ConfigureAwait(false);
             var authorities = await store.ChangeAsync(s => s.ListAuthorities(), stoppingToken).ConfigureAwait(false);
-            if (lists.Update(crl, authorities, out var verified) is not { } problem)
+            VerifiedCrl? verified;
+            var problem = delta
+                ? lists.UpdateDelta(crl, authorities, out verified)
+                : lists.Update(crl, authorities, out verified);
+            if (problem is null)
             {
                 monitor.AcceptCrl(
                     address, clock.GetUtcNow(), verified!.Authority, verified.ThisUpdate, verified.NextUpdate);
