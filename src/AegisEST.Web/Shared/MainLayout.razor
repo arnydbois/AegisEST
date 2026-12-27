@@ -59,7 +59,10 @@
             new("/devices?state=disabled", "Disabled_devices", "stop"), new("/devices?state=banned", "Banned_devices", "ban"),
         ]),
         new("Security", "shield",
-            [new("/late", "Late_renewals", "clock"), new("/unknown", "Unknown_certificates", "cert")]),
+        [
+            new("/late", "Late_renewals", "clock"), new("/unknown", "Unknown_certificates", "cert"),
+            new("/authority", "Authority_and_crl", "shield"),
+        ]),
         new("Administration", "gear", [new("/audit", "Audit_log", "log"), new("/profiles", "Profiles", "profile")], Last: true),
     ];
 

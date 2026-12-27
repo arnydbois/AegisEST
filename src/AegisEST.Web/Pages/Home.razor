@@ -17,28 +17,38 @@
     <h2><Icon Name="alarm" />@T["To_do"]</h2>
     <Load TAnswer="IReadOnlyList<LateRenewal>" Path="late-renewals" Context="late">
         <Load TAnswer="IReadOnlyList<UnknownCertificate>" Path="unknown-certificates" Context="unknown">
-            @if (late.Count == 0 && unknown.Count == 0)
-            {
-                <p class="okt">@T["Nothing_to_do"]</p>
-            }
-            <ul class="issues">
-                @if (late.Count > 0)
+            <Load TAnswer="AuthorityStatus" Path="authority-status" Context="authority">
+                @if (late.Count == 0 && unknown.Count == 0 && !authority.NeedsAttention)
                 {
-                    <li>
-                        <Icon Name="clock" Size="24" />
-                        <div><strong>@T["Late_count", late.Count]</strong><span class="muted">@T["Late_text"]</span></div>
-                        <a class="b" href="/late">@T["See"]</a>
-                    </li>
+                    <p class="okt">@T["Nothing_to_do"]</p>
                 }
-                @if (unknown.Count > 0)
-                {
-                    <li>
-                        <Icon Name="cert" Size="24" />
-                        <div><strong>@T["Unknown_count", unknown.Count]</strong><span class="muted">@T["Unknown_text"]</span></div>
-                        <a class="b" href="/unknown">@T["See"]</a>
-                    </li>
-                }
-            </ul>
+                <ul class="issues">
+                    @if (authority.NeedsAttention)
+                    {
+                        <li>
+                            <Icon Name="shield" Size="24" />
+                            <div><strong>@T["Authority_issue"]</strong><span class="muted">@T[authority.RefusesRenewals ? "Renewals_refused" : "Authority_issue_text"]</span></div>
+                            <a class="b" href="/authority">@T["See"]</a>
+                        </li>
+                    }
+                    @if (late.Count > 0)
+                    {
+                        <li>
+                            <Icon Name="clock" Size="24" />
+                            <div><strong>@T["Late_count", late.Count]</strong><span class="muted">@T["Late_text"]</span></div>
+                            <a class="b" href="/late">@T["See"]</a>
+                        </li>
+                    }
+                    @if (unknown.Count > 0)
+                    {
+                        <li>
+                            <Icon Name="cert" Size="24" />
+                            <div><strong>@T["Unknown_count", unknown.Count]</strong><span class="muted">@T["Unknown_text"]</span></div>
+                            <a class="b" href="/unknown">@T["See"]</a>
+                        </li>
+                    }
+                </ul>
+            </Load>
         </Load>
     </Load>
 </section>

@@ -24,6 +24,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
 {
     private readonly Programs _programs = new();
     private readonly Dictionary<string, X509Certificate2> _identities = [];
+    private readonly AuthorityMonitor _monitor = new(["http://pki.example.com/lab.crl"], canRevoke: true, canReadRecords: true);
     private SqliteStore _store = null!;
     private WebApplication _application = null!;
 
@@ -318,6 +319,41 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task State_of_the_authority_shows_what_is_not_finished()
+    {
+        var now = DateTimeOffset.UtcNow;
+        _monitor.AcceptCrl("http://pki.example.com/lab.crl", now, "CN=Lab", now.AddDays(-1), now.AddDays(6));
+        _monitor.FailRecords("The authority is stopped.");
+        using var key = World.NewKey();
+        var der = _programs.Authority.Issue(World.Request(key)).Certificate;
+        using var parsed = X509CertificateLoader.LoadCertificate(der);
+        var thumbprint = Convert.ToHexString(SHA256.HashData(der));
+        await _store.ChangeAsync(
+            s =>
+            {
+                s.Save(new CertificateRecord(
+                    thumbprint, der, s.FindDevice("sw-lab-01")!.Id, "web", thumbprint, now.AddDays(-1), now.AddDays(9),
+                    CertificateState.Revoking)
+                { RevocationAttempts = 2, RevocationError = "Access is denied." });
+                return 0;
+            },
+            Cancellation);
+
+        var status = await Get("reader", "authority-status");
+        var crl = Assert.Single(status.GetProperty("crls").EnumerateArray());
+        Assert.Equal("valid", crl.GetProperty("state").GetString());
+        Assert.Equal("CN=Lab", crl.GetProperty("authority").GetString());
+        Assert.True(status.GetProperty("canRevoke").GetBoolean());
+        Assert.Equal("The authority is stopped.", status.GetProperty("records").GetProperty("problem").GetString());
+        var revocation = Assert.Single(status.GetProperty("revocations").EnumerateArray());
+        Assert.Equal("sw-lab-01", revocation.GetProperty("device").GetString());
+        Assert.Equal(parsed.SerialNumber, revocation.GetProperty("serialNumber").GetString());
+        Assert.Equal("revoking", revocation.GetProperty("state").GetString());
+        Assert.Equal(2, revocation.GetProperty("attempts").GetInt32());
+        Assert.Equal("Access is denied.", revocation.GetProperty("error").GetString());
+    }
+
+    [Fact]
     public async Task Program_serves_the_api_apart_from_the_channel()
     {
         var control = AegisEST.Service.ControlHost.Build(new()
@@ -325,6 +361,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
             Database = _programs.Database,
             Channel = _programs.Channel,
             Administration = Options,
+            Crls = [_programs.In("lab.crl")],
         });
         await using (control)
         {
@@ -332,6 +369,13 @@ public sealed partial class AdministrationTests : IAsyncLifetime
             var address = control.Services.GetRequiredService<AegisEST.Service.AdministrationRun>().Address;
             using var client = _programs.Client(new(address, "/api/v1/"), _identities["reader"]);
             Assert.Equal("certificate:reader", (await client.GetFromJsonAsync<JsonElement>("me", Cancellation)).GetProperty("name").GetString());
+
+            // No authority is configured, and the file of the CRL does not exist.
+            var status = await client.GetFromJsonAsync<JsonElement>("authority-status", Cancellation);
+            Assert.False(status.GetProperty("canRevoke").GetBoolean());
+            Assert.Equal(JsonValueKind.Null, status.GetProperty("records").ValueKind);
+            Assert.True(Assert.Single(status.GetProperty("crls").EnumerateArray()).GetProperty("state").GetString()
+                is "notReadYet" or "unavailable");
 
             // The messages of the gateway do not exist here, and the API does not exist on the channel.
             using var post = new HttpRequestMessage(HttpMethod.Post, new Uri(address, "/aegisest.channel.Decisions/Begin"));
@@ -435,8 +479,8 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     };
 
     private WebApplication Build(AdministrationOptions options, TimeProvider? clock = null) => AdministrationHost.Build(
-        options, _store, new EnrollmentService(_store, new Unavailable(), TimeProvider.System, new()), clock ?? TimeProvider.System,
-        NullLoggerFactory.Instance);
+        options, _store, new EnrollmentService(_store, new Unavailable(), TimeProvider.System, new()), _monitor,
+        clock ?? TimeProvider.System, NullLoggerFactory.Instance);
 
     private HttpClient Client(string? name) => _programs.Client(Address, name is null ? null : _identities[name]);
 

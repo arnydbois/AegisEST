@@ -1,3 +1,4 @@
+using AegisEST.API;
 using AegisEST.Inventory;
 using AegisEST.Revocation;
 using AegisEST.Storage;
@@ -12,10 +13,12 @@ namespace AegisEST.Service;
 /// <param name="options">Configuration.</param>
 /// <param name="store">Database, which holds the accepted authorities.</param>
 /// <param name="lists">Receives the CRLs.</param>
+/// <param name="monitor">Remembers the result for the operators.</param>
 /// <param name="clock">Clock.</param>
 /// <param name="logger">Log.</param>
 internal sealed partial class CrlRefresh(
-    ControlOptions options, SqliteStore store, RevocationLists lists, TimeProvider clock, ILogger<CrlRefresh> logger)
+    ControlOptions options, SqliteStore store, RevocationLists lists, AuthorityMonitor monitor, TimeProvider clock,
+    ILogger<CrlRefresh> logger)
     : BackgroundService
 {
     private static readonly TimeSpan Period = TimeSpan.FromMinutes(10);
@@ -85,11 +88,14 @@ internal sealed partial class CrlRefresh(
         {
             var crl = await _reader.ReadAsync(address, stoppingToken).ConfigureAwait(false);
             var authorities = await store.ChangeAsync(s => s.ListAuthorities(), stoppingToken).ConfigureAwait(false);
-            if (lists.Update(crl, authorities) is not { } problem)
+            if (lists.Update(crl, authorities, out var verified) is not { } problem)
             {
+                monitor.AcceptCrl(
+                    address, clock.GetUtcNow(), verified!.Authority, verified.ThisUpdate, verified.NextUpdate);
                 return true;
             }
 
+            monitor.FailCrl(address, problem);
             LogRefused(address, problem);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -100,6 +106,7 @@ internal sealed partial class CrlRefresh(
         catch (Exception e)
 #pragma warning restore CA1031
         {
+            monitor.FailCrl(address, e.Message);
             LogUnreadable(address, e);
         }
 

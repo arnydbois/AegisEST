@@ -800,6 +800,67 @@
         }
       }
     },
+    "/api/v1/authority-status": {
+      "get": {
+        "tags": [
+          "Supervision"
+        ],
+        "summary": "Gives the state of the CRLs, of the exchanges with the authority and of the revocations.",
+        "operationId": "getAuthorityStatus",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorityStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit-events": {
       "get": {
         "tags": [
@@ -1852,6 +1913,48 @@
         ],
         "description": "How it ended."
       },
+      "AuthorityStatus": {
+        "required": [
+          "crls",
+          "canRevoke",
+          "records",
+          "revocations"
+        ],
+        "type": "object",
+        "properties": {
+          "crls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrlStatus"
+            },
+            "description": "Configured CRLs. Without any, every renewal is refused."
+          },
+          "canRevoke": {
+            "type": "boolean",
+            "description": "Whether an authority is configured. Without it, revocations wait."
+          },
+          "records": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Comparison with the records of the authority. Absent if no authority is configured.",
+                "$ref": "#/components/schemas/RecordsStatus"
+              }
+            ]
+          },
+          "revocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnfinishedRevocation"
+            },
+            "description": "Certificates to revoke, or revoked but not seen in a CRL yet."
+          }
+        },
+        "additionalProperties": false,
+        "description": "What the control program knows of the authority."
+      },
       "AuthorityView": {
         "required": [
           "subject",
@@ -2040,6 +2143,77 @@
         },
         "additionalProperties": false,
         "description": "A certificate issued through AegisEST."
+      },
+      "CrlState": {
+        "enum": [
+          "notReadYet",
+          "valid",
+          "notRefreshed",
+          "unavailable"
+        ],
+        "description": "Whether a CRL can be used."
+      },
+      "CrlStatus": {
+        "required": [
+          "address",
+          "state",
+          "authority",
+          "verifiedAt",
+          "thisUpdate",
+          "nextUpdate",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Address or file."
+          },
+          "state": {
+            "description": "Whether it can be used.",
+            "$ref": "#/components/schemas/CrlState"
+          },
+          "authority": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the authority that signed the last verified CRL."
+          },
+          "verifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date on which it was last read and verified.",
+            "format": "date-time"
+          },
+          "thisUpdate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date on which the authority made it.",
+            "format": "date-time"
+          },
+          "nextUpdate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "End of its validity.",
+            "format": "date-time"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the last attempt failed, sometimes in the language of the server."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A configured CRL."
       },
       "DeviceAuthorization": {
         "required": [
@@ -2537,6 +2711,32 @@
         "additionalProperties": false,
         "description": "A profile."
       },
+      "RecordsStatus": {
+        "required": [
+          "comparedAt",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "comparedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date of the last complete comparison since the program started.",
+            "format": "date-time"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why it has failed since, sometimes in the language of the server."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Comparison of the database with the records of the authority."
+      },
       "Role": {
         "enum": [
           "reader",
@@ -2544,6 +2744,58 @@
           "administrator"
         ],
         "description": "What an operator or a program may do. A person can have several roles."
+      },
+      "UnfinishedRevocation": {
+        "required": [
+          "device",
+          "profile",
+          "serialNumber",
+          "state",
+          "revokedAt",
+          "attempts",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "string",
+            "description": "Name of the device."
+          },
+          "profile": {
+            "type": "string",
+            "description": "Profile."
+          },
+          "serialNumber": {
+            "type": "string",
+            "description": "Serial number, in hexadecimal."
+          },
+          "state": {
+            "description": "State.",
+            "$ref": "#/components/schemas/CertificateState"
+          },
+          "revokedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date on which the authority confirmed the revocation.",
+            "format": "date-time"
+          },
+          "attempts": {
+            "type": "integer",
+            "description": "Number of times that the revocation was asked for.",
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason of the last failure."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A revocation that is not finished."
       },
       "UnknownCertificateKind": {
         "enum": [

@@ -24,7 +24,7 @@ public sealed class RecordsTests : IDisposable
 
     public RecordsTests() => _run = new(
         new() { Database = "", Channel = new() { Address = "", PeerAccount = "lab\\EST-gateway$" } }, Database.Store,
-        _world.Service, _world.Clock, NullLogger<RecordsRun>.Instance, _records);
+        _world.Service, new([], canRevoke: true, canReadRecords: true), _world.Clock, NullLogger<RecordsRun>.Instance, _records);
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

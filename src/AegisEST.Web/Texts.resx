@@ -62,6 +62,29 @@
   <data name="Request" xml:space="preserve"><value>Request no.</value></data>
   <data name="Serial_number" xml:space="preserve"><value>Serial number</value></data>
   <data name="Found" xml:space="preserve"><value>Found</value></data>
+  <data name="Authority_and_crl" xml:space="preserve"><value>Authority and CRL</value></data>
+  <data name="Authority_and_crl_text" xml:space="preserve"><value>What AegisEST needs from the authority to renew and revoke certificates.</value></data>
+  <data name="Authority_issue" xml:space="preserve"><value>The authority or its CRL needs attention</value></data>
+  <data name="Authority_issue_text" xml:space="preserve"><value>Devices can still renew, but this must be corrected.</value></data>
+  <data name="Renewals_refused" xml:space="preserve"><value>AegisEST refuses the renewals that depend on a missing or expired CRL.</value></data>
+  <data name="Crls" xml:space="preserve"><value>CRLs</value></data>
+  <data name="No_crl" xml:space="preserve"><value>No CRL address is configured.</value></data>
+  <data name="Crl_notReadYet" xml:space="preserve"><value>Not read yet</value></data>
+  <data name="Crl_valid" xml:space="preserve"><value>Valid</value></data>
+  <data name="Crl_notRefreshed" xml:space="preserve"><value>Not refreshed</value></data>
+  <data name="Crl_unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Verified_at" xml:space="preserve"><value>Last verified</value></data>
+  <data name="Made_at" xml:space="preserve"><value>Made by the authority</value></data>
+  <data name="Valid_until" xml:space="preserve"><value>Valid until</value></data>
+  <data name="Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="Records" xml:space="preserve"><value>Records of the authority</value></data>
+  <data name="Records_text" xml:space="preserve"><value>AegisEST compares them with its inventory every 10 minutes, to find lost results and unknown certificates.</value></data>
+  <data name="Compared_at" xml:space="preserve"><value>Last comparison</value></data>
+  <data name="Never" xml:space="preserve"><value>Not since the program started</value></data>
+  <data name="No_authority" xml:space="preserve"><value>No authority is configured in the control program: it cannot revoke certificates or read the records.</value></data>
+  <data name="Unfinished_revocations" xml:space="preserve"><value>Unfinished revocations</value></data>
+  <data name="Unfinished_text" xml:space="preserve"><value>A revocation is finished once AegisEST has seen the certificate in a CRL.</value></data>
+  <data name="No_unfinished" xml:space="preserve"><value>Every revocation is finished.</value></data>
   <data name="Audit_log" xml:space="preserve"><value>Audit log</value></data>
   <data name="Audit_text" xml:space="preserve"><value>What people, devices and AegisEST did. Nothing can be changed here.</value></data>
   <data name="No_event" xml:space="preserve"><value>No event.</value></data>

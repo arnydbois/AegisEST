@@ -10,12 +10,22 @@ The interface is in French or English, as the browser prefers. The top of each p
 |---|---|
 | Dashboard | Number of devices by state, what needs attention, last events |
 | Devices | Search the inventory, add devices one by one or from a file. The page of a device shows its certificates, what it may request and its history |
-| Security | Late renewals, and [certificates that AegisEST does not know](#find-unknown-certificates) |
+| Security | Late renewals, [certificates that AegisEST does not know](#find-unknown-certificates), and the state of the authority |
 | Administration | Audit log and profiles |
 
 An operator can open an enrollment, ban, reinstate, disable or enable a device from its page, and change what it may request. An administrator can create and change profiles.
 
 The file of an import is the same as [for the command](#import-profiles-and-devices), but only its devices are read.
+
+### State of the authority
+
+This page shows, since the control program started:
+
+- **CRLs**: whether each configured CRL could be read and verified, and until when it is valid. *Not refreshed* means that the last attempt failed, but that the last verified CRL is still in use. *Unavailable* means that there is none: AegisEST refuses the renewals that depend on it.
+- **Records of the authority**: date of the last comparison, and why it has failed since.
+- **Unfinished revocations**: certificates to revoke, with the last error of the authority, and those that AegisEST has not seen in a CRL yet.
+
+The dashboard reports what must be corrected. A revocation that only waits for the next CRL is normal and is not reported.
 
 ## The `aegisest` command
 

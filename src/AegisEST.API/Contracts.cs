@@ -112,6 +112,36 @@ public sealed record UnknownCertificateView(
         new(c.SerialNumber, c.Kind, c.Request, c.Requester, c.CommonName, c.NotAfter, c.FoundAt);
 }
 
+/// <summary>What the control program knows of the authority.</summary>
+/// <param name="Crls">Configured CRLs. Without any, every renewal is refused.</param>
+/// <param name="CanRevoke">Whether an authority is configured. Without it, revocations wait.</param>
+/// <param name="Records">Comparison with the records of the authority. Absent if no authority is configured.</param>
+/// <param name="Revocations">Certificates to revoke, or revoked but not seen in a CRL yet.</param>
+public sealed record AuthorityStatus(
+    IReadOnlyList<CrlStatus> Crls, bool CanRevoke, RecordsStatus? Records,
+    IReadOnlyList<UnfinishedRevocation> Revocations);
+
+/// <summary>A revocation that is not finished.</summary>
+/// <param name="Device">Name of the device.</param>
+/// <param name="Profile">Profile.</param>
+/// <param name="SerialNumber">Serial number, in hexadecimal.</param>
+/// <param name="State">State.</param>
+/// <param name="RevokedAt">Date on which the authority confirmed the revocation.</param>
+/// <param name="Attempts">Number of times that the revocation was asked for.</param>
+/// <param name="Error">Reason of the last failure.</param>
+public sealed record UnfinishedRevocation(
+    string Device, string Profile, string SerialNumber, CertificateState State, DateTimeOffset? RevokedAt,
+    int Attempts, string? Error)
+{
+    internal static UnfinishedRevocation From(string device, CertificateRecord record)
+    {
+        using var certificate = X509CertificateLoader.LoadCertificate(record.Der);
+        return new(
+            device, record.Profile, certificate.SerialNumber, record.State, record.RevokedAt,
+            record.RevocationAttempts, record.RevocationError);
+    }
+}
+
 /// <summary>Part of the audit log. The next part comes before the last number.</summary>
 /// <param name="Events">Events, the latest first.</param>
 public sealed record AuditPage(IReadOnlyList<AuditEventView> Events);

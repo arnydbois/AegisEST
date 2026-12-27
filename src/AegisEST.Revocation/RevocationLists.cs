@@ -5,6 +5,12 @@ using AegisEST.Enrollment;
 
 namespace AegisEST.Revocation;
 
+/// <summary>A CRL that was verified.</summary>
+/// <param name="Authority">Name of the authority that signed it.</param>
+/// <param name="ThisUpdate">Date on which the authority made it.</param>
+/// <param name="NextUpdate">End of its validity.</param>
+public sealed record VerifiedCrl(string Authority, DateTimeOffset ThisUpdate, DateTimeOffset NextUpdate);
+
 /// <summary>Keeps the last verified CRL of each authority, and looks certificates up in them.</summary>
 /// <param name="clock">Clock.</param>
 public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
@@ -19,8 +25,16 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
     /// <param name="der">CRL.</param>
     /// <param name="authorities">Certificates of the accepted authorities.</param>
     /// <returns>The reason why the CRL is refused, or <see langword="null"/>.</returns>
-    public string? Update(byte[] der, IEnumerable<byte[]> authorities)
+    public string? Update(byte[] der, IEnumerable<byte[]> authorities) => Update(der, authorities, out _);
+
+    /// <summary>Takes a CRL if it can be trusted, in place of the previous one from the same authority.</summary>
+    /// <param name="der">CRL.</param>
+    /// <param name="authorities">Certificates of the accepted authorities.</param>
+    /// <param name="verified">What the CRL is, if it is accepted.</param>
+    /// <returns>The reason why the CRL is refused, or <see langword="null"/>.</returns>
+    public string? Update(byte[] der, IEnumerable<byte[]> authorities, out VerifiedCrl? verified)
     {
+        verified = null;
         ArgumentNullException.ThrowIfNull(der);
         ArgumentNullException.ThrowIfNull(authorities);
         CertificateRevocationList list;
@@ -63,6 +77,9 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
 
             _entries = (previous is null ? _entries : _entries.Remove(previous)).Add(new(authority, list));
         }
+
+        verified = new(
+            authority.SubjectName.Decode(X500DistinguishedNameFlags.None), list.ThisUpdate, list.NextUpdate);
 
         return null;
     }

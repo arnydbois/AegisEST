@@ -120,8 +120,8 @@ public sealed class RevocationTests : IAsyncDisposable
         await File.WriteAllBytesAsync(file, _programs.Authority.Crl(1), Cancellation);
         using var store = SqliteStore.Open(_programs.Database, _clock);
         using var refresh = new CrlRefresh(
-            new() { Database = "", Channel = new() { Address = "" }, Crls = [file] }, store, new(_clock), _clock,
-            NullLogger<CrlRefresh>.Instance);
+            new() { Database = "", Channel = new() { Address = "" }, Crls = [file] }, store, new(_clock),
+            new([file], canRevoke: true, canReadRecords: true), _clock, NullLogger<CrlRefresh>.Instance);
         Assert.True(await refresh.IsDueAsync(Cancellation));
         await refresh.RunOnceAsync(Cancellation);
         Assert.False(await refresh.IsDueAsync(Cancellation));

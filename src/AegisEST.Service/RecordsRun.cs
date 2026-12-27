@@ -1,3 +1,4 @@
+using AegisEST.API;
 using AegisEST.Audit;
 using AegisEST.CA;
 using AegisEST.Enrollment;
@@ -15,12 +16,13 @@ namespace AegisEST.Service;
 /// <param name="options">Configuration.</param>
 /// <param name="store">Database.</param>
 /// <param name="enrollments">Decisions.</param>
+/// <param name="monitor">Remembers the result for the operators.</param>
 /// <param name="clock">Clock.</param>
 /// <param name="logger">Log.</param>
 /// <param name="reader">Authority, or <see langword="null"/> if none is configured.</param>
 internal sealed partial class RecordsRun(
-    ControlOptions options, SqliteStore store, EnrollmentService enrollments, TimeProvider clock,
-    ILogger<RecordsRun> logger, IAuthorityReader? reader = null)
+    ControlOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
+    TimeProvider clock, ILogger<RecordsRun> logger, IAuthorityReader? reader = null)
     : BackgroundService
 {
     private static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -47,16 +49,14 @@ internal sealed partial class RecordsRun(
             return;
         }
 
-        await FindResultsAsync(reader, cancellationToken).ConfigureAwait(false);
-        var now = clock.GetUtcNow();
-        if (_comparedAt is not { } last || now >= last + Period)
+        try
         {
-            // Set first: a failure must not make the program read everything again each minute.
-            _comparedAt = now;
-            await FollowPendingAsync(reader, cancellationToken).ConfigureAwait(false);
-            var full = _fullyComparedAt is not { } lastFull || now >= lastFull + FullPeriod;
-            await CompareAsync(reader, full ? null : now - FullPeriod, cancellationToken).ConfigureAwait(false);
-            _fullyComparedAt = full ? now : _fullyComparedAt;
+            await RunOnceAsync(reader, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+        {
+            monitor.FailRecords(e.Message);
+            throw;
         }
     }
 
@@ -85,6 +85,22 @@ internal sealed partial class RecordsRun(
 
     // AD CS writes serial numbers in lower case.
     private static string Normalize(string serial) => serial.TrimStart('0').ToUpperInvariant();
+
+    private async Task RunOnceAsync(IAuthorityReader authority, CancellationToken cancellationToken)
+    {
+        await FindResultsAsync(authority, cancellationToken).ConfigureAwait(false);
+        var now = clock.GetUtcNow();
+        if (_comparedAt is not { } last || now >= last + Period)
+        {
+            // Set first: a failure must not make the program read everything again each minute.
+            _comparedAt = now;
+            await FollowPendingAsync(authority, cancellationToken).ConfigureAwait(false);
+            var full = _fullyComparedAt is not { } lastFull || now >= lastFull + FullPeriod;
+            await CompareAsync(authority, full ? null : now - FullPeriod, cancellationToken).ConfigureAwait(false);
+            _fullyComparedAt = full ? now : _fullyComparedAt;
+            monitor.AcceptRecords(now);
+        }
+    }
 
     /// <summary>Looks for the requests whose answer never came back.</summary>
     private async Task FindResultsAsync(IAuthorityReader authority, CancellationToken cancellationToken)

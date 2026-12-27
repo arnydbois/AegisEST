@@ -42,6 +42,7 @@ public partial class TextTests
         Check<AuditResult>("Result", AuditResult.Success);
         Check<UnknownCertificateKind>("Kind");
         Check<KeyReuse>("Reuse");
+        Check<CrlState>("Crl");
         var problems = typeof(Problems).GetProperties(BindingFlags.Static | BindingFlags.Public)
             .Select(p => (ProblemHttpResult)p.GetValue(null)!)
             .Concat(from status in (int[])[401, 403, 404, 500] select Problems.FromStatus(status))

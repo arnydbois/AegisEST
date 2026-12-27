@@ -1,0 +1,108 @@
+@page "/authority"
+
+<Heading Title="@T["Authority_and_crl"]" Icon="shield" Text="@T["Authority_and_crl_text"]" />
+<Load TAnswer="AuthorityStatus" Path="authority-status">
+    @if (context.RefusesRenewals)
+    {
+        <p class="alert err" role="alert">@T["Renewals_refused"]</p>
+    }
+    @if (!context.CanRevoke)
+    {
+        <p class="alert" role="alert">@T["No_authority"]</p>
+    }
+    <section>
+        <h2><Icon Name="list" />@T["Crls"]</h2>
+        @if (context.Crls.Count == 0)
+        {
+            <p class="card">@T["No_crl"]</p>
+        }
+        @foreach (var crl in context.Crls)
+        {
+            <div class="card" @key="crl.Address">
+                <h3>@crl.Address <span class="@($"pill {Tone(crl.State)}")">@T.Word("Crl", crl.State)</span></h3>
+                <dl>
+                    @if (crl.Authority is not null)
+                    {
+                        <div><dt>@T["Authority"]</dt><dd>@crl.Authority</dd></div>
+                    }
+                    @if (crl is { VerifiedAt: { } verified, ThisUpdate: { } made, NextUpdate: { } end })
+                    {
+                        <div><dt>@T["Verified_at"]</dt><dd>@Translations.Time(verified)</dd></div>
+                        <div><dt>@T["Made_at"]</dt><dd>@Translations.Time(made)</dd></div>
+                        <div><dt>@T["Valid_until"]</dt><dd>@Translations.Time(end)</dd></div>
+                    }
+                    @if (crl.Problem is not null)
+                    {
+                        <div><dt>@T["Problem"]</dt><dd>@crl.Problem</dd></div>
+                    }
+                </dl>
+            </div>
+        }
+    </section>
+    @if (context.Records is { } records)
+    {
+        <section>
+            <h2><Icon Name="cert" />@T["Records"]</h2>
+            <div class="card">
+                <p class="muted">@T["Records_text"]</p>
+                <dl>
+                    <div><dt>@T["Compared_at"]</dt><dd>@(records.ComparedAt is { } at ? Translations.Time(at) : T["Never"])</dd></div>
+                    @if (records.Problem is not null)
+                    {
+                        <div><dt>@T["Problem"]</dt><dd>@records.Problem</dd></div>
+                    }
+                </dl>
+            </div>
+        </section>
+    }
+    <section>
+        <h2><Icon Name="history" />@T["Unfinished_revocations"]</h2>
+        @if (context.Revocations.Count == 0)
+        {
+            <p class="card okt">@T["No_unfinished"]</p>
+        }
+        else
+        {
+            <div class="card tw">
+                <p class="muted">@T["Unfinished_text"]</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["Device"]</th>
+                            <th scope="col">@T["Profile"]</th>
+                            <th scope="col">@T["Serial_number"]</th>
+                            <th scope="col">@T["State"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in context.Revocations)
+                        {
+                            <tr @key="item.SerialNumber">
+                                <th scope="row"><a href="@Device.Address(item.Device)">@item.Device</a></th>
+                                <td>@item.Profile</td>
+                                <td class="mono">@item.SerialNumber</td>
+                                <td>
+                                    @T[item.State == "revoked" ? "Certificate_revoked_not_published" : "Certificate_revoking"]
+                                    @if (item.State != "revoked" && item.Attempts > 0)
+                                    {
+                                        <br><small>@T["Attempts", item.Attempts] <span>@item.Error</span></small>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</Load>
+
+@code {
+    private static string Tone(string state) => state switch
+    {
+        "valid" => "ok",
+        "unavailable" => "err",
+        "notRefreshed" => "warn",
+        _ => "",
+    };
+}
