@@ -145,7 +145,7 @@
   <data name="Identity" xml:space="preserve"><value>Authorized identity</value></data>
   <data name="No_authorization" xml:space="preserve"><value>This device has no profile, so it cannot request anything.</value></data>
   <data name="Subjects" xml:space="preserve"><value>Accepted subjects</value></data>
-  <data name="Names" xml:space="preserve"><value>Required alternative names</value></data>
+  <data name="Names" xml:space="preserve"><value>Accepted alternative names</value></data>
   <data name="Renewal_allowed" xml:space="preserve"><value>May renew by itself</value></data>
   <data name="History" xml:space="preserve"><value>History</value></data>
   <data name="Open_enrollment" xml:space="preserve"><value>Open an enrollment</value></data>
@@ -186,7 +186,7 @@
   <data name="Lines_help" xml:space="preserve"><value>One on each line.</value></data>
   <data name="Subjects_help" xml:space="preserve"><value>One on each line. The order of the parts counts: write them as the device does.</value></data>
   <data name="Dns_names" xml:space="preserve"><value>DNS names</value></data>
-  <data name="Names_help" xml:space="preserve"><value>One on each line. The request must contain these names and addresses, no more and no less.</value></data>
+  <data name="Names_help" xml:space="preserve"><value>One on each line. The request may contain only these names and addresses.</value></data>
   <data name="Ip_addresses" xml:space="preserve"><value>IP addresses</value></data>
   <data name="Renewal_choice" xml:space="preserve"><value>The device may renew by itself</value></data>
   <data name="Add_profile" xml:space="preserve"><value>Add a profile</value></data>
@@ -270,4 +270,6 @@
   <data name="Problem_invalid-file" xml:space="preserve"><value>This file does not contain a list of devices.</value></data>
   <data name="Problem_not-found" xml:space="preserve"><value>This address does not exist.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>The operation failed. The log of the server gives the reason.</value></data>
+  <data name="Manual" xml:space="preserve"><value>Manual: help about this page</value></data>
+  <data name="Manual_open" xml:space="preserve"><value>Open the manual</value></data>
 </root>

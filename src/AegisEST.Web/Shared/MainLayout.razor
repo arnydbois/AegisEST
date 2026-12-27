@@ -22,6 +22,7 @@
         {
             <span class="pill">@T.Word("Role", role)</span>
         }
+        <a class="b help" href="@Manual.Address(Topic)" target="@Manual.Tab" title="@T["Manual"]" aria-label="@T["Manual"]">?</a>
         <select id="language" aria-label="@T["Language"]" @onchange="SetLanguageAsync">
             <option value="en" selected="@(!French)">English</option>
             <option value="fr" selected="@French">Français</option>
@@ -101,6 +102,9 @@
                 };
         }
     }
+
+    /// <summary>Topic of the manual about this page.</summary>
+    private string Topic => Manual.Topics.GetValueOrDefault(new Uri(Navigation.Uri).AbsolutePath, "screen");
 
     /// <summary>Area of this page.</summary>
     private Area? Current => Array.Find(Areas, a => a.Pages.Any(p => p.Address == Address));

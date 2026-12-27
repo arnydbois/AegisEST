@@ -28,10 +28,10 @@ public record AuthorizationSettings
     /// </summary>
     public required IReadOnlyList<string> Subjects { get; init; }
 
-    /// <summary>DNS names that a request must contain.</summary>
+    /// <summary>DNS names that a request may contain.</summary>
     public IReadOnlyList<string> DnsNames { get; init; } = [];
 
-    /// <summary>IP addresses that a request must contain.</summary>
+    /// <summary>IP addresses that a request may contain.</summary>
     public IReadOnlyList<string> IpAddresses { get; init; } = [];
 
     /// <summary>Whether the device may renew by itself.</summary>
