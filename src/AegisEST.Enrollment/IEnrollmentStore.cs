@@ -69,6 +69,12 @@ public interface IEnrollmentSession
     /// <summary>Saves a key.</summary>
     void Save(DeviceKey key);
 
+    /// <summary>Finds the emergency stop in force, if there is one.</summary>
+    IssuanceStop? FindIssuanceStop();
+
+    /// <summary>Saves the emergency stop, or removes it.</summary>
+    void SaveIssuanceStop(IssuanceStop? value);
+
     /// <summary>Records an alert for the operators.</summary>
     void Add(EnrollmentAlert alert);
 

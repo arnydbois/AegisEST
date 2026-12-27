@@ -54,6 +54,30 @@ public sealed class CommandTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Stop_reaches_the_devices_through_both_programs()
+    {
+        await _programs.Import(Programs.Inventory);
+        await _programs.StartControl();
+        using var client = _programs.Client(await _programs.StartGateway());
+        using var key = World.NewKey();
+        var code = await _programs.Open();
+        Assert.Contains("not stopped", (await Programs.Command("issuance", _programs.Database)).Output, StringComparison.Ordinal);
+
+        Assert.Equal(2, (await Programs.Command("issuance-stop", _programs.Database, " ")).Code);
+        Assert.Equal(0, (await Programs.Command("issuance-stop", _programs.Database, "drill")).Code);
+        Assert.Contains("STOPPED", (await Programs.Command("issuance", _programs.Database)).Output, StringComparison.Ordinal);
+        var cancellation = TestContext.Current.CancellationToken;
+        var response = await client.SendAsync(Programs.Post("simpleenroll", World.Request(key), code), cancellation);
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.NotNull(response.Headers.RetryAfter);
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("cacerts", cancellation)).StatusCode);
+
+        Assert.Equal(0, (await Programs.Command("issuance-resume", _programs.Database)).Code);
+        response = await client.SendAsync(Programs.Post("simpleenroll", World.Request(key), code), cancellation);
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Late_renewals_are_listed()
     {
         await _programs.Import(Programs.Inventory);

@@ -421,6 +421,27 @@ public sealed class StorageSession : IEnrollmentSession
         [.. _context.SentPositions.AsNoTracking().OrderBy(p => p.Server).AsEnumerable()
             .Select(p => new SentPosition(p.Server, p.Sequence, p.Hash, p.At))];
 
+    /// <inheritdoc/>
+    public IssuanceStop? FindIssuanceStop() => _context.IssuanceStops.Find(IssuanceStopRow.OnlyId) is { } row
+        ? new(row.Reason, row.Author, row.At)
+        : null;
+
+    /// <inheritdoc/>
+    public void SaveIssuanceStop(IssuanceStop? value)
+    {
+        if (_context.IssuanceStops.Find(IssuanceStopRow.OnlyId) is { } previous)
+        {
+            _context.IssuanceStops.Remove(previous);
+            _context.SaveChanges();
+        }
+
+        if (value is not null)
+        {
+            _context.IssuanceStops.Add(new() { Reason = value.Reason, Author = value.Author, At = value.At });
+            _context.SaveChanges();
+        }
+    }
+
     /// <summary>Saves the last event sent to a syslog server.</summary>
     public void Save(SentPosition position)
     {

@@ -112,6 +112,20 @@ public sealed record UnknownCertificateView(
         new(c.SerialNumber, c.Kind, c.Request, c.Requester, c.CommonName, c.NotAfter, c.FoundAt);
 }
 
+/// <summary>Whether certificates are issued.</summary>
+/// <param name="Stopped">Whether every enrollment and renewal is refused.</param>
+/// <param name="Reason">Reason of the stop.</param>
+/// <param name="StoppedBy">Account that stopped the issuance.</param>
+/// <param name="StoppedAt">Date of the stop.</param>
+public sealed record IssuanceView(bool Stopped, string? Reason, string? StoppedBy, DateTimeOffset? StoppedAt)
+{
+    internal static IssuanceView From(IssuanceStop? stop) => new(stop is not null, stop?.Reason, stop?.Author, stop?.At);
+}
+
+/// <summary>Stop of the issuance.</summary>
+/// <param name="Reason">Reason, of 500 characters at most.</param>
+public sealed record IssuanceStopRequest(string Reason);
+
 /// <summary>What the control program knows of the authority.</summary>
 /// <param name="Crls">Configured CRLs. Without any, every renewal is refused.</param>
 /// <param name="CanRevoke">Whether an authority is configured. Without it, revocations wait.</param>

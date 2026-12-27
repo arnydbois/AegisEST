@@ -15,6 +15,9 @@ public sealed record EnrollmentSettings
     /// <summary>Delay announced while the same request is being processed, or while a service is unavailable.</summary>
     public TimeSpan BusyRetry { get; init; } = TimeSpan.FromMinutes(1);
 
+    /// <summary>Delay announced while the issuance is stopped.</summary>
+    public TimeSpan StoppedRetry { get; init; } = TimeSpan.FromMinutes(15);
+
     /// <summary>Certificates that a device may obtain for a profile in 24 hours.</summary>
     public int CertificatesPerDay { get; init; } = 5;
 

@@ -40,5 +40,7 @@ internal sealed record StoreData
 
     public ImmutableList<EnrollmentAlert> Alerts { get; init; } = [];
 
+    public IssuanceStop? IssuanceStop { get; init; }
+
     public ImmutableList<AuditEntry> Events { get; init; } = [];
 }

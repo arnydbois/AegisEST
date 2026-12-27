@@ -1,0 +1,96 @@
+@inject Api Api
+
+<section>
+    <h2><Icon Name="cert" />@T["Issuance"]</h2>
+    <Load TAnswer="IssuanceView" Path="issuance" @ref="_load">
+        @if (context.Stopped)
+        {
+            <div class="alert err">
+                <strong>@T["Issuance_stopped_because", context.Reason ?? ""]</strong>
+                <p>@T["Issuance_stopped_by", context.StoppedBy ?? "", context.StoppedAt is { } at ? Translations.Time(at) : ""] @T["Issuance_stopped_text"]</p>
+                @if (Caller.IsAdministrator)
+                {
+                    <button class="b p" @onclick="() => Ask(Action.Resume)">@T["Resume_do"]</button>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card acts">
+                <span class="okt">@T["Issuance_running"]</span>
+                @if (Caller.IsOperator || Caller.IsAdministrator)
+                {
+                    <button class="b d end" @onclick="() => Ask(Action.Stop)">@T["Stop_do"]</button>
+                }
+            </div>
+        }
+    </Load>
+</section>
+
+@if (_asked is { } asked)
+{
+    <Dialog Title="@T[$"{asked}_title"]" Icon="@(asked == Action.Stop ? "stop" : "cert")" Failure="_failure" OnClose="Close" @key="asked">
+        <form @onsubmit="RunAsync">
+            <p>@T[$"{asked}_text"]</p>
+            @if (asked == Action.Stop)
+            {
+                <label for="reason">@T["Reason"]</label>
+                <textarea id="reason" rows="2" maxlength="500" required @bind="_reason" @bind:event="oninput"></textarea>
+            }
+            <div class="acts">
+                <button type="button" class="b" @onclick="Close">@T["Cancel"]</button>
+                <button class="@($"b {(asked == Action.Stop ? "r" : "p")}")" disabled="@(_running || (asked == Action.Stop && string.IsNullOrWhiteSpace(_reason)))">@T[$"{asked}_do"]</button>
+            </div>
+        </form>
+    </Dialog>
+}
+
+@code {
+    private Load<IssuanceView>? _load;
+    private Action? _asked;
+    private ApiException? _failure;
+    private string _reason = "";
+    private bool _running;
+
+    private enum Action
+    {
+        Stop,
+        Resume,
+    }
+
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+
+    private void Ask(Action action) => (_asked, _failure, _reason) = (action, null, "");
+
+    private void Close() => _asked = null;
+
+    private async Task RunAsync()
+    {
+        if (_running)
+        {
+            return;
+        }
+
+        _running = true;
+        _failure = null;
+        try
+        {
+            await (_asked == Action.Stop
+                ? Api.PostAsync<IssuanceStopRequest, IssuanceView>("issuance/stop", new(_reason))
+                : Api.PostAsync<IssuanceView>("issuance/resume"));
+            Close();
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+            return;
+        }
+        finally
+        {
+            _running = false;
+        }
+
+        await _load!.ReloadAsync();
+    }
+}

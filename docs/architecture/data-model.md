@@ -38,6 +38,7 @@ erDiagram
 | `Certificate` | DER, serial number, thumbprint, subject, SAN, validity, public key hash, origin, link quality, state |
 | `DeviceKey` | Public key hash, device, first certificate date |
 | `Operation`, `OperationStep` | Type, author, reason, state, attempts, result of each step |
+| `IssuanceStop` | Reason, author, date. Exists only during an emergency stop |
 | `Crl` | Number, base or delta, dates, verification result |
 | `AuditEvent` | See [audit log](security-model.md#audit-log) |
 | `Approval` | Sensitive action, requester, second operator, result |

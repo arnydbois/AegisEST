@@ -60,6 +60,9 @@ public enum RefusalReason
     /// <summary>The key belongs to another device, was revoked, or may not be used again.</summary>
     KeyNotAccepted,
 
+    /// <summary>The issuance is stopped for every device.</summary>
+    IssuanceStopped,
+
     /// <summary>The authority refused the request.</summary>
     AuthorityDenied,
 
@@ -84,7 +87,7 @@ public sealed record Refusal(RefusalReason Reason, TimeSpan? RetryAfter = null)
         RefusalReason.UnknownLabel or RefusalReason.UnsupportedOperation => 404,
         RefusalReason.TooManyFailures or RefusalReason.TooManyCertificates => 429,
         RefusalReason.CertificateWithheld => 500,
-        RefusalReason.RevocationUnknown or RefusalReason.AuthorityUnavailable => 503,
+        RefusalReason.RevocationUnknown or RefusalReason.AuthorityUnavailable or RefusalReason.IssuanceStopped => 503,
         _ => 403,
     };
 
@@ -104,7 +107,7 @@ public sealed record Refusal(RefusalReason Reason, TimeSpan? RetryAfter = null)
         RefusalReason.NamesNotAccepted => "The subject or alternative names requested are not accepted.",
         RefusalReason.KeyNotAccepted => "This key is not accepted. Generate a new key.",
         RefusalReason.AuthorityDenied => "The certification authority refused the request.",
-        RefusalReason.RevocationUnknown or RefusalReason.AuthorityUnavailable =>
+        RefusalReason.RevocationUnknown or RefusalReason.AuthorityUnavailable or RefusalReason.IssuanceStopped =>
             "The service is temporarily unavailable. Try again later.",
         RefusalReason.CertificateWithheld => "The certificate cannot be delivered.",
         _ => "This request is not allowed.",

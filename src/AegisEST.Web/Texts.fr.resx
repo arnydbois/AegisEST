@@ -67,6 +67,18 @@
   <data name="Authority_issue" xml:space="preserve"><value>L’autorité ou sa CRL est à vérifier</value></data>
   <data name="Authority_issue_text" xml:space="preserve"><value>Les équipements peuvent encore se renouveler, mais il faut corriger ce problème.</value></data>
   <data name="Renewals_refused" xml:space="preserve"><value>AegisEST refuse les renouvellements qui dépendent d’une CRL absente ou expirée.</value></data>
+  <data name="Issuance" xml:space="preserve"><value>Émission des certificats</value></data>
+  <data name="Issuance_running" xml:space="preserve"><value>Les certificats sont émis normalement.</value></data>
+  <data name="Issuance_stopped" xml:space="preserve"><value>L’émission des certificats est arrêtée</value></data>
+  <data name="Issuance_stopped_because" xml:space="preserve"><value>Émission arrêtée : {0}</value></data>
+  <data name="Issuance_stopped_by" xml:space="preserve"><value>Par {0}, le {1}.</value></data>
+  <data name="Issuance_stopped_text" xml:space="preserve"><value>Toutes les inscriptions et tous les renouvellements sont refusés. Les bannissements et les révocations fonctionnent toujours.</value></data>
+  <data name="Stop_title" xml:space="preserve"><value>Arrêter les émissions pour tous les équipements</value></data>
+  <data name="Stop_text" xml:space="preserve"><value>Toutes les inscriptions et tous les renouvellements sont refusés jusqu’à ce qu’un administrateur reprenne les émissions. Les certificats déjà émis restent valables, et les bannissements et les révocations fonctionnent toujours.</value></data>
+  <data name="Stop_do" xml:space="preserve"><value>Arrêter les émissions</value></data>
+  <data name="Resume_title" xml:space="preserve"><value>Reprendre les émissions</value></data>
+  <data name="Resume_text" xml:space="preserve"><value>Les équipements peuvent de nouveau s’inscrire et se renouveler. Vérifiez ensuite les renouvellements en retard : certains équipements n’essaient qu’une fois.</value></data>
+  <data name="Resume_do" xml:space="preserve"><value>Reprendre les émissions</value></data>
   <data name="Crls" xml:space="preserve"><value>CRL</value></data>
   <data name="No_crl" xml:space="preserve"><value>Aucune adresse de CRL n’est configurée.</value></data>
   <data name="Crl_notReadYet" xml:space="preserve"><value>Pas encore lue</value></data>
@@ -231,6 +243,8 @@
   <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificat révoqué</value></data>
   <data name="Action_revocationPublished" xml:space="preserve"><value>Révocation publiée</value></data>
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Certificat inconnu trouvé</value></data>
+  <data name="Action_issuanceStopped" xml:space="preserve"><value>Émissions arrêtées</value></data>
+  <data name="Action_issuanceResumed" xml:space="preserve"><value>Émissions reprises</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>

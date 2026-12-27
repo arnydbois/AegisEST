@@ -63,6 +63,12 @@ public enum AuditAction
 
     /// <summary>The authority issued a certificate as if for AegisEST, which did not approve it.</summary>
     UnknownCertificateFound,
+
+    /// <summary>The issuance of certificates was stopped for every device.</summary>
+    IssuanceStopped,
+
+    /// <summary>The issuance of certificates was resumed.</summary>
+    IssuanceResumed,
 }
 
 /// <summary>How it ended.</summary>

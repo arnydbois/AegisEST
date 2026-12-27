@@ -67,6 +67,18 @@
   <data name="Authority_issue" xml:space="preserve"><value>The authority or its CRL needs attention</value></data>
   <data name="Authority_issue_text" xml:space="preserve"><value>Devices can still renew, but this must be corrected.</value></data>
   <data name="Renewals_refused" xml:space="preserve"><value>AegisEST refuses the renewals that depend on a missing or expired CRL.</value></data>
+  <data name="Issuance" xml:space="preserve"><value>Issuance of certificates</value></data>
+  <data name="Issuance_running" xml:space="preserve"><value>Certificates are issued normally.</value></data>
+  <data name="Issuance_stopped" xml:space="preserve"><value>The issuance of certificates is stopped</value></data>
+  <data name="Issuance_stopped_because" xml:space="preserve"><value>Issuance stopped: {0}</value></data>
+  <data name="Issuance_stopped_by" xml:space="preserve"><value>By {0}, {1}.</value></data>
+  <data name="Issuance_stopped_text" xml:space="preserve"><value>Every enrollment and renewal is refused. Bans and revocations still work.</value></data>
+  <data name="Stop_title" xml:space="preserve"><value>Stop the issuance for every device</value></data>
+  <data name="Stop_text" xml:space="preserve"><value>Every enrollment and renewal is refused until an administrator resumes the issuance. Certificates already issued stay valid, and bans and revocations still work.</value></data>
+  <data name="Stop_do" xml:space="preserve"><value>Stop the issuance</value></data>
+  <data name="Resume_title" xml:space="preserve"><value>Resume the issuance</value></data>
+  <data name="Resume_text" xml:space="preserve"><value>Devices can enroll and renew again. Then check the late renewals: some devices try only once.</value></data>
+  <data name="Resume_do" xml:space="preserve"><value>Resume the issuance</value></data>
   <data name="Crls" xml:space="preserve"><value>CRLs</value></data>
   <data name="No_crl" xml:space="preserve"><value>No CRL address is configured.</value></data>
   <data name="Crl_notReadYet" xml:space="preserve"><value>Not read yet</value></data>
@@ -231,6 +243,8 @@
   <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificate revoked</value></data>
   <data name="Action_revocationPublished" xml:space="preserve"><value>Revocation published</value></data>
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Unknown certificate found</value></data>
+  <data name="Action_issuanceStopped" xml:space="preserve"><value>Issuance stopped</value></data>
+  <data name="Action_issuanceResumed" xml:space="preserve"><value>Issuance resumed</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST does not answer. Check that the control program is running.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST does not know who you are. Use a Windows account of the domain, or an accepted certificate.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Your account does not have the necessary role.</value></data>

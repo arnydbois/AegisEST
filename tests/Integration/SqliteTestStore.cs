@@ -88,6 +88,7 @@ internal sealed class SqliteTestStore : ITestStore
                 .ToImmutableDictionary(t => t, t => session.FindCertificate(t)!),
             Keys = Names(context.Keys.Select(k => k.PublicKeyHash))
                 .ToImmutableDictionary(k => k, k => session.FindKey(k)!),
+            IssuanceStop = session.FindIssuanceStop(),
             Alerts = [.. session.ListAlerts()],
             Events = [.. session.ListAuditEvents().Select(e => e.Entry)],
         };

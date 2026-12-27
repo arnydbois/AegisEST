@@ -89,7 +89,14 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     {
         foreach (var (method, path) in Routes().Where(r => r.Method != HttpMethod.Get))
         {
-            var other = path.StartsWith("profiles", StringComparison.Ordinal) ? "operator" : "administrator";
+            if (path == "issuance/stop")
+            {
+                // In an emergency, either role is enough.
+                Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("reader", method, path));
+                continue;
+            }
+
+            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path == "issuance/resume" ? "operator" : "administrator";
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("reader", method, path));
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error(other, method, path));
         }
@@ -351,6 +358,25 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         Assert.Equal("revoking", revocation.GetProperty("state").GetString());
         Assert.Equal(2, revocation.GetProperty("attempts").GetInt32());
         Assert.Equal("Access is denied.", revocation.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task Operator_stops_the_issuance_and_only_an_administrator_resumes_it()
+    {
+        Assert.False((await Get("reader", "issuance")).GetProperty("stopped").GetBoolean());
+        Assert.Equal((HttpStatusCode.BadRequest, "invalid-request"), await Read(await Send("operator", HttpMethod.Post, "issuance/stop", new { reason = " " })));
+        Assert.Equal(HttpStatusCode.OK, (await Send("operator", HttpMethod.Post, "issuance/stop", new { reason = "test" })).StatusCode);
+        var state = await Get("reader", "issuance");
+        Assert.True(state.GetProperty("stopped").GetBoolean());
+        Assert.Equal("test", state.GetProperty("reason").GetString());
+        Assert.Equal("certificate:operator", state.GetProperty("stoppedBy").GetString());
+        Assert.InRange(state.GetProperty("stoppedAt").GetDateTimeOffset(), DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("operator", HttpMethod.Post, "issuance/resume"));
+        Assert.True((await Get("reader", "issuance")).GetProperty("stopped").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, (await Send("administrator", HttpMethod.Post, "issuance/resume")).StatusCode);
+        Assert.False((await Get("reader", "issuance")).GetProperty("stopped").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, (await Send("administrator", HttpMethod.Post, "issuance/stop", new { reason = "test" })).StatusCode);
     }
 
     [Fact]

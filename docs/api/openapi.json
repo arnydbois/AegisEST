@@ -958,6 +958,221 @@
         }
       }
     },
+    "/api/v1/issuance": {
+      "get": {
+        "tags": [
+          "Issuance"
+        ],
+        "summary": "Tells whether certificates are issued.",
+        "operationId": "getIssuance",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuanceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/issuance/stop": {
+      "post": {
+        "tags": [
+          "Issuance"
+        ],
+        "summary": "Refuses every enrollment and renewal. Bans and revocations go on. Can be repeated.",
+        "operationId": "stopIssuance",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuanceStopRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuanceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/issuance/resume": {
+      "post": {
+        "tags": [
+          "Issuance"
+        ],
+        "summary": "Accepts enrollments and renewals again. Can be repeated.",
+        "operationId": "resumeIssuance",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuanceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/devices/{name}/enrollments": {
       "post": {
         "tags": [
@@ -1777,7 +1992,9 @@
           "certificateIssued",
           "certificateRevoked",
           "revocationPublished",
-          "unknownCertificateFound"
+          "unknownCertificateFound",
+          "issuanceStopped",
+          "issuanceResumed"
         ],
         "description": "What happened."
       },
@@ -2495,6 +2712,59 @@
         "additionalProperties": false,
         "description": "Enrollment to open."
       },
+      "IssuanceStopRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Reason, of 500 characters at most."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Stop of the issuance."
+      },
+      "IssuanceView": {
+        "required": [
+          "stopped",
+          "reason",
+          "stoppedBy",
+          "stoppedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "stopped": {
+            "type": "boolean",
+            "description": "Whether every enrollment and renewal is refused."
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason of the stop."
+          },
+          "stoppedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Account that stopped the issuance."
+          },
+          "stoppedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date of the stop.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Whether certificates are issued."
+      },
       "KeyReuse": {
         "enum": [
           "forbidden",
@@ -2867,6 +3137,9 @@
     },
     {
       "name": "Supervision"
+    },
+    {
+      "name": "Issuance"
     }
   ]
 }
