@@ -11,6 +11,7 @@
   - [Technology choices](architecture/technology-choices.md)
 - [Security](security/README.md): target security rules.
 - [Administration API](api/README.md): operations, rules and description for other programs.
+- [Tested devices](tested-devices/README.md): commands and procedure for [Cisco](tested-devices/network/cisco.md) and [Allied Telesis](tested-devices/network/allied-telesis.md) switches.
 - [Interoperability](interoperability/README.md): test method and RFCs.
 - [Roadmap](roadmap.md): phases and what is still to be proven.
 
