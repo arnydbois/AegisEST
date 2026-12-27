@@ -98,9 +98,39 @@ public sealed class IssuanceTests : IDisposable
         await Assert.ThrowsAsync<ArgumentException>(() => Stop(" "));
     }
 
+    [Fact]
+    public async Task Restored_database_waits_for_the_records_of_the_authority()
+    {
+        var stop = new IssuanceStop("Restored.", null, _world.Clock.Now) { Restore = RestoreState.RecordsNotRead };
+        await Save(stop);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Resume());
+        Assert.Equal(stop, await Stop());
+        Assert.Empty(Changes);
+
+        await Save(stop with { Restore = RestoreState.RecordsRead });
+        Assert.True(await Resume());
+        Assert.Null(Assert.Single(Changes).Detail);
+
+        // The authority may no longer exist. The log keeps the trace of this choice.
+        await Save(stop);
+        Assert.True(await Resume(withoutRecords: true));
+        Assert.Equal("The records of the authority were not read after the restore.", Changes.Last().Detail);
+        await Stop();
+        Assert.True(await Resume(withoutRecords: true));
+        Assert.Null(Changes.Last().Detail);
+    }
+
+    private Task<int> Save(IssuanceStop stop) => _world.Store.TransactAsync(
+        s =>
+        {
+            s.SaveIssuanceStop(stop);
+            return 0;
+        },
+        Cancellation);
+
     private Task<IssuanceStop> Stop(string reason = "suspected intrusion") => _world.Store.TransactAsync(
         s => IssuanceControl.Stop(s, reason, World.Operator, _world.Clock.Now), Cancellation);
 
-    private Task<bool> Resume() => _world.Store.TransactAsync(
-        s => IssuanceControl.Resume(s, World.Operator, _world.Clock.Now), Cancellation);
+    private Task<bool> Resume(bool withoutRecords = false) => _world.Store.TransactAsync(
+        s => IssuanceControl.Resume(s, World.Operator, _world.Clock.Now, withoutRecords), Cancellation);
 }

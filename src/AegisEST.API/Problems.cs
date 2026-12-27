@@ -44,6 +44,10 @@ internal static class Problems
     public static ProblemHttpResult CertificateInUse => Create(
         409, "certificate-in-use", "This certificate or its key already belongs to a device.");
 
+    public static ProblemHttpResult RecordsNotRead => Create(
+        409, "records-not-read",
+        "The database was restored, and the records of the authority have not been read since.");
+
     // What another server prevents.
     public static ProblemHttpResult AuthorityUnavailable =>
         Create(503, "authority-unavailable", "The authority did not give the certificate. Try again later.");

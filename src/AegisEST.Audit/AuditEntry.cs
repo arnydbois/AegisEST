@@ -82,6 +82,9 @@ public enum AuditAction
     /// <summary>The issuance of certificates was resumed.</summary>
     IssuanceResumed,
 
+    /// <summary>The database comes from a backup: what happened since that backup is not in it.</summary>
+    DatabaseRestored,
+
     /// <summary>The oldest events were removed at the end of the retention period.</summary>
     AuditLogShortened,
 }

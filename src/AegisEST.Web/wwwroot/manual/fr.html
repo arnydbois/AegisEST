@@ -446,6 +446,15 @@
       <p class="warning">Si le serveur lui-même est piraté, cet arrêt ne suffit pas. Arrêtez aussi la passerelle et désactivez son compte sur l’autorité.</p>
       <h2 id="resume" tabindex="-1">Reprendre les émissions</h2>
       <p>Seul un administrateur voit le bouton <strong>Reprendre les émissions</strong>. Après la reprise, vérifiez les <a href="#late">renouvellements en retard</a> : certains équipements n’essaient qu’une fois.</p>
+      <h2 id="restored" tabindex="-1">Après la restauration d’une sauvegarde</h2>
+      <p>Ce qui s’est passé depuis la sauvegarde n’est plus dans AegisEST : les derniers bannissements et les derniers certificats manquent. Les émissions s’arrêtent donc toutes seules.</p>
+      <ol>
+        <li>Attendez qu’AegisEST ait relu les registres de l’autorité. Cette page vous le dit.</li>
+        <li>Ouvrez <a href="#unknown">Certificats inconnus</a>. Rattachez chaque certificat émis depuis la sauvegarde à son équipement, ou faites-le révoquer.</li>
+        <li>Bannissez de nouveau les équipements bannis depuis la sauvegarde.</li>
+        <li>Un administrateur choisit <strong>Reprendre les émissions</strong>.</li>
+      </ol>
+      <p class="warning">AegisEST ne reconnaît que les sauvegardes qu’il a faites. Après une autre copie, par exemple la restauration du serveur entier, lancez la commande <code>aegisest restored</code> avant le démarrage du programme.</p>
     </article>
     <article id="audit">
       <h1 tabindex="-1">Journal d’audit</h1>

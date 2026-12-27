@@ -1169,6 +1169,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2116,6 +2126,7 @@
           "certificateLinked",
           "issuanceStopped",
           "issuanceResumed",
+          "databaseRestored",
           "auditLogShortened"
         ],
         "description": "What happened."
@@ -2873,7 +2884,8 @@
           "stopped",
           "reason",
           "stoppedBy",
-          "stoppedAt"
+          "stoppedAt",
+          "restore"
         ],
         "type": "object",
         "properties": {
@@ -2902,6 +2914,10 @@
             ],
             "description": "Date of the stop.",
             "format": "date-time"
+          },
+          "restore": {
+            "description": "Whether the database was restored. The issuance cannot be resumed while the records of the authority are not read.",
+            "$ref": "#/components/schemas/RestoreState"
           }
         },
         "additionalProperties": false,
@@ -3148,6 +3164,14 @@
         },
         "additionalProperties": false,
         "description": "Comparison of the database with the records of the authority."
+      },
+      "RestoreState": {
+        "enum": [
+          "none",
+          "recordsNotRead",
+          "recordsRead"
+        ],
+        "description": "Whether the database was restored from a backup. It then lacks the last bans and the last certificates."
       },
       "Role": {
         "enum": [

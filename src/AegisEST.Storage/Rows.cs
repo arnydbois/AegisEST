@@ -183,6 +183,8 @@ internal sealed class IssuanceStopRow
     public required string? Author { get; init; }
 
     public required DateTimeOffset At { get; init; }
+
+    public required RestoreState Restore { get; init; }
 }
 
 /// <summary>Last event of the audit log that a syslog server received.</summary>

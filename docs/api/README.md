@@ -11,7 +11,7 @@ The control program can serve an HTTPS API to operators, to other programs and t
 | Add or import devices, and set what each one may request | Operator |
 | Create or change a profile | Administrator |
 | Stop the issuance for every device | Operator or administrator |
-| Resume the issuance | Administrator |
+| Resume the issuance. Refused after a restore while the records of the authority were not read | Administrator |
 
 The settings have the same meaning as in a [file to import](../administration/README.md#import-profiles-and-devices), with these differences:
 

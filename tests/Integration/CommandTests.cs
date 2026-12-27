@@ -128,4 +128,30 @@ public sealed class CommandTests : IAsyncDisposable
         Assert.Equal(0, (await Programs.Command("backup", _programs.Database, _programs.In("copy.db"))).Code);
         Assert.Equal(0, (await Programs.Command("enroll", _programs.In("copy.db"), "sw-lab-01", "web")).Code);
     }
+
+    [Fact]
+    public async Task Restored_database_only_issues_after_the_records_were_read_or_with_an_explicit_choice()
+    {
+        await _programs.Import(Programs.Inventory);
+        await Programs.Command("backup", _programs.Database, _programs.In("copy.db"));
+        Assert.Contains("not stopped", (await Programs.Command("issuance", _programs.Database)).Output, StringComparison.Ordinal);
+        await Check(_programs.In("copy.db"));
+
+        // A copy made by another tool has no mark.
+        Assert.Equal(0, (await Programs.Command("restored", _programs.Database)).Code);
+        await Check(_programs.Database);
+
+        static async Task Check(string database)
+        {
+            var output = (await Programs.Command("issuance", database)).Output;
+            Assert.Contains("STOPPED", output, StringComparison.Ordinal);
+            Assert.Contains("have not been read", output, StringComparison.Ordinal);
+            var (code, _, error) = await Programs.Command("issuance-resume", database);
+            Assert.Equal(1, code);
+            Assert.Contains("--without-records", error, StringComparison.Ordinal);
+            Assert.Equal(2, (await Programs.Command("issuance-resume", database, "--other")).Code);
+            Assert.Equal(0, (await Programs.Command("issuance-resume", database, "--without-records")).Code);
+            Assert.Contains("not stopped", (await Programs.Command("issuance", database)).Output, StringComparison.Ordinal);
+        }
+    }
 }

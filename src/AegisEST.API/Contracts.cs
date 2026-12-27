@@ -131,9 +131,14 @@ public sealed record CertificateLinkRequest(string SerialNumber);
 /// <param name="Reason">Reason of the stop.</param>
 /// <param name="StoppedBy">Account that stopped the issuance.</param>
 /// <param name="StoppedAt">Date of the stop.</param>
-public sealed record IssuanceView(bool Stopped, string? Reason, string? StoppedBy, DateTimeOffset? StoppedAt)
+/// <param name="Restore">
+/// Whether the database was restored. The issuance cannot be resumed while the records of the authority are not read.
+/// </param>
+public sealed record IssuanceView(
+    bool Stopped, string? Reason, string? StoppedBy, DateTimeOffset? StoppedAt, RestoreState Restore)
 {
-    internal static IssuanceView From(IssuanceStop? stop) => new(stop is not null, stop?.Reason, stop?.Author, stop?.At);
+    internal static IssuanceView From(IssuanceStop? stop) => new(
+        stop is not null, stop?.Reason, stop?.Author, stop?.At, stop?.Restore ?? RestoreState.None);
 }
 
 /// <summary>Stop of the issuance.</summary>

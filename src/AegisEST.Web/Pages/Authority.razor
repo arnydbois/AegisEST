@@ -28,7 +28,8 @@
         @foreach (var crl in context.Crls)
         {
             <div class="card" @key="crl.Address">
-                <h3>@crl.Address @if (crl.Delta) { <span class="pill">@T["Delta_crl"]</span> } <span class="@($"pill {Tone(crl.State)}")">@T.Word("Crl", crl.State)</span></h3>
+                @* The spaces around a condition are lost unless they are written. *@
+                <h3>@($"{crl.Address} ")@if (crl.Delta) { <span class="pill">@T["Delta_crl"]</span>@(" ") }<span class="@($"pill {Tone(crl.State)}")">@T.Word("Crl", crl.State)</span></h3>
                 @if (crl is { Delta: true, State: "notRefreshed" or "unavailable" })
                 {
                     <p class="muted">@T["Delta_crl_missing"]</p>

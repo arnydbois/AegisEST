@@ -95,7 +95,7 @@ In place: the second case, and the certificates issued with a template of AegisE
 
 ## Invariants
 
-The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and 7 are in place, with unique indexes and triggers. Rule 6 is in place in the code:
+The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and 7 are in place, with unique indexes and triggers. Rules 6 and 8 are in place in the code:
 
 1. A serial number is unique for a given authority.
 2. A certificate issued through AegisEST has exactly one enrollment and one device.
@@ -104,7 +104,7 @@ The database enforces these rules, in addition to the code. Rules 1, 3, 4, 5 and
 5. Only one enrollment may be in progress for a device, profile and public key.
 6. The device state and its audit event are written in the same transaction.
 7. A revoked certificate never returns to another state.
-8. Restoring a backup never lifts a ban silently: after a restore, issuance stays stopped until the authority's records have been read again and an administrator confirms.
+8. Restoring a backup never lifts a ban silently: after a restore, issuance stays stopped until the authority's records have been read again and an administrator confirms. Each backup carries a mark (`user_version` of SQLite), which the first opening replaces with this stop.
 
 ## Retention and backup
 

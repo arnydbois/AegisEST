@@ -14,9 +14,20 @@
         @if (context.Stopped)
         {
             <div class="alert err">
-                <strong>@T["Issuance_stopped_because", context.Reason ?? ""]</strong>
-                <p>@T["Issuance_stopped_by", context.StoppedBy ?? "", context.StoppedAt is { } at ? Translations.Time(at) : ""] @T["Issuance_stopped_text"]</p>
-                @if (Caller.IsAdministrator)
+                @* Without an author, AegisEST stopped by itself: the reason is translated here. *@
+                <strong>@(context.StoppedBy is null ? T["Issuance_restored"] : T["Issuance_stopped_because", context.Reason ?? ""])</strong>
+                <p>
+                    @if (context is { StoppedBy: { } author, StoppedAt: { } at })
+                    {
+                        @T["Issuance_stopped_by", author, Translations.Time(at)]
+                    }
+                    @T["Issuance_stopped_text"]
+                </p>
+                @if (context.Restore != "none")
+                {
+                    <p>@T[$"Restore_{context.Restore}"]</p>
+                }
+                @if (Caller.IsAdministrator && context.Restore != "recordsNotRead")
                 {
                     <button class="b p" @onclick="() => Ask(Action.Resume)">@T["Resume_do"]</button>
                 }

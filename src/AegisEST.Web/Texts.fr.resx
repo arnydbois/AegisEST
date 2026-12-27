@@ -86,6 +86,9 @@
   <data name="Issuance_running" xml:space="preserve"><value>Les certificats sont émis normalement.</value></data>
   <data name="Issuance_stopped" xml:space="preserve"><value>L’émission des certificats est arrêtée</value></data>
   <data name="Issuance_stopped_because" xml:space="preserve"><value>Émission arrêtée : {0}</value></data>
+  <data name="Issuance_restored" xml:space="preserve"><value>Émission arrêtée : la base a été restaurée depuis une sauvegarde</value></data>
+  <data name="Restore_recordsNotRead" xml:space="preserve"><value>Cette base a été restaurée depuis une sauvegarde. Il y manque les bannissements et les certificats faits depuis cette sauvegarde. AegisEST n’a pas encore relu les registres de l’autorité : il le fait en quelques minutes, si l’autorité répond. Les émissions ne peuvent pas reprendre avant.</value></data>
+  <data name="Restore_recordsRead" xml:space="preserve"><value>Cette base a été restaurée depuis une sauvegarde, et AegisEST a relu les registres de l’autorité. Vérifiez les certificats inconnus et bannissez de nouveau les équipements bannis depuis cette sauvegarde. Ensuite, un administrateur peut reprendre les émissions.</value></data>
   <data name="Issuance_stopped_by" xml:space="preserve"><value>Par {0}, le {1}.</value></data>
   <data name="Issuance_stopped_text" xml:space="preserve"><value>Toutes les inscriptions et tous les renouvellements sont refusés. Les bannissements et les révocations fonctionnent toujours.</value></data>
   <data name="Stop_title" xml:space="preserve"><value>Arrêter les émissions pour tous les équipements</value></data>
@@ -264,6 +267,7 @@
   <data name="Action_certificateLinked" xml:space="preserve"><value>Certificat rattaché à un équipement</value></data>
   <data name="Action_issuanceStopped" xml:space="preserve"><value>Émissions arrêtées</value></data>
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Émissions reprises</value></data>
+  <data name="Action_databaseRestored" xml:space="preserve"><value>Base restaurée</value></data>
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Anciens événements supprimés</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
@@ -274,6 +278,7 @@
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>L’équipement n’a pas ce profil.</value></data>
   <data name="Problem_unknown-certificate" xml:space="preserve"><value>Ce certificat n’est plus dans la liste, ou l’autorité l’a révoqué. Rechargez la page.</value></data>
   <data name="Problem_certificate-in-use" xml:space="preserve"><value>Ce certificat, ou sa clé, appartient déjà à un équipement.</value></data>
+  <data name="Problem_records-not-read" xml:space="preserve"><value>AegisEST n’a pas relu les registres de l’autorité depuis la restauration. Réessayez dans quelques minutes.</value></data>
   <data name="Problem_authority-unavailable" xml:space="preserve"><value>L’autorité n’a pas donné le certificat. Réessayez plus tard.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>Un équipement porte déjà ce nom.</value></data>
   <data name="Problem_profile-exists" xml:space="preserve"><value>Un profil porte déjà ce nom.</value></data>

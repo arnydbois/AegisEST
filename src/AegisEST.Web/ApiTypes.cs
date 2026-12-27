@@ -97,7 +97,8 @@ public sealed record UnknownCertificate(
 public sealed record CertificateLinkRequest(string SerialNumber);
 
 /// <summary>Whether certificates are issued.</summary>
-public sealed record IssuanceView(bool Stopped, string? Reason, string? StoppedBy, DateTimeOffset? StoppedAt);
+public sealed record IssuanceView(
+    bool Stopped, string? Reason, string? StoppedBy, DateTimeOffset? StoppedAt, string Restore);
 
 /// <summary>Stop of the issuance.</summary>
 public sealed record IssuanceStopRequest(string Reason);
