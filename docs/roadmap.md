@@ -40,7 +40,8 @@ Items that are not checked are not established:
 - [x] Administration API with client certificates, on Linux and Windows.
 - [ ] Administration API with Kerberos, in a domain.
 - [x] Web interface in Chrome, on Linux and Windows, with client certificates.
-- [ ] Delta CRL handling.
+- [x] Delta CRL reading, with CRLs made for the tests.
+- [ ] Delta CRL reading with an AD CS authority.
 - [ ] Effect of client revocation caches.
 - [ ] TLS channel binding.
 - [ ] Security of the banning operations.

@@ -3,17 +3,18 @@
 // Version     : 0.1.0-dev
 // Author      : GASTIGER Arnaud
 // Function    : Reads a CRL.
-// Description : Strict reader of RFC 5280. A CRL that is not complete, or that contains something critical and
-//               unknown, is refused.
+// Description : Strict reader of RFC 5280, for complete and delta CRLs. A CRL that contains something critical and
+//               unknown is refused.
 //===============================================================================================================
 
 using System.Formats.Asn1;
 using System.Numerics;
+using System.Security.Cryptography.X509Certificates;
 using AegisEST.Security;
 
 namespace AegisEST.Revocation;
 
-/// <summary>Content of a complete CRL (RFC 5280, section 5).</summary>
+/// <summary>Content of a complete or delta CRL (RFC 5280, section 5).</summary>
 /// <remarks>
 /// A list that this code does not fully understand is refused: ignoring part of it could make a revoked certificate look
 /// good.
@@ -25,6 +26,7 @@ internal sealed class CertificateRevocationList
 
     // A CRL can have a very large number of entries: looking one up must stay immediate.
     private readonly HashSet<string> _serials = [];
+    private readonly HashSet<string> _removed = [];
 
     private CertificateRevocationList(SignedStructure signed) => Signed = signed;
 
@@ -36,6 +38,11 @@ internal sealed class CertificateRevocationList
 
     /// <summary>Number that grows with each CRL of the authority. It has up to 20 bytes.</summary>
     public BigInteger Number { get; private set; }
+
+    /// <summary>
+    /// Number of the oldest complete CRL that a delta CRL completes, or <see langword="null"/> for a complete CRL.
+    /// </summary>
+    public BigInteger? BaseNumber { get; private set; }
 
     /// <summary>Date on which the authority made it.</summary>
     public DateTimeOffset ThisUpdate { get; private set; }
@@ -49,8 +56,9 @@ internal sealed class CertificateRevocationList
     /// </summary>
     public IReadOnlyList<string>? Locations { get; private set; }
 
+    /// <summary>Reads a CRL, complete or not as the caller expects: one can never pass for the other.</summary>
     /// <exception cref="InvalidDataException">The list cannot be used. The message gives the reason.</exception>
-    public static CertificateRevocationList Read(byte[] der)
+    public static CertificateRevocationList Read(byte[] der, bool delta = false)
     {
         try
         {
@@ -64,7 +72,15 @@ internal sealed class CertificateRevocationList
             var content = new AsnReader(signed.Content, AsnEncodingRules.DER);
             list.ReadContent(content.ReadSequence());
             content.ThrowIfNotEmpty();
-            return list;
+            if ((list.BaseNumber is not null) != delta)
+            {
+                throw new InvalidDataException(
+                    delta ? "It is a complete CRL, not a delta CRL." : "It is a delta CRL, not a complete one.");
+            }
+
+            // Such an entry only makes sense in a delta CRL. Ignored here, it could hide a revoked certificate.
+            return delta || list._removed.Count == 0 ? list
+                : throw new InvalidDataException("An entry is removed from a complete CRL.");
         }
         catch (AsnContentException e)
         {
@@ -74,6 +90,11 @@ internal sealed class CertificateRevocationList
 
     /// <summary>Tells whether a serial number is in the list, for any reason, including a temporary hold.</summary>
     public bool Contains(ReadOnlySpan<byte> serial) => _serials.Contains(Normalize(serial));
+
+    /// <summary>
+    /// Tells whether a delta CRL takes a serial number off the complete one, at the end of a temporary hold.
+    /// </summary>
+    public bool Removes(ReadOnlySpan<byte> serial) => _removed.Contains(Normalize(serial));
 
     /// <summary>Writes a serial number without its leading zeros, which depend on the encoding.</summary>
     private static string Normalize(ReadOnlySpan<byte> serial) => Convert.ToHexString(serial.TrimStart((byte)0));
@@ -153,23 +174,45 @@ internal sealed class CertificateRevocationList
         while (entries.HasData)
         {
             var entry = entries.ReadSequence();
-            _serials.Add(Normalize(entry.ReadIntegerBytes().Span));
+            var serial = Normalize(entry.ReadIntegerBytes().Span);
+            var removed = false;
             ReadTime(entry);
             if (entry.HasData)
             {
-                foreach (var (oid, critical, _) in ReadExtensions(entry.ReadSequence()))
+                foreach (var (oid, critical, value) in ReadExtensions(entry.ReadSequence()))
                 {
-                    // The reason and the date do not matter here. Another critical extension could change the meaning
+                    // The date does not matter here, and only one reason does. Another critical extension could change the meaning
                     // of the entry, such as the name of another authority in an indirect CRL.
                     if (critical && oid is not (Oids.CrlReason or Oids.InvalidityDate))
                     {
                         throw new InvalidDataException($"An entry has the unsupported critical extension {oid}.");
                     }
+
+                    removed |= oid == Oids.CrlReason && ReadReason(value) == X509RevocationReason.RemoveFromCrl;
                 }
             }
 
+            (removed ? _removed : _serials).Add(serial);
             entry.ThrowIfNotEmpty();
         }
+    }
+
+    /// <summary>Reads the reason of a revocation (RFC 5280, section 5.3.1).</summary>
+    private static X509RevocationReason ReadReason(byte[] value)
+    {
+        var reader = new AsnReader(value, AsnEncodingRules.DER);
+        var reason = reader.ReadEnumeratedValue<X509RevocationReason>();
+        reader.ThrowIfNotEmpty();
+        return reason;
+    }
+
+    /// <summary>Reads an extension that only holds a number.</summary>
+    private static BigInteger ReadNumber(byte[] value)
+    {
+        var reader = new AsnReader(value, AsnEncodingRules.DER);
+        var number = reader.ReadInteger();
+        reader.ThrowIfNotEmpty();
+        return number;
     }
 
     /// <summary>Reads the extensions of the CRL itself: its number, and what it covers.</summary>
@@ -181,9 +224,10 @@ internal sealed class CertificateRevocationList
             switch (oid)
             {
                 case Oids.CrlNumber:
-                    var reader = new AsnReader(value, AsnEncodingRules.DER);
-                    number = reader.ReadInteger();
-                    reader.ThrowIfNotEmpty();
+                    number = ReadNumber(value);
+                    break;
+                case Oids.DeltaCrlIndicator:
+                    BaseNumber = ReadNumber(value);
                     break;
                 case Oids.IssuingDistributionPoint:
                     Locations = ReadScope(value);
@@ -194,7 +238,6 @@ internal sealed class CertificateRevocationList
                 default:
                     if (critical)
                     {
-                        // Includes the delta CRL indicator (2.5.29.27): a delta CRL is not complete.
                         throw new InvalidDataException($"It has the unsupported critical extension {oid}.");
                     }
 

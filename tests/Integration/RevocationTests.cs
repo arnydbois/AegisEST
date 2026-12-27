@@ -11,7 +11,9 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.API;
 using AegisEST.CA;
+using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Revocation;
 using AegisEST.Service;
@@ -144,6 +146,37 @@ public sealed class RevocationTests : IAsyncDisposable
         File.Delete(file);
         await refresh.RunOnceAsync(Cancellation);
         Assert.True(await refresh.IsDueAsync(Cancellation));
+    }
+
+    [Fact]
+    public async Task Delta_crl_is_read_after_the_complete_one_and_its_failure_refuses_nothing()
+    {
+        await _programs.Import(Programs.Inventory);
+        var (file, delta) = (_programs.In("lab.crl"), _programs.In("lab+.crl"));
+        var certificate = _programs.Authority.Issue(World.Request(_key)).Certificate;
+        using var parsed = X509CertificateLoader.LoadCertificate(certificate);
+        await File.WriteAllBytesAsync(file, _programs.Authority.Crl(1), Cancellation);
+        await File.WriteAllBytesAsync(delta, _programs.Authority.DeltaCrl(2, 1, [certificate]), Cancellation);
+        using var store = SqliteStore.Open(_programs.Database, _clock);
+        var lists = new RevocationLists(_clock);
+        var monitor = new AuthorityMonitor([file], canRevoke: true, canReadRecords: true, [delta]);
+        using var refresh = new CrlRefresh(
+            new() { Database = "", Channel = new() { Address = "" }, Crls = [file], DeltaCrls = [delta] }, store, lists,
+            monitor, _clock, NullLogger<CrlRefresh>.Instance);
+        await refresh.RunOnceAsync(Cancellation);
+        Assert.Equal(RevocationAnswer.Revoked, lists.Check(parsed));
+        Assert.Equal(
+            [(file, false, CrlState.Valid), (delta, true, CrlState.Valid)],
+            monitor.ListCrls(_clock.Now).Select(c => (c.Address, c.Delta, c.State)));
+
+        // Read again soon, but the complete CRL still answers.
+        File.Delete(delta);
+        await refresh.RunOnceAsync(Cancellation);
+        Assert.True(await refresh.IsDueAsync(Cancellation));
+        Assert.Equal(
+            [CrlState.Valid, CrlState.NotRefreshed], monitor.ListCrls(_clock.Now).Select(c => c.State));
+        using var other = X509CertificateLoader.LoadCertificate(_programs.Authority.Issue(World.Request(_key)).Certificate);
+        Assert.Equal(RevocationAnswer.Good, lists.Check(other));
     }
 
     [Fact]

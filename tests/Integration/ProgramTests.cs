@@ -104,6 +104,19 @@ public sealed class ProgramTests : IAsyncDisposable
     public void Unsupported_crl_address_stops_the_program(string address) => Assert.Throws<InvalidDataException>(() =>
         ControlHost.Build(new() { Database = _programs.Database, Channel = _programs.Channel, Crls = [address] }));
 
+    [Theory]
+    [InlineData("http://pki.example.com/ca.crl", "ldap:///CN=ca")]
+    [InlineData("http://pki.example.com/ca.crl", "http://pki.example.com/ca.crl")]
+    [InlineData(null, "http://pki.example.com/ca+.crl")]
+    public void Delta_crl_needs_a_supported_address_and_a_complete_crl(string? complete, string delta) =>
+        Assert.Throws<InvalidDataException>(() => ControlHost.Build(new()
+        {
+            Database = _programs.Database,
+            Channel = _programs.Channel,
+            Crls = complete is null ? [] : [complete],
+            DeltaCrls = [delta],
+        }));
+
     [Fact]
     public async Task Crl_reader_takes_only_what_is_at_the_address()
     {

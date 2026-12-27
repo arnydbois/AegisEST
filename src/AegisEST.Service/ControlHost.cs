@@ -36,6 +36,11 @@ public sealed record ControlOptions
     /// </summary>
     public IReadOnlyList<string> Crls { get; init; } = [];
 
+    /// <summary>
+    /// Addresses of the delta CRLs, written like the others. Each one completes the CRL of the same authority key.
+    /// </summary>
+    public IReadOnlyList<string> DeltaCrls { get; init; } = [];
+
     /// <summary>Server that receives a copy of the audit log.</summary>
     public SyslogOptions? Syslog { get; init; }
 
@@ -62,9 +67,19 @@ public static class ControlHost
         ControlOptions options, ICertificateRevoker? revoker = null, IAuthorityReader? reader = null)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.Crls.FirstOrDefault(a => !CrlReader.IsSupported(a)) is { } address)
+        if (options.Crls.Concat(options.DeltaCrls).FirstOrDefault(a => !CrlReader.IsSupported(a)) is { } address)
         {
             throw new InvalidDataException($"{address} is not a supported CRL address.");
+        }
+
+        if (options.Crls.Intersect(options.DeltaCrls).FirstOrDefault() is { } both)
+        {
+            throw new InvalidDataException($"{both} cannot be both a complete CRL and a delta CRL.");
+        }
+
+        if (options.Crls.Count == 0 && options.DeltaCrls.Count > 0)
+        {
+            throw new InvalidDataException("A delta CRL needs the address of the complete CRL, in crls.");
         }
 
         if (options.AuditRetentionDays is < 30 or > 36500)
@@ -83,7 +98,7 @@ public static class ControlHost
             .AddSingleton<IRevocationStatus>(s => s.GetRequiredService<RevocationLists>())
             .AddSingleton(s => new AuthorityMonitor(
                 options.Crls, s.GetService<ICertificateRevoker>() is not null,
-                s.GetService<IAuthorityReader>() is not null))
+                s.GetService<IAuthorityReader>() is not null, options.DeltaCrls))
             .AddSingleton(_ => SqliteStore.Open(options.Database, TimeProvider.System))
             .AddSingleton<IEnrollmentStore>(s => s.GetRequiredService<SqliteStore>())
             .AddHostedService<CrlRefresh>()

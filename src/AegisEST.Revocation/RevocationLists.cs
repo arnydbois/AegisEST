@@ -44,7 +44,21 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
     /// <param name="authorities">Certificates of the accepted authorities.</param>
     /// <param name="verified">What the CRL is, if it is accepted.</param>
     /// <returns>The reason why the CRL is refused, or <see langword="null"/>.</returns>
-    public string? Update(byte[] der, IEnumerable<byte[]> authorities, out VerifiedCrl? verified)
+    public string? Update(byte[] der, IEnumerable<byte[]> authorities, out VerifiedCrl? verified) =>
+        Update(der, authorities, delta: false, out verified);
+
+    /// <summary>
+    /// Takes a delta CRL if it can be trusted and if the last verified complete CRL can be completed by it.
+    /// </summary>
+    /// <param name="der">Delta CRL.</param>
+    /// <param name="authorities">Certificates of the accepted authorities.</param>
+    /// <param name="verified">What the CRL is, if it is accepted.</param>
+    /// <returns>The reason why the CRL is refused, or <see langword="null"/>.</returns>
+    public string? UpdateDelta(byte[] der, IEnumerable<byte[]> authorities, out VerifiedCrl? verified) =>
+        Update(der, authorities, delta: true, out verified);
+
+    /// <summary>Verifies a CRL of either kind, then takes it.</summary>
+    private string? Update(byte[] der, IEnumerable<byte[]> authorities, bool delta, out VerifiedCrl? verified)
     {
         verified = null;
         ArgumentNullException.ThrowIfNull(der);
@@ -52,7 +66,7 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
         CertificateRevocationList list;
         try
         {
-            list = CertificateRevocationList.Read(der);
+            list = CertificateRevocationList.Read(der, delta);
         }
         catch (InvalidDataException e)
         {
@@ -80,16 +94,21 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
         lock (_lock)
         {
             // An authority that has a new key signs a new list, and keeps the old one for its old certificates.
-            var previous = _entries.Find(e => e.Authority.PublicKey.ExportSubjectPublicKeyInfo().AsSpan()
-                    .SequenceEqual(authority.PublicKey.ExportSubjectPublicKeyInfo())
-                && (e.List.Locations ?? []).SequenceEqual(list.Locations ?? []));
+            var entry = new Entry(authority, list);
+            if (delta && FindGap(entry, _entries.Find(e => !e.IsDelta && e.Covers(entry)), now) is { } gap)
+            {
+                authority.Dispose();
+                return gap;
+            }
+
+            var previous = _entries.Find(e => e.IsDelta == delta && e.Covers(entry));
             if (previous is not null && previous.List.NextUpdate > now && previous.List.Number > list.Number)
             {
                 authority.Dispose();
                 return "It is older than the last verified one.";
             }
 
-            _entries = (previous is null ? _entries : _entries.Remove(previous)).Add(new(authority, list));
+            _entries = (previous is null ? _entries : _entries.Remove(previous)).Add(entry);
         }
 
         verified = new(
@@ -114,19 +133,49 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
 
         // Only the key that signed the certificate says something about it: two keys of one authority share its name.
         var now = clock.GetUtcNow();
-        var lists = _entries
-            .Where(e => e.List.NextUpdate > now
+        var entries = _entries;
+        var lists = entries
+            .Where(e => !e.IsDelta && e.List.NextUpdate > now
                 && e.List.Issuer.Span.SequenceEqual(certificate.IssuerName.RawData)
                 && signed.IsSignedBy(e.Authority))
-            .Select(e => e.List)
-            .Where(l => l.Locations is null || l.Locations.Intersect(DistributionPoints.Read(certificate)).Any())
+            .Where(e => e.List.Locations is null
+                || e.List.Locations.Intersect(DistributionPoints.Read(certificate)).Any())
             .ToList();
 
         // One list that contains the certificate is enough. "Good" needs at least one list that covers it.
         return lists.Count == 0 ? RevocationAnswer.Unknown
-            : lists.Any(l => l.Contains(certificate.SerialNumberBytes.Span)) ? RevocationAnswer.Revoked
+            : lists.Any(e => IsRevoked(e, entries, certificate.SerialNumberBytes.Span, now)) ? RevocationAnswer.Revoked
             : RevocationAnswer.Good;
     }
+
+    /// <summary>Looks a certificate up in a complete CRL and in the delta CRL that completes it, if there is one.</summary>
+    private static bool IsRevoked(
+        Entry complete, ImmutableList<Entry> entries, ReadOnlySpan<byte> serial, DateTimeOffset now)
+    {
+        // A delta CRL that is not newer than the complete one says nothing more (RFC 5280, section 5.2.4).
+        var delta = entries.Find(e => e.IsDelta && e.Covers(complete)
+            && e.List.Number > complete.List.Number)?.List;
+        if (delta is null)
+        {
+            return complete.List.Contains(serial);
+        }
+
+        // What it revoked stays true after it has expired. Otherwise, preventing AegisEST from reading the next one
+        // would make a revoked certificate good again. The end of a hold is only trusted as long as the list is valid.
+        return delta.Contains(serial)
+            || (complete.List.Contains(serial) && !(delta.NextUpdate > now && delta.Removes(serial)));
+    }
+
+    /// <summary>
+    /// Tells why a delta CRL cannot complete the last verified CRL: some revocations could be in neither list.
+    /// </summary>
+    private static string? FindGap(Entry delta, Entry? complete, DateTimeOffset now) =>
+        complete is null || complete.List.NextUpdate <= now
+            ? "The complete CRL that it completes was not read."
+            : complete.List.Number < delta.List.BaseNumber
+                ? $"It needs the complete CRL number {delta.List.BaseNumber}, or a later one. The last one read is "
+                    + $"number {complete.List.Number}."
+                : null;
 
     /// <summary>
     /// Finds the accepted authority that signed a CRL. It must have the right to sign one (RFC 5280, section 4.2.1.3).
@@ -150,5 +199,15 @@ public sealed class RevocationLists(TimeProvider clock) : IRevocationStatus
     }
 
     /// <summary>A verified CRL, with the certificate whose key signed it.</summary>
-    private sealed record Entry(X509Certificate2 Authority, CertificateRevocationList List);
+    private sealed record Entry(X509Certificate2 Authority, CertificateRevocationList List)
+    {
+        private readonly byte[] _key = Authority.PublicKey.ExportSubjectPublicKeyInfo();
+
+        /// <summary>Whether it only holds the changes since a complete CRL.</summary>
+        public bool IsDelta => List.BaseNumber is not null;
+
+        /// <summary>Tells whether another CRL, complete or not, is about the same certificates.</summary>
+        public bool Covers(Entry other) => _key.AsSpan().SequenceEqual(other._key)
+            && (List.Locations ?? []).SequenceEqual(other.List.Locations ?? []);
+    }
 }

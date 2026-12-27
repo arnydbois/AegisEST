@@ -22,12 +22,15 @@ public enum CrlState
     /// <summary>The last attempt failed, but the last verified CRL is still in use.</summary>
     NotRefreshed,
 
-    /// <summary>There is no unexpired CRL: the renewals that depend on it are refused.</summary>
+    /// <summary>
+    /// There is no unexpired CRL: the renewals that depend on it are refused, except if it is a delta CRL.
+    /// </summary>
     Unavailable,
 }
 
 /// <summary>A configured CRL.</summary>
 /// <param name="Address">Address or file.</param>
+/// <param name="Delta">Whether it only completes another CRL. Renewals continue without it.</param>
 /// <param name="State">Whether it can be used.</param>
 /// <param name="Authority">Name of the authority that signed the last verified CRL.</param>
 /// <param name="VerifiedAt">Date on which it was last read and verified.</param>
@@ -35,7 +38,7 @@ public enum CrlState
 /// <param name="NextUpdate">End of its validity.</param>
 /// <param name="Problem">Why the last attempt failed, sometimes in the language of the server.</param>
 public sealed record CrlStatus(
-    string Address, CrlState State, string? Authority, DateTimeOffset? VerifiedAt, DateTimeOffset? ThisUpdate,
+    string Address, bool Delta, CrlState State, string? Authority, DateTimeOffset? VerifiedAt, DateTimeOffset? ThisUpdate,
     DateTimeOffset? NextUpdate, string? Problem);
 
 /// <summary>Comparison of the database with the records of the authority.</summary>
@@ -50,12 +53,16 @@ public sealed record RecordsStatus(DateTimeOffset? ComparedAt, string? Problem);
 /// <param name="crls">Configured addresses of the CRLs.</param>
 /// <param name="canRevoke">Whether an authority is configured to revoke certificates.</param>
 /// <param name="canReadRecords">Whether an authority is configured to read its records.</param>
-public sealed class AuthorityMonitor(IEnumerable<string> crls, bool canRevoke, bool canReadRecords)
+/// <param name="deltaCrls">Configured addresses of the delta CRLs.</param>
+public sealed class AuthorityMonitor(
+    IEnumerable<string> crls, bool canRevoke, bool canReadRecords, IEnumerable<string>? deltaCrls = null)
 {
     // Written by the background work and read by the API, at the same time.
     private readonly Lock _lock = new();
-    private readonly Dictionary<string, CrlStatus> _crls = crls.Distinct()
-        .ToDictionary(a => a, a => new CrlStatus(a, CrlState.NotReadYet, null, null, null, null, null));
+    private readonly Dictionary<string, CrlStatus> _crls = crls.Select(a => (Address: a, Delta: false))
+        .Concat((deltaCrls ?? []).Select(a => (Address: a, Delta: true))).DistinctBy(c => c.Address)
+        .ToDictionary(c => c.Address, c => new CrlStatus(
+            c.Address, c.Delta, CrlState.NotReadYet, null, null, null, null, null));
 
     // Null means "not configured", which is not the same as "not compared yet".
     private RecordsStatus? _records = canReadRecords ? new(null, null) : null;
@@ -75,13 +82,13 @@ public sealed class AuthorityMonitor(IEnumerable<string> crls, bool canRevoke, b
         }
     }
 
-    /// <summary>Gives the state of each CRL, in the order of their addresses.</summary>
+    /// <summary>Gives the state of each CRL in the order of their addresses, complete ones first.</summary>
     public IReadOnlyList<CrlStatus> ListCrls(DateTimeOffset now)
     {
         lock (_lock)
         {
             // A CRL can expire between two attempts.
-            return [.. _crls.Values.OrderBy(c => c.Address, StringComparer.Ordinal)
+            return [.. _crls.Values.OrderBy(c => c.Delta).ThenBy(c => c.Address, StringComparer.Ordinal)
                 .Select(c => c.NextUpdate <= now ? c with { State = CrlState.Unavailable } : c)];
         }
     }
@@ -92,7 +99,8 @@ public sealed class AuthorityMonitor(IEnumerable<string> crls, bool canRevoke, b
     {
         lock (_lock)
         {
-            _crls[address] = new(address, CrlState.Valid, authority, at, thisUpdate, nextUpdate, null);
+            _crls[address] = new(
+                address, _crls[address].Delta, CrlState.Valid, authority, at, thisUpdate, nextUpdate, null);
         }
     }
 

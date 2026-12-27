@@ -30,6 +30,7 @@ public static class Oids
     public const string CrlNumber = "2.5.29.20";
     public const string CrlReason = "2.5.29.21";
     public const string InvalidityDate = "2.5.29.24";
+    public const string DeltaCrlIndicator = "2.5.29.27";
     public const string IssuingDistributionPoint = "2.5.29.28";
     public const string CrlDistributionPoints = "2.5.29.31";
     public const string AuthorityKeyIdentifier = "2.5.29.35";

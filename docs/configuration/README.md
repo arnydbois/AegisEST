@@ -36,6 +36,7 @@ To move the data or the logs later, follow the [guide](../administration/README.
 | `channel.peerAccount` | Windows only: account of the gateway, the only other account admitted. Without it, both programs must run under the same account |
 | `authority.adcs` | AD CS authority that revokes the certificates, written as for the gateway. Windows only. Without it, revocations stay pending |
 | `crls` | Addresses of the CRLs, see below. Without them, every renewal is refused |
+| `deltaCrls` | Optional: addresses of the delta CRLs, see below |
 | `administration` | Optional: administration API, see below |
 | `syslog` | Optional: server that receives a copy of the audit log, see below |
 | `auditRetentionDays` | Optional: days during which the events of the audit log are kept, see below. Without it, they are never removed |
@@ -51,10 +52,24 @@ AegisEST accepts a renewal only if a valid CRL shows that the current certificat
 - Give one address for each issuing authority key: `http://`, `https://`, or the absolute path of a file. LDAP addresses, redirections and proxies are not supported.
 - The CRL must be complete and in DER form, with a number and a next update date. It must be signed by an authority of a profile, with ECDSA or RSA PKCS #1 v1.5, and SHA-256, SHA-384 or SHA-512. RSA-PSS and SHA-1 are refused.
 - An authority that has renewed its key publishes one CRL for each key. Give both addresses as long as certificates signed with the old key are in use.
-- Delta CRLs are not read. A certificate revoked directly at the authority is refused once the next complete CRL is published and read.
+- If the authority publishes delta CRLs, their addresses go in `deltaCrls`, written the same way: see [below](#delta-crls). A list given in the wrong setting is refused.
 - Only the CRL of the authority that signed the device certificate is checked. To stop trusting an authority, remove it from the profile.
 
 Refused and unreadable CRLs are written to the log.
+
+#### Delta CRLs
+
+A delta CRL holds what has changed since a complete CRL, and is published more often. With it, a certificate revoked directly at the authority is refused sooner. Without `deltaCrls`, it is refused once the next complete CRL is published and read.
+
+```json
+"crls": ["http://pki.example.com/example-ca.crl"],
+"deltaCrls": ["http://pki.example.com/example-ca+.crl"]
+```
+
+- AegisEST does not look for the addresses by itself. On AD CS, the name of the delta CRL usually ends with `+`. IIS refuses this character by default: its request filtering must allow double escaping.
+- A delta CRL is verified like a complete one. The complete CRL of the same authority key must have been read, with a number at least equal to the one that the delta CRL names. Otherwise, the delta CRL is refused.
+- A delta CRL that is missing, refused or expired does not stop the renewals: the complete CRL still answers. The web interface reports it, and AegisEST tries again every minute.
+- A revocation seen in a delta CRL is kept until a newer list replaces it, even after the delta CRL has expired. It is lost if the program restarts and cannot read the delta CRL.
 
 ### Administration API
 

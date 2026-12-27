@@ -148,7 +148,7 @@ Points to respect:
 - **Encrypted calls.** Administration calls use RPC packet privacy, which AD CS can require.
 - **Subject alternative names** travel only in the signed request, never as an AD CS request attribute. The authority must not enable `EDITF_ATTRIBUTESUBJECTALTNAME2`.
 - **Signature hash.** AD CS signs with the hash configured for the whole authority, not per template. The adapter cannot ask for SHA-384: the control process checks the issued certificate, and a mismatch raises an alert.
-- **Delta CRLs.** Asking for a delta CRL fails if the authority has not enabled them. The control process reads this setting first.
+- **Delta CRLs.** The publisher only asks for complete CRLs, because asking for a delta CRL fails if the authority has not enabled them. The control process reads the delta CRLs that the authority publishes by itself, if their addresses are configured.
 - **Correlation.** The adapter adds the enrollment identifier as a request attribute, so that a submission interrupted by a failure can be found again. A standalone authority keeps this attribute. This remains to be confirmed on an enterprise authority; if it does not keep it, the public key is used instead.
 
 ### Second check by the authority

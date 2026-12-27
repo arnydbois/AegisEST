@@ -96,6 +96,8 @@
   <data name="Resume_do" xml:space="preserve"><value>Reprendre les émissions</value></data>
   <data name="Crls" xml:space="preserve"><value>CRL</value></data>
   <data name="No_crl" xml:space="preserve"><value>Aucune adresse de CRL n’est configurée.</value></data>
+  <data name="Delta_crl" xml:space="preserve"><value>CRL delta</value></data>
+  <data name="Delta_crl_missing" xml:space="preserve"><value>Les renouvellements continuent avec la CRL complète. Un certificat révoqué depuis peut encore être accepté jusqu’à la suivante.</value></data>
   <data name="Crl_notReadYet" xml:space="preserve"><value>Pas encore lue</value></data>
   <data name="Crl_valid" xml:space="preserve"><value>Valide</value></data>
   <data name="Crl_notRefreshed" xml:space="preserve"><value>Non actualisée</value></data>

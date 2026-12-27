@@ -55,6 +55,7 @@ public sealed class Chrome : IAsyncLifetime
 internal sealed class Site : IAsyncDisposable
 {
     public const string CrlAddress = "http://pki.example.com/lab.crl";
+    public const string DeltaCrlAddress = "http://pki.example.com/lab+.crl";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("aegisest-");
     private readonly Dictionary<string, (byte[] Certificate, byte[] Key)> _identities = [];
@@ -68,7 +69,7 @@ internal sealed class Site : IAsyncDisposable
     public World World { get; } = new();
 
     /// <summary>What the program knows of the authority, chosen by the test.</summary>
-    public AuthorityMonitor Monitor { get; } = new([CrlAddress], canRevoke: true, canReadRecords: true);
+    public AuthorityMonitor Monitor { get; private init; } = new([CrlAddress], canRevoke: true, canReadRecords: true);
 
     /// <summary>Records of the authority, chosen by the test.</summary>
     public AuthorityRecords Records { get; } = new();
@@ -79,9 +80,10 @@ internal sealed class Site : IAsyncDisposable
     public Uri Address => new UriBuilder(_application.Urls.Single()) { Host = "localhost" }.Uri;
 
     /// <summary>Starts the server in a state where all is well.</summary>
-    public static async Task<Site> StartAsync()
+    /// <param name="monitor">Configured CRLs, if the usual one is not enough.</param>
+    public static async Task<Site> StartAsync(AuthorityMonitor? monitor = null)
     {
-        var site = new Site();
+        var site = monitor is null ? new Site() : new Site { Monitor = monitor };
         site.World.Clock.Now = DateTimeOffset.UtcNow;
         var now = site.World.Clock.Now;
         site.Monitor.AcceptCrl(CrlAddress, now, "CN=Lab issuing authority", now.AddDays(-1), now.AddDays(6));

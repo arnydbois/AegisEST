@@ -41,7 +41,7 @@ public sealed class AuthorityStatusTests : IAsyncDisposable
         using var refresh = new CrlRefresh(
             new() { Database = "", Channel = new() { Address = "" }, Crls = [CrlFile] }, store, new(_clock), Monitor,
             _clock, NullLogger<CrlRefresh>.Instance);
-        Assert.Equal(new(CrlFile, CrlState.NotReadYet, null, null, null, null, null), Crl);
+        Assert.Equal(new(CrlFile, false, CrlState.NotReadYet, null, null, null, null, null), Crl);
 
         await refresh.RunOnceAsync(Cancellation);
         Assert.Equal((CrlState.Unavailable, null, null), (Crl.State, Crl.VerifiedAt, Crl.NextUpdate));

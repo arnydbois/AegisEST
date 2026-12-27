@@ -2510,6 +2510,7 @@
       "CrlStatus": {
         "required": [
           "address",
+          "delta",
           "state",
           "authority",
           "verifiedAt",
@@ -2522,6 +2523,10 @@
           "address": {
             "type": "string",
             "description": "Address or file."
+          },
+          "delta": {
+            "type": "boolean",
+            "description": "Whether it only completes another CRL. Renewals continue without it."
           },
           "state": {
             "description": "Whether it can be used.",

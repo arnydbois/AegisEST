@@ -459,6 +459,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
             Channel = _programs.Channel,
             Administration = Options,
             Crls = [_programs.In("lab.crl")],
+            DeltaCrls = [_programs.In("lab+.crl")],
         });
         await using (control)
         {
@@ -467,12 +468,13 @@ public sealed partial class AdministrationTests : IAsyncLifetime
             using var client = _programs.Client(new(address, "/api/v1/"), _identities["reader"]);
             Assert.Equal("certificate:reader", (await client.GetFromJsonAsync<JsonElement>("me", Cancellation)).GetProperty("name").GetString());
 
-            // No authority is configured, and the file of the CRL does not exist.
+            // No authority is configured, and the files of the CRLs do not exist.
             var status = await client.GetFromJsonAsync<JsonElement>("authority-status", Cancellation);
             Assert.False(status.GetProperty("canRevoke").GetBoolean());
             Assert.Equal(JsonValueKind.Null, status.GetProperty("records").ValueKind);
-            Assert.True(Assert.Single(status.GetProperty("crls").EnumerateArray()).GetProperty("state").GetString()
-                is "notReadYet" or "unavailable");
+            var crls = status.GetProperty("crls").EnumerateArray().ToList();
+            Assert.Equal([false, true], crls.Select(c => c.GetProperty("delta").GetBoolean()));
+            Assert.All(crls, c => Assert.True(c.GetProperty("state").GetString() is "notReadYet" or "unavailable"));
 
             // The messages of the gateway do not exist here, and the API does not exist on the channel.
             using var post = new HttpRequestMessage(HttpMethod.Post, new Uri(address, "/aegisest.channel.Decisions/Begin"));

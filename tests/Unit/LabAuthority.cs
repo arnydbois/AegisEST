@@ -6,6 +6,7 @@
 // Description : Created in memory for each test. It can make mistakes on purpose, and publishes CRLs.
 //===============================================================================================================
 
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.CA;
@@ -125,6 +126,89 @@ internal sealed class LabAuthority : ICertificateIssuer, IDisposable
             X509AuthorityKeyIdentifierExtension.CreateFromIssuerNameAndSerialNumber(
                 _issuer.IssuerName, _issuer.SerialNumberBytes.Span),
             now.AddMinutes(-10));
+    }
+
+    /// <summary>Publishes a delta CRL, which .NET cannot build. It is valid for one day.</summary>
+    /// <param name="number">Number of the list.</param>
+    /// <param name="baseNumber">Number of the oldest complete CRL that it completes.</param>
+    /// <param name="revoked">Certificates revoked since.</param>
+    /// <param name="removed">Certificates that were on hold in the complete CRL, and no longer are.</param>
+    public byte[] DeltaCrl(int number, int baseNumber, byte[][] revoked, byte[][]? removed = null)
+    {
+        var now = _clock.GetUtcNow();
+        var writer = new AsnWriter(AsnEncodingRules.DER);
+        using (writer.PushSequence())
+        {
+            writer.WriteInteger(1);
+            Algorithm(writer);
+            writer.WriteEncodedValue(_issuer.SubjectName.RawData);
+            writer.WriteUtcTime(now.AddMinutes(-10));
+            writer.WriteUtcTime(now.AddDays(1));
+            var entries = revoked.Select(c => (Certificate: c, Reason: X509RevocationReason.KeyCompromise))
+                .Concat((removed ?? []).Select(c => (c, X509RevocationReason.RemoveFromCrl))).ToList();
+            if (entries.Count > 0)
+            {
+                using (writer.PushSequence())
+                {
+                    foreach (var (der, reason) in entries)
+                    {
+                        using var certificate = X509CertificateLoader.LoadCertificate(der);
+                        using (writer.PushSequence())
+                        {
+                            writer.WriteInteger(certificate.SerialNumberBytes.Span);
+                            writer.WriteUtcTime(now);
+                            using (writer.PushSequence())
+                            {
+                                Extension(writer, Oids.CrlReason, false, w => w.WriteEnumeratedValue(reason));
+                            }
+                        }
+                    }
+                }
+            }
+
+            using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 0)))
+            using (writer.PushSequence())
+            {
+                Extension(writer, Oids.CrlNumber, false, w => w.WriteInteger(number));
+                Extension(writer, "2.5.29.27", true, w => w.WriteInteger(baseNumber));
+            }
+        }
+
+        var content = writer.Encode();
+        var signed = new AsnWriter(AsnEncodingRules.DER);
+        using (signed.PushSequence())
+        {
+            signed.WriteEncodedValue(content);
+            Algorithm(signed);
+            signed.WriteBitString(Sign(content, HashAlgorithmName.SHA384));
+        }
+
+        return signed.Encode();
+
+        static void Algorithm(AsnWriter writer)
+        {
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(Oids.EcdsaWithSha384);
+            }
+        }
+
+        static void Extension(AsnWriter writer, string oid, bool critical, Action<AsnWriter> value)
+        {
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(oid);
+                if (critical)
+                {
+                    writer.WriteBoolean(true);
+                }
+
+                using (writer.PushOctetString())
+                {
+                    value(writer);
+                }
+            }
+        }
     }
 
     /// <summary>Signs data made by a test, such as a CRL that .NET would not produce.</summary>

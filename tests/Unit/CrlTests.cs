@@ -159,11 +159,12 @@ public sealed class CrlTests : IDisposable
     [InlineData("from the future", "future")]
     [InlineData("already expired", "expired")]
     [InlineData("two algorithms", "algorithms")]
-    [InlineData("delta", "critical extension 2.5.29.27")]
+    [InlineData("delta", "delta CRL")]
     [InlineData("unknown critical extension", "critical extension 1.2.3")]
     [InlineData("repeated extension", "repeated")]
     [InlineData("certificate issuer in an entry", "entry")]
     [InlineData("unknown critical entry extension", "entry")]
+    [InlineData("removed entry", "removed")]
     [InlineData("only authorities", "limited")]
     [InlineData("some reasons only", "limited")]
     [InlineData("indirect", "limited")]
@@ -173,6 +174,94 @@ public sealed class CrlTests : IDisposable
 
     [Fact]
     public void Unknown_extension_that_is_not_critical_is_ignored() => Assert.Null(Update(Build("unknown extension")));
+
+    [Fact]
+    public void Delta_crl_adds_the_last_revocations_to_the_complete_one()
+    {
+        var first = Issue();
+        var second = Issue();
+        var good = Issue();
+        Assert.Null(Update(_authority.Crl(5, first)));
+        Assert.Equal(RevocationAnswer.Good, Check(second));
+        Assert.Null(UpdateDelta(_authority.DeltaCrl(6, 5, [second])));
+        Assert.Equal(RevocationAnswer.Revoked, Check(first));
+        Assert.Equal(RevocationAnswer.Revoked, Check(second));
+        Assert.Equal(RevocationAnswer.Good, Check(good));
+
+        // The next complete CRL replaces both. The old delta CRL then has no effect, even if it is read again.
+        Assert.Null(Update(_authority.Crl(7, first)));
+        Assert.Equal(RevocationAnswer.Good, Check(second));
+        Assert.Null(UpdateDelta(_authority.DeltaCrl(6, 5, [second])));
+        Assert.Equal(RevocationAnswer.Good, Check(second));
+    }
+
+    [Fact]
+    public void Delta_crl_is_nothing_without_its_complete_crl()
+    {
+        var certificate = Issue();
+        var delta = _authority.DeltaCrl(6, 5, []);
+        Assert.Contains("complete CRL", UpdateDelta(delta), StringComparison.Ordinal);
+        Assert.Equal(RevocationAnswer.Unknown, Check(certificate));
+
+        // Revocations between the numbers 4 and 5 are in neither list.
+        Assert.Null(Update(_authority.Crl(4)));
+        Assert.Contains("complete CRL number 5", UpdateDelta(delta), StringComparison.Ordinal);
+
+        // A newer complete CRL than the one named is enough.
+        Assert.Null(Update(_authority.Crl(5)));
+        Assert.Null(UpdateDelta(_authority.DeltaCrl(7, 3, [certificate])));
+        Assert.Equal(RevocationAnswer.Revoked, Check(certificate));
+
+        // A complete CRL that has expired makes the delta CRL useless.
+        _clock.Now += TimeSpan.FromDays(7);
+        Assert.Equal(RevocationAnswer.Unknown, Check(Issue()));
+    }
+
+    [Fact]
+    public void Certificate_no_longer_on_hold_is_good_again()
+    {
+        var held = Issue();
+        Assert.Null(Update(_authority.Crl(5, held)));
+        Assert.Null(UpdateDelta(_authority.DeltaCrl(6, 5, [], [held])));
+        Assert.Equal(RevocationAnswer.Good, Check(held));
+
+        // The certificate may have been revoked since this delta CRL has expired.
+        _clock.Now += TimeSpan.FromDays(1);
+        Assert.Equal(RevocationAnswer.Revoked, Check(held));
+    }
+
+    [Fact]
+    public void Revocation_seen_in_a_delta_crl_is_not_forgotten_when_it_expires()
+    {
+        var revoked = Issue();
+        Assert.Null(Update(_authority.Crl(5)));
+        Assert.Null(UpdateDelta(_authority.DeltaCrl(6, 5, [revoked])));
+        _clock.Now += TimeSpan.FromDays(2);
+        Assert.Equal(RevocationAnswer.Revoked, Check(revoked));
+        Assert.Equal(RevocationAnswer.Good, Check(Issue()));
+    }
+
+    [Fact]
+    public void Delta_crl_is_verified_like_a_complete_one()
+    {
+        var older = _authority.DeltaCrl(6, 5, []);
+        Assert.Null(Update(_authority.Crl(5)));
+        Assert.Null(UpdateDelta(_authority.DeltaCrl(7, 5, [])));
+        Assert.Contains("older", UpdateDelta(older), StringComparison.Ordinal);
+        Assert.Contains("not a delta CRL", UpdateDelta(_authority.Crl(8)), StringComparison.Ordinal);
+        using var other = new LabAuthority(_clock);
+        Assert.Contains("not signed", UpdateDelta(other.DeltaCrl(9, 5, [])), StringComparison.Ordinal);
+        var recent = _authority.DeltaCrl(9, 5, []);
+        _clock.Now += TimeSpan.FromDays(1);
+        Assert.Contains("expired", UpdateDelta(recent), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Limited_crl_is_not_completed_by_a_delta_crl_with_another_scope()
+    {
+        Assert.Null(Update(Build("location")));
+        Assert.Contains("complete CRL", UpdateDelta(_authority.DeltaCrl(2, 1, [])), StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Limited_crl_answers_only_for_its_own_distribution_point()
@@ -188,6 +277,8 @@ public sealed class CrlTests : IDisposable
     private byte[] Issue() => _authority.Issue(World.Request(_key)).Certificate;
 
     private string? Update(byte[] crl) => _lists.Update(crl, _authority.Chain);
+
+    private string? UpdateDelta(byte[] crl) => _lists.UpdateDelta(crl, _authority.Chain, out _);
 
     private RevocationAnswer Check(byte[] der)
     {
@@ -227,7 +318,8 @@ public sealed class CrlTests : IDisposable
                 writer.WriteUtcTime(_clock.Now);
                 using (writer.PushSequence())
                 {
-                    Extension(writer, Oids.CrlReason, false, w => w.WriteEnumeratedValue(X509RevocationReason.Superseded));
+                    Extension(writer, Oids.CrlReason, false, w => w.WriteEnumeratedValue(
+                        Is("removed entry") ? X509RevocationReason.RemoveFromCrl : X509RevocationReason.Superseded));
                     if (Is("certificate issuer in an entry"))
                     {
                         Extension(writer, "2.5.29.29", true, w => w.WriteNull());
