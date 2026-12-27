@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RemoteDecisions.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Sends the questions of the gateway.
+// Description : Side of the gateway. Converts the calls into messages of decisions.proto. An unknown answer is
+//               an error, never an approval.
+//===============================================================================================================
+
 using AegisEST.CA;
 using AegisEST.Channel.Messages;
 using AegisEST.Enrollment;
@@ -21,6 +30,8 @@ public sealed class RemoteDecisions : IEnrollmentDecisions, IDisposable
     {
         ArgumentNullException.ThrowIfNull(options);
         _timeout = timeout;
+
+        // The address is never used: every connection goes through the local channel, whatever its name.
         _channel = GrpcChannel.ForAddress("http://control", new()
         {
             HttpHandler = new SocketsHttpHandler
@@ -84,6 +95,7 @@ public sealed class RemoteDecisions : IEnrollmentDecisions, IDisposable
             request.ClientCertificate = ByteString.CopyFrom(certificate);
         }
 
+        // The answer has one case for each decision. An unknown one stops the request: nothing is delivered by default.
         var reply = await _client.BeginAsync(request, null, Deadline(), cancellationToken).ConfigureAwait(false);
         return reply.DecisionCase switch
         {
@@ -136,9 +148,11 @@ public sealed class RemoteDecisions : IEnrollmentDecisions, IDisposable
     /// <inheritdoc/>
     public void Dispose() => _channel.Dispose();
 
+    /// <summary>Reads a refusal.</summary>
     private static Refusal Convert(Refused refused) => new(
         Enum.Parse<RefusalReason>(refused.Reason),
         refused.HasRetryAfterMs ? TimeSpan.FromMilliseconds(refused.RetryAfterMs) : null);
 
+    /// <summary>Latest date for an answer. The gateway then says that the service is unavailable.</summary>
     private DateTime Deadline() => DateTime.UtcNow + _timeout;
 }

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : IEnrollmentDecisions.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Questions of the gateway, and their answers.
+// Description : Interface implemented by EnrollmentService in the control program, and by RemoteDecisions in the
+//               gateway. A decision is a type of its own, so that no case can be forgotten.
+//===============================================================================================================
+
 using System.Net;
 using AegisEST.CA;
 using AegisEST.Protocol;

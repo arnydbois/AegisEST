@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : LifecycleTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the life of the devices.
+// Description : Bans, reinstatements and disabled devices, and their effect on codes and certificates.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.LifecycleTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using AegisEST.Audit;
 using AegisEST.Enrollment;
@@ -6,6 +15,7 @@ using AegisEST.Lifecycle;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>Bans, reinstatements and disabled devices. Also run on the real database.</summary>
 public sealed class LifecycleTests : IDisposable
 {
     private readonly World _world = new();

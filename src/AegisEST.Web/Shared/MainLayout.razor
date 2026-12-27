@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : MainLayout.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Frame around every page.
+ Description : Header with the user, the language and the theme, and navigation with two levels.
+===============================================================================================================*@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
@@ -27,6 +34,7 @@
     </div>
 </header>
 <div class="lay">
+    @* First level: the areas. The last one stays at the bottom. *@
     <nav class="rail" aria-label="@T["Areas"]">
         @foreach (var area in Areas)
         {
@@ -35,6 +43,7 @@
             </a>
         }
     </nav>
+    @* Second level: the pages of the area, unless it has only one. *@
     @if (Current is { Pages.Length: > 1 })
     {
         <nav class="sub" aria-label="@T[Current.Title]">
@@ -50,6 +59,7 @@
 </div>
 
 @code {
+    /// <summary>Menu: each area, and its pages.</summary>
     private static readonly Area[] Areas =
     [
         new("Home", "home", [new("/", "Home", "home")]),
@@ -68,9 +78,11 @@
 
     private string _theme = "system";
 
+    /// <summary>Person who uses the interface.</summary>
     [CascadingParameter]
     public required Caller Caller { get; set; }
 
+    /// <summary>Whether the interface is in French. start.js chose the language before the start.</summary>
     private static bool French => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
 
     /// <summary>Address of the menu for this page. Only the state of the devices is a parameter of the menu.</summary>
@@ -90,24 +102,34 @@
         }
     }
 
+    /// <summary>Area of this page.</summary>
     private Area? Current => Array.Find(Areas, a => a.Pages.Any(p => p.Address == Address));
 
+    /// <summary>
+    /// Follows the navigation, to mark the current page in the menu, and reads the theme that start.js applied.
+    /// </summary>
     protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += Update;
         _theme = await Browser.InvokeAsync<string>("aegisest.theme");
     }
 
+    /// <summary>Stops following the navigation.</summary>
     public void Dispose() => Navigation.LocationChanged -= Update;
 
+    /// <summary>Draws the menu again.</summary>
     private void Update(object? sender, LocationChangedEventArgs change) => StateHasChanged();
 
+    /// <summary>Applies a theme at once.</summary>
     private Task SetThemeAsync() => Browser.InvokeVoidAsync("aegisest.setTheme", _theme).AsTask();
 
+    /// <summary>Changes the language, which loads the page again: the texts are chosen at the start.</summary>
     private Task SetLanguageAsync(ChangeEventArgs change) =>
         Browser.InvokeVoidAsync("aegisest.setLanguage", change.Value).AsTask();
 
+    /// <summary>Area of the menu.</summary>
     private sealed record Area(string Title, string Icon, Page[] Pages, bool Last = false);
 
+    /// <summary>Page of an area.</summary>
     private sealed record Page(string Address, string Title, string Icon);
 }

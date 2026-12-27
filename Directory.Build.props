@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : Directory.Build.props
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Settings shared by every project.
+ Description : Version of .NET, strict warnings, locked dependencies, and version of the product.
+==============================================================================================================-->
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

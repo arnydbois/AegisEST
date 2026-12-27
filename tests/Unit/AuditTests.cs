@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuditTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the audit log.
+// Description : Format of the hashes, search for alterations, and events recorded by the decisions.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.AuditTests
+//===============================================================================================================
+
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -11,6 +20,7 @@ using AegisEST.Security;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>Audit log: its hashes, what is recorded, and what must never be.</summary>
 public sealed class AuditTests : IDisposable
 {
     private static readonly AuditEntry Example = new(

@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.CA.ADCS.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the AD CS adapters.
+ Description : The only library that knows AD CS. It builds on every system, but only works on Windows.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="AegisEST.Tests.Integration" />

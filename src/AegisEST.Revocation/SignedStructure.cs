@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : SignedStructure.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Checks the signature of a certificate or a CRL.
+// Description : Reads the structure that both share, and accepts SHA-256, SHA-384 and SHA-512 with RSA or ECDSA.
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -14,6 +22,8 @@ internal sealed record SignedStructure(ReadOnlyMemory<byte> Content, string Algo
         var reader = new AsnReader(der, AsnEncodingRules.DER);
         var outer = reader.ReadSequence();
         reader.ThrowIfNotEmpty();
+
+        // The content is kept exactly as it was received, because the signature covers these bytes.
         var content = outer.ReadEncodedValue();
         var algorithm = ReadAlgorithm(outer);
         var signature = outer.ReadBitString(out var unused);

@@ -1,7 +1,15 @@
+@*===============================================================================================================
+ Name        : _Imports.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Names available in every page.
+ Description : Namespaces used by the components, and the translations.
+===============================================================================================================*@
 @using System.Globalization
 @using AegisEST.Web.Shared
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.JSInterop
+@* Every page writes its texts with T, never directly. *@
 @inject Translations T

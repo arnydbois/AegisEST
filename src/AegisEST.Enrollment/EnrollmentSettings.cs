@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : EnrollmentSettings.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Durations and limits of the decisions.
+// Description : Validity of the codes, waiting times given to the devices, attempts and certificates allowed.
+//===============================================================================================================
+
 namespace AegisEST.Enrollment;
 
 /// <summary>Durations and limits. The default values are those of the documentation.</summary>

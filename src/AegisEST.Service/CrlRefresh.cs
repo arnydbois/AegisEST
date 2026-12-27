@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : CrlRefresh.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads the CRLs regularly.
+// Description : Every ten minutes, or every minute after a failure or while a revocation is awaited. The last
+//               verified CRL stays in use until it expires.
+//===============================================================================================================
+
 using AegisEST.API;
 using AegisEST.Inventory;
 using AegisEST.Revocation;
@@ -82,6 +91,10 @@ internal sealed partial class CrlRefresh(
         }
     }
 
+    /// <summary>
+    /// Reads one CRL and tells whether it was accepted. The accepted authorities are read each time, because a profile
+    /// may have changed.
+    /// </summary>
     private async Task<bool> RefreshAsync(string address, CancellationToken stoppingToken)
     {
         try

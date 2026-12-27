@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Home.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Dashboard.
+ Description : Number of devices in each state, what needs someone's attention, and the last events.
+===============================================================================================================*@
 @page "/"
 
 <Heading Title="@T["Home"]" Icon="home" Text="@T["Home_text"]" />
@@ -15,6 +22,7 @@
 </div>
 <section class="card">
     <h2><Icon Name="alarm" />@T["To_do"]</h2>
+    @* The four answers are needed to say that there is nothing to do, so each one waits for the others. *@
     <Load TAnswer="IReadOnlyList<LateRenewal>" Path="late-renewals" Context="late">
         <Load TAnswer="IReadOnlyList<UnknownCertificate>" Path="unknown-certificates" Context="unknown">
             <Load TAnswer="AuthorityStatus" Path="authority-status" Context="authority">
@@ -69,6 +77,7 @@
 </section>
 
 @code {
+    /// <summary>States counted at the top of the page. One device is asked for, since only the total is used.</summary>
     private static readonly (string State, string Icon)[] States =
         [("authorized", "device"), ("disabled", "stop"), ("banned", "ban")];
 }

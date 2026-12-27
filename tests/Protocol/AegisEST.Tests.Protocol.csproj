@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Tests.Protocol.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the EST tests.
+ Description : EST messages, and requests over real HTTPS connections.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

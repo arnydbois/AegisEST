@@ -1,7 +1,17 @@
+//===============================================================================================================
+// Name        : EstPathTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the paths of the EST requests.
+// Description : Operations, labels, and paths that must be refused.
+// Usage       : dotnet run --project tests/Protocol -- -class AegisEST.Tests.Protocol.EstPathTests
+//===============================================================================================================
+
 using AegisEST.Protocol;
 
 namespace AegisEST.Tests.Protocol;
 
+/// <summary>Paths of the EST requests, with and without a label.</summary>
 public class EstPathTests
 {
     [Theory, Trait("Requirement", "T-08"), Trait("Requirement", "T-09")]

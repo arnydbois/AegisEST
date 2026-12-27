@@ -1,8 +1,18 @@
+//===============================================================================================================
+// Name        : ChannelBindingTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the channel binding.
+// Description : Correct, wrong and missing values, and versions of TLS where they cannot be verified.
+// Usage       : dotnet run --project tests/Security -- -class AegisEST.Tests.Security.ChannelBindingTests
+//===============================================================================================================
+
 using System.Security.Authentication;
 using AegisEST.Security;
 
 namespace AegisEST.Tests.Security;
 
+/// <summary>Channel binding: P-01, P-02 and P-05 of the conformance matrix.</summary>
 public class ChannelBindingTests
 {
     private static readonly byte[] Value = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];

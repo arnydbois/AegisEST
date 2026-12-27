@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AdministrationInventoryTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the API on profiles and devices.
+// Description : Creation, change, removal and import, and refusal of each kind of mistake.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.AdministrationInventoryTests
+//===============================================================================================================
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;

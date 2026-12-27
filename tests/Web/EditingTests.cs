@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EditingTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the forms.
+// Description : Devices, authorizations, import and profiles, according to the role.
+// Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.EditingTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
@@ -50,7 +59,8 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
         await Expect(page.GetByLabel("DNS names")).ToHaveValueAsync(World.Dns);
         await page.GetByLabel("The device may renew by itself").UncheckAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Expect(page.Locator("h1")).ToContainTextAsync("sw-lab-01");
+        // The title of the form also names the device. Only this link shows that the change is saved.
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Add a profile" })).ToBeVisibleAsync();
         var allowed = _site.World.Store.Current.DeviceProfiles[(id, "web")];
         Assert.False(allowed.RenewalAllowed);
         Assert.Equal([World.Dns], AuthorizationSettings.From(allowed).DnsNames);

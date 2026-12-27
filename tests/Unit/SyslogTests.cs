@@ -1,9 +1,19 @@
+//===============================================================================================================
+// Name        : SyslogTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the syslog messages.
+// Description : Format, priority and names.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.SyslogTests
+//===============================================================================================================
+
 using System.Text;
 using System.Text.Json;
 using AegisEST.Audit;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>Format of the syslog messages (RFC 5424).</summary>
 public sealed class SyslogTests
 {
     private static readonly AuditEntry Example = new(

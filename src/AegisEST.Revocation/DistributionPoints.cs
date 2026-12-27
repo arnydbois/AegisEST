@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : DistributionPoints.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads the addresses of the CRLs in a certificate.
+// Description : Used to know whether a CRL that is limited to some addresses covers a certificate.
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Security;
@@ -26,6 +34,8 @@ internal static class DistributionPoints
                 }
             }
         }
+
+        // Without an address, no limited CRL matches: the answer will be "unknown", never "good".
         catch (AsnContentException)
         {
             return [];

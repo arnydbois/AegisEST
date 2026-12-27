@@ -1,9 +1,19 @@
+//===============================================================================================================
+// Name        : RequestReadTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the reading of the requests.
+// Description : Valid, altered and ambiguous requests, random damage, and requests made by OpenSSL.
+// Usage       : dotnet run --project tests/Security -- -class AegisEST.Tests.Security.RequestReadTests
+//===============================================================================================================
+
 using System.Diagnostics;
 using System.Security.Cryptography;
 using AegisEST.Security;
 
 namespace AegisEST.Tests.Security;
 
+/// <summary>Reading of requests, including those that are altered, ambiguous or made by another program.</summary>
 public class RequestReadTests
 {
     [Fact, Trait("Requirement", "E-04")]

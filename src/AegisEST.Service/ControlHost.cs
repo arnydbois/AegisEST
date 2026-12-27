@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : ControlHost.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Builds the control program.
+// Description : Settings and components of the program that owns the database: decisions, revocations, reading
+//               of the CRLs and of the records, syslog and administration API.
+//===============================================================================================================
+
 using AegisEST.API;
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
@@ -50,6 +59,8 @@ public static class ControlHost
             throw new InvalidDataException($"{address} is not a supported CRL address.");
         }
 
+        // One object of each kind for the whole program: the lists of revocations and the counters of failures are in
+        // memory, and must be shared by every request.
         var builder = LocalTransport.CreateBuilder("AegisEST.Service");
         builder.Services
             .AddSingleton(TimeProvider.System)
@@ -99,9 +110,13 @@ public static class ControlHost
         return application;
     }
 
+    /// <summary>
+    /// Connects to the records of the configured authority. They are optional, unlike the revocations.
+    /// </summary>
     private static AdcsReader? CreateReader(AuthorityOptions? options) =>
         options is not null && OperatingSystem.IsWindows() ? new(options.Adcs) : null;
 
+    /// <summary>Connects to the configured authority to revoke certificates.</summary>
     private static AdcsRevoker? CreateRevoker(AuthorityOptions? options) => options is null ? null
         : OperatingSystem.IsWindows() ? new(options.Adcs)
         : throw new InvalidDataException("AD CS can only be reached from Windows.");

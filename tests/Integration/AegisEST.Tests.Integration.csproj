@@ -1,3 +1,11 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Tests.Integration.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the integration tests.
+ Description : Real database, programs, channel, API and syslog. Also runs the unit tests a second time on the
+               real database.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

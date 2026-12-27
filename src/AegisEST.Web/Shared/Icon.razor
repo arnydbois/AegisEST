@@ -1,9 +1,19 @@
+@*===============================================================================================================
+ Name        : Icon.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Icon.
+ Description : Draws one of the symbols of icons.svg. It is hidden from screen readers: the text next to it says
+               the same.
+===============================================================================================================*@
 <svg class="ico" width="@Size" height="@Size" aria-hidden="true"><use href="@($"/icons.svg#{Name}")"></use></svg>
 
 @code {
+    /// <summary>Identifier of the drawing in icons.svg.</summary>
     [Parameter, EditorRequired]
     public required string Name { get; set; }
 
+    /// <summary>Width and height, in pixels.</summary>
     [Parameter]
     public int Size { get; set; } = 20;
 }

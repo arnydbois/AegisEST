@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : ICertificateIssuer.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Submission of requests to an authority.
+// Description : Interface used by the gateway, the only program that asks for certificates.
+//===============================================================================================================
+
 namespace AegisEST.CA;
 
 /// <summary>Submits requests to an authority. Loaded by the gateway, with the request identity.</summary>

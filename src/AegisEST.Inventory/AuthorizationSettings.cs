@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuthorizationSettings.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : What a device may request, as an operator writes it.
+// Description : Converts names between their text and the encoded form that is compared with the requests, and
+//               refuses those that are not valid.
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Net;
 using System.Net.Sockets;
@@ -10,6 +19,7 @@ namespace AegisEST.Inventory;
 /// <summary>What a device may request with a profile, as an operator writes it.</summary>
 public record AuthorizationSettings
 {
+    // Forms of names that are supported, with their numbers in GeneralName (RFC 5280, section 4.2.1.6).
     private static readonly Asn1Tag DnsNameTag = new(TagClass.ContextSpecific, 2);
     private static readonly Asn1Tag IpAddressTag = new(TagClass.ContextSpecific, 7);
 
@@ -54,6 +64,7 @@ public record AuthorizationSettings
     /// <exception cref="InvalidDataException">A name is not valid.</exception>
     public DeviceProfile Convert(Guid device, string profile)
     {
+        // An empty subject would match a request without any name.
         if (Subjects.Count == 0 || Subjects.Any(string.IsNullOrWhiteSpace))
         {
             throw new InvalidDataException("A device needs at least one subject for each profile, and none can be empty.");
@@ -78,6 +89,7 @@ public record AuthorizationSettings
                     : throw new FormatException($"{text} is not a complete address."));
             }
 
+            // The names are stored encoded, as they are found in a request, so that comparing them needs no conversion.
             return new(device, profile)
             {
                 Subjects = [.. Subjects.Select(s => new X500DistinguishedName(s, X500DistinguishedNameFlags.None).RawData)],

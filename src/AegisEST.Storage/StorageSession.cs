@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : StorageSession.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads and writes of a transaction.
+// Description : Converts the rows into the types of the other modules, which know nothing of the database.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -386,6 +394,7 @@ public sealed class StorageSession : IEnrollmentSession
             rows = rows.Where(d => d.State == expected);
         }
 
+        // Counted before the page is cut, so that the reader knows how many devices match.
         var total = rows.Count();
         if (after?.ToUpperInvariant() is { } start)
         {
@@ -394,6 +403,8 @@ public sealed class StorageSession : IEnrollmentSession
 
         var devices = rows.OrderBy(d => d.NormalizedName).Take(count).AsEnumerable().Select(d => Convert(d)!).ToList();
         var ids = devices.Select(d => d.Id).ToList();
+
+        // One question for the whole page, and not one for each device.
         var profiles = _context.DeviceProfiles.Where(p => ids.Contains(p.DeviceId))
             .Select(p => new { p.DeviceId, p.Profile }).AsEnumerable().ToLookup(p => p.DeviceId, p => p.Profile);
         var ends = _context.Certificates.Where(c => ids.Contains(c.DeviceId) && c.State == CertificateState.Active)
@@ -429,6 +440,7 @@ public sealed class StorageSession : IEnrollmentSession
     /// <inheritdoc/>
     public void SaveIssuanceStop(IssuanceStop? value)
     {
+        // There is one row at most: the previous one is removed before another is added.
         if (_context.IssuanceStops.Find(IssuanceStopRow.OnlyId) is { } previous)
         {
             _context.IssuanceStops.Remove(previous);
@@ -455,6 +467,7 @@ public sealed class StorageSession : IEnrollmentSession
         });
     }
 
+    // Conversions from the rows to the types of the business modules.
     private static AuditEvent Convert(AuditRow row) => new(
         row.Sequence,
         new(row.At, new(row.AuthorKind, row.AuthorName), row.Action, row.Result)
@@ -506,6 +519,7 @@ public sealed class StorageSession : IEnrollmentSession
         RevocationError = row.RevocationError,
     };
 
+    /// <summary>Writes to the database at once, so that the reads that follow see the change.</summary>
     private bool SaveChanges()
     {
         var changed = _context.SaveChanges() > 0;
@@ -515,6 +529,7 @@ public sealed class StorageSession : IEnrollmentSession
         return changed;
     }
 
+    /// <summary>Removes a row if it exists, and tells whether it did.</summary>
     private bool Remove<T>(T? existing)
         where T : class
     {
@@ -527,6 +542,7 @@ public sealed class StorageSession : IEnrollmentSession
         return SaveChanges();
     }
 
+    /// <summary>Adds a row, or changes the existing one, and tells whether something changed.</summary>
     private bool Save<T>(T? existing, T row)
         where T : class
     {

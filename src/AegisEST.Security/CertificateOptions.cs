@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : CertificateOptions.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Finds a certificate of the program and its key.
+// Description : In the store of Windows by its thumbprint, or in two PEM files.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -19,6 +27,7 @@ public sealed record CertificateOptions
     /// <exception cref="InvalidDataException">The certificate cannot be used.</exception>
     public (X509Certificate2 Certificate, X509Certificate2Collection Intermediates) Load()
     {
+        // One of the two ways, never a mix: it would not be clear which certificate is used.
         var found = (Thumbprint, CertificateFile, KeyFile) switch
         {
             ({ } thumbprint, null, null) => LoadFromStore(thumbprint),
@@ -34,10 +43,13 @@ public sealed record CertificateOptions
         return found;
     }
 
+    /// <summary>Finds a certificate in the store of the computer.</summary>
     private static (X509Certificate2 Certificate, X509Certificate2Collection Intermediates) LoadFromStore(string thumbprint)
     {
         using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
         store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+
+        // Windows shows thumbprints with spaces, and sometimes with an invisible character that is copied with them.
         var normalized = string.Concat(thumbprint.Where(char.IsAsciiHexDigit));
         var certificate = store.Certificates.Find(X509FindType.FindByThumbprint, normalized, validOnly: false)
             .FirstOrDefault()
@@ -47,6 +59,9 @@ public sealed record CertificateOptions
         return (certificate, []);
     }
 
+    /// <summary>
+    /// Reads a certificate and its key in PEM files. The certificates that follow the first one are its intermediates.
+    /// </summary>
     private static (X509Certificate2 Certificate, X509Certificate2Collection Intermediates) LoadFromFiles(string certificateFile, string keyFile)
     {
         try

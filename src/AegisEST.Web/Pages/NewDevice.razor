@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : NewDevice.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page that adds a device.
+ Description : Name of the device and, if wanted, what it may request with a first profile.
+===============================================================================================================*@
 @page "/new-device"
 @inject Api Api
 @inject NavigationManager Navigation
@@ -17,6 +24,7 @@
                 }
             </select>
         </Field>
+        @* A device can be added without a profile. It can do nothing until it has one. *@
         @if (_profile != "")
         {
             <AuthorizationFields Form="_form" />
@@ -29,6 +37,7 @@
     private string _name = "";
     private string _profile = "";
 
+    /// <summary>Adds the device, then shows it.</summary>
     private async Task SaveAsync()
     {
         var name = _name.Trim();

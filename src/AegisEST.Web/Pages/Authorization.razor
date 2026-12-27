@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Authorization.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page of what a device may request with a profile.
+ Description : Adds a profile to a device, or changes its names.
+===============================================================================================================*@
 @page "/authorization"
 @inject Api Api
 @inject NavigationManager Navigation
@@ -25,6 +32,7 @@
     private AuthorizationForm _form = new();
     private string _profile = "";
 
+    /// <summary>Name of the device.</summary>
     [SupplyParameterFromQuery]
     public string? Device { get; set; }
 
@@ -32,12 +40,15 @@
     [SupplyParameterFromQuery]
     public string? Profile { get; set; }
 
+    /// <summary>Address of the profiles of the device in the API.</summary>
     private string Path => $"{Api.Device(Device ?? "")}/profiles";
 
+    /// <summary>Address of this page, to add a profile to a device or to change one.</summary>
     public static string Address(string device, string? profile = null) =>
         $"/authorization?device={Uri.EscapeDataString(device)}"
         + (profile is null ? "" : $"&profile={Uri.EscapeDataString(profile)}");
 
+    /// <summary>Fills the form with what is allowed now, or leaves the default values for a new profile.</summary>
     private void Fill(IReadOnlyList<DeviceAuthorization> authorizations)
     {
         _profile = Profile ?? "";
@@ -46,6 +57,7 @@
             : new();
     }
 
+    /// <summary>Saves, then goes back to the device.</summary>
     private async Task SaveAsync()
     {
         await Api.PutAsync<AuthorizationRequest, DeviceAuthorization>(

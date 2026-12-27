@@ -1,1 +1,8 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Protocol.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the EST messages.
+ Description : Library that depends on the platform only: a test checks it.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk" />

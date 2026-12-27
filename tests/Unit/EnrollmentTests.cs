@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : EnrollmentTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the enrollment with a code.
+// Description : Codes, names, keys, limits, repeated and pending requests, and certificates that do not match
+//               their approval.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.EnrollmentTests
+//===============================================================================================================
+
 using System.Net;
 using System.Security.Cryptography;
 using AegisEST.CA;
@@ -8,6 +18,7 @@ using AegisEST.Security;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>Enrollment with a code, from the first request to the certificate. Also run on the real database.</summary>
 public sealed class EnrollmentTests : IDisposable
 {
     private readonly World _world = new();

@@ -1,1 +1,8 @@
+<!--=============================================================================================================
+ Name        : AegisEST.CA.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the interfaces of an authority.
+ Description : What AegisEST needs from an authority, whatever its product.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk" />

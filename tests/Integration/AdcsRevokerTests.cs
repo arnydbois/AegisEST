@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AdcsRevokerTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the revocation in AD CS.
+// Description : Simulated component: reason, date and errors.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.AdcsRevokerTests
+//===============================================================================================================
+
 using AegisEST.CA.ADCS;
 using AegisEST.Tests.Unit;
 

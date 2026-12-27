@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : AuditExport.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Writes the audit log for other programs.
+// Description : One JSON object on each line, with everything that is needed to check the hashes elsewhere.
+//===============================================================================================================
+
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -6,6 +14,7 @@ namespace AegisEST.Audit;
 /// <summary>Writes events for other programs, as one JSON object on each line.</summary>
 public static class AuditExport
 {
+    /// <summary>Names in camel case, and actions and results as words.</summary>
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() },
@@ -16,6 +25,8 @@ public static class AuditExport
     {
         ArgumentNullException.ThrowIfNull(events);
         ArgumentNullException.ThrowIfNull(target);
+
+        // One line for each event: a long log can be read without loading it whole.
         foreach (var audit in events)
         {
             await target.WriteAsync(Serialize(audit)).ConfigureAwait(false);

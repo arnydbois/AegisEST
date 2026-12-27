@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Inventory.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the inventory.
+ Description : Library with the types for profiles, devices and certificates.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\AegisEST.Security\AegisEST.Security.csproj" />

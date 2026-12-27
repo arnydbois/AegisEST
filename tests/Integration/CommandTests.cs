@@ -1,8 +1,18 @@
+//===============================================================================================================
+// Name        : CommandTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the local commands.
+// Description : Imports, stop of the issuance, late renewals, mistakes and backup.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.CommandTests
+//===============================================================================================================
+
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 
 namespace AegisEST.Tests.Integration;
 
+/// <summary>Local commands, on a real database.</summary>
 public sealed class CommandTests : IAsyncDisposable
 {
     private readonly Programs _programs = new();

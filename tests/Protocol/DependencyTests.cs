@@ -1,5 +1,15 @@
+//===============================================================================================================
+// Name        : DependencyTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the dependencies of the gateway.
+// Description : The program that the devices reach must have no code to open the database or to revoke.
+// Usage       : dotnet run --project tests/Protocol -- -class AegisEST.Tests.Protocol.DependencyTests
+//===============================================================================================================
+
 namespace AegisEST.Tests.Protocol;
 
+/// <summary>What the gateway cannot do because it does not have the code: the limits of its role.</summary>
 public class DependencyTests
 {
     [Fact]

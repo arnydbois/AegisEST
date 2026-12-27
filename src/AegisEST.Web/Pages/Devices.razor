@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Devices.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : List of the devices.
+ Description : Search by name, filter by state, and pages of 100 devices.
+===============================================================================================================*@
 @page "/devices"
 @inject NavigationManager Navigation
 
@@ -66,17 +73,22 @@
 </Load>
 
 @code {
+    /// <summary>Default length of a page in the API. A shorter page is therefore the last one.</summary>
     private const int PageSize = 100;
 
+    /// <summary>Person who uses the interface.</summary>
     [CascadingParameter]
     public required Caller Caller { get; set; }
 
+    /// <summary>Part of a name to look for.</summary>
     [SupplyParameterFromQuery]
     public string? Search { get; set; }
 
+    /// <summary>State to show.</summary>
     [SupplyParameterFromQuery]
     public string? State { get; set; }
 
+    /// <summary>Name after which this page starts.</summary>
     [SupplyParameterFromQuery]
     public string? After { get; set; }
 
@@ -90,6 +102,7 @@
             ["after"] = after,
         });
 
+    /// <summary>Applies the filters. They are in the address, so that the list can be kept or sent as a link.</summary>
     private void Show(string? search, string? state)
     {
         (Search, State) = (search, state);

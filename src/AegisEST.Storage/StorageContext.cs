@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : StorageContext.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tables, links and unique values of the database.
+// Description : Model of Entity Framework Core. The database refuses by itself what the program must never do,
+//               such as two requests in progress for one key.
+//===============================================================================================================
+
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -9,6 +18,7 @@ namespace AegisEST.Storage;
 /// <summary>Tables of the database.</summary>
 internal sealed class StorageContext(DbContextOptions<StorageContext> options) : DbContext(options)
 {
+    // One property for each table, in the order of Rows.cs.
     public DbSet<LabelRow> Labels => Set<LabelRow>();
 
     public DbSet<ProfileRow> Profiles => Set<ProfileRow>();
@@ -42,6 +52,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
         configurationBuilder.Properties<Enum>().HaveConversion<string>();
     }
 
+    // The database checks the most important rules a second time, in case the code has a defect: unique names, one
+    // request in progress for a key, serial numbers used once, and links that cannot be broken.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ProfileRow>().HasKey(p => p.Name);
@@ -109,9 +121,11 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
         });
     }
 
+    /// <summary>Stores a date as a number.</summary>
     private sealed class UtcTicksConverter()
         : ValueConverter<DateTimeOffset, long>(d => d.UtcTicks, t => new DateTimeOffset(t, TimeSpan.Zero));
 
+    /// <summary>Stores a list of encoded names as JSON.</summary>
     private sealed class BytesListConverter() : ValueConverter<IReadOnlyList<byte[]>, string>(
         l => JsonSerializer.Serialize(l, JsonSerializerOptions.Default),
         t => JsonSerializer.Deserialize<byte[][]>(t, JsonSerializerOptions.Default)!);

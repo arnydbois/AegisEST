@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : EstListener.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Opens the HTTPS port of the devices.
+// Description : TLS 1.2 and 1.3, optional client certificate, and limits on sizes, times and connections. There
+//               is no plain HTTP.
+//===============================================================================================================
+
 using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
@@ -27,6 +36,9 @@ public static class EstListener
         ArgumentNullException.ThrowIfNull(kestrel);
         kestrel.AddServerHeader = false;
         var limits = kestrel.Limits;
+
+        // These limits apply before any identity is known: a client that sends slowly or opens many connections cannot
+        // stop the others.
         limits.MaxRequestBodySize = MaximumBodySize;
         limits.MaxRequestHeadersTotalSize = 16 * 1024;
         limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
@@ -34,9 +46,11 @@ public static class EstListener
         limits.MaxConcurrentConnections = 500;
         kestrel.Listen(endpoint, listener =>
         {
+            // The channel binding belongs to one connection, and HTTP/2 would mix several requests on it.
             listener.Protocols = HttpProtocols.Http1;
             listener.UseHttps(https =>
             {
+                // TLS 1.2 stays available: some devices have nothing else, and tls-unique only exists there.
                 https.ServerCertificate = certificate;
                 https.ServerCertificateChain = intermediates;
                 https.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;

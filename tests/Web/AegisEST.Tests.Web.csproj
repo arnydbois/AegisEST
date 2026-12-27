@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Tests.Web.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the tests of the web interface.
+ Description : Uses the published interface in a real browser, with the real API.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

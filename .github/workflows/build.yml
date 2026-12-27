@@ -1,3 +1,13 @@
+#================================================================================================================
+# Name        : build.yml
+# Version     : 0.1.0-dev
+# Author      : GASTIGER Arnaud
+# Function    : Builds and tests each change.
+# Description : - On Linux and on Windows, for each pull request and each change of the main branch.
+#               - A second job installs a disposable AD CS authority and runs the tests that need a real one.
+#               - Actions are designated by their commit, so that nobody can change them behind a version name.
+#================================================================================================================
+
 name: Build and test
 
 on:

@@ -1,7 +1,15 @@
+@*===============================================================================================================
+ Name        : Load.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Reads something from the API and shows it.
+ Description : Handles the wait, the failure and the new attempt for every page.
+===============================================================================================================*@
 @typeparam TAnswer where TAnswer : class
 @implements IDisposable
 @inject Api Api
 
+@* Three states: a failure with a button to try again, an answer given to the content, or a wait. *@
 @if (_failure is not null)
 {
     <div class="alert err" role="alert">
@@ -28,6 +36,7 @@ else
     [Parameter, EditorRequired]
     public required string Path { get; set; }
 
+    /// <summary>How to show the answer.</summary>
     [Parameter, EditorRequired]
     public required RenderFragment<TAnswer> ChildContent { get; set; }
 
@@ -35,6 +44,10 @@ else
     [Parameter]
     public Action<TAnswer>? OnLoad { get; set; }
 
+    /// <summary>
+    /// Reads when the address changes. The parameters are also set at each redraw of the page, which must not read
+    /// again.
+    /// </summary>
     protected override async Task OnParametersSetAsync()
     {
         if (Path != _path)
@@ -65,6 +78,8 @@ else
         {
             _failure = e;
         }
+
+        // Replaced by a newer question: there is nothing to show.
         catch (Exception e) when (e is OperationCanceledException or ApiException)
         {
             return;
@@ -73,6 +88,7 @@ else
         StateHasChanged();
     }
 
+    /// <summary>Stops the reading in progress when the page is left.</summary>
     public void Dispose()
     {
         _reading.Cancel();

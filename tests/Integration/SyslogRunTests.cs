@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : SyslogRunTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the copy to a syslog server.
+// Description : Order, repetition after a failure, recognition of the server, altered log and configuration.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.SyslogRunTests
+//===============================================================================================================
+
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;

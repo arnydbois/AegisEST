@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.CLI.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the program "aegisest".
+ Description : Local commands for the administrators of the server.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

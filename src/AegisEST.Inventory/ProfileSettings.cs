@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : ProfileSettings.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Profile, as an administrator writes it.
+// Description : Checks the settings of a file or of the API, and converts them into a CertificateProfile.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
@@ -8,6 +16,9 @@ namespace AegisEST.Inventory;
 /// <summary>A profile, as an administrator writes it.</summary>
 public abstract partial record ProfileSettings
 {
+    /// <summary>
+    /// Longest period accepted, in days: a hundred years. A longer one is a mistake, and could overflow a date.
+    /// </summary>
     private const int LongestPeriod = 36525;
 
     /// <summary>Name of the profile at the authority, such as an AD CS template.</summary>
@@ -63,6 +74,7 @@ public abstract partial record ProfileSettings
             ChannelBindingRequired = ChannelBindingRequired,
         };
 
+        // Every message starts with the name of the profile, which matters in a file that holds several.
         void Check(bool condition, string problem)
         {
             if (!condition)
@@ -71,6 +83,7 @@ public abstract partial record ProfileSettings
             }
         }
 
+        // Without the root, no chain could end, and every certificate would be refused later without a clear reason.
         List<byte[]> ReadAuthorities()
         {
             var found = new X509Certificate2Collection();
@@ -103,6 +116,7 @@ public abstract partial record ProfileSettings
         }
     }
 
+    // Numbers separated by dots, without useless zeros. The end is written \z because $ accepts a final line break.
     [GeneratedRegex(@"^[0-2](\.(0|[1-9][0-9]{0,38})){1,30}\z", RegexOptions.CultureInvariant)]
     private static partial Regex ObjectIdentifier();
 }

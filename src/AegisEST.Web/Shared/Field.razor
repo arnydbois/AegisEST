@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Field.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Field of a form.
+ Description : Label, input and explanation, always in the same order.
+===============================================================================================================*@
 <div class="field">
     <label for="@Id">@Label</label>
     @ChildContent
@@ -8,15 +15,19 @@
 </div>
 
 @code {
+    /// <summary>Identifier of the input, so that the label belongs to it.</summary>
     [Parameter, EditorRequired]
     public required string Id { get; set; }
 
+    /// <summary>Name of the field.</summary>
     [Parameter, EditorRequired]
     public required string Label { get; set; }
 
+    /// <summary>Explanation shown under the input.</summary>
     [Parameter]
     public string? Help { get; set; }
 
+    /// <summary>Input.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 }

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RefusalJournal.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Records the refusals in the audit log.
+// Description : Avoids that someone who repeats a refused request fills the log: the same refusal is recorded
+//               once for each period.
+//===============================================================================================================
+
 using System.Net;
 using AegisEST.Audit;
 using AegisEST.Inventory;
@@ -10,11 +19,15 @@ namespace AegisEST.Enrollment;
 /// </summary>
 internal sealed class RefusalJournal(TimeProvider clock, EnrollmentSettings settings)
 {
+    /// <summary>Number of entries from which the old ones are removed, so that the memory stays limited.</summary>
     private const int CleanupThreshold = 1000;
 
     private readonly Lock _lock = new();
+
+    // Date of the last record, for each source, reason and device.
     private readonly Dictionary<(string Source, RefusalReason Reason, Guid? Device), DateTimeOffset> _recorded = [];
 
+    /// <summary>Records a refusal, unless the same one was recorded a short time ago.</summary>
     public void Record(
         IEnrollmentSession session, IPAddress address, RefusalReason reason, Device? device, bool authenticated,
         string? profile)
@@ -37,6 +50,7 @@ internal sealed class RefusalJournal(TimeProvider clock, EnrollmentSettings sett
         });
     }
 
+    /// <summary>Tells whether a refusal must be recorded, and remembers it.</summary>
     private bool IsNew(string source, RefusalReason reason, Guid? device)
     {
         switch (reason)

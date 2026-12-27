@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : FailureLimiter.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Limits the failed authentications.
+// Description : Counts in memory the failures of each source, for one device and for all of them. It slows down
+//               the search for a code without letting anyone block a device.
+//===============================================================================================================
+
 using System.Net;
 
 namespace AegisEST.Enrollment;
@@ -7,11 +16,15 @@ namespace AegisEST.Enrollment;
 /// </summary>
 internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings settings)
 {
+    /// <summary>Number of entries from which the old ones are removed, so that the memory stays limited.</summary>
     private const int CleanupThreshold = 1000;
 
     private readonly Lock _lock = new();
+
+    // For each source, and for each source and device name: the dates of the recent failures.
     private readonly Dictionary<(string Address, string? Device), Queue<DateTimeOffset>> _failures = [];
 
+    /// <summary>Tells whether a source failed too often, for this device or for all of them.</summary>
     public bool IsLimited(IPAddress source, string device)
     {
         var address = Normalize(source);
@@ -22,6 +35,7 @@ internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings sett
         }
     }
 
+    /// <summary>Records a failure.</summary>
     public void Add(IPAddress source, string device)
     {
         var address = Normalize(source);
@@ -44,8 +58,10 @@ internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings sett
     internal static string Normalize(IPAddress source) =>
         (source.IsIPv4MappedToIPv6 ? source.MapToIPv4() : source).ToString();
 
+    /// <summary>The case of a device name does not matter, so it must not give more attempts.</summary>
     private static string Normalize(string device) => device.ToUpperInvariant();
 
+    /// <summary>Adds the current date to an entry.</summary>
     private void Record((string, string?) key)
     {
         if (!_failures.TryGetValue(key, out var dates))
@@ -56,6 +72,7 @@ internal sealed class FailureLimiter(TimeProvider clock, EnrollmentSettings sett
         dates.Enqueue(clock.GetUtcNow());
     }
 
+    /// <summary>Counts the failures that are still recent, and forgets the others.</summary>
     private int Count((string, string?) key)
     {
         if (!_failures.TryGetValue(key, out var dates))

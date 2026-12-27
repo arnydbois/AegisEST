@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : CertificateCheck.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Checks a certificate before it is delivered or accepted.
+// Description : - Compares what the authority issued with what was approved: key, names, signature, usages,
+//                 validity and issuer.
+//               - Builds the chain with the authorities of the profile only, never with those of the system.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Inventory;
@@ -15,6 +25,8 @@ internal static class CertificateCheck
     public static string? FindDifference(
         X509Certificate2 certificate, EstCertificationRequest request, CertificateProfile profile, DateTimeOffset now)
     {
+        // The authority signed something. It is delivered only if it is what was approved: the same key and names, a
+        // strong signature, no more rights than the profile gives, and a chain that ends at an accepted root.
         if (!certificate.PublicKey.ExportSubjectPublicKeyInfo().AsSpan().SequenceEqual(request.PublicKeyInfo))
         {
             return "public key";
@@ -61,6 +73,7 @@ internal static class CertificateCheck
         using var chain = new X509Chain();
         try
         {
+            // Only a root is trusted. An intermediate helps to build the chain, but does not end it.
             foreach (var der in profile.Authorities)
             {
                 var authority = X509CertificateLoader.LoadCertificate(der);

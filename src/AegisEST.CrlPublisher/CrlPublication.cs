@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : CrlPublication.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Publishes a CRL when a revocation is missing from the last one.
+// Description : Compares the CRL with the records of the authority every 30 seconds, so that a ban takes effect
+//               without waiting for the usual date of the next CRL.
+//===============================================================================================================
+
 using AegisEST.CA;
 using AegisEST.Revocation;
 using Microsoft.Extensions.Hosting;
@@ -24,9 +33,12 @@ internal sealed partial class CrlPublication(ICrlPublisher authority, TimeProvid
     /// <summary>Compares the last CRL with the records of the authority, and publishes if needed.</summary>
     public async Task RunOnceAsync(CancellationToken cancellationToken)
     {
+        // The date of the last CRL limits the search: earlier revocations are in it already.
         var crl = CertificateRevocationList.Read(
             await authority.ReadCrlAsync(cancellationToken).ConfigureAwait(false));
         var revoked = await authority.ListRevokedAsync(crl.ThisUpdate, cancellationToken).ConfigureAwait(false);
+
+        // What the authority no longer lists can be forgotten, so this set stays small.
         _requested.IntersectWith(revoked);
         var missing = revoked.Where(s => !_requested.Contains(s) && !crl.Contains(Convert.FromHexString(s))).ToList();
         if (missing.Count == 0)
@@ -34,6 +46,7 @@ internal sealed partial class CrlPublication(ICrlPublisher authority, TimeProvid
             return;
         }
 
+        // Remembered only after a success: a failure is tried again at the next turn.
         await authority.PublishAsync(cancellationToken).ConfigureAwait(false);
         _requested.UnionWith(missing);
         LogPublished(missing.Count);

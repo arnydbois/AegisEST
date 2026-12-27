@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : InventoryFile.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Inventory file read by the command "import".
+// Description : Profiles and devices in JSON. Importing the same file twice changes nothing, and an import never
+//               lifts a ban.
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Inventory;
 using AegisEST.Storage;
@@ -17,6 +26,8 @@ internal sealed record InventoryFile
     public int Apply(StorageSession session, string folder, AuditAuthor author, DateTimeOffset now)
     {
         var editor = new InventoryEditor(session, author, now);
+
+        // The profiles come first, since the devices refer to them.
         foreach (var profile in Profiles)
         {
             editor.Save(profile.Convert(folder));
@@ -44,6 +55,7 @@ internal sealed record InventoryFile
     }
 }
 
+/// <summary>A profile in the file, with the paths of its authorities instead of their content.</summary>
 internal sealed record ProfileEntry : ProfileSettings
 {
     public required string Name { get; init; }
@@ -51,10 +63,12 @@ internal sealed record ProfileEntry : ProfileSettings
     /// <summary>PEM files with the accepted authorities, up to and including the root.</summary>
     public required IReadOnlyList<string> AuthorityFiles { get; init; }
 
+    /// <summary>Reads the authorities, whose paths start from the folder of the file.</summary>
     public CertificateProfile Convert(string folder) =>
         Convert(Name, AuthorityFiles.Select(f => File.ReadAllText(Path.Combine(folder, f))));
 }
 
+/// <summary>A device in the file.</summary>
 internal sealed record DeviceEntry
 {
     public required string Name { get; init; }
@@ -62,6 +76,7 @@ internal sealed record DeviceEntry
     public required IReadOnlyList<AllowedEntry> Profiles { get; init; }
 }
 
+/// <summary>What a device may request with one profile.</summary>
 internal sealed record AllowedEntry : AuthorizationSettings
 {
     public required string Profile { get; init; }

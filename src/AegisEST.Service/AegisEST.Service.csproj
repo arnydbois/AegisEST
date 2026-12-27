@@ -1,3 +1,11 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Service.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the control program.
+ Description : Program that owns the database, takes the decisions and serves the administration API and the web
+               interface.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

@@ -1,3 +1,11 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Tests.Unit.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the unit tests.
+ Description : Decisions, life of the devices, CRLs and audit log, with a store in memory and a simulated
+               authority.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

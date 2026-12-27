@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : ICrlPublisher.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Publication of the CRL by an authority.
+// Description : Interface used by the publisher, which runs on the server of the authority with an account of
+//               its own.
+//===============================================================================================================
+
 namespace AegisEST.CA;
 
 /// <summary>

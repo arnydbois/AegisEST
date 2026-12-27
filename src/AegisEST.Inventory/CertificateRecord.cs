@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : CertificateRecord.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Certificate of the inventory, with its state.
+// Description : Follows a certificate from its delivery to its replacement or its revocation, and remembers
+//               which device owns each key.
+//===============================================================================================================
+
 namespace AegisEST.Inventory;
 
 /// <summary>Stored state of a certificate. Expiry is computed from the dates.</summary>

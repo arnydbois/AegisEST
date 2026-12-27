@@ -1,3 +1,10 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Revocation.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the CRLs.
+ Description : Library that reads, verifies and searches them.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="AegisEST.CrlPublisher" />

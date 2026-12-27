@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : AuthorityMonitor.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Remembers the state of the exchanges with the authority.
+// Description : Holds in memory the result of the last reading of each CRL and of the last comparison with the
+//               records of the authority. The background work of the control program writes it, and the API
+//               shows it.
+//===============================================================================================================
+
 namespace AegisEST.API;
 
 /// <summary>Whether a CRL can be used.</summary>
@@ -42,10 +52,12 @@ public sealed record RecordsStatus(DateTimeOffset? ComparedAt, string? Problem);
 /// <param name="canReadRecords">Whether an authority is configured to read its records.</param>
 public sealed class AuthorityMonitor(IEnumerable<string> crls, bool canRevoke, bool canReadRecords)
 {
+    // Written by the background work and read by the API, at the same time.
     private readonly Lock _lock = new();
     private readonly Dictionary<string, CrlStatus> _crls = crls.Distinct()
         .ToDictionary(a => a, a => new CrlStatus(a, CrlState.NotReadYet, null, null, null, null, null));
 
+    // Null means "not configured", which is not the same as "not compared yet".
     private RecordsStatus? _records = canReadRecords ? new(null, null) : null;
 
     /// <summary>Whether an authority is configured to revoke certificates.</summary>
@@ -90,6 +102,8 @@ public sealed class AuthorityMonitor(IEnumerable<string> crls, bool canRevoke, b
         lock (_lock)
         {
             var last = _crls[address];
+
+            // The dates of the last verified CRL are kept: it is still the one in use.
             _crls[address] = last with
             {
                 State = last.VerifiedAt is null ? CrlState.Unavailable : CrlState.NotRefreshed,

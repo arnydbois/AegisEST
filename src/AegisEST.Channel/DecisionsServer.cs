@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : DecisionsServer.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Answers the questions of the gateway.
+// Description : Side of the control program. Converts the messages of decisions.proto and calls the enrollment
+//               decisions.
+//===============================================================================================================
+
 using System.Net;
 using AegisEST.CA;
 using AegisEST.Channel.Messages;
@@ -13,6 +22,7 @@ namespace AegisEST.Channel;
 /// <summary>Side of the control process: turns messages into calls to the enrollment decisions.</summary>
 internal sealed class DecisionsServer(IEnrollmentDecisions decisions) : Decisions.DecisionsBase
 {
+    /// <summary>Gives the settings of a label. An empty answer means that it does not exist.</summary>
     public override async Task<LabelReply> GetLabel(LabelRequest request, ServerCallContext context)
     {
         var label = await decisions.GetLabelAsync(
@@ -33,6 +43,7 @@ internal sealed class DecisionsServer(IEnrollmentDecisions decisions) : Decision
         };
     }
 
+    /// <summary>Submits a request to the decisions. The request itself is only read there, never here.</summary>
     public override async Task<DecisionReply> Begin(BeginRequest request, ServerCallContext context)
     {
         var attempt = new EnrollmentAttempt(
@@ -55,6 +66,7 @@ internal sealed class DecisionsServer(IEnrollmentDecisions decisions) : Decision
         };
     }
 
+    /// <summary>Records the answer of the authority and tells what to deliver.</summary>
     public override async Task<DecisionReply> Complete(CompleteRequest request, ServerCallContext context)
     {
         AuthorityOutcome outcome = request.OutcomeCase switch
@@ -79,6 +91,7 @@ internal sealed class DecisionsServer(IEnrollmentDecisions decisions) : Decision
         };
     }
 
+    /// <summary>Writes an approval.</summary>
     private static Approved Convert(EnrollmentDecision.Approved approved)
     {
         var message = new Approved
@@ -94,6 +107,7 @@ internal sealed class DecisionsServer(IEnrollmentDecisions decisions) : Decision
         return message;
     }
 
+    /// <summary>Writes a refusal. The reason only goes to the log of the gateway, never to the device.</summary>
     private static Refused Convert(Refusal refusal)
     {
         var message = new Refused { Reason = refusal.Reason.ToString() };

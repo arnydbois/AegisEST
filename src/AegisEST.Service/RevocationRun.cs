@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RevocationRun.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Revokes the certificates of the banned devices.
+// Description : Asks the authority, tries again as long as it fails, then waits until the certificate is seen in
+//               a CRL.
+//===============================================================================================================
+
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
 using AegisEST.CA;
@@ -24,6 +33,7 @@ internal sealed partial class RevocationRun(
     ICertificateRevoker? revoker = null)
     : BackgroundService
 {
+    // Time between two searches in the database, and longest time between two attempts for one certificate.
     private static readonly TimeSpan Period = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan LongestDelay = TimeSpan.FromHours(1);
 
@@ -73,6 +83,7 @@ internal sealed partial class RevocationRun(
         }
     }
 
+    /// <summary>Tells whether to try again to revoke a certificate.</summary>
     private bool IsDue(CertificateRecord certificate)
     {
         // 1, 2, 4 minutes and so on, up to an hour. Never abandoned.
@@ -81,6 +92,7 @@ internal sealed partial class RevocationRun(
             || clock.GetUtcNow() >= last + (delay < LongestDelay ? delay : LongestDelay);
     }
 
+    /// <summary>Asks the authority to revoke a certificate, and records the result whatever it is.</summary>
     private async Task RevokeAsync(
         ICertificateRevoker authority, CertificateRecord certificate, CancellationToken cancellationToken)
     {
@@ -122,6 +134,7 @@ internal sealed partial class RevocationRun(
         }
     }
 
+    /// <summary>Looks for a revoked certificate in the CRL: only then do the other systems refuse it.</summary>
     private async Task LookInCrlAsync(CertificateRecord certificate, CancellationToken cancellationToken)
     {
         using var parsed = X509CertificateLoader.LoadCertificate(certificate.Der);
@@ -136,6 +149,7 @@ internal sealed partial class RevocationRun(
         }
     }
 
+    /// <summary>Changes a certificate and writes the event, in one transaction.</summary>
     private Task<bool> UpdateAsync(
         CertificateRecord certificate, Func<CertificateRecord, CertificateRecord> change, AuditEntry entry,
         CancellationToken cancellationToken) => store.ChangeAsync(

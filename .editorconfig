@@ -1,3 +1,12 @@
+#================================================================================================================
+# Name        : .editorconfig
+# Version     : 0.1.0-dev
+# Author      : GASTIGER Arnaud
+# Function    : Format of the files.
+# Description : Rules for the editors and for "dotnet format": encoding, line ends, indentation, and exceptions
+#               for the tests and the generated code.
+#================================================================================================================
+
 root = true
 
 [*]

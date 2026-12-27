@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--=============================================================================================================
+ Name        : Texts.resx
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Texts of the interface in English.
+ Description : Reference language. Each name must also exist in Texts.fr.resx: a test compares the two files. The
+               names that begin with State_, Action_, Problem_ and so on translate the words of the API.
+==============================================================================================================-->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>

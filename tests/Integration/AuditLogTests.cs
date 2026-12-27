@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AuditLogTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the audit log in the database.
+// Description : What the commands record, refusal of any change, search for alterations, and export.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.AuditLogTests
+//===============================================================================================================
+
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;

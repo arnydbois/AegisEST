@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : LocalTransport.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Local connection between the gateway and the control program.
+// Description : - Named pipe on Windows, Unix socket elsewhere: nothing is reachable from the network.
+//               - Only the account of the other program may connect.
+//               - The gateway also checks who owns the pipe, since codes go through it.
+//===============================================================================================================
+
 using System.IO.Pipes;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
@@ -32,6 +42,9 @@ public sealed record ChannelOptions
 /// </summary>
 public static class LocalTransport
 {
+    /// <summary>
+    /// Longest message, in bytes: far above a request or a certificate, but not enough to fill the memory.
+    /// </summary>
     internal const int MaximumMessageSize = 256 * 1024;
 
     /// <summary>
@@ -89,6 +102,7 @@ public static class LocalTransport
     /// <summary>Maps the messages of the channel.</summary>
     public static void MapDecisions(this IEndpointRouteBuilder routes) => routes.MapGrpcService<DecisionsServer>();
 
+    /// <summary>Opens the connection of the gateway to the control process.</summary>
     internal static async Task<Stream> ConnectAsync(ChannelOptions options, CancellationToken cancellationToken)
     {
         if (OperatingSystem.IsWindows())
@@ -110,6 +124,9 @@ public static class LocalTransport
         }
     }
 
+    /// <summary>
+    /// Removes the socket left by a program that was killed. The system does not do it, and would refuse a new one.
+    /// </summary>
     private static void RemoveUnusedSocket(string path)
     {
         var file = new FileInfo(path);
@@ -118,6 +135,7 @@ public static class LocalTransport
             return;
         }
 
+        // DANGER: a mistake in the configuration must never delete a real file.
         if (file.Length > 0)
         {
             throw new IOException($"{path} is a file, not the socket of a stopped service.");
@@ -126,6 +144,7 @@ public static class LocalTransport
         using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         try
         {
+            // If nobody answers, the socket is a leftover. Otherwise, another service is running and keeps it.
             socket.Connect(new UnixDomainSocketEndPoint(path));
         }
         catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionRefused)
@@ -137,12 +156,15 @@ public static class LocalTransport
         throw new IOException($"Another service already answers on {path}.");
     }
 
+    /// <summary>The messages use gRPC, which needs HTTP/2.</summary>
     private static void UseHttp2(ListenOptions listener) => listener.Protocols = HttpProtocols.Http2;
 
+    /// <summary>Chooses which accounts may open the pipe.</summary>
     [SupportedOSPlatform("windows")]
     private static void Protect(
         Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes.NamedPipeTransportOptions pipes, ChannelOptions options)
     {
+        // Without another account, both programs have the same one, and Windows checks it.
         if (options.PeerAccount is null)
         {
             pipes.CurrentUserOnly = true;
@@ -164,6 +186,7 @@ public static class LocalTransport
         pipes.PipeSecurity = security;
     }
 
+    /// <summary>Opens the pipe, and checks who created it.</summary>
     [SupportedOSPlatform("windows")]
     private static async Task<Stream> ConnectPipeAsync(ChannelOptions options, CancellationToken cancellationToken)
     {
@@ -190,6 +213,7 @@ public static class LocalTransport
         }
     }
 
+    /// <summary>Turns the name of an account into its identifier.</summary>
     [SupportedOSPlatform("windows")]
     private static SecurityIdentifier Resolve(string account)
     {

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : Refusal.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reasons for a refusal, and what the device receives.
+// Description : Gives the HTTP status and a text for each reason. The text never tells whether a device exists
+//               or is banned: only the log does.
+//===============================================================================================================
+
 namespace AegisEST.Enrollment;
 
 /// <summary>Reason for a refusal. For operators and the audit log only: it may reveal the state of a device.</summary>
@@ -81,6 +90,7 @@ public sealed record Refusal(RefusalReason Reason, TimeSpan? RetryAfter = null)
     /// <summary>HTTP status code.</summary>
     public int StatusCode => Reason switch
     {
+        // 4xx: the client must change something. 5xx: the same request may succeed later.
         RefusalReason.MalformedRequest or RefusalReason.InvalidSignature or RefusalReason.ChannelBinding
             or RefusalReason.PolicyViolation => 400,
         RefusalReason.CredentialsMissing or RefusalReason.CredentialsInvalid => 401,

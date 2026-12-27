@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : Device.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Device of the inventory, with its state.
+// Description : Authorized, disabled or banned, and the names that it may request with each profile.
+//===============================================================================================================
+
 namespace AegisEST.Inventory;
 
 /// <summary>Stored state of a device.</summary>

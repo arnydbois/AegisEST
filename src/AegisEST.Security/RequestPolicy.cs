@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : RequestPolicy.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Technical rules for a certificate request.
+// Description : - Curve, signature, attributes, extensions and usages that are accepted. Everything that is not
+//                 in a list is refused.
+//               - For a renewal, the names must be those of the current certificate.
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -124,6 +134,7 @@ public sealed record RequestPolicy
         return findings;
     }
 
+    /// <summary>Checks one requested extension: its type, and its content for those that give rights.</summary>
     private void CheckExtension(X509Extension extension, List<RequestFinding> findings)
     {
         var oid = extension.Oid!.Value!;

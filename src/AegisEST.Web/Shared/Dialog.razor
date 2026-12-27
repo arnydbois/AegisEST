@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Dialog.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Dialog that asks for a confirmation.
+ Description : Uses the dialog of the browser, which keeps the focus and handles the Escape key.
+===============================================================================================================*@
 @inject IJSRuntime Browser
 
 @* The browser keeps the focus inside, and closes the dialog with the Escape key. *@
@@ -13,21 +20,27 @@
 @code {
     private ElementReference _element;
 
+    /// <summary>Question or title.</summary>
     [Parameter, EditorRequired]
     public required string Title { get; set; }
 
+    /// <summary>Name of the icon.</summary>
     [Parameter, EditorRequired]
     public required string Icon { get; set; }
 
+    /// <summary>Failure of the last attempt, shown inside the dialog.</summary>
     [Parameter]
     public ApiException? Failure { get; set; }
 
+    /// <summary>Content of the dialog.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Called when the dialog closes, also with the Escape key.</summary>
     [Parameter]
     public EventCallback OnClose { get; set; }
 
+    /// <summary>Opens the dialog once it is in the page: only the browser can make the rest inactive.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)

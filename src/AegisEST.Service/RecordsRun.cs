@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RecordsRun.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Compares the database with the records of the authority.
+// Description : - Finds the result of the requests whose answer was lost.
+//               - Reports the certificates that were issued without AegisEST.
+//===============================================================================================================
+
 using AegisEST.API;
 using AegisEST.Audit;
 using AegisEST.CA;
@@ -25,6 +34,8 @@ internal sealed partial class RecordsRun(
     TimeProvider clock, ILogger<RecordsRun> logger, IAuthorityReader? reader = null)
     : BackgroundService
 {
+    // Lost results are looked for at each tick, and unknown certificates at each period: the last day only, except once
+    // a day, when every certificate is read.
     private static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan Period = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan FullPeriod = TimeSpan.FromDays(1);
@@ -84,8 +95,10 @@ internal sealed partial class RecordsRun(
     }
 
     // AD CS writes serial numbers in lower case.
+    /// <summary>Writes a serial number in one way, whatever its source.</summary>
     private static string Normalize(string serial) => serial.TrimStart('0').ToUpperInvariant();
 
+    /// <summary>Looks for the lost results, then for the unknown certificates when it is time.</summary>
     private async Task RunOnceAsync(IAuthorityReader authority, CancellationToken cancellationToken)
     {
         await FindResultsAsync(authority, cancellationToken).ConfigureAwait(false);
@@ -115,6 +128,7 @@ internal sealed partial class RecordsRun(
             return;
         }
 
+        // The gateway wrote the identifier of the enrollment in each request, which allows finding it here.
         var requests = (await authority.ListRequestsAsync(lost.Min(e => e.Enrollment.StartedAt), cancellationToken)
             .ConfigureAwait(false)).ToLookup(r => r.CorrelationId);
         foreach (var (enrollment, _) in lost)
@@ -155,6 +169,7 @@ internal sealed partial class RecordsRun(
         }
     }
 
+    /// <summary>Lists the enrollments without a result, and whether their device is still authorized.</summary>
     private Task<List<(EnrollmentRecord Enrollment, bool Blocked)>> ListInProgressAsync(
         CancellationToken cancellationToken) => store.ChangeAsync(
             s => s.ListEnrollmentsInProgress()
@@ -181,11 +196,17 @@ internal sealed partial class RecordsRun(
         }
     }
 
+    /// <summary>
+    /// Compares the certificates of the authority with the inventory, and records those that are missing.
+    /// </summary>
     private List<UnknownCertificate> Compare(StorageSession session, IReadOnlyList<AuthorityRecord> issued)
     {
         var now = clock.GetUtcNow();
         var known = session.ListSerialNumbers().Select(Normalize).ToHashSet();
         var reported = session.ListUnknownCertificates(now).ToDictionary(c => c.SerialNumber);
+
+        // AD CS gives sometimes the name of a template and sometimes its number. The number is learned from the
+        // certificates that the inventory knows.
         _templates.UnionWith(session.ListAuthorityProfiles());
         _templates.UnionWith(issued.Where(r => r.Template is not null && known.Contains(Normalize(r.SerialNumber!)))
             .Select(r => r.Template!));
@@ -194,6 +215,8 @@ internal sealed partial class RecordsRun(
         foreach (var record in issued)
         {
             var serial = Normalize(record.SerialNumber!);
+
+            // Reported once. It leaves the list when it is revoked or expires.
             if (reported.TryGetValue(serial, out var previous))
             {
                 if (record.State == AuthorityRecordState.Revoked)

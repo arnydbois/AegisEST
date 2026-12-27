@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : IRevocationStatus.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Revocation status needed by the decisions.
+// Description : Interface implemented by RevocationLists. "Unknown" is an answer of its own, and it refuses a
+//               renewal.
+//===============================================================================================================
+
 using System.Security.Cryptography.X509Certificates;
 
 namespace AegisEST.Enrollment;

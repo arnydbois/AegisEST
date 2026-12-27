@@ -1,3 +1,11 @@
+@*===============================================================================================================
+ Name        : Profile.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page that creates or changes a profile.
+ Description : For administrators: template, authorities, labels, usages, validity, reuse of the key and channel
+               binding.
+===============================================================================================================*@
 @page "/profile"
 @inject Api Api
 @inject NavigationManager Navigation
@@ -20,6 +28,7 @@ else
     [SupplyParameterFromQuery]
     public string? Name { get; set; }
 
+    /// <summary>Form, the same to create a profile and to change one.</summary>
     private RenderFragment Fields => @<ChangeForm Role="administrator" Do="@T["Save"]" Back="/profiles" Submit="SaveAsync">
         @if (Name is null)
         {
@@ -63,10 +72,13 @@ else
         <label class="choice"><input type="checkbox" @bind="_form.ChannelBindingRequired">@T["Channel_binding_choice"]</label>
     </ChangeForm>;
 
+    /// <summary>Address of this page for a profile.</summary>
     public static string Address(string name) => $"/profile?name={Uri.EscapeDataString(name)}";
 
+    /// <summary>Address of a profile in the API.</summary>
     private static string Path(string name) => $"profiles/{Uri.EscapeDataString(name)}";
 
+    /// <summary>Saves, then goes back to the profiles.</summary>
     private async Task SaveAsync()
     {
         // The API would replace the settings of an existing profile.

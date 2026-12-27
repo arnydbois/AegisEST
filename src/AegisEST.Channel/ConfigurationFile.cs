@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : ConfigurationFile.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads the configuration files of the three programs.
+// Description : JSON with comments allowed. An unknown, missing or empty setting stops the program with a
+//               message that names it.
+//===============================================================================================================
+
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -6,6 +15,9 @@ namespace AegisEST.Channel;
 /// <summary>Reads configuration files. A mistyped or missing setting is an error, never a silent default.</summary>
 public static class ConfigurationFile
 {
+    /// <summary>
+    /// Comments and trailing commas are accepted, since a person writes these files. Unknown names are not.
+    /// </summary>
     private static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

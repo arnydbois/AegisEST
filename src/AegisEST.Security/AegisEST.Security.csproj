@@ -1,1 +1,8 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Security.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the security checks.
+ Description : Library that reads requests and certificates. It depends on the platform only: a test checks it.
+==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk" />

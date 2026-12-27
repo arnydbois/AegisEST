@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : AdcsIssuerTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the submission to AD CS.
+// Description : Simulated component: meaning of each answer, content of the request, errors, and limit on the
+//               calls.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.AdcsIssuerTests
+//===============================================================================================================
+
 using System.Runtime.InteropServices;
 using AegisEST.CA;
 using AegisEST.CA.ADCS;

@@ -1,3 +1,13 @@
+//===============================================================================================================
+// Name        : ProgramTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the gateway and the control program together.
+// Description : Enrollment and renewal as a device does them, restart, protection of the channel, and
+//               configuration files.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.ProgramTests
+//===============================================================================================================
+
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.Channel;
@@ -12,6 +22,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace AegisEST.Tests.Integration;
 
+/// <summary>Both programs together: enrollment, renewal, configuration, and protection of the channel.</summary>
 public sealed class ProgramTests : IAsyncDisposable
 {
     private readonly Programs _programs = new();

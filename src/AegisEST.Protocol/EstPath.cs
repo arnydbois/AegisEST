@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : EstPath.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads the path of an EST request.
+// Description : Separates the operation from the optional label, and tells whether a label can be configured.
+//===============================================================================================================
+
 using System.Diagnostics.CodeAnalysis;
 
 namespace AegisEST.Protocol;
@@ -10,8 +18,10 @@ public sealed record EstPath(EstOperation Operation, string? Label)
     /// <summary>Path prefix registered for EST.</summary>
     public const string Prefix = "/.well-known/est/";
 
+    /// <summary>Longest label, in characters. An AegisEST choice.</summary>
     private const int MaxLabelLength = 64;
 
+    /// <summary>Names of the operations in the address. Their case matters, as in every path (RFC 3986).</summary>
     private static readonly Dictionary<string, EstOperation> Operations = new(StringComparer.Ordinal)
     {
         ["cacerts"] = EstOperation.CaCerts,
@@ -40,6 +50,7 @@ public sealed record EstPath(EstOperation Operation, string? Label)
             return false;
         }
 
+        // Either "operation" or "label/operation". An empty label, as in "//cacerts", is refused.
         var segments = path[Prefix.Length..].Split('/');
         var label = segments.Length == 2 ? segments[0] : null;
         if (segments.Length > 2

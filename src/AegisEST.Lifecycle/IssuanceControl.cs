@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : IssuanceControl.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Stops and resumes the issuance for every device.
+// Description : Emergency stop, for example during an intrusion. Bans and revocations go on.
+//===============================================================================================================
+
 using AegisEST.Audit;
 using AegisEST.Enrollment;
 

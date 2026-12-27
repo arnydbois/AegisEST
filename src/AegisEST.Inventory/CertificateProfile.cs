@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : CertificateProfile.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Rules for a kind of certificate.
+// Description : Template of the authority, accepted authorities, usages, longest validity, reuse of the key, and
+//               channel binding.
+//===============================================================================================================
+
 using AegisEST.Security;
 
 namespace AegisEST.Inventory;

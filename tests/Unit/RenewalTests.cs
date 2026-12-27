@@ -1,9 +1,22 @@
+//===============================================================================================================
+// Name        : RenewalTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the renewal with a certificate.
+// Description : Accepted and refused certificates, CRL, names, reuse of the key, lost responses and late
+//               renewals.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.RenewalTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>
+/// Renewal with the current certificate, and search for late renewals. Also run on the real database.
+/// </summary>
 public sealed class RenewalTests : IDisposable
 {
     private readonly World _world = new();

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : IssuanceTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the emergency stop.
+// Description : What is refused during a stop, and what still works.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.IssuanceTests
+//===============================================================================================================
+
 using System.Security.Cryptography;
 using AegisEST.Audit;
 using AegisEST.Enrollment;

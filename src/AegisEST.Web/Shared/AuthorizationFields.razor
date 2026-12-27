@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : AuthorizationFields.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Fields of what a device may request.
+ Description : Used to add a device and to change an authorization.
+===============================================================================================================*@
 <Field Id="subjects" Label="@T["Subjects"]" Help="@T["Subjects_help"]">
     <textarea id="subjects" class="mono" rows="2" required placeholder="O=Example, CN=sw1.example.com" @bind="Form.Subjects"></textarea>
 </Field>
@@ -10,6 +17,7 @@
 <label class="choice"><input type="checkbox" @bind="Form.RenewalAllowed">@T["Renewal_choice"]</label>
 
 @code {
+    /// <summary>Form that receives what is typed.</summary>
     [Parameter, EditorRequired]
     public required AuthorizationForm Form { get; set; }
 }

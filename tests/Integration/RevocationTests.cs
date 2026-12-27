@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RevocationTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the revocation after a ban.
+// Description : From the command to the CRL, with new attempts after each failure and after a restart.
+// Usage       : dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.RevocationTests
+//===============================================================================================================
+
 using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;

@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : SyslogSender.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Sends events to a syslog server over TLS.
+// Description : Follows RFC 5425 and RFC 9662. Syslog has no acknowledgement, so the end of the connection is
+//               used to know whether the server received everything.
+//===============================================================================================================
+
 using System.Globalization;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -60,6 +69,7 @@ public sealed class SyslogSender(string host, int port)
         }
     }
 
+    /// <summary>Connects, sends the events, then makes sure that the server received them.</summary>
     private async Task SendWithinLimitAsync(IEnumerable<AuditEvent> events, CancellationToken cancellationToken)
     {
         using var client = new TcpClient();
@@ -91,6 +101,7 @@ public sealed class SyslogSender(string host, int port)
         }
     }
 
+    /// <summary>Waits until the server closes the connection.</summary>
     private static async Task ReadToEndAsync(SslStream tls, CancellationToken cancellationToken)
     {
         var ignored = new byte[256];
@@ -100,6 +111,9 @@ public sealed class SyslogSender(string host, int port)
         }
     }
 
+    /// <summary>
+    /// Decides how the server is recognized: by its fingerprint, by chosen authorities, or as the system does.
+    /// </summary>
     private SslClientAuthenticationOptions CreateOptions()
     {
         var options = new SslClientAuthenticationOptions
@@ -117,6 +131,8 @@ public sealed class SyslogSender(string host, int port)
         }
         else if (Authorities is { } authorities)
         {
+            // The authorities of the system do not count any more. An internal log server rarely has a CRL that this
+            // computer can reach, so none is required.
             options.CertificateChainPolicy = new()
             {
                 TrustMode = X509ChainTrustMode.CustomRootTrust,
@@ -129,6 +145,7 @@ public sealed class SyslogSender(string host, int port)
         return options;
     }
 
+    /// <summary>Gives the full name of this computer, which the messages contain.</summary>
     private static string GetComputerName()
     {
         var properties = System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties();

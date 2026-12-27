@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : CrlTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the CRLs.
+// Description : Signature, dates, number, scope and unknown extensions, with CRLs made by .NET and by hand.
+// Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.CrlTests
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -7,6 +16,7 @@ using AegisEST.Security;
 
 namespace AegisEST.Tests.Unit;
 
+/// <summary>CRLs: which ones are accepted, and what they say about a certificate.</summary>
 public sealed class CrlTests : IDisposable
 {
     private const string Address = "http://pki.example.com/ca.crl";

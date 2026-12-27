@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : AdcsReader.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Reads the requests and certificates recorded by AD CS.
+// Description : Converts the rows of the database of AD CS into records that do not depend on it, and finds the
+//               enrollment identifier that AdcsIssuer wrote.
+//===============================================================================================================
+
 using System.Globalization;
 using System.Runtime.Versioning;
 
@@ -11,6 +20,7 @@ namespace AegisEST.CA.ADCS;
 [SupportedOSPlatform("windows")]
 public sealed class AdcsReader(string config) : IAuthorityReader
 {
+    /// <summary>Columns to read, in the order that <see cref="Read"/> expects.</summary>
     private static readonly string[] Columns =
     [
         "Request.RequestID", "Request.Disposition", "Request.RequesterName", "Request.RequestAttributes",
@@ -28,6 +38,7 @@ public sealed class AdcsReader(string config) : IAuthorityReader
     public async Task<IReadOnlyList<AuthorityRecord>> ListCertificatesAsync(
         DateTimeOffset? since, CancellationToken cancellationToken)
     {
+        // An expired certificate is of no interest: nobody accepts it any more.
         var valid = ("NotAfter", AdcsView.GreaterOrEqual, (object)AdcsView.Before(DateTimeOffset.UtcNow));
         var records = await (since is { } date
             ? ListAsync(valid, ("Request.ResolvedWhen", AdcsView.GreaterOrEqual, AdcsView.Before(date)))
@@ -47,6 +58,8 @@ public sealed class AdcsReader(string config) : IAuthorityReader
     public async Task<AuthorityOutcome> ReadAsync(AuthorityRequestId id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(id);
+
+        // The number of a request is unique, so there is one row at most.
         var rows = await AdcsView.ReadAsync(
             _config,
             ["Request.Disposition", "RawCertificate", "Request.DispositionMessage"],
@@ -85,6 +98,7 @@ public sealed class AdcsReader(string config) : IAuthorityReader
     internal static AuthorityRecordState? ReadState(object? disposition) =>
         Convert.ToInt32(disposition, CultureInfo.InvariantCulture) switch
         {
+            // States in the database of AD CS: 8 active, 9 pending, 20 issued, 21 revoked, 30 error, 31 denied.
             8 or 9 => AuthorityRecordState.Pending,
             20 => AuthorityRecordState.Issued,
             21 => AuthorityRecordState.Revoked,
@@ -92,6 +106,7 @@ public sealed class AdcsReader(string config) : IAuthorityReader
             _ => null,
         };
 
+    /// <summary>Reads the rows that meet the restrictions, without those of the authority itself.</summary>
     private async Task<IReadOnlyList<AuthorityRecord>> ListAsync(
         params (string Column, int Comparison, object Value)[] restrictions)
     {
@@ -99,6 +114,7 @@ public sealed class AdcsReader(string config) : IAuthorityReader
         return [.. rows.OfType<AuthorityRecord>()];
     }
 
+    /// <summary>Converts a row. AD CS keeps its dates in UTC, without saying so.</summary>
     private static AuthorityRecord? Read(object?[] row) => ReadState(row[1]) is not { } state
         ? null
         : new(new(Convert.ToString(row[0], CultureInfo.InvariantCulture)!), state, row[2] as string ?? "")

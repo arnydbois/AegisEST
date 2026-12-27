@@ -1,3 +1,10 @@
+@*===============================================================================================================
+ Name        : Profiles.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : List of the profiles.
+ Description : Shows the settings of each one. An administrator can change them.
+===============================================================================================================*@
 @page "/profiles"
 
 <Heading Title="@T["Profiles"]" Icon="profile" Text="@T["Profiles_text"]">
@@ -53,6 +60,7 @@
 </Load>
 
 @code {
+    /// <summary>Person who uses the interface.</summary>
     [CascadingParameter]
     public required Caller Caller { get; set; }
 }

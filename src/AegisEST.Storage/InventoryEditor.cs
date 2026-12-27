@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : InventoryEditor.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Changes the profiles and the devices.
+// Description : Used by the command "import" and by the API. Only what really changes is written in the audit
+//               log.
+//===============================================================================================================
+
 using System.Globalization;
 using System.Security.Cryptography;
 using AegisEST.Audit;
@@ -71,6 +80,7 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
         DeviceProfile converted;
         try
         {
+            // The name of the device is added to the message: an import can hold hundreds of them.
             converted = allowed.Convert(device.Id, profile);
         }
         catch (InvalidDataException e)
@@ -110,8 +120,10 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
         return true;
     }
 
+    /// <summary>Describes a label for the audit log.</summary>
     private static string Describe(string? label) => label is null ? "default label" : $"label {label}";
 
+    /// <summary>Describes a whole profile for the audit log, with the fingerprints of its authorities.</summary>
     private static string Describe(CertificateProfile profile) => string.Create(
         CultureInfo.InvariantCulture,
         $"template {profile.AuthorityProfile}; usages {string.Join(' ', profile.ExtendedKeyUsages)}; "
@@ -119,6 +131,7 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
         + $"{profile.MaximumKeyAge.TotalDays} days; channel binding required {profile.ChannelBindingRequired}; "
         + $"authorities {string.Join(' ', profile.Authorities.Select(a => Convert.ToHexString(SHA256.HashData(a))))}");
 
+    /// <summary>Writes a change in the audit log.</summary>
     private void Record(AuditAction action, string? device, string? profile, string? detail) =>
         session.Record(new(now, author, action, AuditResult.Success)
         {

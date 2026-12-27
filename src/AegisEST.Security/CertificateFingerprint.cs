@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : CertificateFingerprint.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Recognizes a certificate by its fingerprint.
+// Description : SHA-256, or SHA-1 where a standard still asks for it. The comparison takes a constant time.
+//===============================================================================================================
+
 using System.Buffers;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -9,6 +17,7 @@ public sealed class CertificateFingerprint
 {
     private readonly byte[] _hash;
 
+    /// <summary>Only <see cref="Parse"/> creates one, so its length is always that of a supported algorithm.</summary>
     private CertificateFingerprint(byte[] hash) => _hash = hash;
 
     /// <summary>Algorithm of the hash: SHA-256 or SHA-1.</summary>

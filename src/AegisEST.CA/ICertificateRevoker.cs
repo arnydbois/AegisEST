@@ -1,3 +1,11 @@
+//===============================================================================================================
+// Name        : ICertificateRevoker.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Revocation of certificates by an authority.
+// Description : Interface used by the control program, the only one that revokes.
+//===============================================================================================================
+
 namespace AegisEST.CA;
 
 /// <summary>Revokes certificates. Loaded by the control process, with the revocation identity.</summary>

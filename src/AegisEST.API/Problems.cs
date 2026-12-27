@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : Problems.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Errors that the API can answer.
+// Description : One place for the codes that programs and translations rely on (RFC 9457). A code never changes
+//               once it is published.
+//===============================================================================================================
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -9,6 +18,7 @@ namespace AegisEST.API;
 /// </summary>
 internal static class Problems
 {
+    // What does not exist.
     public static ProblemHttpResult UnknownDevice => Create(404, "unknown-device", "This device does not exist.");
 
     public static ProblemHttpResult UnknownProfile => Create(404, "unknown-profile", "This profile does not exist.");
@@ -16,6 +26,7 @@ internal static class Problems
     public static ProblemHttpResult UnknownAuthorization =>
         Create(404, "unknown-authorization", "The device does not have this profile.");
 
+    // What the current state does not allow.
     public static ProblemHttpResult DeviceExists => Create(409, "device-exists", "A device already has this name.");
 
     public static ProblemHttpResult LabelInUse(string label, string profile) =>
@@ -27,6 +38,7 @@ internal static class Problems
     public static ProblemHttpResult EnrollmentNotPossible => Create(
         409, "enrollment-not-possible", "The device is not authorized, or does not have this profile.");
 
+    // What is wrong in the request itself.
     public static ProblemHttpResult Invalid(string title) => Create(400, "invalid-request", title);
 
     public static ProblemHttpResult HeaderMissing =>
@@ -46,9 +58,11 @@ internal static class Problems
         _ => Create(status, "refused", "The request was refused."),
     };
 
+    /// <summary>A Windows account was recognized, but in a way that another server could have relayed.</summary>
     public static ProblemHttpResult KerberosRequired => Create(
         403, "kerberos-required", "Windows used NTLM instead of Kerberos. Use the full name of the server.");
 
+    /// <summary>Builds an answer in the standard format of problems (RFC 9457).</summary>
     private static ProblemHttpResult Create(int status, string code, string title) => TypedResults.Problem(
         statusCode: status, title: title, extensions: [new("code", code)]);
 }

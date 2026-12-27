@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : RequestPolicyTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Tests of the rules for the requests.
+// Description : Keys, signatures, attributes and extensions, and names of a renewal.
+// Usage       : dotnet run --project tests/Security -- -class AegisEST.Tests.Security.RequestPolicyTests
+//===============================================================================================================
+
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -5,6 +14,7 @@ using AegisEST.Security;
 
 namespace AegisEST.Tests.Security;
 
+/// <summary>What a request may contain, and what a renewal must keep.</summary>
 public class RequestPolicyTests
 {
     private static readonly RequestPolicy Policy = new();

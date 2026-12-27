@@ -1,3 +1,11 @@
+#================================================================================================================
+# Name        : .gitattributes
+# Version     : 0.1.0-dev
+# Author      : GASTIGER Arnaud
+# Function    : How Git handles the files.
+# Description : The same line ends on every system, and no conversion of the binary files.
+#================================================================================================================
+
 * text=auto eol=lf
 *.png binary
 *.woff2 binary

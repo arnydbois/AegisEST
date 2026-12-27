@@ -1,3 +1,12 @@
+//===============================================================================================================
+// Name        : WebInterface.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Serves the web interface.
+// Description : Gives the published files, the same page for each address of the interface, and the security
+//               headers that limit what a browser may load.
+//===============================================================================================================
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
@@ -9,6 +18,9 @@ namespace AegisEST.API;
 /// </summary>
 internal sealed class WebInterface
 {
+    /// <summary>
+    /// List of the published files, with their fingerprints. Without it, there is no interface to serve.
+    /// </summary>
     private const string Manifest = "AegisEST.Web.staticwebassets.endpoints.json";
 
     /// <summary>
@@ -26,19 +38,24 @@ internal sealed class WebInterface
         "/profiles", "/profile", "/not-found",
     ];
 
+    // Folder of the control program that contains the interface.
     private readonly string _folder;
 
     private WebInterface(string folder) => _folder = folder;
 
+    /// <summary>Folder of the files that a browser can ask for.</summary>
     public string Root => Path.Combine(_folder, "wwwroot");
 
     /// <summary>Finds the interface, which is delivered with the control program.</summary>
     public static WebInterface? Find(string? folder) =>
         folder is not null && File.Exists(Path.Combine(folder, Manifest)) ? new(Path.GetFullPath(folder)) : null;
 
+    /// <summary>Serves the files, and the same page for the address of every page.</summary>
     public void Map(WebApplication application)
     {
         application.MapStaticAssets(Path.Combine(_folder, Manifest)).AllowAnonymous();
+
+        // This page names the versions of all the other files: a browser must check it each time.
         var options = new StaticFileOptions
         {
             OnPrepareResponse = page => page.Context.Response.Headers.CacheControl = "no-cache",
@@ -49,6 +66,7 @@ internal sealed class WebInterface
         }
     }
 
+    /// <summary>Adds the headers that limit what a browser may do with an answer.</summary>
     public static void Protect(IHeaderDictionary headers)
     {
         headers.ContentSecurityPolicy = Policy;
