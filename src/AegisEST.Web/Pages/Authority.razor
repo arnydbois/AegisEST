@@ -88,7 +88,7 @@
                         {
                             <tr @key="item.SerialNumber">
                                 <th scope="row"><a href="@Device.Address(item.Device)">@item.Device</a></th>
-                                <td>@item.Profile</td>
+                                <td>@(item.Profile.Length > 0 ? item.Profile : T["Kind_issuedElsewhere"])</td>
                                 <td class="mono">@item.SerialNumber</td>
                                 <td>
                                     @T[item.State == "revoked" ? "Certificate_revoked_not_published" : "Certificate_revoking"]

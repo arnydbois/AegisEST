@@ -286,6 +286,7 @@
           <tr><th scope="row">Revocation in progress</th><td>The authority has not revoked it yet. The number of attempts and the last error are shown.</td></tr>
           <tr><th scope="row">Revoked, not in a CRL yet</th><td>The authority has revoked it, but other systems may still accept it.</td></tr>
           <tr><th scope="row">Revoked</th><td>AegisEST has seen it in a CRL.</td></tr>
+          <tr><th scope="row">Linked</th><td>It was issued without AegisEST, then <a href="#link">linked to this device</a>. A ban revokes it, but the device cannot renew it.</td></tr>
         </tbody>
       </table></div>
       <h2 id="enroll" tabindex="-1">Open an enrollment</h2>
@@ -328,7 +329,7 @@
       </figure>
       <p>AegisEST then cancels the codes of the device and has all its unexpired certificates revoked. After a failure, it tries again by itself. Follow the state of each certificate on the page of the device.</p>
       <p class="warning">A ban does not disconnect the device from the network. Other systems accept its certificates until they read the new CRL. Close its network port as well.</p>
-      <p>Certificates obtained without AegisEST are not revoked. Look for them at the authority.</p>
+      <p>Certificates obtained without AegisEST are not revoked, unless they were <a href="#link">linked to the device</a>. Look for the others at the authority.</p>
       <h2 id="reinstate" tabindex="-1">Lift a ban</h2>
       <p><strong>Lift the ban</strong> authorizes the device again. Its old certificates stay revoked: it must enroll with a new code.</p>
       <h2 id="refused" tabindex="-1">A device is refused</h2>
@@ -377,6 +378,7 @@
           <li><strong>Reason</strong> See the two cases below.</li>
           <li><strong>Requested by</strong> The account that sent the request to the authority.</li>
           <li><strong>Request no.</strong> To find the request in the console of the authority.</li>
+          <li><strong>Link</strong> For operators. See <a href="#link">Link a certificate to a device</a>.</li>
         </ol>
       </figure>
       <div class="wide"><table>
@@ -387,6 +389,19 @@
         </tbody>
       </table></div>
       <p class="note">A certificate leaves the list less than a day after it is revoked at the authority. AegisEST never revokes it by itself.</p>
+      <h2 id="link" tabindex="-1">Link a certificate to a device</h2>
+      <p>Use it when you know which device has this certificate. If the device is banned later, AegisEST will revoke this certificate with the others.</p>
+      <ol>
+        <li>Find out who made the request, and which device received the certificate.</li>
+        <li>Select <strong>Link</strong> on its line.</li>
+        <li>Check the name of the device. The one suggested comes from the certificate, and anyone can choose it.</li>
+        <li>Select <strong>Link the certificate</strong>. The page of the device opens, with the certificate in the state <strong>Linked</strong>.</li>
+      </ol>
+      <ul>
+        <li>If the device is already banned, the revocation starts at once.</li>
+        <li>The device cannot renew this certificate through AegisEST. <a href="#enroll">Open an enrollment</a> to give it another one.</li>
+      </ul>
+      <p class="warning">A link cannot be undone. With the wrong device, a ban would revoke the certificate of another one.</p>
     </article>
     <article id="authority">
       <h1 tabindex="-1">Authority and CRL</h1>
@@ -490,6 +505,9 @@
           <tr><th scope="row">A profile already has this name.</th><td>Change this profile, or choose another name.</td></tr>
           <tr><th scope="row">Another profile already uses this label.</th><td>Remove the label from the other profile first.</td></tr>
           <tr><th scope="row">Check what you have entered.</th><td>The rest of the message says which field to correct.</td></tr>
+          <tr><th scope="row">This certificate is no longer in the list, or the authority has revoked it.</th><td>Reload the page. Someone else may have linked it.</td></tr>
+          <tr><th scope="row">This certificate, or its key, already belongs to a device.</th><td>Search the inventory for the device that has this key. Two devices must never share one.</td></tr>
+          <tr><th scope="row">The authority did not give the certificate.</th><td>Look at <a href="#authority">Authority and CRL</a>, then try again.</td></tr>
           <tr><th scope="row">This file does not contain a list of devices.</th><td>Compare the file with <a href="#import">the example</a>.</td></tr>
           <tr><th scope="row">The file is too large.</th><td>Split it into several files of at most 1000 devices.</td></tr>
           <tr><th scope="row">The operation failed.</th><td>Read the Windows event log on the server, source <code>AegisEST.Service</code>.</td></tr>

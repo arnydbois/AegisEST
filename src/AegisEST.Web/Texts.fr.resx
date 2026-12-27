@@ -63,6 +63,14 @@
   <data name="Unknown_text" xml:space="preserve"><value>L’autorité les a émis, mais AegisEST ne les connaît pas.</value></data>
   <data name="Unknown_advice" xml:space="preserve"><value>Cherchez qui a fait la demande. Si personne ne peut l’expliquer, révoquez le certificat sur l’autorité.</value></data>
   <data name="No_unknown" xml:space="preserve"><value>Aucun certificat inconnu.</value></data>
+  <data name="Link" xml:space="preserve"><value>Rattacher</value></data>
+  <data name="Link_certificate" xml:space="preserve"><value>Rattacher {0} à un équipement</value></data>
+  <data name="Link_title" xml:space="preserve"><value>Rattacher à un équipement</value></data>
+  <data name="Link_text" xml:space="preserve"><value>Si cet équipement est banni, AegisEST révoquera aussi ce certificat. S’il est déjà banni, la révocation commence tout de suite. L’équipement ne peut pas renouveler ce certificat par AegisEST. Un rattachement ne peut pas être annulé.</value></data>
+  <data name="Link_not_approved" xml:space="preserve"><value>La passerelle est peut-être piratée. Cherchez d’abord la cause : une fois rattaché, ce certificat quitte cette liste.</value></data>
+  <data name="Device_name" xml:space="preserve"><value>Nom de l’équipement</value></data>
+  <data name="Link_help" xml:space="preserve"><value>Le nom proposé vient du certificat. Vérifiez-le : n’importe qui peut le choisir.</value></data>
+  <data name="Link_do" xml:space="preserve"><value>Rattacher le certificat</value></data>
   <data name="Common_name" xml:space="preserve"><value>Nom dans le certificat</value></data>
   <data name="Why" xml:space="preserve"><value>Raison</value></data>
   <data name="Requester" xml:space="preserve"><value>Demandé par</value></data>
@@ -136,6 +144,7 @@
   <data name="Certificate_active" xml:space="preserve"><value>Actif</value></data>
   <data name="Certificate_expired" xml:space="preserve"><value>Expiré</value></data>
   <data name="Certificate_replaced" xml:space="preserve"><value>Remplacé</value></data>
+  <data name="Certificate_linked" xml:space="preserve"><value>Rattaché</value></data>
   <data name="Certificate_revoking" xml:space="preserve"><value>Révocation en cours</value></data>
   <data name="Certificate_revoked_not_published" xml:space="preserve"><value>Révoqué, pas encore dans une CRL</value></data>
   <data name="Certificate_revoked" xml:space="preserve"><value>Révoqué</value></data>
@@ -250,6 +259,7 @@
   <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificat révoqué</value></data>
   <data name="Action_revocationPublished" xml:space="preserve"><value>Révocation publiée</value></data>
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Certificat inconnu trouvé</value></data>
+  <data name="Action_certificateLinked" xml:space="preserve"><value>Certificat rattaché à un équipement</value></data>
   <data name="Action_issuanceStopped" xml:space="preserve"><value>Émissions arrêtées</value></data>
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Émissions reprises</value></data>
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Anciens événements supprimés</value></data>
@@ -260,6 +270,9 @@
   <data name="Problem_unknown-device" xml:space="preserve"><value>Cet équipement n’existe pas.</value></data>
   <data name="Problem_unknown-profile" xml:space="preserve"><value>Ce profil n’existe pas.</value></data>
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>L’équipement n’a pas ce profil.</value></data>
+  <data name="Problem_unknown-certificate" xml:space="preserve"><value>Ce certificat n’est plus dans la liste, ou l’autorité l’a révoqué. Rechargez la page.</value></data>
+  <data name="Problem_certificate-in-use" xml:space="preserve"><value>Ce certificat, ou sa clé, appartient déjà à un équipement.</value></data>
+  <data name="Problem_authority-unavailable" xml:space="preserve"><value>L’autorité n’a pas donné le certificat. Réessayez plus tard.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>Un équipement porte déjà ce nom.</value></data>
   <data name="Problem_profile-exists" xml:space="preserve"><value>Un profil porte déjà ce nom.</value></data>
   <data name="Problem_wrong-state" xml:space="preserve"><value>L’état de l’équipement a changé. Rechargez la page.</value></data>

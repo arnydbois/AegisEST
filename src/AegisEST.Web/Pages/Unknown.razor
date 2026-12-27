@@ -3,9 +3,12 @@
  Version     : 0.1.0-dev
  Author      : GASTIGER Arnaud
  Function    : List of the unknown certificates.
- Description : Certificates found at the authority that were not issued through AegisEST.
+ Description : Certificates found at the authority that were not issued through AegisEST. An operator can link each one
+               to a device.
 ===============================================================================================================*@
 @page "/unknown"
+@inject Api Api
+@inject NavigationManager Navigation
 
 <Heading Title="@T["Unknown_certificates"]" Icon="cert" Text="@T["Unknown_text"]" />
 <Load TAnswer="IReadOnlyList<UnknownCertificate>" Path="unknown-certificates">
@@ -19,26 +22,32 @@
             <table>
                 <thead>
                     <tr>
-                        <th scope="col">@T["Common_name"]</th>
+                        <th scope="col">@T["Common_name"]<br><small>@T["Serial_number"]</small></th>
                         <th scope="col">@T["Why"]</th>
                         <th scope="col">@T["Requester"]</th>
                         <th scope="col">@T["Request"]</th>
-                        <th scope="col">@T["Serial_number"]</th>
                         <th scope="col">@T["Found"]</th>
                         <th scope="col">@T["Expires"]</th>
+                        @if (Caller.IsOperator)
+                        {
+                            <th scope="col">@T["Device"]</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in context)
                     {
                         <tr @key="item.SerialNumber">
-                            <th scope="row">@item.CommonName</th>
+                            <th scope="row">@item.CommonName<br><small class="mono">@item.SerialNumber</small></th>
                             <td><span class="@($"pill {(item.Kind == "notApproved" ? "err" : "warn")}")">@T.Word("Kind", item.Kind)</span></td>
                             <td>@item.Requester</td>
                             <td>@item.Request</td>
-                            <td class="mono">@item.SerialNumber</td>
                             <td>@Translations.Time(item.FoundAt)</td>
                             <td>@Translations.Date(item.NotAfter)</td>
+                            @if (Caller.IsOperator)
+                            {
+                                <td><button class="b" aria-label="@T["Link_certificate", item.CommonName ?? item.SerialNumber]" @onclick="() => Ask(item)">@T["Link"]</button></td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -47,3 +56,75 @@
         <p class="alert">@T["Unknown_advice"]</p>
     }
 </Load>
+
+@if (_asked is { } asked)
+{
+    <Dialog Title="@T["Link_title"]" Icon="cert" Failure="_failure" OnClose="Close" @key="asked.SerialNumber">
+        <form @onsubmit="RunAsync">
+            @if (asked.Kind == "notApproved")
+            {
+                <p class="alert err">@T["Link_not_approved"]</p>
+            }
+            <p>@T["Link_text"]</p>
+            <Field Id="name" Label="@T["Device_name"]" Help="@T["Link_help"]">
+                <input id="name" required maxlength="128" autocomplete="off" spellcheck="false" @bind="_name" @bind:event="oninput">
+            </Field>
+            <div class="acts">
+                <button type="button" class="b" @onclick="Close">@T["Cancel"]</button>
+                <button class="b p" disabled="@(_running || string.IsNullOrWhiteSpace(_name))">@T["Link_do"]</button>
+            </div>
+        </form>
+    </Dialog>
+}
+
+@code {
+    // Certificate that waits for the name of its device, or nothing.
+    private UnknownCertificate? _asked;
+    private ApiException? _failure;
+    private string _name = "";
+    private bool _running;
+
+    /// <summary>Person who uses the interface.</summary>
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+
+    /// <summary>
+    /// Asks for the device. The name in the certificate is only a suggestion: anyone could have chosen it.
+    /// </summary>
+    private void Ask(UnknownCertificate certificate) =>
+        (_asked, _failure, _name) = (certificate, null, certificate.CommonName ?? "");
+
+    /// <summary>Closes the dialog.</summary>
+    private void Close() => _asked = null;
+
+    /// <summary>Links the certificate, then shows the page of the device, where it now is.</summary>
+    private async Task RunAsync()
+    {
+        if (_running || _asked is not { } asked)
+        {
+            return;
+        }
+
+        _running = true;
+        _failure = null;
+        try
+        {
+            var device = await Api.PostAsync<CertificateLinkRequest, DeviceView>(
+                $"{Api.Device(_name.Trim())}/certificates", new(asked.SerialNumber));
+
+            // The dialog may have been closed while the authority was answering.
+            if (_asked == asked)
+            {
+                Navigation.NavigateTo(Device.Address(device.Name));
+            }
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+        }
+        finally
+        {
+            _running = false;
+        }
+    }
+}

@@ -26,13 +26,19 @@ public enum CertificateState
 
     /// <summary>Issued by the authority, but not delivered. It must be revoked.</summary>
     Withheld,
+
+    /// <summary>
+    /// Issued without AegisEST, then linked to the device by an operator. A ban revokes it, but it never proves who the
+    /// device is.
+    /// </summary>
+    Linked,
 }
 
 /// <summary>A certificate known to the inventory.</summary>
 /// <param name="Thumbprint">SHA-256 hash of the certificate, in hexadecimal.</param>
 /// <param name="Der">Certificate, DER encoded.</param>
 /// <param name="DeviceId">Device it belongs to.</param>
-/// <param name="Profile">Name of its profile.</param>
+/// <param name="Profile">Name of its profile. Empty if it was issued without AegisEST.</param>
 /// <param name="PublicKeyHash">SHA-256 hash of its public key, in hexadecimal.</param>
 /// <param name="NotBefore">Start of validity.</param>
 /// <param name="NotAfter">End of validity.</param>

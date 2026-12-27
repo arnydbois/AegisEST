@@ -1683,6 +1683,126 @@
         }
       }
     },
+    "/api/v1/devices/{name}/certificates": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Links an unknown certificate to a device. A ban then revokes it, but it cannot be renewed.",
+        "operationId": "linkCertificate",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/devices/{name}/profiles/{profile}": {
       "put": {
         "tags": [
@@ -1993,6 +2113,7 @@
           "certificateRevoked",
           "revocationPublished",
           "unknownCertificateFound",
+          "certificateLinked",
           "issuanceStopped",
           "issuanceResumed",
           "auditLogShortened"
@@ -2284,13 +2405,28 @@
         "additionalProperties": false,
         "description": "The caller."
       },
+      "CertificateLinkRequest": {
+        "required": [
+          "serialNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "serialNumber": {
+            "type": "string",
+            "description": "Serial number, as the list of unknown certificates gives it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Unknown certificate to link to a device."
+      },
       "CertificateState": {
         "enum": [
           "active",
           "replaced",
           "revoking",
           "revoked",
-          "withheld"
+          "withheld",
+          "linked"
         ],
         "description": "Stored state of a certificate. Expiry is computed from the dates."
       },
@@ -2314,7 +2450,7 @@
           },
           "profile": {
             "type": "string",
-            "description": "Profile."
+            "description": "Profile. Empty if the certificate was issued without AegisEST, then linked."
           },
           "notBefore": {
             "type": "string",
@@ -2360,7 +2496,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "A certificate issued through AegisEST."
+        "description": "A certificate of a device."
       },
       "CrlState": {
         "enum": [
@@ -3034,7 +3170,7 @@
           },
           "profile": {
             "type": "string",
-            "description": "Profile."
+            "description": "Profile. Empty if the certificate was issued without AegisEST, then linked."
           },
           "serialNumber": {
             "type": "string",

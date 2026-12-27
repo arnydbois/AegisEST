@@ -93,6 +93,9 @@ public sealed record UnknownCertificate(
     string SerialNumber, string Kind, string Request, string Requester, string? CommonName, DateTimeOffset NotAfter,
     DateTimeOffset FoundAt);
 
+/// <summary>Unknown certificate to link to a device.</summary>
+public sealed record CertificateLinkRequest(string SerialNumber);
+
 /// <summary>Whether certificates are issued.</summary>
 public sealed record IssuanceView(bool Stopped, string? Reason, string? StoppedBy, DateTimeOffset? StoppedAt);
 
@@ -161,6 +164,7 @@ public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeO
 [JsonSerializable(typeof(BanView))]
 [JsonSerializable(typeof(IReadOnlyList<LateRenewal>))]
 [JsonSerializable(typeof(IReadOnlyList<UnknownCertificate>))]
+[JsonSerializable(typeof(CertificateLinkRequest))]
 [JsonSerializable(typeof(IssuanceView))]
 [JsonSerializable(typeof(IssuanceStopRequest))]
 [JsonSerializable(typeof(AuthorityStatus))]

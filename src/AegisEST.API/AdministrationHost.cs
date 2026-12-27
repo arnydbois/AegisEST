@@ -15,6 +15,7 @@ using System.Security.Authentication;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using AegisEST.CA;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
 using AegisEST.Storage;
@@ -60,10 +61,12 @@ public static partial class AdministrationHost
     /// <param name="clock">Clock.</param>
     /// <param name="logs">Log of the program.</param>
     /// <param name="webFolder">Folder of the web interface. Without it, there is only the API.</param>
+    /// <param name="records">Records of the authority. Without them, no certificate can be linked.</param>
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     public static WebApplication Build(
         AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
-        TimeProvider clock, ILoggerFactory logs, string? webFolder = null)
+        TimeProvider clock, ILoggerFactory logs, string? webFolder = null,
+        IAuthorityReader? records = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
@@ -116,7 +119,8 @@ public static partial class AdministrationHost
         application.MapOpenApi($"{Root}/openapi.json");
 
         // The operations share one group, so that they share one prefix and the same possible errors.
-        new Operations(store, enrollments, monitor, clock).Map(application.MapGroup(Root));
+        new Operations(store, enrollments, monitor, records, clock, logs.CreateLogger<Operations>())
+            .Map(application.MapGroup(Root));
         web?.Map(application);
         return application;
     }

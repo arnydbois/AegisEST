@@ -73,6 +73,9 @@ public enum AuditAction
     /// <summary>The authority issued a certificate as if for AegisEST, which did not approve it.</summary>
     UnknownCertificateFound,
 
+    /// <summary>An operator linked such a certificate, or one issued to another account, to a device.</summary>
+    CertificateLinked,
+
     /// <summary>The issuance of certificates was stopped for every device.</summary>
     IssuanceStopped,
 
