@@ -1,6 +1,6 @@
 # Allied Telesis (AlliedWare Plus)
 
-Read [Before you start](../README.md#before-you-start) first. EST exists from version 5.5.5-2.1, according to the [release note](https://www.alliedtelesis.com/wp-content/uploads/2026/06/555-2-awplus-relnote.pdf). All the commands below were used on a real switch, with another EST server than AegisEST. Only the names were changed.
+Read [Before you start](../README.md#before-you-start) first. EST exists from version 5.5.5-2.1, according to the [release note](https://www.alliedtelesis.com/wp-content/uploads/2026/06/555-2-awplus-relnote.pdf). All the commands below were used on an IE340 with AlliedWare Plus 5.5.6-2.1, with another EST server than AegisEST. Only the names were changed.
 
 ## 1. Prepare AegisEST
 

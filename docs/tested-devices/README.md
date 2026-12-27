@@ -6,12 +6,12 @@ Commands and procedure for each device on which EST was tried.
 
 ## Network
 
-| Vendor | System | First enrollment with a code | Automatic renewal | Guide |
-|---|---|---|---|---|
-| Allied Telesis | AlliedWare Plus | Tested | Tested, with the same key | [Allied Telesis](network/allied-telesis.md) |
-| Cisco | IOS XE | **Not tested**: needs release 17.16 or later | Tested, with a new key | [Cisco](network/cisco.md) |
+| Vendor | Model | Version | First enrollment with a code | Automatic renewal | Guide |
+|---|---|---|---|---|---|
+| Allied Telesis | IE340 | AlliedWare Plus 5.5.6-2.1 | Tested | Tested, with the same key | [Allied Telesis](network/allied-telesis.md) |
+| Cisco | Catalyst 9200L | IOS XE 17.15.06 | **Not tested**: needs release 17.16 or later | Tested, with a new key | [Cisco](network/cisco.md) |
 
-Exact models and versions are not published, because the devices belong to a real network. The [interoperability page](../interoperability/README.md) gives the test method and the results.
+The [interoperability page](../interoperability/README.md) gives the test method and the results.
 
 ## Before you start
 

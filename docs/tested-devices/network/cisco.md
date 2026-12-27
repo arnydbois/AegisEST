@@ -2,9 +2,9 @@
 
 Read [Before you start](../README.md#before-you-start) first.
 
-> **AegisEST needs IOS XE 17.16 or later on this device.** AegisEST accepts a first enrollment only with a code, and Cisco documents the user name and password of EST [from 17.16](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec-est-client-supp-pki.html). The test switch had an earlier release, see [Before 17.16](#before-1716).
+> **AegisEST needs IOS XE 17.16 or later on this device.** AegisEST accepts a first enrollment only with a code, and Cisco documents the user name and password of EST [from 17.16](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec-est-client-supp-pki.html). The test switch, a Catalyst 9200L, had IOS XE 17.15.06, see [Before 17.16](#before-1716).
 
-In the steps below, a command is marked *documented* if it comes from the documentation of Cisco but was not tried. The others were used on a real switch, with another EST server than AegisEST.
+In the steps below, a command is marked *documented* if it comes from the documentation of Cisco but was not tried. The others were used on this switch, with another EST server than AegisEST.
 
 ## 1. Prepare AegisEST
 

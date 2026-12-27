@@ -34,10 +34,10 @@ Development of the gateway starts only if **at least two vendors renew an ECDSA 
 
 | Vendor | Model | Version | P-384 enrollment | P-384 renewal | Trigger |
 |---|---|---|---|---|---|
-| Allied Telesis | Managed switch | Not published | Yes | Yes, with the same key | Autonomous |
-| Cisco | Managed switch | Not published | Yes | Yes, with a new key | Autonomous, at the percentage of validity set on the switch |
+| Allied Telesis | IE340 | AlliedWare Plus 5.5.6-2.1 | Yes | Yes, with the same key | Autonomous |
+| Cisco | Catalyst 9200L | IOS XE 17.15.06 | Yes | Yes, with a new key | Autonomous, at the percentage of validity set on the switch |
 
-These results date from December 24 and 25, 2026. Models and versions are not published because the devices belong to a real network. With these two vendors, the criterion is met.
+These results date from December 24 and 25, 2026. With these two vendors, the criterion is met.
 
 The commands are in the guides for [Allied Telesis](../tested-devices/network/allied-telesis.md) and [Cisco](../tested-devices/network/cisco.md).
 
