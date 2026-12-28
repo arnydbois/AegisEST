@@ -36,6 +36,7 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- The web interface explains that the browser is too old, instead of only showing the name of the product.
 - A certificate request is refused when its public key declares unused bits. The same key could otherwise be written in two ways, and pass for a new one.
 - The administration API answers 400, and no longer 500, when a list contains `null`.
 - Many sources that fail at once no longer slow down the limit on attempts and the record of refusals.
