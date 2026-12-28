@@ -45,6 +45,8 @@ h1:focus { outline: none; }
 .ico { flex: none; vertical-align: middle; }
 .start { max-width: 60ch; margin: 15vh auto; padding: 0 16px; text-align: center; }
 .start > * { margin-bottom: 14px; }
+#old-browser, [data-browser="old"] #app { display: none; }
+[data-browser="old"] #old-browser { display: block; }
 
 /* Header: name of the product, person, language and theme */
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }

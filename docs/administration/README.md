@@ -4,6 +4,8 @@
 
 Open the address of the [administration API](../configuration/README.md#administration-api) in a browser, such as `https://est.example.com:8444/`, with the name in the certificate of the server. There is nothing else to install.
 
+The browser must be recent: Edge or Chrome 97 at least, or a current version of Firefox. The one delivered with Windows Server may be older: update it, or use the browser of a workstation. The page says so if the browser is too old.
+
 The interface is in French or English, as the browser prefers. The top of each page changes the language and the theme. The `?` button opens the manual of the interface at the topic about this page.
 
 | Page | Use |

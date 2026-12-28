@@ -56,6 +56,20 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
     };
 
     [Fact]
+    public async Task Old_browser_is_told_apart_from_a_failure()
+    {
+        // A browser that is too old, or whose settings forbid WebAssembly, cannot compile the program.
+        await using var context = await chrome.Browser.NewContextAsync(new() { IgnoreHTTPSErrors = true });
+        await context.AddInitScriptAsync("WebAssembly.Module = function () { throw new Error('not supported'); };");
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(_site.Address.AbsoluteUri);
+        await Expect(page.GetByText("This browser is too old")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Ce navigateur est trop ancien")).ToBeVisibleAsync();
+        await Expect(page.Locator("#app")).ToBeHiddenAsync();
+        await Expect(page.Locator("#blazor-error-ui")).ToBeHiddenAsync();
+    }
+
+    [Fact]
     public void Every_page_can_be_reloaded()
     {
         var pages = Directory.GetFiles(TextTests.Source, "*.razor", SearchOption.AllDirectories)

@@ -28,6 +28,9 @@
     showDialog: dialog => dialog.showModal(),
   };
 
+  // The message about the browser is already shown.
+  if (root.dataset.browser === 'old') { return; }
+
   // Dates are written with a 24-hour clock in both languages.
   Blazor.start({ applicationCulture: root.lang === 'fr' ? 'fr-FR' : 'en-GB' });
 })();
