@@ -18,6 +18,10 @@
   <data name="Theme_light" xml:space="preserve"><value>Clair</value></data>
   <data name="Theme_dark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Areas" xml:space="preserve"><value>Domaines</value></data>
+  <data name="Sign_in" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="Sign_in_text" xml:space="preserve"><value>Utilisez votre compte Windows du domaine ou un certificat accepté. Si le navigateur demande un nom et un mot de passe, ce sont ceux de votre compte Windows, par exemple DOMAINE\nom.</value></data>
+  <data name="Signing_in" xml:space="preserve"><value>Connexion en cours...</value></data>
+  <data name="Sign_in_help" xml:space="preserve"><value>Aide pour se connecter</value></data>
   <data name="Loading" xml:space="preserve"><value>Chargement...</value></data>
   <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
@@ -291,5 +295,4 @@
   <data name="Problem_not-found" xml:space="preserve"><value>Cette adresse n’existe pas.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>L’opération a échoué. Le journal du serveur en donne la raison.</value></data>
   <data name="Manual" xml:space="preserve"><value>Manuel : aide sur cette page</value></data>
-  <data name="Manual_open" xml:space="preserve"><value>Ouvrir le manuel</value></data>
 </root>

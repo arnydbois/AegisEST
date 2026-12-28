@@ -3,23 +3,43 @@
  Version     : 0.1.0-dev
  Author      : GASTIGER Arnaud
  Function    : Root of the interface.
- Description : Asks the API who the user is, then shows the page of the current address. Explains why if the API
-               refuses or does not answer.
+ Description : Sign-in page, then the page of the current address once the API has told who the user is. Explains
+               why if the API refuses or does not answer.
 ===============================================================================================================*@
 @inject Api Api
+@inject IJSRuntime Browser
+@inject NavigationManager Navigation
 
 @* Without a caller there is nothing to show: every page needs to know the roles. *@
-@if (_failure is not null)
+@if (_caller is null)
 {
-    <main class="start">
-        <img src="logo.svg" alt="" width="72" height="72">
-        <h1>AegisEST</h1>
-        <p role="alert">@T.Failure(_failure)</p>
-        <button class="b p" @onclick="LoadAsync">@T["Retry"]</button>
-        <a class="b" href="@Manual.Address("sign-in")" target="@Manual.Tab">@T["Manual_open"]</a>
+    @* The browser asks for the name and the password in its own window, which only gives the address of the site.
+       This page is behind it, and tells which program asks. Same beginning as in index.html. *@
+    <main class="sign">
+        <img src="logo.svg" alt="" width="96" height="96">
+        <h1>Aegis<span>EST</span></h1>
+        <p class="muted">@T["Slogan"]</p>
+        <p class="pill">@(new Uri(Navigation.Uri).Host)</p>
+        @if (_failure is null)
+        {
+            <p>@T["Sign_in_text"]</p>
+        }
+        else
+        {
+            <p class="alert err" role="alert">@T.Failure(_failure)</p>
+        }
+        @if (_running)
+        {
+            <p role="status">@T["Signing_in"]</p>
+        }
+        else
+        {
+            <button class="b p" @onclick="LoadAsync">@T[_failure is null ? "Sign_in" : "Retry"]</button>
+            <a href="@Manual.Address("sign-in")" target="@Manual.Tab">@T["Sign_in_help"]</a>
+        }
     </main>
 }
-else if (_caller is not null)
+else
 {
     <CascadingValue Value="_caller" IsFixed="true">
         <Router AppAssembly="typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
@@ -32,23 +52,34 @@ else if (_caller is not null)
 }
 
 @code {
-    // Neither a caller nor a failure: the API has not answered yet, and the text of index.html is gone.
     private Caller? _caller;
     private ApiException? _failure;
+    private bool _running;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    /// <summary>
+    /// Waits for a click at the first visit, so that the person can read which program asks for a password. Someone who
+    /// has already signed in with this browser knows it.
+    /// </summary>
+    /// <remarks>The answer comes at once, so that the button does not appear for an instant.</remarks>
+    protected override Task OnInitializedAsync() =>
+        ((IJSInProcessRuntime)Browser).Invoke<bool>("aegisest.signedIn") ? LoadAsync() : Task.CompletedTask;
 
     /// <summary>Asks the API who the caller is. This first call also makes the browser give its identity.</summary>
     private async Task LoadAsync()
     {
+        (_running, _failure) = (true, null);
         try
         {
             _caller = await Api.GetAsync<Caller>("me");
-            _failure = null;
+            await Browser.InvokeVoidAsync("aegisest.setSignedIn");
         }
         catch (ApiException e)
         {
             _failure = e;
+        }
+        finally
+        {
+            _running = false;
         }
     }
 }

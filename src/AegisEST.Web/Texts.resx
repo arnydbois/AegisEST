@@ -19,6 +19,10 @@
   <data name="Theme_light" xml:space="preserve"><value>Light</value></data>
   <data name="Theme_dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Areas" xml:space="preserve"><value>Areas</value></data>
+  <data name="Sign_in" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Sign_in_text" xml:space="preserve"><value>Use your Windows account of the domain, or an accepted certificate. If the browser asks for a name and a password, they are those of your Windows account, such as DOMAIN\name.</value></data>
+  <data name="Signing_in" xml:space="preserve"><value>Signing in...</value></data>
+  <data name="Sign_in_help" xml:space="preserve"><value>Help with signing in</value></data>
   <data name="Loading" xml:space="preserve"><value>Loading...</value></data>
   <data name="Retry" xml:space="preserve"><value>Try again</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
@@ -292,5 +296,4 @@
   <data name="Problem_not-found" xml:space="preserve"><value>This address does not exist.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>The operation failed. The log of the server gives the reason.</value></data>
   <data name="Manual" xml:space="preserve"><value>Manual: help about this page</value></data>
-  <data name="Manual_open" xml:space="preserve"><value>Open the manual</value></data>
 </root>

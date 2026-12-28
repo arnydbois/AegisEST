@@ -102,7 +102,9 @@ setspn -S HTTP/est.example.com EXAMPLE\est-control$
 
 This name must then not serve another website that uses Kerberos on the same server, whatever its port. If there is one, create another DNS name for AegisEST, as a host record and not an alias. The certificate must contain the name used. Give `est-control` *Read* on its private key.
 
-This part has not been tried in a domain yet.
+Edge and Chrome only use the Windows session by themselves for the sites that they trust. For the others, they ask for a name and a password in a window that AegisEST cannot change. To avoid this window, add the name of AegisEST to the policy `AuthServerAllowlist` of the browser, or its address to the *Local intranet* zone of Windows, with a group policy.
+
+This part was followed in the same lab, with a separate DNS name because NDES already uses Kerberos on that server.
 
 ### 4. Install the CRL publisher
 

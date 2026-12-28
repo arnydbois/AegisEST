@@ -38,7 +38,7 @@ Items that are not checked are not established:
 - [x] Reading of the records of an enterprise authority, where templates have numbers. AegisEST reported two certificates requested without it, and none of its own.
 - [x] Copy of the audit log on a syslog server, with rsyslog on Linux.
 - [x] Administration API with client certificates, on Linux and Windows.
-- [ ] Administration API with Kerberos, in a domain.
+- [x] Administration API and web interface with Kerberos, in a domain.
 - [x] Web interface in Chrome, on Linux and Windows, with client certificates.
 - [x] Delta CRL reading, with CRLs made for the tests.
 - [ ] Delta CRL reading with an AD CS authority.
