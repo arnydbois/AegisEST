@@ -68,12 +68,13 @@
     <article id="sign-in">
       <h1 tabindex="-1">Ouvrir l’interface et se connecter</h1>
       <p>L’interface s’ouvre dans un navigateur, à l’adresse donnée par votre administrateur, par exemple <code>https://est.example.com:8444/</code>. Il n’y a rien à installer.</p>
-      <p>Il n’y a pas de mot de passe à saisir : AegisEST reconnaît votre compte Windows ou votre certificat.</p>
+      <p>À votre première visite, la page montre le nom d’AegisEST et du serveur. Choisissez <strong>Se connecter</strong>. AegisEST reconnaît votre compte Windows ou votre certificat. Les visites suivantes ne demandent aucun clic.</p>
       <h2 id="sign-in-windows" tabindex="-1">Avec un compte Windows</h2>
       <ol>
         <li>Ouvrez votre session Windows avec un compte du domaine.</li>
         <li>Ouvrez l’adresse avec le <strong>nom complet</strong> du serveur, comme <code>est.example.com</code>. Avec une adresse IP ou un nom court, la connexion peut être refusée.</li>
         <li>Si le navigateur propose de choisir un certificat, choisissez <strong>Annuler</strong>, sauf si on vous en a donné un pour AegisEST.</li>
+        <li>Si le navigateur demande un nom et un mot de passe, entrez ceux de votre compte Windows, par exemple <code>DOMAINE\nom</code>. AegisEST ne reçoit jamais ce mot de passe. Votre administrateur peut régler les navigateurs pour que cette fenêtre n’apparaisse plus.</li>
       </ol>
       <p class="note">Votre rôle vient des groupes Windows. Après un changement de groupe, fermez puis rouvrez votre session Windows.</p>
       <h2 id="sign-in-roles" tabindex="-1">Ce que votre rôle permet</h2>

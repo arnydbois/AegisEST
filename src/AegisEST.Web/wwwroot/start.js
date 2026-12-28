@@ -20,8 +20,11 @@
   root.lang = wanted.find(l => known.includes(l)) ?? 'en';
   root.dataset.theme = ['light', 'dark'].includes(read('theme')) ? read('theme') : 'system';
 
-  // Functions called by the pages: MainLayout.razor and Dialog.razor.
+  // Functions called by the pages: App.razor, MainLayout.razor and Dialog.razor.
   window.aegisest = {
+    // Whether someone has already signed in with this browser. It holds neither a name nor a password.
+    signedIn: () => read('signed-in') === 'yes',
+    setSignedIn: () => write('signed-in', 'yes'),
     theme: () => root.dataset.theme,
     setTheme: theme => { root.dataset.theme = theme; write('theme', theme); },
     setLanguage: language => { write('language', language); location.reload(); },

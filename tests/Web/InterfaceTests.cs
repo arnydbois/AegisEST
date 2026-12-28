@@ -114,6 +114,48 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task First_visit_shows_the_product_before_the_browser_asks_for_an_identity()
+    {
+        var page = await _site.OpenAsync(chrome, "/devices", language: "fr-FR", firstVisit: true);
+        await Expect(page.Locator("h1")).ToHaveTextAsync("AegisEST");
+        await Expect(page.GetByText("Passerelle de certificats")).ToBeVisibleAsync();
+        await Expect(page.GetByText(_site.Address.Host)).ToBeVisibleAsync();
+
+        // The window of the browser would hide this page before it could be read.
+        var asked = false;
+        page.Request += (_, request) => asked |= request.Url.Contains("/api/", StringComparison.Ordinal);
+        await page.WaitForTimeoutAsync(500);
+        Assert.False(asked);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Se connecter" }).ClickAsync();
+        await Expect(page.Locator("h1")).ToContainTextAsync("Inventaire");
+
+        // The next visits need no click.
+        await page.ReloadAsync();
+        await Expect(page.Locator("h1")).ToContainTextAsync("Inventaire");
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
+    public async Task Page_stays_recognizable_while_the_browser_asks_for_an_identity()
+    {
+        // The API does not answer as long as the window of the browser is open.
+        var page = await _site.OpenAsync(chrome);
+        var answer = new TaskCompletionSource();
+        await page.RouteAsync("**/api/v1/me", async route =>
+        {
+            await answer.Task;
+            await route.ContinueAsync();
+        });
+        await page.ReloadAsync();
+        await Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Signing in...");
+        await Expect(page.Locator("h1")).ToHaveTextAsync("AegisEST");
+        await Expect(page.GetByText("DOMAIN\\name")).ToBeVisibleAsync();
+        answer.SetResult();
+        await Expect(page.Locator("h1")).ToHaveTextAsync("Dashboard");
+    }
+
+    [Fact]
     public async Task Person_without_identity_gets_an_explanation()
     {
         var page = await _site.OpenAsync(chrome, identity: null, language: "fr-FR");

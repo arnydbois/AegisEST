@@ -95,7 +95,7 @@ internal sealed class Site : IAsyncDisposable
     /// <summary>Opens a browser session.</summary>
     public async Task<IPage> OpenAsync(
         Chrome chrome, string path = "/", string? identity = "operator", string language = "en-US",
-        ColorScheme colors = ColorScheme.Light)
+        ColorScheme colors = ColorScheme.Light, bool firstVisit = false)
     {
         var context = await chrome.Browser.NewContextAsync(new()
         {
@@ -110,6 +110,11 @@ internal sealed class Site : IAsyncDisposable
         });
         context.SetDefaultTimeout(Chrome.Timeout);
         _contexts.Add(context);
+        if (!firstVisit)
+        {
+            await context.AddInitScriptAsync("localStorage.setItem('signed-in', 'yes');");
+        }
+
         var page = await context.NewPageAsync();
         page.Console += (_, message) =>
         {
@@ -120,7 +125,9 @@ internal sealed class Site : IAsyncDisposable
         };
         page.PageError += (_, error) => Errors.Add($"{page.Url}: {error}");
         await page.GotoAsync(new Uri(Address, path).AbsoluteUri);
-        await page.Locator("h1:visible").WaitForAsync();
+
+        // Either the interface, or the page that asks for an identity or explains why it was refused.
+        await page.Locator(".top, .sign button").First.WaitForAsync();
         return page;
     }
 

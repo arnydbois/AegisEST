@@ -88,7 +88,7 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
     {
         var page = await _site.OpenAsync(chrome, identity: null);
         var manual = await page.RunAndWaitForPopupAsync(
-            () => page.GetByRole(AriaRole.Link, new() { Name = "Open the manual" }).ClickAsync());
+            () => page.GetByRole(AriaRole.Link, new() { Name = "Help with signing in" }).ClickAsync());
         await Expect(Title(manual)).ToHaveTextAsync("Open the interface and sign in");
     }
 
