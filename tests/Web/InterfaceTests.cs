@@ -114,52 +114,72 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task First_visit_shows_the_product_before_the_browser_asks_for_an_identity()
+    public async Task Person_signs_in_and_out_in_the_page()
     {
-        var page = await _site.OpenAsync(chrome, "/devices", language: "fr-FR", firstVisit: true);
+        var page = await _site.OpenAsync(chrome, "/devices", identity: null, language: "fr-FR");
         await Expect(page.Locator("h1")).ToHaveTextAsync("AegisEST");
         await Expect(page.GetByText("Passerelle de certificats")).ToBeVisibleAsync();
         await Expect(page.GetByText(_site.Address.Host)).ToBeVisibleAsync();
+        await page.GetByLabel("Compte Windows").FillAsync(@"LAB\alice");
+        await page.GetByLabel("Mot de passe").FillAsync("faux");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Le nom ou le mot de passe est faux");
 
-        // The window of the browser would hide this page before it could be read.
-        var asked = false;
-        page.Request += (_, request) => asked |= request.Url.Contains("/api/", StringComparison.Ordinal);
-        await page.WaitForTimeoutAsync(500);
-        Assert.False(asked);
+        // The name stays, the password does not.
+        await Expect(page.GetByLabel("Compte Windows")).ToHaveValueAsync(@"LAB\alice");
+        await Expect(page.GetByLabel("Mot de passe")).ToHaveValueAsync("");
 
+        // The page says what happens while the domain checks the password.
+        _site.Domain!.Ready.Reset();
+        await page.GetByLabel("Mot de passe").FillAsync(LabDomain.Password);
         await page.GetByRole(AriaRole.Button, new() { Name = "Se connecter" }).ClickAsync();
-        await Expect(page.Locator("h1")).ToContainTextAsync("Inventaire");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Connexion en cours" })).ToBeDisabledAsync();
+        _site.Domain.Ready.Set();
 
-        // The next visits need no click.
+        // The page of the address opens, and a reload does not ask for the password again.
+        await Expect(page.Locator("h1")).ToContainTextAsync("Inventaire");
         await page.ReloadAsync();
         await Expect(page.Locator("h1")).ToContainTextAsync("Inventaire");
+        await Expect(page.Locator(".user")).ToContainTextAsync(@"LAB\alice");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Se déconnecter" }).ClickAsync();
+        await Expect(page.GetByLabel("Mot de passe")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Votre session est terminée")).ToBeHiddenAsync();
+        await page.ReloadAsync();
+        await Expect(page.GetByLabel("Mot de passe")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task End_of_the_session_brings_the_sign_in_page_back()
+    {
+        var page = await _site.OpenAsync(chrome, "/devices", identity: null);
+        await SignInAsync(page);
+        await Expect(page.Locator("h1")).ToContainTextAsync("inventory", new() { IgnoreCase = true });
+        await page.Context.ClearCookiesAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Banned" }).ClickAsync();
+        await Expect(page.GetByText("Your session has ended")).ToBeVisibleAsync();
+        await SignInAsync(page);
+        await Expect(page).ToHaveURLAsync(new Uri(_site.Address, "/devices?state=banned").AbsoluteUri);
+        await Expect(page.Locator(".user")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task Person_with_a_certificate_has_nothing_to_type_or_to_close()
+    {
+        var page = await _site.OpenAsync(chrome);
+        await Expect(page.Locator(".user")).ToContainTextAsync("certificate:operator");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Sign out" })).ToHaveCountAsync(0);
         Assert.Empty(_site.Errors);
     }
 
     [Fact]
-    public async Task Page_stays_recognizable_while_the_browser_asks_for_an_identity()
+    public async Task Server_without_windows_accounts_asks_for_no_password()
     {
-        // The API does not answer as long as the window of the browser is open.
-        var page = await _site.OpenAsync(chrome);
-        var answer = new TaskCompletionSource();
-        await page.RouteAsync("**/api/v1/me", async route =>
-        {
-            await answer.Task;
-            await route.ContinueAsync();
-        });
-        await page.ReloadAsync();
-        await Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Signing in...");
-        await Expect(page.Locator("h1")).ToHaveTextAsync("AegisEST");
-        await Expect(page.GetByText("DOMAIN\\name")).ToBeVisibleAsync();
-        answer.SetResult();
-        await Expect(page.Locator("h1")).ToHaveTextAsync("Dashboard");
-    }
-
-    [Fact]
-    public async Task Person_without_identity_gets_an_explanation()
-    {
-        var page = await _site.OpenAsync(chrome, identity: null, language: "fr-FR");
-        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("AegisEST ne sait pas qui vous êtes");
+        await using var site = await Site.StartAsync(windowsAccounts: false);
+        var page = await site.OpenAsync(chrome, identity: null, language: "fr-FR");
+        await Expect(page.GetByText("Ce serveur n’accepte que les certificats")).ToBeVisibleAsync();
+        await Expect(page.Locator("input")).ToHaveCountAsync(0);
+        Assert.Empty(site.Errors);
     }
 
     [Fact]
@@ -190,5 +210,13 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/devices", cancellation)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/other", cancellation)).StatusCode);
         Assert.NotEqual(HttpStatusCode.OK, (await client.GetAsync("/AegisEST.Web.staticwebassets.endpoints.json", cancellation)).StatusCode);
+    }
+
+    /// <summary>Signs in as the operator of the simulated domain.</summary>
+    private static async Task SignInAsync(IPage page)
+    {
+        await page.GetByLabel("Windows account").FillAsync(@"LAB\alice");
+        await page.GetByLabel("Password").FillAsync(LabDomain.Password);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
     }
 }

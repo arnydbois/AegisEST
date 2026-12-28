@@ -25,6 +25,8 @@ A profile or a device cannot be deleted, because the history refers to it.
 ## Rules
 
 - Every request that changes something needs the header `AegisEST-Request`, with any value. A page of another website cannot make a browser send it, so it cannot use the session of an operator.
+- The operations under `/session` are made for the web interface, which keeps the session in a cookie. A program does not need them: it connects with a certificate or Kerberos at each request.
+- The value `web` of this header is reserved for the web interface: an unknown caller is then refused without being offered Kerberos.
 - An error is a JSON object (RFC 9457) with a `code` that never changes, such as `unknown-device` or `wrong-state`. Rely on the code, not on the title.
 - Dates are in UTC. Lists have a `limit` of 100 by default and 500 at most. Continue the list of devices with `after` and the last name, and the audit log with `before` and the last number.
 - An enrollment code appears once, in the answer that creates it.

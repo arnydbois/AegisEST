@@ -68,15 +68,17 @@
     <article id="sign-in">
       <h1 tabindex="-1">Open the interface and sign in</h1>
       <p>The interface opens in a browser, at the address given by your administrator, such as <code>https://est.example.com:8444/</code>. There is nothing to install.</p>
-      <p>At your first visit, the page shows the name of AegisEST and of the server. Choose <strong>Sign in</strong>. AegisEST recognizes your Windows account or your certificate. The next visits need no click.</p>
+      <p>The sign-in page shows the name of AegisEST and of the server. Check this name before you type a password.</p>
       <h2 id="sign-in-windows" tabindex="-1">With a Windows account</h2>
       <ol>
-        <li>Open your Windows session with an account of the domain.</li>
         <li>Open the address with the <strong>full name</strong> of the server, such as <code>est.example.com</code>. With an IP address or a short name, the connection may be refused.</li>
-        <li>If the browser asks you to choose a certificate, choose <strong>Cancel</strong>, unless you were given one for AegisEST.</li>
-        <li>If the browser asks for a name and a password, enter those of your Windows account, such as <code>DOMAIN\name</code>. AegisEST never receives this password. Your administrator can set the browsers so that this window no longer appears.</li>
+        <li>Enter the name and the password of your Windows account, such as <code>DOMAIN\name</code>, then choose <strong>Sign in</strong>. AegisEST asks the domain to check the password and does not keep it.</li>
+        <li>Choose <strong>Sign out</strong>, at the top, when you have finished.</li>
       </ol>
-      <p class="note">Your role comes from the Windows groups. After a change of group, close your Windows session and open it again.</p>
+      <p>If you have opened your Windows session with the same account, choose <strong>Use my Windows session</strong>: there is nothing to type. If the browser does not trust this site, it asks for the password in a window of its own.</p>
+      <p>If the browser asks you to choose a certificate, choose <strong>Cancel</strong>, unless you were given one for AegisEST.</p>
+      <p class="note">A session ends after 30 minutes without use, after 8 hours, or when AegisEST restarts. The page then asks you to sign in again. A form that is not saved is lost.</p>
+      <p class="note">Your role comes from the Windows groups. After a change of group, sign out and sign in again.</p>
       <h2 id="sign-in-roles" tabindex="-1">What your role allows</h2>
       <p>Your name and your roles are at the top of each page. A person can have several roles.</p>
       <div class="wide"><table>
@@ -95,6 +97,9 @@
       <div class="wide"><table>
         <thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
         <tbody>
+          <tr><th scope="row">The name or the password is wrong</th><td>Check both, and write the domain before the name. The account may also be locked, disabled or have an expired password.</td></tr>
+          <tr><th scope="row">Too many failed attempts</th><td>Wait 15 minutes. An account must wait after 4 failures, and a computer after 20.</td></tr>
+          <tr><th scope="row">AegisEST could not check the password</th><td>Open the page with the full name of the server. If the message stays, the administrator finds the reason in the log of the control program, event 146.</td></tr>
           <tr><th scope="row">AegisEST does not know who you are</th><td>Use an account of the domain, or a certificate that AegisEST accepts.</td></tr>
           <tr><th scope="row">Your account does not have the necessary role</th><td>Ask the administrator of AegisEST for a role.</td></tr>
           <tr><th scope="row">Windows used NTLM instead of Kerberos</th><td>Open the page with the full name of the server. If the message stays, the administrator must check how the name of the server is registered in the domain.</td></tr>

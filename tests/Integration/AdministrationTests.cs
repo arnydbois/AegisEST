@@ -577,9 +577,11 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     private static async Task<(HttpStatusCode Status, string? Code)> Read(HttpResponseMessage response) =>
         (response.StatusCode, (await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation)).GetProperty("code").GetString());
 
-    /// <summary>Every operation of the API, so that a new one cannot be forgotten here.</summary>
+    /// <summary>Every operation of the API, so that a new one cannot be forgotten here. SessionTests has the
+    /// sign-in, which is open to everyone.</summary>
     private IEnumerable<(HttpMethod Method, string Path)> Routes() =>
         from endpoint in Endpoints(_application)
+        where !endpoint.RoutePattern.RawText!.Contains("/session", StringComparison.Ordinal)
         from method in endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods
         select (new HttpMethod(method), endpoint.RoutePattern.RawText!
             .Replace("/api/v1/", "", StringComparison.Ordinal).Replace("{name}", "sw-lab-01", StringComparison.Ordinal)

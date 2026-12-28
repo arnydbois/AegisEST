@@ -5,7 +5,8 @@
 // Function    : Builds the administration API and the server that answers for it.
 // Description : - Opens an HTTPS port apart from the one of the devices, for operators, administrators and
 //                 programs.
-//               - Identity: client certificate known by its fingerprint, or Windows account with Kerberos.
+//               - Identity: client certificate known by its fingerprint, Windows account with Kerberos, or session
+//                 opened with the name and the password of a Windows account.
 //               - Protection against the pages of other sites, and answers that no cache keeps.
 //               - Also publishes the OpenAPI description and the files of the web interface.
 //===============================================================================================================
@@ -45,6 +46,9 @@ public static partial class AdministrationHost
     /// </summary>
     internal const string RequestHeader = "AegisEST-Request";
 
+    /// <summary>Value of this header in the requests of the web interface.</summary>
+    private const string WebValue = "web";
+
     /// <summary>
     /// First part of every address. A new version of the API would have another one, next to this one.
     /// </summary>
@@ -62,11 +66,12 @@ public static partial class AdministrationHost
     /// <param name="logs">Log of the program.</param>
     /// <param name="webFolder">Folder of the web interface. Without it, there is only the API.</param>
     /// <param name="records">Records of the authority. Without them, no certificate can be linked.</param>
+    /// <param name="accounts">Check of the passwords. Without it, the domain checks them if an account has a role.</param>
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     public static WebApplication Build(
         AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
         TimeProvider clock, ILoggerFactory logs, string? webFolder = null,
-        IAuthorityReader? records = null)
+        IAuthorityReader? records = null, IDomainAccounts? accounts = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
@@ -86,7 +91,9 @@ public static partial class AdministrationHost
         builder.Configuration.Sources.Clear();
         builder.Services.AddSingleton(logs).AddSingleton(clock).AddSingleton(clients)
             .AddSingleton<IHostLifetime, NoLifetime>();
-        AddIdentification(builder.Services, options, clients);
+        var sessions = new Sessions(clock);
+        builder.Services.AddSingleton(sessions);
+        var domain = AddIdentification(builder.Services, options, clients);
 
         // By default, an address requires one of the roles. What is open to everyone must say so.
         builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
@@ -119,19 +126,24 @@ public static partial class AdministrationHost
         application.MapOpenApi($"{Root}/openapi.json");
 
         // The operations share one group, so that they share one prefix and the same possible errors.
-        new Operations(store, enrollments, monitor, records, clock, logs.CreateLogger<Operations>())
-            .Map(application.MapGroup(Root));
+        var api = application.MapGroup(Root);
+        new Operations(store, enrollments, monitor, records, clock, logs.CreateLogger<Operations>()).Map(api);
+        new SessionOperations(
+            sessions, new(clock), accounts ?? domain, kerberos: domain is not null, logs.CreateLogger<SessionOperations>()).Map(api);
         web?.Map(application);
         return application;
     }
 
     /// <summary>
-    /// Sets up the two ways to be known: a certificate, everywhere, and a Windows account, on Windows only.
+    /// Sets up the ways to be known: a certificate and a session, everywhere, and a Windows account, on Windows only.
     /// </summary>
-    private static void AddIdentification(IServiceCollection services, AdministrationOptions options, KnownClients clients)
+    /// <returns>Check of the passwords, if Windows accounts have a role.</returns>
+    private static IDomainAccounts? AddIdentification(IServiceCollection services, AdministrationOptions options, KnownClients clients)
     {
         var authentication = services.AddAuthentication(AnyIdentity)
-            .AddScheme<AuthenticationSchemeOptions, CertificateIdentification>(CertificateIdentification.Name, null);
+            .AddScheme<AuthenticationSchemeOptions, CertificateIdentification>(CertificateIdentification.Name, null)
+            .AddScheme<AuthenticationSchemeOptions, SessionIdentification>(SessionIdentification.Name, null);
+        IDomainAccounts? domain = null;
         var windows = options.Roles.Any(r => r.Value.Count > 0);
         if (windows)
         {
@@ -141,18 +153,25 @@ public static partial class AdministrationHost
             }
 
             authentication.AddNegotiate();
-            services.AddSingleton<IClaimsTransformation>(new WindowsRoles(options.Roles));
+            var roles = new WindowsRoles(options.Roles);
+            services.AddSingleton<IClaimsTransformation>(roles);
+            domain = new KerberosAccounts(roles);
         }
         else if (!clients.Any)
         {
             throw new InvalidDataException("Nobody could use the API: give roles to Windows accounts or to clients.");
         }
 
-        // A known certificate comes first. Without one, the browser is asked for a Windows account, if any has a role.
+        // A known certificate comes first, then a session. Without them, a program is asked for a Windows account, if
+        // any has a role. The web interface is not: its browser would ask for a password in a window of its own.
         authentication.AddPolicyScheme(AnyIdentity, null, policy => policy.ForwardDefaultSelector = context =>
-            !windows || clients.Find(context, context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow()) is not null
+            clients.Find(context, context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow()) is not null
                 ? CertificateIdentification.Name
-                : NegotiateDefaults.AuthenticationScheme);
+                : !windows || context.Request.Headers[RequestHeader] == WebValue
+                    || context.RequestServices.GetRequiredService<Sessions>().Find(context) is not null
+                    ? SessionIdentification.Name
+                    : NegotiateDefaults.AuthenticationScheme);
+        return domain;
     }
 
     /// <summary>Opens the HTTPS port of the API, apart from the one of the devices.</summary>

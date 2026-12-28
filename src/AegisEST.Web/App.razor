@@ -3,40 +3,60 @@
  Version     : 0.1.0-dev
  Author      : GASTIGER Arnaud
  Function    : Root of the interface.
- Description : Sign-in page, then the page of the current address once the API has told who the user is. Explains
-               why if the API refuses or does not answer.
+ Description : Sign-in page, then the page of the current address once the API knows the user. The sign-in page
+               comes back when the session ends.
 ===============================================================================================================*@
+@implements IDisposable
 @inject Api Api
-@inject IJSRuntime Browser
 @inject NavigationManager Navigation
 
 @* Without a caller there is nothing to show: every page needs to know the roles. *@
 @if (_caller is null)
 {
-    @* The browser asks for the name and the password in its own window, which only gives the address of the site.
-       This page is behind it, and tells which program asks. Same beginning as in index.html. *@
+    @* Same beginning as in index.html, so that nothing moves when the interface starts. *@
     <main class="sign">
         <img src="logo.svg" alt="" width="96" height="96">
         <h1>Aegis<span>EST</span></h1>
         <p class="muted">@T["Slogan"]</p>
         <p class="pill">@(new Uri(Navigation.Uri).Host)</p>
-        @if (_failure is null)
-        {
-            <p>@T["Sign_in_text"]</p>
-        }
-        else
+        @if (_failure is not null)
         {
             <p class="alert err" role="alert">@T.Failure(_failure)</p>
         }
-        @if (_running)
+        else if (_ended)
         {
-            <p role="status">@T["Signing_in"]</p>
+            <p class="alert" role="status">@T["Session_ended"]</p>
+        }
+        @if (_session is null)
+        {
+            @if (_failure is null)
+            {
+                <p role="status">@T["Loading"]</p>
+            }
+            else
+            {
+                <button class="b p" @onclick="LoadAsync">@T["Retry"]</button>
+            }
+        }
+        else if (_session.WindowsAccounts)
+        {
+            <form @onsubmit="SignInAsync">
+                <Field Id="name" Label="@T["Account"]" Help="@T["Account_help"]">
+                    <input id="name" @bind="_name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="256" required autofocus disabled="@_running">
+                </Field>
+                <Field Id="password" Label="@T["Password"]">
+                    <input id="password" type="password" @bind="_password" autocomplete="current-password" maxlength="256" required disabled="@_running">
+                </Field>
+                <button class="b p" disabled="@_running">@T[_running ? "Signing_in" : "Sign_in"]</button>
+                <button class="b" type="button" @onclick="UseWindowsAsync" disabled="@_running">@T["Sign_in_windows"]</button>
+            </form>
         }
         else
         {
-            <button class="b p" @onclick="LoadAsync">@T[_failure is null ? "Sign_in" : "Retry"]</button>
-            <a href="@Manual.Address("sign-in")" target="@Manual.Tab">@T["Sign_in_help"]</a>
+            <p>@T["Certificate_needed"]</p>
+            <button class="b p" @onclick="LoadAsync">@T["Retry"]</button>
         }
+        <a href="@Manual.Address("sign-in")" target="@Manual.Tab">@T["Sign_in_help"]</a>
     </main>
 }
 else
@@ -52,26 +72,53 @@ else
 }
 
 @code {
+    private Session? _session;
     private Caller? _caller;
     private ApiException? _failure;
+    private string? _name;
+    private string? _password;
     private bool _running;
+    private bool _ended;
 
-    /// <summary>
-    /// Waits for a click at the first visit, so that the person can read which program asks for a password. Someone who
-    /// has already signed in with this browser knows it.
-    /// </summary>
-    /// <remarks>The answer comes at once, so that the button does not appear for an instant.</remarks>
-    protected override Task OnInitializedAsync() =>
-        ((IJSInProcessRuntime)Browser).Invoke<bool>("aegisest.signedIn") ? LoadAsync() : Task.CompletedTask;
+    /// <summary>Asks at once whether the browser has a session or a certificate.</summary>
+    protected override Task OnInitializedAsync()
+    {
+        Api.SessionEnded += End;
+        return LoadAsync();
+    }
 
-    /// <summary>Asks the API who the caller is. This first call also makes the browser give its identity.</summary>
+    /// <summary>Stops following the session.</summary>
+    public void Dispose() => Api.SessionEnded -= End;
+
+    /// <summary>Asks the API whether it knows the caller. The browser never asks for a password at this time.</summary>
     private async Task LoadAsync()
     {
-        (_running, _failure) = (true, null);
+        _failure = null;
         try
         {
-            _caller = await Api.GetAsync<Caller>("me");
-            await Browser.InvokeVoidAsync("aegisest.setSignedIn");
+            _session = await Api.GetAsync<Session>("session");
+            _caller = _session.Caller;
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+        }
+    }
+
+    /// <summary>Signs in with what was typed.</summary>
+    private Task SignInAsync() =>
+        OpenAsync(() => Api.PostAsync<SignInRequest, Caller>("session", new(_name ?? "", _password ?? "")));
+
+    /// <summary>Signs in with the Windows session, which the browser gives by itself or after a question.</summary>
+    private Task UseWindowsAsync() => OpenAsync(() => Api.PostAsync<Caller>("session/windows"));
+
+    /// <summary>Opens a session. Whatever happens, the password does not stay in the page.</summary>
+    private async Task OpenAsync(Func<Task<Caller>> signIn)
+    {
+        (_running, _failure, _ended) = (true, null, false);
+        try
+        {
+            _caller = await signIn();
         }
         catch (ApiException e)
         {
@@ -79,7 +126,18 @@ else
         }
         finally
         {
-            _running = false;
+            (_running, _password) = (false, null);
+        }
+    }
+
+    /// <summary>Comes back to the sign-in page. The address stays, so that the person finds the same page again.</summary>
+    private void End(bool chosen)
+    {
+        // Several requests can learn it at the same time.
+        if (_caller is not null)
+        {
+            (_caller, _ended) = (null, !chosen);
+            _ = InvokeAsync(StateHasChanged);
         }
     }
 }

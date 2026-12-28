@@ -48,7 +48,20 @@ internal static class Problems
         409, "records-not-read",
         "The database was restored, and the records of the authority have not been read since.");
 
+    // Sign-in.
+    public static ProblemHttpResult SignInRefused =>
+        Create(401, "sign-in-refused", "The domain refused this name or this password.");
+
+    public static ProblemHttpResult TooManyAttempts =>
+        Create(429, "too-many-attempts", "Too many failed sign-ins. Try again in 15 minutes.");
+
+    public static ProblemHttpResult WindowsNotUsed =>
+        Create(409, "windows-not-used", "No Windows account has a role: a certificate is necessary.");
+
     // What another server prevents.
+    public static ProblemHttpResult DomainUnavailable => Create(
+        503, "domain-unavailable", "The domain could not check the password. The log of the server gives the reason.");
+
     public static ProblemHttpResult AuthorityUnavailable =>
         Create(503, "authority-unavailable", "The authority did not give the certificate. Try again later.");
 

@@ -18,8 +18,18 @@ namespace AegisEST.Web;
 /// <summary>Why the API refused something.</summary>
 public sealed record Problem(string? Code, string? Title);
 
+/// <summary>Whether the API knows the person, and whether a Windows account can sign in.</summary>
+public sealed record Session(Caller? Caller, bool WindowsAccounts);
+
+/// <summary>Name and password typed in the page.</summary>
+public sealed record SignInRequest(string Name, string Password)
+{
+    /// <summary>Hides the password if the request is ever written somewhere.</summary>
+    public override string ToString() => $"SignInRequest {{ Name = {Name} }}";
+}
+
 /// <summary>Person who uses the interface, and what they may do.</summary>
-public sealed record Caller(string Name, IReadOnlyList<string> Roles)
+public sealed record Caller(string Name, IReadOnlyList<string> Roles, bool Session)
 {
     // The interface only hides what would be refused. The API is what checks the roles.
     public bool IsOperator => Roles.Contains("operator");
@@ -150,6 +160,8 @@ public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeO
 /// <summary>Conversions prepared during the build: the published interface contains no unused code.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(Problem))]
+[JsonSerializable(typeof(Session))]
+[JsonSerializable(typeof(SignInRequest))]
 [JsonSerializable(typeof(Caller))]
 [JsonSerializable(typeof(DevicePage))]
 [JsonSerializable(typeof(DeviceView))]

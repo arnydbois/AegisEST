@@ -125,7 +125,7 @@ internal sealed partial class Operations(
     internal static string Write(DeviceState state) => JsonNamingPolicy.CamelCase.ConvertName(state.ToString());
 
     /// <summary>Tells the caller how the program knows it.</summary>
-    private static CallerView Me(HttpContext context) => new(context.User.Identity!.Name!, context.User.Roles());
+    private static CallerView Me(HttpContext context) => SessionOperations.View(context.User);
 
     /// <summary>Author of the changes, for the audit log: the caller and the address it connects from.</summary>
     private static AuditAuthor Author(HttpContext context) => new(AuditAuthorKind.Operator, context.User.Identity!.Name)
