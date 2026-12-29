@@ -32,6 +32,7 @@ The installer writes the program, its folders and its service with its gMSA. An 
 The installer writes the programs, the folders with their rights and both services with their gMSAs. It then sets:
 
 - the HTTPS certificates, chosen among those of the server, and the right to read their private key;
+- the rights on the files, so that each program only reads its own configuration;
 - the ports and the Windows firewall, limited to the networks entered;
 - the names of the access groups from step 1;
 - the rights that let the web interface [restart the services](../installation/README.md#restart-from-the-web-interface).

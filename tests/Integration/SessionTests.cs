@@ -166,6 +166,34 @@ public sealed class SessionTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Accents_and_wide_letters_do_not_give_more_attempts()
+    {
+        // The domain ignores these differences: all these names designate the account of Alice.
+        using var client = _programs.Client(Address);
+        foreach (var name in new[] { "alice", "\u00e1lice", "a\u0301lice", "\uff41lice" })
+        {
+            Assert.Equal("sign-in-refused", (await Read(await SignIn(client, name, "wrong"))).Code);
+        }
+
+        Assert.Equal((HttpStatusCode.TooManyRequests, "too-many-attempts"), await Read(await SignIn(client, "alic\u00e9", "wrong")));
+        Assert.Equal(4, _domain.Calls);
+    }
+
+    [Fact]
+    public async Task Name_that_is_not_valid_text_is_refused()
+    {
+        // Half of a character, which cannot be compared with a name.
+        using var client = _programs.Client(Address);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "session")
+        {
+            Content = new StringContent("""{"name":"\ud800","password":"wrong"}""", null, "application/json"),
+        };
+        request.Headers.Add("AegisEST-Request", "web");
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.SendAsync(request, Cancellation)).StatusCode);
+        Assert.Equal(0, _domain.Calls);
+    }
+
+    [Fact]
     public async Task Success_forgets_the_failures_of_the_account()
     {
         using var client = _programs.Client(Address);
@@ -187,6 +215,14 @@ public sealed class SessionTests : IAsyncLifetime
 
         Assert.Equal("too-many-attempts", (await Read(await SignIn(client, "user20", "wrong"))).Code);
     }
+
+    [Fact]
+    public async Task One_address_cannot_take_all_the_connections() =>
+        await SilentConnections.Check(Address, 50, async source =>
+        {
+            using var client = _programs.Client(Address, source: source);
+            return (await client.GetAsync("session", Cancellation)).IsSuccessStatusCode;
+        });
 
     [Fact]
     public async Task Another_site_cannot_sign_in_or_out()

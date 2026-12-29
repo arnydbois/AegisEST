@@ -368,6 +368,18 @@ public sealed class EstServiceTests : IDisposable
             new Uri($"http://127.0.0.1:{server.Address.Port}/.well-known/est/cacerts"), Cancellation));
     }
 
+    [Fact]
+    public async Task One_address_cannot_take_all_the_connections()
+    {
+        await using var server = await EstServer.Start(_world);
+        await SilentConnections.Check(server.Address, 50, async source =>
+        {
+            using var client = server.Client(source: source);
+            using var response = await client.GetAsync("cacerts", Cancellation);
+            return response.StatusCode == HttpStatusCode.OK;
+        });
+    }
+
     private byte[] WithChallenge(string value)
     {
         var request = new CertificateRequest(World.Subject, _key, HashAlgorithmName.SHA384);

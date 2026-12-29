@@ -1,12 +1,12 @@
 # Security
 
-> Rules targeted by the design. Only the enrollment and renewal rules are implemented, in a library without a service. The [security model](../architecture/security-model.md) details how they would be applied.
+> Rules that AegisEST applies. What is designed but does not exist yet is marked "Not yet", and listed in the [security model](../architecture/security-model.md#not-yet).
 
 To report a vulnerability, see the [security policy](../../SECURITY.md).
 
 ## Privilege separation
 
-AegisEST has neither access to the authority's private key nor general administration rights over it. Three separate technical identities are planned:
+AegisEST has neither access to the authority's private key nor general administration rights over it. Three separate technical identities are used:
 
 | Identity | Only right granted |
 |---|---|
@@ -14,7 +14,7 @@ AegisEST has neither access to the authority's private key nor general administr
 | Revocation | Revoke a certificate |
 | Publication | Trigger CRL publication |
 
-Compromising the service exposed to devices must therefore not be enough to revoke certificates or publish a CRL. With AD CS, the use of group managed service accounts (gMSA) is being considered. The feasibility of this separation is still to be proven in a lab.
+Compromising the service exposed to devices must therefore not be enough to revoke certificates or publish a CRL. With AD CS, each one is a group managed service account (gMSA). A full installation of this kind was tried in a lab. The refusals when a right is missing have not been tried yet.
 
 Creating certificate templates and granting rights belong to a separate installation procedure, carried out by an administrator of the authority.
 
@@ -62,7 +62,9 @@ A published CRL is not necessarily taken into account everywhere at once, becaus
 
 The [administration API](../api/README.md) checks them for each request, also for the web interface, which only hides what the person cannot do. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
 
-It must be possible to require approval by a second operator for sensitive actions. Administering AegisEST does not grant any administration rights over AD CS.
+**An operator chooses the names of the devices, so also those of the certificates.** AegisEST gives a device exactly the names that the operator wrote, and does not know which ones belong to other servers. Give this role as carefully as the right to request a certificate for any name, and limit the names in the authority's own policy.
+
+Not yet: approval by a second operator for sensitive actions. Administering AegisEST does not grant any administration rights over AD CS.
 
 ## Audit log
 
