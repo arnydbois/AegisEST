@@ -178,6 +178,28 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Whole_chain_can_be_copied_and_downloaded_in_one_file()
+    {
+        // Some devices only take the root and the subordinate authority together.
+        Assert.True(_site.World.Authority.Chain.Count > 1);
+        var pem = string.Concat(_site.World.Authority.Chain.Select(c => PemEncoding.WriteString("CERTIFICATE", c) + "\n"));
+        var page = await _site.OpenAsync(chrome, "/profiles", "reader");
+        await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        var card = page.Locator("section.card").Filter(new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "web" }) });
+        var chain = card.Locator(".authority").Filter(new() { HasText = "Whole chain" });
+
+        await chain.GetByRole(AriaRole.Button, new() { Name = "Copy the whole chain of web" }).ClickAsync();
+        await Expect(chain.Locator("[aria-live]")).ToHaveTextAsync("Chain copied.");
+        Assert.Equal(pem, (await page.EvaluateAsync<string>("navigator.clipboard.readText()")).ReplaceLineEndings("\n"));
+
+        var download = await page.RunAndWaitForDownloadAsync(
+            () => chain.GetByRole(AriaRole.Link, new() { Name = "Download the whole chain of web" }).ClickAsync());
+        Assert.Equal("chain.pem", download.SuggestedFilename);
+        Assert.Equal(pem, await File.ReadAllTextAsync((await download.PathAsync())!, TestContext.Current.CancellationToken));
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
     public async Task Refused_copy_of_a_certificate_says_what_to_do()
     {
         var page = await _site.OpenAsync(chrome, "/profiles", "reader");

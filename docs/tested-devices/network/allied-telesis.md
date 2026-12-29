@@ -1,6 +1,6 @@
 # Allied Telesis (AlliedWare Plus)
 
-Read [Before you start](../README.md#before-you-start) first. EST exists from version 5.5.5-2.1, according to the [release note](https://www.alliedtelesis.com/wp-content/uploads/2026/06/555-2-awplus-relnote.pdf). All the commands below were used on an IE340 with AlliedWare Plus 5.5.6-2.1, with another EST server than AegisEST. Only the names were changed.
+Read [Before you start](../README.md#before-you-start) first. EST exists from version 5.5.5-2.1, according to the [release note](https://www.alliedtelesis.com/wp-content/uploads/2026/06/555-2-awplus-relnote.pdf). All the commands below were used on an IE340 with AlliedWare Plus 5.5.6-2.1. On December 29, 2026 this switch enrolled with AegisEST and renewed its certificate twice by command, on an enterprise AD CS authority with a root and a subordinate authority. The renewal without a command was seen with another EST server only. Only the names were changed.
 
 ## 1. Prepare AegisEST
 
@@ -34,7 +34,7 @@ show clock
 crypto pki import default-system pem
 ```
 
-Paste the root certificate that signed the HTTPS certificate of the gateway. Accept it only if the fingerprint is the expected one. The whole switch then trusts this authority.
+Paste the root certificate that signed the HTTPS certificate of the gateway. Accept it only if the fingerprint is the expected one. The whole switch then trusts this authority. `default-system` only takes roots: it refuses a subordinate authority with `Not a valid root certificate`.
 
 ## 3. Create the trustpoint
 
@@ -64,6 +64,17 @@ crypto pki trustpoint AEGISEST
 
 ```
 crypto pki authenticate AEGISEST
+```
+
+If a subordinate authority signs the certificates, it must be in the trustpoint next to the root. Check with `show crypto pki certificates AEGISEST`, and import it if it is missing. The **Profiles** page of the web interface gives it to copy: it is the authority that is not marked as the root.
+
+```
+crypto pki import AEGISEST pem
+```
+
+Then enroll:
+
+```
 crypto pki enroll AEGISEST
 ```
 
@@ -78,6 +89,23 @@ Requesting certificate signing, attempt #1
 The certificate has been validated successfully.
 Trustpoint successfully enrolled.
 ```
+
+### With a subordinate authority
+
+The switch displays an error although the certificate is installed, even when the subordinate authority is in the trustpoint, and also with a new trustpoint and a new key:
+
+```
+Using ECDSA private key "AEGISEST-KEY1"...
+CSR generated.
+Requesting certificate signing, attempt #1
+% Error: certificate validation failed: unable to get local issuer certificate.
+Requesting certificate signing, attempt #2
+Enrollment failed: server responded with HTTP code 400
+```
+
+Do not open another enrollment because of this message. Check the trustpoint as below, and look for the certificate on the page of the device in AegisEST. In the test, the switch then renewed twice with a certificate received this way. The answer of AegisEST only holds the issued certificate, as RFC 7030 requires (section 4.2.3): the switch has to find the subordinate authority by itself.
+
+Whether the switch still renews without a command after this message has not been tested. Until then, look at the late list.
 
 ## 5. Check
 
@@ -113,8 +141,10 @@ Changing `eckeypair` in the same trustpoint fails: the switch can no longer use 
 | `Timeout was reached` | The connection does not reach the gateway: address, route or firewall |
 | `SSL peer certificate or SSH remote key was not OK` | The root is not in `default-system`, or the address is not in the HTTPS certificate |
 | `certificate is not yet valid` | The clock of the switch is behind |
+| `unable to get local issuer certificate` | A subordinate authority signs the certificates, see [above](#with-a-subordinate-authority) |
+| `HTTP code 400` at attempts 2 and 3 only | Only the first attempt counts. AegisEST refuses the next two before it checks the identity, probably because the switch does not send its request again in full. Read the code of attempt 1, then enter `crypto pki enroll AEGISEST` again |
 | `HTTP code 401` for both keys | Wrong name or code, or expired code |
-| `HTTP code 400` for the P-384 key too | The key, the signature or an extension is not accepted by the profile |
+| `HTTP code 400` for the P-384 key at attempt 1 | The key, the signature or an extension is not accepted by the profile |
 | `HTTP code 403` | The subject or DNS name is not the one of the inventory, the device is banned or disabled, or the key may not be used again. The log of the gateway gives the reason |
 | `HTTP code 202` | The authority holds the request. The switch gives up: enter `crypto pki enroll AEGISEST` again once it is approved |
 | `A libcurl function was given a bad argument` | The key was changed in an enrolled trustpoint, see above |

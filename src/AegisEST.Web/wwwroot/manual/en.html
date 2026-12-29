@@ -521,6 +521,7 @@
         <li><strong>Copy</strong> puts its certificate, in PEM, in the clipboard. Paste it in the console of the device. <strong>Download</strong> gives the same certificate in a file.</li>
         <li>Compare the fingerprint that the device displays with the one on this page before you accept. Many network devices display the SHA-1 fingerprint.</li>
       </ol>
+      <p>If a subordinate authority signs the certificates, some devices need its certificate too. It is on the same page, without the mark of the root. Copy it in the same way. If the device takes a single file, use <strong>Whole chain</strong>, which holds all the authorities of the profile.</p>
       <p class="note">If the HTTPS certificate of the gateway comes from another authority, import the root of that authority too: AegisEST does not show it here.</p>
       <h2 id="profile-risk" tabindex="-1">Before you change a profile</h2>
       <p class="warning">A mistake in a profile can block all its devices. After a change, try with a single device.</p>

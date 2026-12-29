@@ -521,6 +521,7 @@
         <li><strong>Copier</strong> place son certificat, au format PEM, dans le presse-papiers. Collez-le dans la console de l’équipement. <strong>Télécharger</strong> donne le même certificat dans un fichier.</li>
         <li>Comparez l’empreinte affichée par l’équipement avec celle de cette page avant d’accepter. Beaucoup d’équipements réseau affichent l’empreinte SHA-1.</li>
       </ol>
+      <p>Si une autorité subordonnée signe les certificats, certains équipements ont aussi besoin de son certificat. Il est sur la même page, sans la mention de la racine. Copiez-le de la même façon. Si l’équipement prend un seul fichier, utilisez <strong>Chaîne complète</strong>, qui contient toutes les autorités du profil.</p>
       <p class="note">Si le certificat HTTPS de la passerelle vient d’une autre autorité, importez aussi la racine de cette autorité : AegisEST ne la montre pas ici.</p>
       <h2 id="profile-risk" tabindex="-1">Avant de modifier un profil</h2>
       <p class="warning">Une erreur dans un profil peut bloquer tous ses équipements. Après une modification, essayez avec un seul équipement.</p>

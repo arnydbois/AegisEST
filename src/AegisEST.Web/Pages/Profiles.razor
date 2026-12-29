@@ -51,6 +51,17 @@
                 {
                     <AuthorityCertificate Authority="authority" @key="authority.Fingerprint" />
                 }
+                @if (profile.AuthorityCertificates.Count > 1)
+                {
+                    <div class="authority">
+                        <dt>@T["Whole_chain"]</dt>
+                        <dd>
+                            @T["Whole_chain_text"]
+                            <PemButtons Pem="@string.Concat(profile.AuthorityCertificates.Select(a => a.Pem))" FileName="chain.pem" Copied="@T["Chain_copied"]"
+                                        CopyLabel="@T["Copy_chain", profile.Name]" DownloadLabel="@T["Download_chain", profile.Name]" />
+                        </dd>
+                    </div>
+                }
             </dl>
         </section>
     }

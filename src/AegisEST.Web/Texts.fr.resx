@@ -160,6 +160,11 @@
   <data name="Download" xml:space="preserve"><value>Télécharger</value></data>
   <data name="Download_certificate" xml:space="preserve"><value>Télécharger le certificat de {0}</value></data>
   <data name="Certificate_copied" xml:space="preserve"><value>Certificat copié.</value></data>
+  <data name="Whole_chain" xml:space="preserve"><value>Chaîne complète</value></data>
+  <data name="Whole_chain_text" xml:space="preserve"><value>Toutes ces autorités dans un seul fichier, pour les équipements qui les prennent ensemble.</value></data>
+  <data name="Copy_chain" xml:space="preserve"><value>Copier la chaîne complète de {0}</value></data>
+  <data name="Download_chain" xml:space="preserve"><value>Télécharger la chaîne complète de {0}</value></data>
+  <data name="Chain_copied" xml:space="preserve"><value>Chaîne copiée.</value></data>
   <data name="Copy_refused" xml:space="preserve"><value>Le navigateur a refusé la copie. Téléchargez plutôt le certificat.</value></data>
   <data name="Services" xml:space="preserve"><value>Services</value></data>
   <data name="Services_text" xml:space="preserve"><value>Programmes d’AegisEST sur ce serveur.</value></data>
