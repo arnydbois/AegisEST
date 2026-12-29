@@ -228,6 +228,7 @@ On Windows, the services write to the Application event log. The number tells wh
 | 135 | `AegisEST.Service` | **The audit log was altered: the old events are kept as evidence.** Repeated every hour |
 | 136 | `AegisEST.Service` | The old events cannot be removed. It will be tried again |
 | 141 | `AegisEST.Service` | A known caller of the API does not have the role for an operation |
+| 148 | `AegisEST.Service` | A service did not restart when an administrator asked for it |
 | 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
 | 203 | `AegisEST.Gateway` | The name of a template is not valid |
 | 301 | `AegisEST.Gateway` | A request was refused |

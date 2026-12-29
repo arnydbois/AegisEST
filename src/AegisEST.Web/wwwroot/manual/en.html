@@ -56,6 +56,7 @@
       <ul>
         <li><a href="#audit">Audit log</a></li>
         <li><a href="#profiles">Profiles</a></li>
+        <li><a href="#services">Services</a></li>
       </ul>
       <h2>Help</h2>
       <ul>
@@ -518,6 +519,28 @@
       <p class="note">If the HTTPS certificate of the gateway comes from another authority, import the root of that authority too: AegisEST does not show it here.</p>
       <h2 id="profile-risk" tabindex="-1">Before you change a profile</h2>
       <p class="warning">A mistake in a profile can block all its devices. After a change, try with a single device.</p>
+    </article>
+    <article id="services">
+      <h1 tabindex="-1">Services</h1>
+      <p>This page shows whether the programs of AegisEST run on this server. Everyone sees it, but only an administrator can restart them.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Service</th><th scope="col">During its restart</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">EST gateway</th><td>The devices receive no answer for a few seconds. If it is stopped, the button starts it.</td></tr>
+          <tr><th scope="row">Control program</th><td>The interface stops too, then comes back by itself. You have to sign in again.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>A restart applies the changes of the configuration files. It is recorded in the audit log.</li>
+        <li>If the control program is stopped, this page no longer exists: start <code>AegisEST.Service</code> in the Services console of Windows.</li>
+        <li>The program that publishes the CRL is on the server of the authority. It is not on this page. The state of the CRL is in <a href="#authority">Authority and CRL</a>.</li>
+      </ul>
+      <h2 id="services-rights" tabindex="-1">The “Restart” button does not appear</h2>
+      <p>Windows must first allow AegisEST to restart its services. An administrator of the server does this once, with the installation guide:</p>
+      <ul>
+        <li><strong>EST gateway</strong>: the account of the control program needs the right to stop and start it.</li>
+        <li><strong>Control program</strong>: in the Services console, on the <strong>Recovery</strong> tab of <code>AegisEST.Service</code>, choose “Restart the Service” for the three failures.</li>
+      </ul>
     </article>
     <article id="messages">
       <h1 tabindex="-1">Error messages</h1>

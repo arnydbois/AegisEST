@@ -74,6 +74,9 @@ internal sealed class Site : IAsyncDisposable
     /// <summary>Records of the authority, chosen by the test.</summary>
     public AuthorityRecords Records { get; } = new();
 
+    /// <summary>Services of the server, chosen by the test.</summary>
+    public LabServices Services { get; } = new();
+
     /// <summary>Simulated domain. Without it, only the certificates are accepted.</summary>
     public required LabDomain? Domain { get; init; }
 
@@ -177,7 +180,7 @@ internal sealed class Site : IAsyncDisposable
                 Clients = clients,
             },
             ((SqliteTestStore)World.Store).Store, World.Service, Monitor, TimeProvider.System, NullLoggerFactory.Instance,
-            Path.Combine(AppContext.BaseDirectory, "web"), Records, Domain);
+            Path.Combine(AppContext.BaseDirectory, "web"), Records, Domain, Services);
         await _application.StartAsync(TestContext.Current.CancellationToken);
     }
 
@@ -193,6 +196,31 @@ internal sealed class Site : IAsyncDisposable
 
     /// <summary>Path of a file of this test.</summary>
     private string In(string name) => Path.Combine(_folder.FullName, name);
+}
+
+/// <summary>A server where the gateway is stopped and both services can be restarted.</summary>
+internal sealed class LabServices : IServiceManager
+{
+    private readonly Dictionary<ManagedService, ManagedServiceState> _states = new()
+    {
+        [ManagedService.Gateway] = ManagedServiceState.Stopped,
+        [ManagedService.Control] = ManagedServiceState.Running,
+    };
+
+    /// <summary>Services that were restarted.</summary>
+    public List<ManagedService> Restarted { get; } = [];
+
+    /// <summary>Whether Windows lets AegisEST restart the services.</summary>
+    public bool Allowed { get; set; } = true;
+
+    public IReadOnlyList<ServiceView> List() => [.. _states.Select(s => new ServiceView(s.Key, $"AegisEST.{s.Key}", s.Value, Allowed))];
+
+    public Task RestartAsync(ManagedService service, CancellationToken cancellationToken)
+    {
+        Restarted.Add(service);
+        _states[service] = ManagedServiceState.Running;
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>A domain with one operator, whose next answer can be kept waiting.</summary>

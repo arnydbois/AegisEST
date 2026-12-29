@@ -9,6 +9,7 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.API;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 using Microsoft.Playwright;
@@ -184,6 +185,38 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
         var authority = page.Locator(".authority").First;
         await authority.GetByRole(AriaRole.Button, new() { Name = "Copy" }).ClickAsync();
         await Expect(authority.Locator("[aria-live]")).ToHaveTextAsync("The browser refused the copy. Download the certificate instead.");
+    }
+
+    [Fact]
+    public async Task Administrator_restarts_the_services()
+    {
+        var page = await _site.OpenAsync(chrome, "/services", "administrator");
+        var gateway = page.Locator("section.card").Filter(new() { HasText = "EST gateway" });
+        await Expect(gateway.Locator(".pill")).ToHaveTextAsync("Stopped");
+        await gateway.GetByRole(AriaRole.Button).ClickAsync();
+        Assert.Empty(_site.Services.Restarted);
+        await page.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "Start" }).ClickAsync();
+        await Expect(gateway.Locator(".pill")).ToHaveTextAsync("Running");
+
+        // The interface waits for the program that serves it.
+        await page.Locator("section.card").Filter(new() { HasText = "Control program" }).GetByRole(AriaRole.Button).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "Restart" }).ClickAsync();
+        await Expect(page.GetByText("AegisEST is restarting.")).ToBeVisibleAsync();
+        await Expect(page.GetByText("AegisEST is restarting.")).ToHaveCountAsync(0);
+        Assert.Equal([ManagedService.Gateway, ManagedService.Control], _site.Services.Restarted);
+        Assert.Empty(_site.Errors);
+    }
+
+    [Theory]
+    [InlineData("operator", true, 0)]
+    [InlineData("administrator", false, 2)]
+    public async Task Services_that_cannot_be_restarted_have_no_button(string role, bool allowed, int explanations)
+    {
+        _site.Services.Allowed = allowed;
+        var page = await _site.OpenAsync(chrome, "/services", role);
+        await Expect(page.Locator("section.card")).ToHaveCountAsync(2);
+        await Expect(page.Locator("section.card button")).ToHaveCountAsync(0);
+        await Expect(page.GetByText("Windows does not allow AegisEST")).ToHaveCountAsync(explanations);
     }
 
     [Theory]

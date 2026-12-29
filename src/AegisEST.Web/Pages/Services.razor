@@ -1,0 +1,145 @@
+@*===============================================================================================================
+ Name        : Services.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page of the services.
+ Description : State of the programs of AegisEST on the server, and their restart by an administrator.
+===============================================================================================================*@
+@page "/services"
+@inject Api Api
+
+<Heading Title="@T["Services"]" Icon="gear" Text="@T["Services_text"]" />
+@if (_returning)
+{
+    <p class="alert info" role="status">@T["Service_returning"]</p>
+}
+<Load TAnswer="IReadOnlyList<ServiceView>" Path="services" @ref="_load">
+    @if (context.Count == 0)
+    {
+        <p class="card">@T["No_service"]</p>
+    }
+    @foreach (var service in context)
+    {
+        <section class="card" @key="service.Id">
+            <h2>
+                <Icon Name="gear" />@T[$"Service_{service.Id}"]
+                <span class="@($"pill {Tone(service.State)}")">@T.Word("Service_state", service.State)</span>
+                @if (Caller.IsAdministrator && service.CanRestart)
+                {
+                    <button class="b end" disabled="@_returning" aria-label="@T["Restart_service", T[$"Service_{service.Id}"]]" @onclick="() => Ask(service)">@T[service.State == "stopped" ? "Start" : "Restart"]</button>
+                }
+            </h2>
+            <p>@T[$"Service_{service.Id}_text"]</p>
+            <p class="mono muted">@service.Name</p>
+            @if (Caller.IsAdministrator && service is { CanRestart: false, State: not "notInstalled" })
+            {
+                <p class="muted">@T["Restart_not_allowed"]</p>
+            }
+        </section>
+    }
+</Load>
+
+@if (_asked is { } asked)
+{
+    <Dialog Title="@T["Restart_title", T[$"Service_{asked.Id}"]]" Icon="gear" Failure="_failure" OnClose="() => _asked = null">
+        <form @onsubmit="RunAsync">
+            <p>@T[$"Restart_{asked.Id}_text"]</p>
+            <div class="acts">
+                <button type="button" class="b" @onclick="() => _asked = null">@T["Cancel"]</button>
+                <button class="b p" disabled="@_running">@T[_running ? "Restarting" : asked.State == "stopped" ? "Start" : "Restart"]</button>
+            </div>
+        </form>
+    </Dialog>
+}
+
+@code {
+    /// <summary>Longest wait for the control program, in seconds.</summary>
+    private const int LongestWait = 60;
+
+    private Load<IReadOnlyList<ServiceView>>? _load;
+
+    // Service whose restart waits for a confirmation, or nothing.
+    private ServiceView? _asked;
+    private ApiException? _failure;
+    private bool _running;
+
+    // The control program restarts: it does not answer for a moment.
+    private bool _returning;
+
+    /// <summary>Person who uses the interface.</summary>
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+
+    /// <summary>Color of a state.</summary>
+    private static string Tone(string state) => state switch
+    {
+        "running" => "ok",
+        "stopped" or "notInstalled" => "err",
+        _ => "warn",
+    };
+
+    /// <summary>Shows the confirmation.</summary>
+    private void Ask(ServiceView service) => (_asked, _failure) = (service, null);
+
+    /// <summary>Restarts the service, then reads the states again.</summary>
+    private async Task RunAsync()
+    {
+        if (_running || _asked is null)
+        {
+            return;
+        }
+
+        _running = true;
+        _failure = null;
+        var service = _asked;
+        try
+        {
+            await Api.PostAsync<object?>($"services/{service.Id}/restart");
+            _asked = null;
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+            return;
+        }
+        finally
+        {
+            _running = false;
+        }
+
+        if (service.Id == "control")
+        {
+            _returning = true;
+            StateHasChanged();
+            await WaitAsync();
+            _returning = false;
+        }
+
+        await _load!.ReloadAsync();
+    }
+
+    /// <summary>
+    /// Waits for the control program to answer again. A session does not survive the restart: the sign-in page then
+    /// replaces this one.
+    /// </summary>
+    private async Task WaitAsync()
+    {
+        for (var second = 0; second < LongestWait; second += 3)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3));
+            try
+            {
+                await Api.GetAsync<IReadOnlyList<ServiceView>>("services");
+                return;
+            }
+            catch (ApiException e) when (e.Code == "unreachable")
+            {
+                // Not started yet.
+            }
+            catch (ApiException)
+            {
+                return;
+            }
+        }
+    }
+}

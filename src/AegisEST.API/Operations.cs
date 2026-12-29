@@ -128,7 +128,7 @@ internal sealed partial class Operations(
     private static CallerView Me(HttpContext context) => SessionOperations.View(context.User);
 
     /// <summary>Author of the changes, for the audit log: the caller and the address it connects from.</summary>
-    private static AuditAuthor Author(HttpContext context) => new(AuditAuthorKind.Operator, context.User.Identity!.Name)
+    internal static AuditAuthor Author(HttpContext context) => new(AuditAuthorKind.Operator, context.User.Identity!.Name)
     {
         Address = context.Connection.RemoteIpAddress?.ToString(),
     };

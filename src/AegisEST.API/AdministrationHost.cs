@@ -67,11 +67,12 @@ public static partial class AdministrationHost
     /// <param name="webFolder">Folder of the web interface. Without it, there is only the API.</param>
     /// <param name="records">Records of the authority. Without them, no certificate can be linked.</param>
     /// <param name="accounts">Check of the passwords. Without it, the domain checks them if an account has a role.</param>
+    /// <param name="services">Services of the server. Without it, no service is shown.</param>
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     public static WebApplication Build(
         AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
         TimeProvider clock, ILoggerFactory logs, string? webFolder = null,
-        IAuthorityReader? records = null, IDomainAccounts? accounts = null)
+        IAuthorityReader? records = null, IDomainAccounts? accounts = null, IServiceManager? services = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
@@ -128,6 +129,7 @@ public static partial class AdministrationHost
         // The operations share one group, so that they share one prefix and the same possible errors.
         var api = application.MapGroup(Root);
         new Operations(store, enrollments, monitor, records, clock, logs.CreateLogger<Operations>()).Map(api);
+        new ServiceOperations(store, services, clock, logs.CreateLogger<ServiceOperations>()).Map(api);
         new SessionOperations(
             sessions, new(clock), accounts ?? domain, kerberos: domain is not null, logs.CreateLogger<SessionOperations>()).Map(api);
         web?.Map(application);

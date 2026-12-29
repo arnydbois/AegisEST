@@ -56,6 +56,7 @@
       <ul>
         <li><a href="#audit">Journal d’audit</a></li>
         <li><a href="#profiles">Profils</a></li>
+        <li><a href="#services">Services</a></li>
       </ul>
       <h2>Aide</h2>
       <ul>
@@ -518,6 +519,28 @@
       <p class="note">Si le certificat HTTPS de la passerelle vient d’une autre autorité, importez aussi la racine de cette autorité : AegisEST ne la montre pas ici.</p>
       <h2 id="profile-risk" tabindex="-1">Avant de modifier un profil</h2>
       <p class="warning">Une erreur dans un profil peut bloquer tous ses équipements. Après une modification, essayez avec un seul équipement.</p>
+    </article>
+    <article id="services">
+      <h1 tabindex="-1">Services</h1>
+      <p>Cette page montre si les programmes d’AegisEST fonctionnent sur ce serveur. Tout le monde la voit, mais seul un administrateur peut les redémarrer.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Pendant son redémarrage</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Passerelle EST</th><td>Les équipements n’ont pas de réponse pendant quelques secondes. Si elle est arrêtée, le bouton la démarre.</td></tr>
+          <tr><th scope="row">Programme de contrôle</th><td>L’interface s’arrête aussi, puis revient toute seule. Il faut se reconnecter.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>Un redémarrage applique les changements des fichiers de configuration. Il est inscrit dans le journal d’audit.</li>
+        <li>Si le programme de contrôle est arrêté, cette page n’existe plus : démarrez <code>AegisEST.Service</code> dans la console Services de Windows.</li>
+        <li>Le programme qui publie la CRL est sur le serveur de l’autorité. Il n’est pas dans cette page. L’état de la CRL se voit dans <a href="#authority">Autorité et CRL</a>.</li>
+      </ul>
+      <h2 id="services-rights" tabindex="-1">Le bouton « Redémarrer » n’apparaît pas</h2>
+      <p>Windows doit d’abord autoriser AegisEST à redémarrer ses services. Un administrateur du serveur fait ce réglage une seule fois, avec le guide d’installation :</p>
+      <ul>
+        <li><strong>Passerelle EST</strong> : le compte du programme de contrôle doit avoir le droit de l’arrêter et de la démarrer.</li>
+        <li><strong>Programme de contrôle</strong> : dans la console Services, onglet <strong>Récupération</strong> de <code>AegisEST.Service</code>, choisissez « Redémarrer le service » pour les trois défaillances.</li>
+      </ul>
     </article>
     <article id="messages">
       <h1 tabindex="-1">Messages d’erreur</h1>

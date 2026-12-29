@@ -48,6 +48,16 @@ internal static class Problems
         409, "records-not-read",
         "The database was restored, and the records of the authority have not been read since.");
 
+    // Services.
+    public static ProblemHttpResult UnknownService =>
+        Create(404, "unknown-service", "This service does not exist on this server.");
+
+    public static ProblemHttpResult RestartNotPossible => Create(
+        409, "restart-not-possible", "Windows does not allow AegisEST to restart this service. See the installation guide.");
+
+    public static ProblemHttpResult RestartFailed => Create(
+        503, "restart-failed", "The service did not restart. The log of the server gives the reason.");
+
     // Sign-in.
     public static ProblemHttpResult SignInRefused =>
         Create(401, "sign-in-refused", "The domain refused this name or this password.");

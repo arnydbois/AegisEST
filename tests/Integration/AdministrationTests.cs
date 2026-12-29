@@ -36,6 +36,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     private readonly Dictionary<string, X509Certificate2> _identities = [];
     private readonly AuthorityMonitor _monitor = new(["http://pki.example.com/lab.crl"], canRevoke: true, canReadRecords: true);
     private readonly AuthorityRecords _records = new();
+    private readonly LabServices _services = new();
     private SqliteStore _store = null!;
     private WebApplication _application = null!;
 
@@ -107,7 +108,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
                 continue;
             }
 
-            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path == "issuance/resume" ? "operator" : "administrator";
+            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path is "issuance/resume" or "services/gateway/restart" ? "operator" : "administrator";
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("reader", method, path));
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error(other, method, path));
         }
@@ -468,6 +469,39 @@ public sealed partial class AdministrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Everyone_sees_the_services_and_only_an_administrator_restarts_them()
+    {
+        var services = (await Get("reader", "services")).EnumerateArray().ToList();
+        Assert.Equal(["gateway", "control"], services.Select(s => s.GetProperty("id").GetString()));
+        Assert.Equal(["AegisEST.Gateway", "AegisEST.Service"], services.Select(s => s.GetProperty("name").GetString()));
+        Assert.Equal(["stopped", "running"], services.Select(s => s.GetProperty("state").GetString()));
+        Assert.Equal([true, false], services.Select(s => s.GetProperty("canRestart").GetBoolean()));
+
+        Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("operator", HttpMethod.Post, "services/gateway/restart"));
+        Assert.Empty(_services.Restarted);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send("administrator", HttpMethod.Post, "services/gateway/restart")).StatusCode);
+        Assert.Equal([ManagedService.Gateway], _services.Restarted);
+        var entry = (await _programs.Read(s => s.ListAuditEvents(last: 1))).Single().Entry;
+        Assert.Equal(
+            (AuditAction.ServiceRestarted, AuditResult.Success, "certificate:administrator", "AegisEST.Gateway"),
+            (entry.Action, entry.Result, entry.Author.Name, entry.Detail));
+    }
+
+    [Fact]
+    public async Task Restart_that_is_not_possible_is_explained()
+    {
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-service"), await Error("administrator", HttpMethod.Post, "services/other/restart"));
+        Assert.Equal((HttpStatusCode.NotFound, "unknown-service"), await Error("administrator", HttpMethod.Post, "services/0/restart"));
+        Assert.Equal((HttpStatusCode.Conflict, "restart-not-possible"), await Error("administrator", HttpMethod.Post, "services/control/restart"));
+        Assert.Empty(_services.Restarted);
+
+        _services.Failure = new ServiceRestartException("The service did not start.", new TimeoutException());
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "restart-failed"), await Error("administrator", HttpMethod.Post, "services/gateway/restart"));
+        var entry = (await _programs.Read(s => s.ListAuditEvents(last: 1))).Single().Entry;
+        Assert.Equal((AuditAction.ServiceRestarted, AuditResult.Failed), (entry.Action, entry.Result));
+    }
+
+    [Fact]
     public async Task Program_serves_the_api_apart_from_the_channel()
     {
         var control = AegisEST.Service.ControlHost.Build(new()
@@ -585,7 +619,8 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         from method in endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods
         select (new HttpMethod(method), endpoint.RoutePattern.RawText!
             .Replace("/api/v1/", "", StringComparison.Ordinal).Replace("{name}", "sw-lab-01", StringComparison.Ordinal)
-            .Replace("{profile}", "web", StringComparison.Ordinal));
+            .Replace("{profile}", "web", StringComparison.Ordinal)
+            .Replace("{service}", "gateway", StringComparison.Ordinal));
 
     private ClientOptions Known(string name, params Role[] roles) => new()
     {
@@ -598,7 +633,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
 
     private WebApplication Build(AdministrationOptions options, TimeProvider? clock = null) => AdministrationHost.Build(
         options, _store, new EnrollmentService(_store, new Unavailable(), TimeProvider.System, new()), _monitor,
-        clock ?? TimeProvider.System, NullLoggerFactory.Instance, records: _records);
+        clock ?? TimeProvider.System, NullLoggerFactory.Instance, records: _records, services: _services);
 
     /// <summary>Asks to link a certificate as an operator.</summary>
     private Task<HttpResponseMessage> Link(string device, string serialNumber) =>
