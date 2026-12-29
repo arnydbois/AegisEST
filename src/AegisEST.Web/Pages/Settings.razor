@@ -1,0 +1,254 @@
+@*===============================================================================================================
+ Name        : Settings.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page of the settings.
+ Description : Shows the settings of the control program. An administrator changes the CRLs, the syslog server and the
+               retention of the audit log, without editing a file on the server.
+===============================================================================================================*@
+@page "/settings"
+@inject Api Api
+
+<Heading Title="@T["Settings"]" Icon="list" Text="@T["Settings_text"]" />
+<div aria-live="polite">
+    @if (_saved)
+    {
+        <p class="alert info">@T["Setting_saved"]</p>
+    }
+</div>
+<Load TAnswer="SettingsView" Path="settings" @ref="_load">
+    @if (context.Crls.Pending || context.Syslog.Pending || context.Retention.Pending)
+    {
+        <p class="alert">@T["Settings_pending"] <a href="/services">@T["Settings_restart"]</a></p>
+    }
+    <section class="card">
+        <h2>
+            <Icon Name="shield" />@T["Setting_crls"] @Pending(context.Crls.Pending)
+            @Change("Setting_crls", () => Edit(context.Crls.Value))
+        </h2>
+        <p>@T["Setting_crls_text"]</p>
+        <dl>
+            <div><dt>@T["Setting_complete"]</dt><dd class="mono">@Lines(context.Crls.Value.Complete)</dd></div>
+            <div><dt>@T["Setting_delta"]</dt><dd class="mono">@Lines(context.Crls.Value.Delta)</dd></div>
+            @Origin(context.Crls.FromWeb)
+        </dl>
+    </section>
+    <section class="card">
+        <h2>
+            <Icon Name="device" />@T["Setting_syslog"] @Pending(context.Syslog.Pending)
+            @Change("Setting_syslog", () => Edit(context.Syslog.Value))
+        </h2>
+        <p>@T["Setting_syslog_text"]</p>
+        <dl>
+            <div><dt>@T["Setting_server"]</dt><dd class="mono">@(context.Syslog.Value.Server ?? T["Nothing_set"])</dd></div>
+            @if (context.Syslog.Value.Server is not null)
+            {
+                <div>
+                    <dt>@T["Setting_recognized"]</dt>
+                    <dd>
+                        @T[$"Recognized_{Recognition(context.Syslog.Value)}"]
+                        @if (context.Syslog.Value.Fingerprint is { } fingerprint)
+                        {
+                            <br><span class="mono">@fingerprint</span>
+                        }
+                    </dd>
+                </div>
+            }
+            @Origin(context.Syslog.FromWeb)
+        </dl>
+    </section>
+    <section class="card">
+        <h2>
+            <Icon Name="history" />@T["Setting_retention"] @Pending(context.Retention.Pending)
+            @Change("Setting_retention", () => Edit(context.Retention.Value))
+        </h2>
+        <p>@T["Setting_retention_text"]</p>
+        <dl>
+            <div><dt>@T["Setting_kept"]</dt><dd>@(context.Retention.Value.Days is { } days ? T["Days", days] : T["Kept_for_ever"])</dd></div>
+            @Origin(context.Retention.FromWeb)
+        </dl>
+    </section>
+    <section class="card">
+        <h2><Icon Name="log" />@T["Setting_file"]</h2>
+        <p>@T["Setting_file_text"]</p>
+        <dl>
+            <div><dt>@T["Setting_database"]</dt><dd class="mono">@context.File.Database</dd></div>
+            <div><dt>@T["Setting_logs"]</dt><dd class="mono">@(context.File.Logs ?? T["Nothing_set"])</dd></div>
+            <div><dt>@T["Setting_listen"]</dt><dd class="mono">@context.File.Listen</dd></div>
+            <div><dt>@T["Setting_authority"]</dt><dd class="mono">@(context.File.Authority ?? T["Nothing_set"])</dd></div>
+            <div><dt>@T["Setting_gateway"]</dt><dd class="mono">@(context.File.GatewayAccount ?? T["Nothing_set"])</dd></div>
+            @foreach (var access in context.File.Access)
+            {
+                <div><dt>@T["Setting_role", T.Word("Role", access.Role)]</dt><dd class="mono">@Lines(access.Members)</dd></div>
+            }
+        </dl>
+    </section>
+</Load>
+
+@if (_edited is { } edited)
+{
+    <Dialog Title="@T[edited]" Icon="list" Failure="_failure" OnClose="() => _edited = null">
+        <form @onsubmit="SaveAsync">
+            @if (edited == "Setting_crls")
+            {
+                <Field Id="complete" Label="@T["Setting_complete"]" Help="@T["Setting_complete_help"]">
+                    <textarea id="complete" class="mono" rows="3" required placeholder="http://pki.example.com/ca.crl" @bind="_complete"></textarea>
+                </Field>
+                <Field Id="delta" Label="@T["Setting_delta"]" Help="@T["Setting_delta_help"]">
+                    <textarea id="delta" class="mono" rows="2" @bind="_delta"></textarea>
+                </Field>
+            }
+            else if (edited == "Setting_syslog")
+            {
+                <Field Id="server" Label="@T["Setting_server"]" Help="@T["Setting_server_help"]">
+                    <input id="server" class="mono" placeholder="syslog.example.com" @bind="_server">
+                </Field>
+                <Field Id="recognition" Label="@T["Setting_recognized"]">
+                    <select id="recognition" @bind="_recognition">
+                        <option value="system">@T["Recognized_system"]</option>
+                        <option value="authorities">@T["Recognized_authorities"]</option>
+                        <option value="fingerprint">@T["Recognized_fingerprint"]</option>
+                    </select>
+                </Field>
+                @if (_recognition == "authorities")
+                {
+                    <Field Id="authorities" Label="@T["Setting_authorities"]" Help="@T["Setting_authorities_help"]">
+                        <textarea id="authorities" class="mono" rows="6" required placeholder="-----BEGIN CERTIFICATE-----" @bind="_authorities"></textarea>
+                    </Field>
+                }
+                else if (_recognition == "fingerprint")
+                {
+                    <Field Id="fingerprint" Label="@T["Setting_fingerprint"]" Help="@T["Setting_fingerprint_help"]">
+                        <input id="fingerprint" class="mono" required placeholder="sha-256:0A:1B:…" @bind="_fingerprint">
+                    </Field>
+                }
+            }
+            else
+            {
+                <Field Id="days" Label="@T["Setting_days"]" Help="@T["Setting_days_help"]">
+                    <input id="days" type="number" min="30" max="36500" @bind="_days">
+                </Field>
+                <p class="alert">@T["Setting_days_warning"]</p>
+            }
+            <p class="muted">@T[edited == "Setting_retention" ? "Setting_later" : "Setting_tried"]</p>
+            <div class="acts">
+                <button type="button" class="b" @onclick="() => _edited = null">@T["Cancel"]</button>
+                <button class="b p" disabled="@_running">@T[_running ? "Setting_running" : "Save"]</button>
+            </div>
+        </form>
+    </Dialog>
+}
+
+@code {
+    private Load<SettingsView>? _load;
+
+    // Setting whose form is open, designated by the key of its title, or nothing.
+    private string? _edited;
+    private ApiException? _failure;
+    private bool _running;
+    private bool _saved;
+
+    // Content of the forms. An empty field means no value.
+    private string? _complete;
+    private string? _delta;
+    private string? _server;
+    private string _recognition = "system";
+    private string? _authorities;
+    private string? _fingerprint;
+    private int? _days;
+
+    /// <summary>Person who uses the interface.</summary>
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+
+    /// <summary>Says that a setting waits for a restart.</summary>
+    private RenderFragment Pending(bool pending) => @<text>@if (pending) { <span class="pill warn">@T["Setting_pending"]</span> }</text>;
+
+    /// <summary>Button that opens a form, for an administrator only.</summary>
+    private RenderFragment Change(string title, Action edit) => @<text>@if (Caller.IsAdministrator)
+        {
+            <button class="b end" aria-label="@T["Change_setting", T[title]]" @onclick="edit">@T["Change"]</button>
+        }</text>;
+
+    /// <summary>Tells where a value comes from.</summary>
+    private RenderFragment Origin(bool fromWeb) =>
+        @<div><dt>@T["Setting_origin"]</dt><dd>@T[fromWeb ? "Setting_from_web" : "Setting_from_file"]</dd></div>;
+
+    /// <summary>Shows a list, one value on each line.</summary>
+    private RenderFragment Lines(IReadOnlyList<string> values) => @<text>@if (values.Count == 0)
+        {
+            @T["Nothing_set"]
+        }
+        @foreach (var value in values)
+        {
+            <div>@value</div>
+        }</text>;
+
+    /// <summary>How the syslog server is recognized.</summary>
+    private static string Recognition(SyslogSettings value) =>
+        value.Fingerprint is not null ? "fingerprint" : value.Authorities is not null ? "authorities" : "system";
+
+    /// <summary>Opens a form.</summary>
+    private void Open(string title) => (_edited, _failure, _saved) = (title, null, false);
+
+    /// <summary>Opens the form of the CRLs.</summary>
+    private void Edit(CrlSettings value)
+    {
+        (_complete, _delta) = (string.Join('\n', value.Complete), string.Join('\n', value.Delta));
+        Open("Setting_crls");
+    }
+
+    /// <summary>Opens the form of the syslog server.</summary>
+    private void Edit(SyslogSettings value)
+    {
+        (_server, _recognition, _authorities, _fingerprint) = (value.Server, Recognition(value), value.Authorities, value.Fingerprint);
+        Open("Setting_syslog");
+    }
+
+    /// <summary>Opens the form of the retention.</summary>
+    private void Edit(RetentionSettings value)
+    {
+        _days = value.Days;
+        Open("Setting_retention");
+    }
+
+    /// <summary>Sends the form. What was written stays after a failure.</summary>
+    private async Task SaveAsync()
+    {
+        if (_running)
+        {
+            return;
+        }
+
+        (_running, _failure) = (true, null);
+        try
+        {
+            await (_edited switch
+            {
+                "Setting_crls" => Api.PutAsync<CrlSettings, object?>("settings/crls", new(Split(_complete), Split(_delta))),
+
+                // Without a server, the rest of the form has no meaning.
+                "Setting_syslog" => Api.PutAsync<SyslogSettings, object?>("settings/syslog", string.IsNullOrWhiteSpace(_server)
+                    ? new(null, null, null)
+                    : new(_server, _recognition == "authorities" ? _authorities ?? "" : null, _recognition == "fingerprint" ? _fingerprint ?? "" : null)),
+                _ => Api.PutAsync<RetentionSettings, object?>("settings/retention", new(_days)),
+            });
+            (_edited, _saved) = (null, true);
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+            return;
+        }
+        finally
+        {
+            _running = false;
+        }
+
+        await _load!.ReloadAsync();
+    }
+
+    /// <summary>Reads a list written with one value on each line.</summary>
+    private static string[] Split(string? text) =>
+        (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}

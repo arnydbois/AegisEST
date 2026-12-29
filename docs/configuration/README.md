@@ -2,7 +2,25 @@
 
 Each program reads one JSON file, given with `--config`. Without it, the control program reads `control.json` and the gateway reads `gateway.json` in their own folder. Comments are allowed.
 
-An unknown or missing setting stops the program with a message that names it. These files contain no secret. Use absolute paths, because a Windows service does not start in its own folder. Complete examples are in [samples](../../samples/README.md).
+An unknown or missing setting stops the program with a message that names it. Some settings can also be [changed from the web interface](#settings-changed-from-the-web-interface). These files contain no secret. Use absolute paths, because a Windows service does not start in its own folder. Complete examples are in [samples](../../samples/README.md).
+
+## Settings changed from the web interface
+
+The *Settings* page of the [web interface](../administration/README.md#web-interface) shows the configuration of the control program. An administrator can change these settings there, without editing the file:
+
+| Setting of `control.json` | In the page |
+|---|---|
+| `crls`, `deltaCrls` | Addresses of the CRLs. Only `http://` and `https://` addresses can be added, so that nobody can have the program read a file of the server from the network. A path that the program already uses can stay |
+| `syslog.server`, `syslog.authorityFile`, `syslog.fingerprint` | Syslog server. The certificates of the authorities are pasted in the page. `syslog.certificate` stays in the file and is still used |
+| `auditRetentionDays` | Retention of the audit log |
+
+- The new value is tried first: each CRL is read and verified, and a connection to the syslog server is opened. A value that does not work is not saved.
+- It is used after a restart of the control program. Until then, the page shows it as pending.
+- It is stored in the database and replaces that of the file from then on. Message 149 of the event log names it at each start. To use the file again, write the same value in the page as in the file.
+- A stored value that cannot be used does not stop the program: the file is used instead, and error 150 is written.
+- Each change is in the audit log, with the new value.
+
+The other settings are only shown. A mistake in them could close the interface, or give its access to someone else.
 
 ## Folders and partitions
 

@@ -58,7 +58,7 @@ A published CRL is not necessarily taken into account everywhere at once, becaus
 |---|---|
 | Reader | Read-only access, audit log included |
 | PKI operator | Devices, enrollments, revocations and bans |
-| Administrator | Profiles, and therefore templates, accepted authorities and key rules |
+| Administrator | Profiles, and therefore templates, accepted authorities and key rules. CRL addresses, syslog server and retention of the audit log |
 
 The [administration API](../api/README.md) checks them for each request, also for the web interface, which only hides what the person cannot do. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
 
@@ -72,6 +72,7 @@ Requests, refusals, revocations, state changes and configuration changes are rec
 - The author is the account that ran the command, the device, or the service. A client that failed to authenticate has no name as an author. The device column then only shows which device it claimed to be, or which one owns the certificate presented.
 - The name sent by a client is not recorded if no device has it: it may be a code typed in the wrong field.
 - Each wrong code is recorded, up to the [attempt limits](../architecture/est-flows.md#attempt-limits). Any other refusal is recorded once in 10 minutes for the same address, reason and device. A first request without credentials is normal and is not recorded.
+- An administrator can change the syslog server and shorten the retention from the web interface. Each change is recorded, and sent within seconds to the server in use, so usually before the restart that applies it. Watch for `SettingsChanged` there: a stolen administrator account could use it to send the log elsewhere or to remove old events.
 - What the gateway refuses by itself, such as a request that is too large, is not in this log.
 
 The database refuses to change an event. It only accepts the removal of the oldest ones, at the end of the [retention period](../administration/README.md#remove-the-old-events), once that removal is recorded in the log. Each event also holds the hash of the previous one, so `aegisest audit-check` finds a change made by bypassing the database. This does not stop someone who controls the server from writing the whole log again. Only a copy kept elsewhere reveals it.

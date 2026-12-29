@@ -189,6 +189,53 @@
   <data name="Restart_control_text" xml:space="preserve"><value>This interface and the decisions stop for a few seconds. The sessions end: you will have to sign in again.</value></data>
   <data name="Restart_not_allowed" xml:space="preserve"><value>Windows does not allow AegisEST to restart this service yet. The manual explains what to set.</value></data>
   <data name="Service_returning" xml:space="preserve"><value>AegisEST is restarting. This page comes back by itself.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_text" xml:space="preserve"><value>Settings of AegisEST on this server.</value></data>
+  <data name="Settings_pending" xml:space="preserve"><value>A change waits for the restart of the control program.</value></data>
+  <data name="Settings_restart" xml:space="preserve"><value>Restart it</value></data>
+  <data name="Setting_pending" xml:space="preserve"><value>After the restart</value></data>
+  <data name="Setting_saved" xml:space="preserve"><value>The setting is saved. It is used after the restart of the control program.</value></data>
+  <data name="Change_setting" xml:space="preserve"><value>Change: {0}</value></data>
+  <data name="Setting_crls" xml:space="preserve"><value>Addresses of the CRLs</value></data>
+  <data name="Setting_crls_text" xml:space="preserve"><value>AegisEST reads these lists of revoked certificates before it accepts a renewal.</value></data>
+  <data name="Setting_complete" xml:space="preserve"><value>Complete CRLs</value></data>
+  <data name="Setting_complete_help" xml:space="preserve"><value>One address on each line, one for each key of an issuing authority.</value></data>
+  <data name="Setting_delta" xml:space="preserve"><value>Delta CRLs</value></data>
+  <data name="Setting_delta_help" xml:space="preserve"><value>Optional. One address on each line. The name often ends with +.</value></data>
+  <data name="Setting_syslog" xml:space="preserve"><value>Syslog server</value></data>
+  <data name="Setting_syslog_text" xml:space="preserve"><value>This server receives a copy of each event of the audit log, over TLS.</value></data>
+  <data name="Setting_server" xml:space="preserve"><value>Server</value></data>
+  <data name="Setting_server_help" xml:space="preserve"><value>Name of the server, as in its certificate, with the port if it is not 6514. Empty: no copy is sent.</value></data>
+  <data name="Setting_recognized" xml:space="preserve"><value>The server is recognized by</value></data>
+  <data name="Recognized_system" xml:space="preserve"><value>The authorities that Windows trusts</value></data>
+  <data name="Recognized_authorities" xml:space="preserve"><value>Chosen authorities</value></data>
+  <data name="Recognized_fingerprint" xml:space="preserve"><value>The fingerprint of its certificate</value></data>
+  <data name="Setting_authorities" xml:space="preserve"><value>Certificates of the authorities</value></data>
+  <data name="Setting_authorities_help" xml:space="preserve"><value>In PEM. Only the servers that they certify are accepted.</value></data>
+  <data name="Setting_fingerprint" xml:space="preserve"><value>Fingerprint</value></data>
+  <data name="Setting_fingerprint_help" xml:space="preserve"><value>sha-256: or sha-1:, then the fingerprint. Change it when the certificate of the server is replaced.</value></data>
+  <data name="Setting_retention" xml:space="preserve"><value>Retention of the audit log</value></data>
+  <data name="Setting_retention_text" xml:space="preserve"><value>The events that are too old are removed about once a week.</value></data>
+  <data name="Setting_kept" xml:space="preserve"><value>The events are kept</value></data>
+  <data name="Kept_for_ever" xml:space="preserve"><value>Without limit</value></data>
+  <data name="Setting_days" xml:space="preserve"><value>Days</value></data>
+  <data name="Setting_days_help" xml:space="preserve"><value>From 30 to 36500, such as 365. Empty: nothing is ever removed.</value></data>
+  <data name="Setting_days_warning" xml:space="preserve"><value>A removed event is lost, except on the syslog server and in the backups. Export the log first if you shorten this period.</value></data>
+  <data name="Setting_tried" xml:space="preserve"><value>AegisEST tries the new value before it saves it. This can take up to a minute.</value></data>
+  <data name="Setting_later" xml:space="preserve"><value>The change is used after the restart of the control program.</value></data>
+  <data name="Setting_running" xml:space="preserve"><value>Trying...</value></data>
+  <data name="Setting_origin" xml:space="preserve"><value>Source</value></data>
+  <data name="Setting_from_web" xml:space="preserve"><value>Changed in this page</value></data>
+  <data name="Setting_from_file" xml:space="preserve"><value>Configuration file</value></data>
+  <data name="Setting_file" xml:space="preserve"><value>Set on the server</value></data>
+  <data name="Setting_file_text" xml:space="preserve"><value>These settings are in the file control.json. A mistake could close this interface, or give its access to someone else.</value></data>
+  <data name="Setting_database" xml:space="preserve"><value>Database</value></data>
+  <data name="Setting_logs" xml:space="preserve"><value>Folder of the technical log</value></data>
+  <data name="Setting_listen" xml:space="preserve"><value>Address of this interface</value></data>
+  <data name="Setting_authority" xml:space="preserve"><value>Authority that revokes</value></data>
+  <data name="Setting_gateway" xml:space="preserve"><value>Account of the gateway</value></data>
+  <data name="Setting_role" xml:space="preserve"><value>Role: {0}</value></data>
+  <data name="Nothing_set" xml:space="preserve"><value>None</value></data>
   <data name="Backup" xml:space="preserve"><value>Backup</value></data>
   <data name="Backup_text" xml:space="preserve"><value>Copy of the database, to keep on another computer.</value></data>
   <data name="Backup_content" xml:space="preserve"><value>The copy holds the inventory, the certificates and the audit log. It holds no private key, and no enrollment code that can be read. Protect it like the server.</value></data>
@@ -333,6 +380,7 @@
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Old events removed</value></data>
   <data name="Action_serviceRestarted" xml:space="preserve"><value>Service restarted</value></data>
   <data name="Action_databaseBackedUp" xml:space="preserve"><value>Backup downloaded</value></data>
+  <data name="Action_settingsChanged" xml:space="preserve"><value>Setting changed</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST does not answer. Check that the control program is running.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST does not know who you are. Use a Windows account of the domain, or an accepted certificate.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Your account does not have the necessary role.</value></data>
@@ -347,6 +395,7 @@
   <data name="Problem_unknown-certificate" xml:space="preserve"><value>This certificate is no longer in the list, or the authority has revoked it. Reload the page.</value></data>
   <data name="Problem_certificate-in-use" xml:space="preserve"><value>This certificate, or its key, already belongs to a device.</value></data>
   <data name="Problem_records-not-read" xml:space="preserve"><value>AegisEST has not read the records of the authority since the restore. Try again in a few minutes.</value></data>
+  <data name="Problem_setting-not-working" xml:space="preserve"><value>AegisEST tried this value and it does not work. Nothing was changed. {0}</value></data>
   <data name="Problem_unknown-service" xml:space="preserve"><value>This service does not exist on this server.</value></data>
   <data name="Problem_restart-not-possible" xml:space="preserve"><value>Windows does not allow AegisEST to restart this service.</value></data>
   <data name="Problem_restart-failed" xml:space="preserve"><value>The service did not restart. The log of the server gives the reason.</value></data>

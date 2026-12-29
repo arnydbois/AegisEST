@@ -413,6 +413,20 @@ namespace AegisEST.Storage.Migrations
                     b.ToTable("SentPositions");
                 });
 
+            modelBuilder.Entity("AegisEST.Storage.SettingRow", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("Settings");
+                });
+
             modelBuilder.Entity("AegisEST.Storage.UnknownCertificateRow", b =>
                 {
                     b.Property<string>("SerialNumber")

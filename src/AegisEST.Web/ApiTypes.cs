@@ -154,6 +154,16 @@ public sealed record ProfileView(
     IReadOnlyList<string> Labels, bool Default, IReadOnlyList<string> ExtendedKeyUsages, int MaximumValidityDays,
     string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired);
 
+public sealed record SettingsView(
+    SettingView<CrlSettings> Crls, SettingView<SyslogSettings> Syslog, SettingView<RetentionSettings> Retention, FileSettings File);
+public sealed record SettingView<T>(T Value, bool FromWeb, bool Pending);
+public sealed record CrlSettings(IReadOnlyList<string> Complete, IReadOnlyList<string> Delta);
+public sealed record SyslogSettings(string? Server, string? Authorities, string? Fingerprint);
+public sealed record RetentionSettings(int? Days);
+public sealed record FileSettings(
+    string Database, string? Logs, string Listen, string? Authority, string? GatewayAccount, IReadOnlyList<AccessView> Access);
+public sealed record AccessView(string Role, IReadOnlyList<string> Members);
+
 /// <summary>Description of the certificate of an authority.</summary>
 public sealed record AuditCheck(bool Intact, long First, long Last, string LastHash, IReadOnlyList<AuditSent> Sent);
 public sealed record AuditSent(string Server, long Sequence, DateTimeOffset At);
@@ -189,6 +199,7 @@ public sealed record AuthorityView(
 [JsonSerializable(typeof(IReadOnlyList<ProfileView>))]
 [JsonSerializable(typeof(IReadOnlyList<ServiceView>))]
 [JsonSerializable(typeof(AuditCheck))]
+[JsonSerializable(typeof(SettingsView))]
 internal sealed partial class ApiJson : JsonSerializerContext
 {
     /// <summary>

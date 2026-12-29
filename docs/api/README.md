@@ -6,12 +6,13 @@ The control program can serve an HTTPS API to operators, to other programs and t
 
 | Operation | Role |
 |---|---|
-| Read profiles, devices, certificates, late renewals, unknown certificates, the state of the authority, of the issuance and of the services, and the audit log | Any |
+| Read profiles, devices, certificates, late renewals, unknown certificates, the state of the authority, of the issuance and of the services, the settings, and the audit log | Any |
 | Open an enrollment, ban, reinstate, disable or enable a device, link an unknown certificate to it | Operator |
 | Add or import devices, and set what each one may request | Operator |
 | Create or change a profile | Administrator |
 | Stop the issuance for every device | Operator or administrator |
 | Restart a program of AegisEST | Administrator |
+| Change the addresses of the CRLs, the syslog server or the retention of the audit log | Administrator |
 | Download a backup of the database | Administrator |
 | Check and export the audit log | Any |
 | Resume the issuance. Refused after a restore while the records of the authority were not read | Administrator |
@@ -22,6 +23,8 @@ The settings have the same meaning as in a [file to import](../administration/RE
 - Saving a profile replaces it, labels included. A label that selects another profile is refused with `label-in-use`. The default profile can change in one request.
 - An import has at most 1000 devices. It is complete or does nothing, and never changes the state of an existing device.
 - Removing a profile from a device cancels its open codes and stops its renewals. Its certificates stay valid: ban the device to revoke them.
+
+A [setting](../configuration/README.md#settings-changed-from-the-web-interface) is tried before it is saved. If it does not work, the answer is `setting-not-working` and its title gives the reason. The change is used after a restart of the control program.
 
 A profile or a device cannot be deleted, because the history refers to it.
 

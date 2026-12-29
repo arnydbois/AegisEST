@@ -56,6 +56,7 @@
       <ul>
         <li><a href="#audit">Audit log</a></li>
         <li><a href="#profiles">Profiles</a></li>
+        <li><a href="#settings">Settings</a></li>
         <li><a href="#services">Services</a></li>
         <li><a href="#backup">Backup</a></li>
       </ul>
@@ -526,6 +527,33 @@
       <h2 id="profile-risk" tabindex="-1">Before you change a profile</h2>
       <p class="warning">A mistake in a profile can block all its devices. After a change, try with a single device.</p>
     </article>
+    <article id="settings">
+      <h1 tabindex="-1">Settings</h1>
+      <p>This page shows how AegisEST is set up. Everybody sees it, but only an administrator can change it.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Setting</th><th scope="col">Explanation</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Addresses of the CRLs</th><td>Lists of revoked certificates, read before each renewal is accepted. Give one address for each key of an issuing authority. Without a valid list, no device can renew.</td></tr>
+          <tr><th scope="row">Syslog server</th><td>Receives a copy of the audit log, over TLS only. The server is recognized by the authorities that Windows trusts, by chosen authorities, or by the fingerprint of its certificate.</td></tr>
+          <tr><th scope="row">Retention of the audit log</th><td>Number of days, from 30 to 36500. An empty field keeps every event.</td></tr>
+        </tbody>
+      </table></div>
+      <h2 id="settings-change" tabindex="-1">Change a setting</h2>
+      <ol>
+        <li>Press <strong>Change</strong>, then correct the value and save.</li>
+        <li>AegisEST tries the new value: it reads and verifies each CRL, or connects to the syslog server. If this fails, nothing changes and the reason is shown.</li>
+        <li>Restart the <strong>Control program</strong> in <a href="#services">Services</a>. Until then, the old value is used and the page shows <strong>After the restart</strong>.</li>
+      </ol>
+      <ul>
+        <li>Create a profile first: a CRL is only accepted if an authority of a profile has signed it.</li>
+        <li>A value saved here replaces the one of the configuration file, even if the file changes later.</li>
+        <li>Each change is in the audit log, with the new value.</li>
+        <li>A backup contains these settings. After a restore, check them.</li>
+      </ul>
+      <p class="warning">When the retention is shortened, the older events are removed after the restart. Export the audit log first.</p>
+      <h2 id="settings-file" tabindex="-1">What is set on the server</h2>
+      <p>The database, the logs, the address of the interface, the authority and the access rights are only shown. They stay in the file <code>control.json</code>, because a mistake could close this interface or give its access to someone else. The certificate that AegisEST shows to the syslog server is also in this file.</p>
+    </article>
     <article id="services">
       <h1 tabindex="-1">Services</h1>
       <p>This page shows whether the programs of AegisEST run on this server. Everyone sees it, but only an administrator can restart them.</p>
@@ -537,7 +565,7 @@
         </tbody>
       </table></div>
       <ul>
-        <li>A restart applies the changes of the configuration files. It is recorded in the audit log.</li>
+        <li>A restart applies the changes of the <a href="#settings">settings</a> and of the configuration files. It is recorded in the audit log.</li>
         <li>If the control program is stopped, this page no longer exists: start <code>AegisEST.Service</code> in the Services console of Windows.</li>
         <li>The program that publishes the CRL is on the server of the authority. It is not on this page. The state of the CRL is in <a href="#authority">Authority and CRL</a>.</li>
       </ul>
@@ -553,7 +581,7 @@
       <p><strong>Download a backup</strong> gives a complete copy of the database, without stopping AegisEST. It needs the administrator role. The download is recorded in the audit log.</p>
       <ul>
         <li>Keep the copy on another computer, protected like the server: it holds the inventory and the audit log.</li>
-        <li>The configuration files are not in it. Copy them separately.</li>
+        <li>The settings changed in <a href="#settings">Settings</a> are in it, but not the configuration files. Copy them separately.</li>
         <li>For an automatic backup, for example each night, use the command <code>aegisest backup</code> on the server.</li>
       </ul>
       <h2 id="restore" tabindex="-1">Restore a backup</h2>

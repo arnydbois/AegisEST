@@ -9,6 +9,7 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using AegisEST.API;
 using AegisEST.Audit;
 using AegisEST.Security;
 using AegisEST.Storage;
@@ -26,6 +27,9 @@ public sealed record SyslogOptions
     /// <summary>PEM file of the only authorities to accept, instead of those that the system trusts.</summary>
     public string? AuthorityFile { get; init; }
 
+    /// <summary>Content of such a file, for a server chosen in the web interface. It is not a setting of the file.</summary>
+    internal string? Authorities { get; init; }
+
     /// <summary>Fingerprint of the only certificate to accept, such as <c>sha-256:0A:1B:…</c>.</summary>
     public string? Fingerprint { get; init; }
 
@@ -36,24 +40,18 @@ public sealed record SyslogOptions
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     internal SyslogSender CreateSender()
     {
-        // Read as an address, which handles names, IPv4, and IPv6 between brackets. Anything other than a host and a
-        // port is refused.
-        if (!Uri.TryCreate($"syslog://{Server}", UriKind.Absolute, out var address) || address.Host.Length == 0
-            || address.Port == 0 || address.PathAndQuery is not ("" or "/") || address.UserInfo.Length > 0
-            || Server.EndsWith('/'))
-        {
-            throw new InvalidDataException($"{Server} is not a valid syslog server address.");
-        }
-
+        var (host, port) = SettingRules.ParseServer(Server);
         if (AuthorityFile is not null && Fingerprint is not null)
         {
             throw new InvalidDataException("A syslog server is recognized by its authority or by its fingerprint, not both.");
         }
 
-        return new(address.IdnHost, address.IsDefaultPort ? SyslogSender.DefaultPort : address.Port)
+        return new(host, port)
         {
             IsExpected = Fingerprint is null ? null : CertificateFingerprint.Parse(Fingerprint).Matches,
-            Authorities = AuthorityFile is null ? null : ReadAuthorities(AuthorityFile),
+            Authorities = Authorities is not null ? SettingRules.ReadAuthorities(Authorities)
+                : AuthorityFile is not null ? ReadAuthorities(AuthorityFile)
+                : null,
             Identity = Certificate?.Load(),
         };
     }

@@ -39,6 +39,7 @@ erDiagram
 | `DeviceKey` | Public key hash, device, first certificate date |
 | `Operation`, `OperationStep` | Type, author, reason, state, attempts, result of each step |
 | `IssuanceStop` | Reason, author, date. Exists only during an emergency stop |
+| `Setting` | Name, value changed from the web interface, in place of the one of the configuration file |
 | `Crl` | Number, base or delta, dates, verification result |
 | `AuditEvent` | See [audit log](security-model.md#audit-log) |
 | `Approval` | Sensitive action, requester, second operator, result |

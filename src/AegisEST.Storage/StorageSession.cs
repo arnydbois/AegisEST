@@ -531,6 +531,13 @@ public sealed class StorageSession : IEnrollmentSession
         return stop;
     }
 
+    /// <summary>Gives a setting changed from the web interface, or nothing if it never was.</summary>
+    public string? FindSetting(string name) => _context.Settings.Find(name)?.Value;
+
+    /// <summary>Saves a setting, in place of its previous value.</summary>
+    public void SaveSetting(string name, string value) =>
+        Save(_context.Settings.Find(name), new() { Name = name, Value = value });
+
     /// <summary>Saves the last event sent to a syslog server.</summary>
     public void Save(SentPosition position)
     {

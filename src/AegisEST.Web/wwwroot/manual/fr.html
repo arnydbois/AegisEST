@@ -56,6 +56,7 @@
       <ul>
         <li><a href="#audit">Journal d’audit</a></li>
         <li><a href="#profiles">Profils</a></li>
+        <li><a href="#settings">Paramètres</a></li>
         <li><a href="#services">Services</a></li>
         <li><a href="#backup">Sauvegarde</a></li>
       </ul>
@@ -526,6 +527,33 @@
       <h2 id="profile-risk" tabindex="-1">Avant de modifier un profil</h2>
       <p class="warning">Une erreur dans un profil peut bloquer tous ses équipements. Après une modification, essayez avec un seul équipement.</p>
     </article>
+    <article id="settings">
+      <h1 tabindex="-1">Paramètres</h1>
+      <p>Cette page montre comment AegisEST est réglé. Tout le monde la voit, mais seul un administrateur peut la modifier.</p>
+      <div class="wide"><table>
+        <thead><tr><th scope="col">Réglage</th><th scope="col">Explication</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Adresses des CRL</th><td>Listes de certificats révoqués, lues avant d’accepter chaque renouvellement. Donnez une adresse pour chaque clé d’une autorité émettrice. Sans liste valide, aucun équipement ne peut renouveler.</td></tr>
+          <tr><th scope="row">Serveur syslog</th><td>Reçoit une copie du journal d’audit, par TLS seulement. Le serveur est reconnu par les autorités de confiance de Windows, par des autorités choisies, ou par l’empreinte de son certificat.</td></tr>
+          <tr><th scope="row">Conservation du journal d’audit</th><td>Nombre de jours, de 30 à 36500. Un champ vide garde tous les événements.</td></tr>
+        </tbody>
+      </table></div>
+      <h2 id="settings-change" tabindex="-1">Modifier un réglage</h2>
+      <ol>
+        <li>Appuyez sur <strong>Modifier</strong>, puis corrigez la valeur et enregistrez.</li>
+        <li>AegisEST essaie la nouvelle valeur : il lit et vérifie chaque CRL, ou se connecte au serveur syslog. En cas d’échec, rien ne change et la raison s’affiche.</li>
+        <li>Redémarrez le <strong>Programme de contrôle</strong> dans <a href="#services">Services</a>. D’ici là, l’ancienne valeur est utilisée et la page affiche <strong>Après redémarrage</strong>.</li>
+      </ol>
+      <ul>
+        <li>Créez d’abord un profil : une CRL n’est acceptée que si une autorité d’un profil l’a signée.</li>
+        <li>Une valeur enregistrée ici remplace celle du fichier de configuration, même si le fichier change ensuite.</li>
+        <li>Chaque changement est dans le journal d’audit, avec la nouvelle valeur.</li>
+        <li>Une sauvegarde contient ces réglages. Après une restauration, vérifiez-les.</li>
+      </ul>
+      <p class="warning">Quand la durée de conservation est raccourcie, les événements plus anciens sont supprimés après le redémarrage. Exportez d’abord le journal d’audit.</p>
+      <h2 id="settings-file" tabindex="-1">Ce qui est réglé sur le serveur</h2>
+      <p>La base de données, les journaux, l’adresse de l’interface, l’autorité et les droits d’accès sont seulement affichés. Ils restent dans le fichier <code>control.json</code>, car une erreur pourrait fermer cette interface ou en donner l’accès à quelqu’un d’autre. Le certificat qu’AegisEST présente au serveur syslog est aussi dans ce fichier.</p>
+    </article>
     <article id="services">
       <h1 tabindex="-1">Services</h1>
       <p>Cette page montre si les programmes d’AegisEST fonctionnent sur ce serveur. Tout le monde la voit, mais seul un administrateur peut les redémarrer.</p>
@@ -537,7 +565,7 @@
         </tbody>
       </table></div>
       <ul>
-        <li>Un redémarrage applique les changements des fichiers de configuration. Il est inscrit dans le journal d’audit.</li>
+        <li>Un redémarrage applique les changements des <a href="#settings">paramètres</a> et des fichiers de configuration. Il est inscrit dans le journal d’audit.</li>
         <li>Si le programme de contrôle est arrêté, cette page n’existe plus : démarrez <code>AegisEST.Service</code> dans la console Services de Windows.</li>
         <li>Le programme qui publie la CRL est sur le serveur de l’autorité. Il n’est pas dans cette page. L’état de la CRL se voit dans <a href="#authority">Autorité et CRL</a>.</li>
       </ul>
@@ -553,7 +581,7 @@
       <p><strong>Télécharger une sauvegarde</strong> donne une copie complète de la base de données, sans arrêter AegisEST. Il faut le rôle d’administrateur. Le téléchargement est inscrit dans le journal d’audit.</p>
       <ul>
         <li>Gardez la copie sur un autre ordinateur, protégée comme le serveur : elle contient l’inventaire et le journal d’audit.</li>
-        <li>Les fichiers de configuration n’y sont pas. Copiez-les à part.</li>
+        <li>Les réglages modifiés dans <a href="#settings">Paramètres</a> y sont, mais pas les fichiers de configuration. Copiez-les à part.</li>
         <li>Pour une sauvegarde automatique, par exemple chaque nuit, utilisez la commande <code>aegisest backup</code> sur le serveur.</li>
       </ul>
       <h2 id="restore" tabindex="-1">Restaurer une sauvegarde</h2>

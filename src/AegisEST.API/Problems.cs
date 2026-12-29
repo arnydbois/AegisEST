@@ -48,6 +48,9 @@ internal static class Problems
         409, "records-not-read",
         "The database was restored, and the records of the authority have not been read since.");
 
+    // Settings.
+    public static ProblemHttpResult SettingNotWorking(string reason) => Create(409, "setting-not-working", reason);
+
     // Services.
     public static ProblemHttpResult UnknownService =>
         Create(404, "unknown-service", "This service does not exist on this server.");

@@ -68,11 +68,13 @@ public static partial class AdministrationHost
     /// <param name="records">Records of the authority. Without them, no certificate can be linked.</param>
     /// <param name="accounts">Check of the passwords. Without it, the domain checks them if an account has a role.</param>
     /// <param name="services">Services of the server. Without it, no service is shown.</param>
+    /// <param name="settings">Settings of the control program. Without it, they are not shown.</param>
     /// <exception cref="InvalidDataException">An option is not valid.</exception>
     public static WebApplication Build(
         AdministrationOptions options, SqliteStore store, EnrollmentService enrollments, AuthorityMonitor monitor,
         TimeProvider clock, ILoggerFactory logs, string? webFolder = null,
-        IAuthorityReader? records = null, IDomainAccounts? accounts = null, IServiceManager? services = null)
+        IAuthorityReader? records = null, IDomainAccounts? accounts = null, IServiceManager? services = null,
+        IProgramSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logs);
@@ -131,6 +133,7 @@ public static partial class AdministrationHost
         new Operations(store, enrollments, monitor, records, clock, logs.CreateLogger<Operations>()).Map(api);
         new ServiceOperations(store, services, clock, logs.CreateLogger<ServiceOperations>()).Map(api);
         new MaintenanceOperations(store, clock).Map(api);
+        new SettingsOperations(store, settings, clock).Map(api);
         new SessionOperations(
             sessions, new(clock), accounts ?? domain, kerberos: domain is not null, logs.CreateLogger<SessionOperations>()).Map(api);
         web?.Map(application);
