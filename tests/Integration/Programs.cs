@@ -166,17 +166,19 @@ internal sealed class Programs : IAsyncDisposable
     }
 
     /// <summary>Creates the client of a device. It only trusts the authority of this test.</summary>
-    public HttpClient Client(Uri address, X509Certificate2? identity = null, ICredentials? credentials = null) => new(new SocketsHttpHandler
-    {
-        Credentials = credentials,
-        SslOptions = new()
+    public HttpClient Client(
+        Uri address, X509Certificate2? identity = null, ICredentials? credentials = null, IPAddress? source = null) => new(new SocketsHttpHandler
         {
-            ClientCertificates = identity is null ? null : [identity],
-            RemoteCertificateValidationCallback = (_, certificate, chain, _) =>
-                chain!.ChainPolicy.ExtraStore.Any(c => c.RawData.AsSpan().SequenceEqual(Authority.Chain[0])),
-        },
-    })
-    { BaseAddress = address };
+            ConnectCallback = source is null ? null : (context, _) => SilentConnections.Connect(source, context.DnsEndPoint.Port),
+            Credentials = credentials,
+            SslOptions = new()
+            {
+                ClientCertificates = identity is null ? null : [identity],
+                RemoteCertificateValidationCallback = (_, certificate, chain, _) =>
+                    chain!.ChainPolicy.ExtraStore.Any(c => c.RawData.AsSpan().SequenceEqual(Authority.Chain[0])),
+            },
+        })
+        { BaseAddress = address };
 
     /// <summary>Writes an EST request, with a code if one is given.</summary>
     public static HttpRequestMessage Post(string path, byte[] request, string? code = null)

@@ -39,6 +39,12 @@ Notable changes to the project are recorded in this file.
 - Project icon, with a simplified version for sizes of 32 px and below.
 - Project website, published by GitHub Pages.
 
+### Security
+
+- One address can no longer take all the connections of the gateway or of the administration port: 50 at most, whatever the total.
+- In the sign-in page, a name written with accents or wide letters counts as the same account. It could otherwise give more attempts than the limit.
+- The security documentation says which protections do not exist yet, and that an operator chooses the names in the certificates.
+
 ### Fixed
 
 - The web interface explains that the browser is too old, instead of only showing the name of the product.

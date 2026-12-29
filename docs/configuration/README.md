@@ -105,6 +105,7 @@ The [API](../api/README.md) and the [web interface](../administration/README.md#
 - A client certificate is recognized by its fingerprint, whoever issued it, until it expires. Change the setting when the certificate is replaced. If there is at least one client, a browser may ask its user to choose a certificate: any choice, or none, still allows Kerberos.
 - In the web interface, a person can also type the name and the password of a Windows account. AegisEST uses them once, to ask the domain for a Kerberos ticket for itself, and does not keep them. The same registered name is necessary.
 - A session of the web interface ends after 30 minutes without use, after 8 hours, or at a restart. After 4 failed sign-ins, an account must wait 15 minutes. A computer must wait after 20.
+- One address can have 50 connections at the same time, out of 200 in all.
 - A change of role in this file needs a restart. A change in a Windows group takes effect at the next sign-in, or at the next Kerberos ticket for a program.
 
 ### Syslog
@@ -163,6 +164,8 @@ The gateway only runs on Windows, because AD CS cannot be reached from another s
 If the authority does not answer, devices get HTTP 503 and the log gives the Windows error code. If the connection is lost during a submission, the result is unknown: the request is not sent again, and the control program looks for it in the records of the authority. Each request carries the attribute `AegisEstEnrollment`, with the identifier of the enrollment.
 
 A certificate is read when the program starts: restart the gateway after replacing it.
+
+One address can have 50 connections at the same time, out of 500 in all. The next ones are closed before the handshake, and nothing is written to the log. This also counts devices that share one address, behind a router that translates addresses.
 
 Outside Windows, the socket is open to the owner and group of the control program only. Put it in a folder that has the same limits.
 

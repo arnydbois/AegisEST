@@ -78,9 +78,11 @@ internal sealed class EstServer : IAsyncDisposable
     }
 
     /// <summary>Creates the client of a device, with the chosen version of TLS.</summary>
-    public HttpClient Client(SslProtocols protocol = SslProtocols.Tls13, X509Certificate2? certificate = null) =>
+    public HttpClient Client(
+        SslProtocols protocol = SslProtocols.Tls13, X509Certificate2? certificate = null, IPAddress? source = null) =>
         new(new SocketsHttpHandler
         {
+            ConnectCallback = source is null ? null : (context, _) => SilentConnections.Connect(source, context.DnsEndPoint.Port),
             SslOptions = new()
             {
                 EnabledSslProtocols = protocol,

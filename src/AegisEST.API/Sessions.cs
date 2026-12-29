@@ -9,6 +9,7 @@
 //===============================================================================================================
 
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -153,7 +154,7 @@ internal sealed class SignInAttempts(TimeProvider clock)
     public Attempt? Begin(string name, IPAddress? address)
     {
         // The same account can be written EXAMPLE\alice, alice@example.com or alice.
-        var account = name[(name.IndexOf('\\', StringComparison.Ordinal) + 1)..].Split('@')[0].ToUpperInvariant();
+        var account = Fold(name[(name.IndexOf('\\', StringComparison.Ordinal) + 1)..].Split('@')[0]);
         lock (_lock)
         {
             var now = clock.GetUtcNow();
@@ -178,6 +179,13 @@ internal sealed class SignInAttempts(TimeProvider clock)
             _attempts.RemoveAll(a => a.Account == attempt.Account);
         }
     }
+
+    /// <summary>
+    /// Writes a name in one way. A domain can ignore the case, the accents and the width of the letters: each way to
+    /// write the same name must not give more attempts.
+    /// </summary>
+    private static string Fold(string name) => string.Concat(name.Normalize(NormalizationForm.FormKD)
+        .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)).ToUpperInvariant();
 
     /// <summary>An attempt.</summary>
     public sealed record Attempt(string Account, IPAddress? Address, DateTimeOffset At);

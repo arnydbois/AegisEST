@@ -19,6 +19,7 @@ using System.Text.Json.Serialization;
 using AegisEST.CA;
 using AegisEST.Enrollment;
 using AegisEST.Inventory;
+using AegisEST.Security;
 using AegisEST.Storage;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
@@ -191,8 +192,13 @@ public static partial class AdministrationHost
             kestrel.AddServerHeader = false;
             kestrel.Limits.MaxRequestBodySize = 64 * 1024;
             kestrel.Limits.MaxConcurrentConnections = 200;
+            var connections = new ConnectionsPerAddress(50);
             kestrel.Listen(endpoint, listener =>
             {
+                // Before the handshake: the clients above the limit cost nothing more.
+                listener.Use(next => connection =>
+                    connections.RunAsync(((IPEndPoint)connection.RemoteEndPoint!).Address, () => next(connection)));
+
                 // Windows accounts cannot be identified over HTTP/2.
                 listener.Protocols = HttpProtocols.Http1;
                 listener.UseHttps(https =>
