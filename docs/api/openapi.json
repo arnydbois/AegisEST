@@ -1183,6 +1183,173 @@
         }
       }
     },
+    "/api/v1/services": {
+      "get": {
+        "tags": [
+          "Services"
+        ],
+        "summary": "Lists the programs of AegisEST on this server. Empty when they do not run as services.",
+        "operationId": "listServices",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/{service}/restart": {
+      "post": {
+        "tags": [
+          "Services"
+        ],
+        "summary": "Restarts a program, or starts it. The API stops for a moment when it restarts its own.",
+        "operationId": "restartService",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/session": {
       "get": {
         "tags": [
@@ -2443,7 +2610,8 @@
           "issuanceStopped",
           "issuanceResumed",
           "databaseRestored",
-          "auditLogShortened"
+          "auditLogShortened",
+          "serviceRestarted"
         ],
         "description": "What happened."
       },
@@ -3291,6 +3459,24 @@
         "additionalProperties": false,
         "description": "A renewal that should have taken place."
       },
+      "ManagedService": {
+        "enum": [
+          "gateway",
+          "control"
+        ],
+        "description": "Program of AegisEST that runs as a service on this server."
+      },
+      "ManagedServiceState": {
+        "enum": [
+          "running",
+          "stopped",
+          "starting",
+          "stopping",
+          "notInstalled",
+          "unknown"
+        ],
+        "description": "State of a service."
+      },
       "OpenEnrollment": {
         "required": [
           "profile",
@@ -3517,6 +3703,35 @@
         ],
         "description": "What an operator or a program may do. A person can have several roles."
       },
+      "ServiceView": {
+        "required": [
+          "id",
+          "name",
+          "state",
+          "canRestart"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Identifier in the addresses of the API.",
+            "$ref": "#/components/schemas/ManagedService"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name in the system."
+          },
+          "state": {
+            "description": "State.",
+            "$ref": "#/components/schemas/ManagedServiceState"
+          },
+          "canRestart": {
+            "type": "boolean",
+            "description": "Whether the control program has what it needs to restart it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A service of AegisEST."
+      },
       "SessionView": {
         "required": [
           "caller",
@@ -3687,6 +3902,9 @@
     },
     {
       "name": "Issuance"
+    },
+    {
+      "name": "Services"
     }
   ]
 }

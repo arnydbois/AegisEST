@@ -16,6 +16,7 @@ using AegisEST.Revocation;
 using AegisEST.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting.WindowsServices;
 
 namespace AegisEST.Service;
 
@@ -112,6 +113,12 @@ public static class ControlHost
         {
             builder.Services.AddSingleton(administration).AddSingleton<AdministrationRun>()
                 .AddHostedService(s => s.GetRequiredService<AdministrationRun>());
+
+            // In a console, nothing would start the program again.
+            if (OperatingSystem.IsWindows() && WindowsServiceHelpers.IsWindowsService())
+            {
+                builder.Services.AddSingleton<IServiceManager>(new WindowsServiceManager(TimeProvider.System));
+            }
         }
 
         if (options.Syslog is { } syslog)

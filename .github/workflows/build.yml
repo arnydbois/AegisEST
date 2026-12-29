@@ -40,6 +40,9 @@ jobs:
       - run: dotnet restore AegisEST.slnx --locked-mode
       - run: dotnet build AegisEST.slnx --no-restore --configuration Release
       - run: dotnet test --solution AegisEST.slnx --no-build --configuration Release
+        env:
+          # The runner is thrown away: the tests can install the real services on it.
+          AEGISEST_DISPOSABLE_SERVER: 1
 
   # Installs a disposable AD CS authority on the runner. It is not joined to a domain, so it has no template.
   adcs:

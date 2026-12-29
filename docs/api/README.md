@@ -6,11 +6,12 @@ The control program can serve an HTTPS API to operators, to other programs and t
 
 | Operation | Role |
 |---|---|
-| Read profiles, devices, certificates, late renewals, unknown certificates, the state of the authority and of the issuance, and the audit log | Any |
+| Read profiles, devices, certificates, late renewals, unknown certificates, the state of the authority, of the issuance and of the services, and the audit log | Any |
 | Open an enrollment, ban, reinstate, disable or enable a device, link an unknown certificate to it | Operator |
 | Add or import devices, and set what each one may request | Operator |
 | Create or change a profile | Administrator |
 | Stop the issuance for every device | Operator or administrator |
+| Restart a program of AegisEST | Administrator |
 | Resume the issuance. Refused after a restore while the records of the authority were not read | Administrator |
 
 The settings have the same meaning as in a [file to import](../administration/README.md#import-profiles-and-devices), with these differences:

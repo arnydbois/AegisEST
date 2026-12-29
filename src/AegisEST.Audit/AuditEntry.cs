@@ -87,6 +87,9 @@ public enum AuditAction
 
     /// <summary>The oldest events were removed at the end of the retention period.</summary>
     AuditLogShortened,
+
+    /// <summary>An administrator restarted a program of AegisEST.</summary>
+    ServiceRestarted,
 }
 
 /// <summary>How it ended.</summary>

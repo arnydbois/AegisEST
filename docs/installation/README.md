@@ -92,6 +92,22 @@ The two SIDs are the local administrators and the system. Without the event sour
 
 Before the first start, open the Services console and set the account of each service in *Log On*, as `EXAMPLE\est-control$` and `EXAMPLE\est-gateway$`, with empty passwords. The console also gives the account the right to log on as a service.
 
+### Restart from the web interface
+
+Optional. The *Services* page can restart both programs once Windows allows it. In PowerShell as an administrator:
+
+```powershell
+$sid = (New-Object Security.Principal.NTAccount 'EXAMPLE\est-control$').Translate([Security.Principal.SecurityIdentifier]).Value
+$rights = (sc.exe sdshow AegisEST.Gateway | Where-Object { $_ }) -replace '^D:[A-Z]*', "`$0(A;;LCRPWP;;;$sid)"
+sc.exe sdset AegisEST.Gateway $rights
+sc.exe failure AegisEST.Service reset= 86400 actions= restart/5000/restart/5000/restart/5000
+```
+
+- The first three lines let the control account read the state of the gateway, start it and stop it, and nothing else.
+- The last one has Windows start the control program again after a failure. It ends by itself as after a failure when an administrator restarts it. The *Recovery* tab of the Services console gives the same setting.
+
+The restart is tried on a disposable server with the local system account. These rights, for a gMSA, have not been tried yet.
+
 ### Administration API
 
 Optional. Add `administration` to [`control.json`](../configuration/README.md#administration-api). For Windows accounts, a domain administrator registers the name of the server for the account of the control program, so that Kerberos works:

@@ -161,6 +161,28 @@
   <data name="Download_certificate" xml:space="preserve"><value>Télécharger le certificat de {0}</value></data>
   <data name="Certificate_copied" xml:space="preserve"><value>Certificat copié.</value></data>
   <data name="Copy_refused" xml:space="preserve"><value>Le navigateur a refusé la copie. Téléchargez plutôt le certificat.</value></data>
+  <data name="Services" xml:space="preserve"><value>Services</value></data>
+  <data name="Services_text" xml:space="preserve"><value>Programmes d’AegisEST sur ce serveur.</value></data>
+  <data name="No_service" xml:space="preserve"><value>AegisEST ne fonctionne pas en services Windows sur ce serveur.</value></data>
+  <data name="Service_gateway" xml:space="preserve"><value>Passerelle EST</value></data>
+  <data name="Service_gateway_text" xml:space="preserve"><value>Répond aux équipements qui s’inscrivent ou renouvellent leur certificat.</value></data>
+  <data name="Service_control" xml:space="preserve"><value>Programme de contrôle</value></data>
+  <data name="Service_control_text" xml:space="preserve"><value>Prend les décisions, garde la base de données et affiche cette interface.</value></data>
+  <data name="Service_state_running" xml:space="preserve"><value>En marche</value></data>
+  <data name="Service_state_stopped" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="Service_state_starting" xml:space="preserve"><value>Démarrage</value></data>
+  <data name="Service_state_stopping" xml:space="preserve"><value>Arrêt en cours</value></data>
+  <data name="Service_state_notInstalled" xml:space="preserve"><value>Non installé</value></data>
+  <data name="Service_state_unknown" xml:space="preserve"><value>État inconnu</value></data>
+  <data name="Start" xml:space="preserve"><value>Démarrer</value></data>
+  <data name="Restart" xml:space="preserve"><value>Redémarrer</value></data>
+  <data name="Restarting" xml:space="preserve"><value>Redémarrage...</value></data>
+  <data name="Restart_service" xml:space="preserve"><value>Redémarrer : {0}</value></data>
+  <data name="Restart_title" xml:space="preserve"><value>{0} : redémarrer ?</value></data>
+  <data name="Restart_gateway_text" xml:space="preserve"><value>Les équipements n’ont plus de réponse pendant quelques secondes. Un équipement qui fait une demande à ce moment doit recommencer.</value></data>
+  <data name="Restart_control_text" xml:space="preserve"><value>Cette interface et les décisions s’arrêtent pendant quelques secondes. Les sessions se terminent : il faudra vous reconnecter.</value></data>
+  <data name="Restart_not_allowed" xml:space="preserve"><value>Windows n’autorise pas encore AegisEST à redémarrer ce service. Le manuel explique le réglage à faire.</value></data>
+  <data name="Service_returning" xml:space="preserve"><value>AegisEST redémarre. Cette page revient toute seule.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>Aucun certificat. Ouvrez une inscription pour donner à cet équipement un code à usage unique.</value></data>
   <data name="Certificate_active" xml:space="preserve"><value>Actif</value></data>
@@ -286,6 +308,7 @@
   <data name="Action_issuanceResumed" xml:space="preserve"><value>Émissions reprises</value></data>
   <data name="Action_databaseRestored" xml:space="preserve"><value>Base restaurée</value></data>
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Anciens événements supprimés</value></data>
+  <data name="Action_serviceRestarted" xml:space="preserve"><value>Service redémarré</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>
@@ -300,6 +323,9 @@
   <data name="Problem_unknown-certificate" xml:space="preserve"><value>Ce certificat n’est plus dans la liste, ou l’autorité l’a révoqué. Rechargez la page.</value></data>
   <data name="Problem_certificate-in-use" xml:space="preserve"><value>Ce certificat, ou sa clé, appartient déjà à un équipement.</value></data>
   <data name="Problem_records-not-read" xml:space="preserve"><value>AegisEST n’a pas relu les registres de l’autorité depuis la restauration. Réessayez dans quelques minutes.</value></data>
+  <data name="Problem_unknown-service" xml:space="preserve"><value>Ce service n’existe pas sur ce serveur.</value></data>
+  <data name="Problem_restart-not-possible" xml:space="preserve"><value>Windows n’autorise pas AegisEST à redémarrer ce service.</value></data>
+  <data name="Problem_restart-failed" xml:space="preserve"><value>Le service n’a pas redémarré. Le journal du serveur en donne la raison.</value></data>
   <data name="Problem_authority-unavailable" xml:space="preserve"><value>L’autorité n’a pas donné le certificat. Réessayez plus tard.</value></data>
   <data name="Problem_device-exists" xml:space="preserve"><value>Un équipement porte déjà ce nom.</value></data>
   <data name="Problem_profile-exists" xml:space="preserve"><value>Un profil porte déjà ce nom.</value></data>
