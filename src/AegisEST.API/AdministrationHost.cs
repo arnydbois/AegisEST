@@ -130,6 +130,7 @@ public static partial class AdministrationHost
         var api = application.MapGroup(Root);
         new Operations(store, enrollments, monitor, records, clock, logs.CreateLogger<Operations>()).Map(api);
         new ServiceOperations(store, services, clock, logs.CreateLogger<ServiceOperations>()).Map(api);
+        new MaintenanceOperations(store, clock).Map(api);
         new SessionOperations(
             sessions, new(clock), accounts ?? domain, kerberos: domain is not null, logs.CreateLogger<SessionOperations>()).Map(api);
         web?.Map(application);

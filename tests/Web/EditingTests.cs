@@ -188,6 +188,38 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Administrator_downloads_a_backup()
+    {
+        var page = await _site.OpenAsync(chrome, "/backup", "administrator");
+        var download = await page.RunAndWaitForDownloadAsync(
+            () => page.GetByRole(AriaRole.Button, new() { Name = "Download a backup" }).ClickAsync());
+        Assert.Matches("^aegisest-[0-9]{14}\\.db$", download.SuggestedFilename);
+        Assert.StartsWith("SQLite format 3", await File.ReadAllTextAsync((await download.PathAsync())!, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        await Expect(page.GetByText("The backup was downloaded.")).ToBeVisibleAsync();
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
+    public async Task Only_an_administrator_is_offered_a_backup()
+    {
+        var page = await _site.OpenAsync(chrome, "/backup", "operator");
+        await Expect(page.GetByText("Only an administrator")).ToBeVisibleAsync();
+        await Expect(page.Locator("main button")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    public async Task Audit_log_is_checked_and_exported_from_its_page()
+    {
+        var page = await _site.OpenAsync(chrome, "/audit", "reader");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Check the log" }).ClickAsync();
+        await Expect(page.GetByText("The log is intact")).ToBeVisibleAsync();
+        var download = await page.RunAndWaitForDownloadAsync(
+            () => page.GetByRole(AriaRole.Button, new() { Name = "Export the log" }).ClickAsync());
+        Assert.EndsWith(".jsonl", download.SuggestedFilename, StringComparison.Ordinal);
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
     public async Task Administrator_restarts_the_services()
     {
         var page = await _site.OpenAsync(chrome, "/services", "administrator");

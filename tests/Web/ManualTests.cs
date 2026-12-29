@@ -105,7 +105,7 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
         });
         var address = new Uri(new Uri(page.Url), "/manual/en.html").AbsoluteUri;
         await page.GotoAsync(address, new() { WaitUntil = WaitUntilState.Commit });
-        await Expect(page.Locator("article")).ToHaveCountAsync(16);
+        await Expect(page.Locator("article")).ToHaveCountAsync(17);
         await Expect(page.Locator("article:visible")).ToHaveCountAsync(0);
 
         release.SetResult();

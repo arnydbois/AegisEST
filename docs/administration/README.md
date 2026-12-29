@@ -173,6 +173,8 @@ aegisest audit-check <database>
 aegisest audit-export <database> <file>
 ```
 
+The *Audit log* page of the web interface does the same.
+
 `audit` shows the last 50 events, for every device or for one. The columns are: number, date, author, action, result, device, profile, serial number, source address, and reason or description.
 
 `audit-check` tells whether an event was changed, moved or removed, and gives the number of events and the last hash. **Keep both somewhere else**: they are the only way to see later that the end of the log was cut, or that the whole log was written again.
@@ -246,7 +248,7 @@ This log helps to find a failure. It does not replace the audit log.
 aegisest backup <database> <file>
 ```
 
-Copies the database while it is in use. Copying the file itself could give an unusable result.
+The *Backup* page of the web interface downloads the same copy. Both copy the database while it is in use. Copying the file itself could give an unusable result.
 
 Keep the backups like the database: they hold the inventory and the audit log. Take one regularly, for example each night.
 

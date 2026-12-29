@@ -57,6 +57,7 @@
         <li><a href="#audit">Audit log</a></li>
         <li><a href="#profiles">Profiles</a></li>
         <li><a href="#services">Services</a></li>
+        <li><a href="#backup">Backup</a></li>
       </ul>
       <h2>Help</h2>
       <ul>
@@ -480,7 +481,11 @@
       <p><strong>Next page</strong> shows older events. For a single device, the history on <a href="#device">its page</a> is quicker.</p>
       <p>Enrollment codes and private keys are never in the log.</p>
       <p>Your server may be set to keep the log for a limited time. AegisEST then removes the oldest events about once a week, and records it: “Old events removed”.</p>
-      <p class="note">To export the log, or to check that nobody has altered it, use the commands <code>aegisest audit-export</code> and <code>aegisest audit-check</code> on the server.</p>
+      <h2 id="audit-check" tabindex="-1">Check and export the log</h2>
+      <ul>
+        <li><strong>Check the log</strong> tells whether an event was changed, moved or removed. Keep the hash that it shows elsewhere: it is the only way to see later that the end of the log was cut.</li>
+        <li><strong>Export the log</strong> gives every event in a file, with one JSON object on each line. An altered log is exported too, because it is evidence.</li>
+      </ul>
     </article>
     <article id="profiles">
       <h1 tabindex="-1">Profiles</h1>
@@ -541,6 +546,23 @@
         <li><strong>EST gateway</strong>: the account of the control program needs the right to stop and start it.</li>
         <li><strong>Control program</strong>: in the Services console, on the <strong>Recovery</strong> tab of <code>AegisEST.Service</code>, choose “Restart the Service” for the three failures.</li>
       </ul>
+    </article>
+    <article id="backup">
+      <h1 tabindex="-1">Backup</h1>
+      <p><strong>Download a backup</strong> gives a complete copy of the database, without stopping AegisEST. It needs the administrator role. The download is recorded in the audit log.</p>
+      <ul>
+        <li>Keep the copy on another computer, protected like the server: it holds the inventory and the audit log.</li>
+        <li>The configuration files are not in it. Copy them separately.</li>
+        <li>For an automatic backup, for example each night, use the command <code>aegisest backup</code> on the server.</li>
+      </ul>
+      <h2 id="restore" tabindex="-1">Restore a backup</h2>
+      <p>A restore is done on the server: this interface does not work while the control program is stopped.</p>
+      <ol>
+        <li>In the Services console of Windows, stop <code>AegisEST.Service</code>. Keep a copy of the current database: its audit log is evidence.</li>
+        <li>Put the backup in the place of the database, with the same name. Remove the files next to it that end with <code>-wal</code> and <code>-shm</code>.</li>
+        <li>Start <code>AegisEST.Service</code>. The issuance stops by itself.</li>
+        <li>Follow <a href="#restored">After the restore of a backup</a>.</li>
+      </ol>
     </article>
     <article id="messages">
       <h1 tabindex="-1">Error messages</h1>

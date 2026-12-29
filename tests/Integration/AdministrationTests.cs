@@ -24,6 +24,7 @@ using AegisEST.Tests.Unit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -108,7 +109,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
                 continue;
             }
 
-            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path is "issuance/resume" or "services/gateway/restart" ? "operator" : "administrator";
+            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path is "issuance/resume" or "services/gateway/restart" or "backup" ? "operator" : "administrator";
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("reader", method, path));
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error(other, method, path));
         }
@@ -499,6 +500,50 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "restart-failed"), await Error("administrator", HttpMethod.Post, "services/gateway/restart"));
         var entry = (await _programs.Read(s => s.ListAuditEvents(last: 1))).Single().Entry;
         Assert.Equal((AuditAction.ServiceRestarted, AuditResult.Failed), (entry.Action, entry.Result));
+    }
+
+    [Fact]
+    public async Task Administrator_downloads_a_backup_that_can_be_restored()
+    {
+        var response = await Send("administrator", HttpMethod.Post, "backup");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Matches("^aegisest-[0-9]{14}\\.db$", response.Content.Headers.ContentDisposition!.FileName);
+        var entry = (await _programs.Read(s => s.ListAuditEvents(last: 1))).Single().Entry;
+        Assert.Equal(
+            (AuditAction.DatabaseBackedUp, AuditResult.Success, "certificate:administrator"),
+            (entry.Action, entry.Result, entry.Author.Name));
+
+        // Nothing stays on the server, and the copy stops the issuance when it is used.
+        await File.WriteAllBytesAsync(_programs.In("copy.db"), await response.Content.ReadAsByteArrayAsync(Cancellation), Cancellation);
+        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(_programs.Database)!, "*.download*"));
+        using var copy = SqliteStore.Open(_programs.In("copy.db"), TimeProvider.System);
+        Assert.NotNull(await copy.ChangeAsync(s => s.FindDevice("sw-lab-01"), Cancellation));
+        Assert.Equal(RestoreState.RecordsNotRead, (await copy.ChangeAsync(s => s.FindIssuanceStop(), Cancellation))!.Restore);
+    }
+
+    [Fact]
+    public async Task Audit_log_is_checked_and_exported()
+    {
+        var last = (await _programs.Read(s => s.ListAuditEvents()))[^1];
+        var check = await Get("reader", "audit-check");
+        Assert.True(check.GetProperty("intact").GetBoolean());
+        Assert.Equal(1, check.GetProperty("first").GetInt64());
+        Assert.Equal(last.Sequence, check.GetProperty("last").GetInt64());
+        Assert.Equal(last.Hash, check.GetProperty("lastHash").GetString());
+        Assert.Empty(check.GetProperty("sent").EnumerateArray());
+
+        await _programs.Read(s => s.Context.Database.ExecuteSqlRaw(
+            "DROP TRIGGER AuditEvents_NoUpdate; UPDATE AuditEvents SET Detail = 'x' WHERE Sequence = 3"));
+        check = await Get("reader", "audit-check");
+        Assert.False(check.GetProperty("intact").GetBoolean());
+        Assert.Equal(2, check.GetProperty("last").GetInt64());
+
+        // An altered log is exported too: it is evidence.
+        var response = await Send("reader", HttpMethod.Get, "audit-export");
+        Assert.Matches("^audit-[0-9]{14}\\.jsonl$", response.Content.Headers.ContentDisposition!.FileName);
+        var lines = (await response.Content.ReadAsStringAsync(Cancellation)).TrimEnd('\n').Split('\n');
+        Assert.Equal(last.Sequence, lines.Length);
+        Assert.Equal(last.Hash, JsonDocument.Parse(lines[^1]).RootElement.GetProperty("hash").GetString());
     }
 
     [Fact]

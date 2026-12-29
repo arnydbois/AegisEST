@@ -1,0 +1,29 @@
+@*===============================================================================================================
+ Name        : Backup.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Page of the backup.
+ Description : Gives a copy of the database to an administrator, and tells how to restore it.
+===============================================================================================================*@
+@page "/backup"
+
+<Heading Title="@T["Backup"]" Icon="history" Text="@T["Backup_text"]" />
+<section class="card">
+    <p>@T["Backup_content"]</p>
+    @if (Caller.IsAdministrator)
+    {
+        <div class="acts tools"><SaveButton Method="POST" Path="backup" Main="true" Text="@T["Backup_do"]" Done="@T["Backup_done"]" /></div>
+    }
+    else
+    {
+        <p class="muted">@T["Backup_role"]</p>
+    }
+</section>
+<h2><Icon Name="stop" />@T["Restore"]</h2>
+<p class="card">@T["Restore_text"] <a href="@Manual.Address("restore")" target="@Manual.Tab">@T["Restore_help"]</a></p>
+
+@code {
+    /// <summary>Person who uses the interface.</summary>
+    [CascadingParameter]
+    public required Caller Caller { get; set; }
+}

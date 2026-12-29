@@ -20,12 +20,28 @@
   root.lang = wanted.find(l => known.includes(l)) ?? 'en';
   root.dataset.theme = ['light', 'dark'].includes(read('theme')) ? read('theme') : 'system';
 
-  // Functions called by the pages: MainLayout.razor and Dialog.razor.
+  // Functions called by the pages: MainLayout.razor, Dialog.razor and SaveButton.razor.
   window.aegisest = {
     theme: () => root.dataset.theme,
     setTheme: theme => { root.dataset.theme = theme; write('theme', theme); },
     setLanguage: language => { write('language', language); location.reload(); },
     showDialog: dialog => dialog.showModal(),
+
+    // Saves an answer of the API in a file, without going through the interface. Gives the code of a failure, or nothing.
+    save: async (method, path) => {
+      try {
+        const response = await fetch(`/api/v1/${path}`, { method, headers: { 'AegisEST-Request': 'web' } });
+        if (!response.ok) { return (await response.json()).code ?? 'internal-error'; }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(await response.blob());
+        link.download = /filename=([^;]+)/.exec(response.headers.get('Content-Disposition'))[1].replaceAll('"', '');
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        return null;
+      } catch {
+        return 'unreachable';
+      }
+    },
   };
 
   // The message about the browser is already shown.

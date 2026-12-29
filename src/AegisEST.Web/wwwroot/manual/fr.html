@@ -57,6 +57,7 @@
         <li><a href="#audit">Journal d’audit</a></li>
         <li><a href="#profiles">Profils</a></li>
         <li><a href="#services">Services</a></li>
+        <li><a href="#backup">Sauvegarde</a></li>
       </ul>
       <h2>Aide</h2>
       <ul>
@@ -480,7 +481,11 @@
       <p><strong>Page suivante</strong> affiche les événements plus anciens. Pour un seul équipement, l’historique de <a href="#device">sa page</a> est plus rapide.</p>
       <p>Les codes d’inscription et les clés privées ne sont jamais dans le journal.</p>
       <p>Votre serveur peut être réglé pour garder le journal pendant une durée limitée. AegisEST supprime alors les événements les plus anciens, environ une fois par semaine, et le note : « Anciens événements supprimés ».</p>
-      <p class="note">Pour exporter le journal ou vérifier que personne ne l’a modifié, utilisez les commandes <code>aegisest audit-export</code> et <code>aegisest audit-check</code> sur le serveur.</p>
+      <h2 id="audit-check" tabindex="-1">Vérifier et exporter le journal</h2>
+      <ul>
+        <li><strong>Vérifier le journal</strong> dit si un événement a été modifié, déplacé ou supprimé. Gardez l’empreinte affichée ailleurs : c’est le seul moyen de voir plus tard que la fin du journal a été coupée.</li>
+        <li><strong>Exporter le journal</strong> donne tous les événements dans un fichier, avec un objet JSON par ligne. Un journal modifié est exporté aussi, car c’est une preuve.</li>
+      </ul>
     </article>
     <article id="profiles">
       <h1 tabindex="-1">Profils</h1>
@@ -541,6 +546,23 @@
         <li><strong>Passerelle EST</strong> : le compte du programme de contrôle doit avoir le droit de l’arrêter et de la démarrer.</li>
         <li><strong>Programme de contrôle</strong> : dans la console Services, onglet <strong>Récupération</strong> de <code>AegisEST.Service</code>, choisissez « Redémarrer le service » pour les trois défaillances.</li>
       </ul>
+    </article>
+    <article id="backup">
+      <h1 tabindex="-1">Sauvegarde</h1>
+      <p><strong>Télécharger une sauvegarde</strong> donne une copie complète de la base de données, sans arrêter AegisEST. Il faut le rôle d’administrateur. Le téléchargement est inscrit dans le journal d’audit.</p>
+      <ul>
+        <li>Gardez la copie sur un autre ordinateur, protégée comme le serveur : elle contient l’inventaire et le journal d’audit.</li>
+        <li>Les fichiers de configuration n’y sont pas. Copiez-les à part.</li>
+        <li>Pour une sauvegarde automatique, par exemple chaque nuit, utilisez la commande <code>aegisest backup</code> sur le serveur.</li>
+      </ul>
+      <h2 id="restore" tabindex="-1">Restaurer une sauvegarde</h2>
+      <p>La restauration se fait sur le serveur : cette interface ne fonctionne pas pendant que le programme de contrôle est arrêté.</p>
+      <ol>
+        <li>Dans la console Services de Windows, arrêtez <code>AegisEST.Service</code>. Gardez une copie de la base actuelle : son journal d’audit est une preuve.</li>
+        <li>Mettez la sauvegarde à la place de la base, sous le même nom. Retirez les fichiers voisins qui finissent par <code>-wal</code> et <code>-shm</code>.</li>
+        <li>Démarrez <code>AegisEST.Service</code>. Les émissions s’arrêtent toutes seules.</li>
+        <li>Suivez <a href="#restored">Après la restauration d’une sauvegarde</a>.</li>
+      </ol>
     </article>
     <article id="messages">
       <h1 tabindex="-1">Messages d’erreur</h1>

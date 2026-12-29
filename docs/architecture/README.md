@@ -13,6 +13,7 @@
 | [Security model](security-model.md) | Trust boundaries, identities, threats, audit |
 | [EST conformance matrix](est-conformance.md) | Each RFC requirement, the design that meets it and its planned test |
 | [Technology choices](technology-choices.md) | Choices, reasons, rejected options, sources |
+| [Windows installer](windows-installer.md) | Design of the future installer: preparation of the domain, roles, rules |
 
 ## Principles
 

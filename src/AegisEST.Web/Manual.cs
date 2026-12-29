@@ -32,6 +32,7 @@ public static class Manual
         ["/audit"] = "audit",
         ["/profiles"] = "profiles",
         ["/services"] = "services",
+        ["/backup"] = "backup",
         ["/profile"] = "profile-form",
     }.ToFrozenDictionary();
 
