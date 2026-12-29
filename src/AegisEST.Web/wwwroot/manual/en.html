@@ -506,6 +506,7 @@
       <div class="wide"><table>
         <thead><tr><th scope="col">Setting</th><th scope="col">Explanation</th></tr></thead>
         <tbody>
+          <tr><th scope="row">Accepted domains</th><td>Names that an operator can give to the devices. With <code>switches.example.com</code>, <code>sw1.switches.example.com</code> is accepted, but not <code>srv1.example.com</code>, nor the domain itself. DNS names are checked, and so is a common name (CN) that contains a dot; IP addresses are not limited. Without a domain, every name is accepted: fill in this field. The profile is not saved if a device already has a name outside.</td></tr>
           <tr><th scope="row">Maximum validity</th><td>If the authority issues a longer certificate, it is not delivered to the device and is revoked. Enter at least the validity of the template.</td></tr>
           <tr><th scope="row">Same key at renewal</th><td>Refused by default: a new key at each renewal is safer. Accept it, with a maximum age, for the devices that cannot change their key.</td></tr>
           <tr><th scope="row">TLS channel binding</th><td>Additional protection against a malicious intermediary. It requires TLS 1.2, and few devices support it.</td></tr>

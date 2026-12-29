@@ -22,7 +22,7 @@ All data that crosses a boundary is checked again on the more trusted side.
 | Gateway | Request certificates within the authority's own policy; read codes in transit; stop the service | Revoke, publish a CRL, lift a ban, change the inventory or audit log |
 | Control process | Approve requests, revoke certificates, approve requests pending at the authority | Change the authority's configuration, obtain its keys |
 | CRL publisher | Administer the authority | Obtain a non-exportable authority key |
-| Operator account | Enroll devices under any name that the authority accepts; ban devices | Change profiles, authorities, settings or roles; resume the issuance |
+| Operator account | Enroll devices under any name below the accepted domains of the profile, or any name at all if the profile has none; ban devices | Change profiles, authorities, settings or roles; resume the issuance |
 | Reader account | Read the inventory | Change anything |
 
 Consequences for the design:
@@ -86,7 +86,7 @@ Each API operation declares a permission, checked on the server. The web interfa
 
 | Threat | Response |
 |---|---|
-| A device asks for another identity | Exact names from the inventory, checked by AegisEST and again by the authority |
+| A device asks for another identity | Exact names from the inventory, below the accepted domains of the profile, checked by AegisEST and again by the authority |
 | Stolen enrollment code | Single use, short life, one device, one profile |
 | Replayed request | Codes are consumed; the client proves possession of its key during TLS; a repeated request returns the same certificate |
 | Request relayed by an intermediary | TLS server authentication, `tls-unique` over TLS 1.2 |
@@ -121,7 +121,6 @@ Every server must be synchronized. AegisEST refuses a CRL whose date is more tha
 These parts of the design do not exist yet. Do not rely on them:
 
 - Check of its own rights by each process at startup. The gateway should refuse to start if its account can revoke or administer: until then, check the rights as the [installation guide](../installation/README.md) says.
-- Names or domains that a profile limits, so that an operator cannot give any name to a device.
 - Approval by a second operator, and emergency revocation of a single certificate.
 - Automatic stop of the issuance when the CRL has expired. Renewals are already refused without a valid CRL.
 - Warnings before the certificates of the servers expire.

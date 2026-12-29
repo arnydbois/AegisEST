@@ -136,6 +136,22 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Domains_of_a_profile_limit_the_names_that_an_operator_gives()
+    {
+        var page = await _site.OpenAsync(chrome, "/profile?name=web", "administrator");
+        await page.GetByLabel("Accepted domains").FillAsync("lab.example\nexample.com");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.GetByText("lab.example, example.com")).ToBeVisibleAsync();
+        Assert.Equal(["lab.example", "example.com"], _site.World.Store.Current.Profiles["web"].DnsDomains);
+
+        page = await _site.OpenAsync(chrome, "/authorization?device=sw-lab-01&profile=web");
+        await Expect(page.GetByText("With this profile, the names must be below: lab.example, example.com")).ToBeVisibleAsync();
+        await page.GetByLabel("DNS names").FillAsync("dc.other.example");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("dc.other.example");
+    }
+
+    [Fact]
     public async Task Saving_a_profile_without_changing_it_changes_nothing()
     {
         string[] usages = ["1.3.6.1.5.5.7.3.2", "1.3.6.1.4.1.311.10.3.4"];
@@ -147,6 +163,7 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
             MaximumKeyAge = TimeSpan.FromDays(50),
             MaximumValidity = TimeSpan.FromDays(40),
             ChannelBindingRequired = true,
+            DnsDomains = ["example.com", "lab.example"],
         });
         var page = await _site.OpenAsync(chrome, "/profile?name=web", "administrator");
         await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();

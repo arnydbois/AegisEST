@@ -81,7 +81,7 @@ public sealed record DeviceImportResult(int Added, int Changed, int Unchanged);
 public sealed record ProfileRequest(
     string AuthorityProfile, string Authorities, IReadOnlyList<string> Labels, bool Default,
     IReadOnlyList<string> ExtendedKeyUsages, int MaximumValidityDays, string KeyReuse, int MaximumKeyAgeDays,
-    bool ChannelBindingRequired);
+    bool ChannelBindingRequired, IReadOnlyList<string> DnsDomains);
 
 /// <summary>Enrollment to open.</summary>
 public sealed record EnrollmentRequest(string Profile);
@@ -152,7 +152,7 @@ public sealed record AuditEvent(
 public sealed record ProfileView(
     string Name, string AuthorityProfile, string Authorities, IReadOnlyList<AuthorityView> AuthorityCertificates,
     IReadOnlyList<string> Labels, bool Default, IReadOnlyList<string> ExtendedKeyUsages, int MaximumValidityDays,
-    string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired);
+    string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired, IReadOnlyList<string> DnsDomains);
 
 public sealed record SettingsView(
     SettingView<CrlSettings> Crls, SettingView<SyslogSettings> Syslog, SettingView<RetentionSettings> Retention, FileSettings File);

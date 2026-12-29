@@ -23,7 +23,7 @@
                     }
                 </select>
             </Field>
-            <AuthorizationFields Form="_form" />
+            <AuthorizationFields Form="_form" Domains="@profiles.FirstOrDefault(p => p.Name == _profile)?.DnsDomains" />
         </ChangeForm>
     </Load>
 </Load>

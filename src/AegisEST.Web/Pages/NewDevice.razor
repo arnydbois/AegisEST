@@ -27,7 +27,7 @@
         @* A device can be added without a profile. It can do nothing until it has one. *@
         @if (_profile != "")
         {
-            <AuthorizationFields Form="_form" />
+            <AuthorizationFields Form="_form" Domains="@context.FirstOrDefault(p => p.Name == _profile)?.DnsDomains" />
         }
     </ChangeForm>
 </Load>

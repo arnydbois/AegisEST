@@ -256,6 +256,7 @@ public sealed record ProfileView : ProfileSettings
         KeyReuse = profile.KeyReuse,
         MaximumKeyAgeDays = (int)profile.MaximumKeyAge.TotalDays,
         ChannelBindingRequired = profile.ChannelBindingRequired,
+        DnsDomains = profile.DnsDomains,
     };
 }
 

@@ -12,6 +12,7 @@ namespace AegisEST.Security;
 public static class Oids
 {
 #pragma warning disable CS1591 // The names are those of the standards.
+    public const string CommonName = "2.5.4.3";
     public const string ChallengePassword = "1.2.840.113549.1.9.7";
     public const string ExtensionRequest = "1.2.840.113549.1.9.14";
     public const string ChangeSubjectName = "1.3.6.1.5.5.7.7.36";

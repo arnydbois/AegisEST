@@ -70,6 +70,42 @@ public sealed partial class AdministrationTests
     }
 
     [Fact]
+    public async Task Operator_cannot_give_a_name_outside_the_domains_of_the_profile()
+    {
+        var written = Settings(await Get("reader", "profiles/web"));
+        written["dnsDomains"] = new JsonArray("Example.com");
+        var response = await Send("administrator", HttpMethod.Put, "profiles/web", written);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["example.com"], Strings(await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation), "dnsDomains"));
+        Assert.Contains("domains example.com", (await _programs.Read(s => s.ListAuditEvents(last: 1)))[0].Entry.Detail, StringComparison.Ordinal);
+
+        var device = JsonSerializer.SerializeToNode(NewDevice("ap-01"))!.AsObject();
+        device["profiles"]![0]!["dnsNames"] = new JsonArray("dc.other.example");
+        response = await Send("operator", HttpMethod.Post, "devices", device);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
+        var title = problem.GetProperty("title").GetString();
+        Assert.Contains("ap-01", title, StringComparison.Ordinal);
+        Assert.Contains("dc.other.example", title, StringComparison.Ordinal);
+        Assert.Contains("example.com", title, StringComparison.Ordinal);
+        Assert.Null(await _programs.Read(s => s.FindDevice("ap-01")));
+        Assert.Equal(HttpStatusCode.Created, (await Send("operator", HttpMethod.Post, "devices", NewDevice("ap-01"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Domains_that_exclude_an_existing_device_are_refused()
+    {
+        // The administrator learns it now, and not when the device can no longer renew.
+        var written = Settings(await Get("reader", "profiles/web"));
+        written["dnsDomains"] = new JsonArray("other.example");
+        var response = await Send("administrator", HttpMethod.Put, "profiles/web", written);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
+        Assert.Contains("sw-lab-01", problem.GetProperty("title").GetString(), StringComparison.Ordinal);
+        Assert.Empty((await _programs.Read(s => s.FindProfile("web")))!.DnsDomains);
+    }
+
+    [Fact]
     public async Task New_profile_can_become_the_default_but_never_takes_a_label()
     {
         var profile = new { authorityProfile = "Lab8021X", authorities = Authorities, labels = new[] { "dot1x" }, @default = true };
@@ -106,6 +142,12 @@ public sealed partial class AdministrationTests
     [InlineData("maximumValidityDays", "100000")]
     [InlineData("maximumKeyAgeDays", "0")]
     [InlineData("keyReuse", "\"always\"")]
+    [InlineData("dnsDomains", "[null]")]
+    [InlineData("dnsDomains", "[\"\"]")]
+    [InlineData("dnsDomains", "[\"*.example.com\"]")]
+    [InlineData("dnsDomains", "[\".example.com\"]")]
+    [InlineData("dnsDomains", "[\"example.com.\"]")]
+    [InlineData("dnsDomains", "[\"example com\"]")]
     [InlineData("other", "1")]
     public async Task Profile_with_a_mistake_is_refused(string setting, string value)
     {

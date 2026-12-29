@@ -395,6 +395,8 @@ public sealed partial class AdministrationTests : IAsyncLifetime
             await File.WriteAllTextAsync(target, description, Cancellation);
         }
 
+        // A summary on several lines would give a different text on Windows, where the line ends differ.
+        Assert.DoesNotContain("\\n", description);
         Assert.Equal((await File.ReadAllTextAsync(published, Cancellation)).ReplaceLineEndings("\n"), description);
     }
 
