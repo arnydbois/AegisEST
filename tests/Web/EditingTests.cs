@@ -8,6 +8,7 @@
 //===============================================================================================================
 
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 using Microsoft.Playwright;
@@ -150,6 +151,39 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
         await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await Expect(page.Locator("h1")).ToHaveTextAsync("Profiles");
         Assert.DoesNotContain(_site.World.Store.Current.Events, e => e.Author.Name == "certificate:administrator");
+    }
+
+    [Fact]
+    public async Task Certificate_of_the_root_can_be_copied_and_downloaded_to_configure_a_device()
+    {
+        var root = PemEncoding.WriteString("CERTIFICATE", _site.World.Authority.Chain[^1]) + "\n";
+        var page = await _site.OpenAsync(chrome, "/profiles", "reader");
+        await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        var card = page.Locator("section.card").Filter(new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "web" }) });
+        var authority = card.Locator(".authority").Filter(new() { HasText = "Root to import in the devices" });
+        await Expect(authority).ToHaveCountAsync(1);
+        using var certificate = X509CertificateLoader.LoadCertificate(_site.World.Authority.Chain[^1]);
+        await Expect(authority).ToContainTextAsync("SHA-1 " + certificate.Thumbprint);
+
+        await authority.GetByRole(AriaRole.Button, new() { Name = "Copy" }).ClickAsync();
+        await Expect(authority.Locator("[aria-live]")).ToHaveTextAsync("Certificate copied.");
+        Assert.Equal(root, (await page.EvaluateAsync<string>("navigator.clipboard.readText()")).ReplaceLineEndings("\n"));
+
+        var download = await page.RunAndWaitForDownloadAsync(
+            () => authority.GetByRole(AriaRole.Link, new() { Name = "Download" }).ClickAsync());
+        Assert.Equal("root.pem", download.SuggestedFilename);
+        Assert.Equal(root, await File.ReadAllTextAsync((await download.PathAsync())!, TestContext.Current.CancellationToken));
+        Assert.Empty(_site.Errors);
+    }
+
+    [Fact]
+    public async Task Refused_copy_of_a_certificate_says_what_to_do()
+    {
+        var page = await _site.OpenAsync(chrome, "/profiles", "reader");
+        await page.EvaluateAsync("() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); }");
+        var authority = page.Locator(".authority").First;
+        await authority.GetByRole(AriaRole.Button, new() { Name = "Copy" }).ClickAsync();
+        await Expect(authority.Locator("[aria-live]")).ToHaveTextAsync("The browser refused the copy. Download the certificate instead.");
     }
 
     [Theory]

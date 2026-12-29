@@ -2625,7 +2625,10 @@
         "required": [
           "subject",
           "fingerprint",
-          "notAfter"
+          "sha1Fingerprint",
+          "notAfter",
+          "isRoot",
+          "pem"
         ],
         "type": "object",
         "properties": {
@@ -2637,10 +2640,22 @@
             "type": "string",
             "description": "SHA-256 fingerprint, in hexadecimal."
           },
+          "sha1Fingerprint": {
+            "type": "string",
+            "description": "SHA-1 fingerprint, in hexadecimal. Network devices often display this one."
+          },
           "notAfter": {
             "type": "string",
             "description": "End of validity.",
             "format": "date-time"
+          },
+          "isRoot": {
+            "type": "boolean",
+            "description": "Whether this authority signed its own certificate: devices import the root."
+          },
+          "pem": {
+            "type": "string",
+            "description": "The certificate, in PEM."
           }
         },
         "additionalProperties": false,

@@ -150,6 +150,7 @@
         <li>Vérifiez qu’un <a href="#profiles">profil</a> existe pour l’usage voulu. Sinon, un administrateur le crée.</li>
         <li><a href="#new-device">Ajoutez l’équipement</a>, avec ce profil et les noms que son certificat doit contenir.</li>
         <li>Sur la page de l’équipement, <a href="#enroll">ouvrez une inscription</a> et copiez l’identifiant et le code.</li>
+        <li>Si l’équipement ne connaît pas encore l’autorité, <a href="#root">donnez-lui le certificat de la racine</a>.</li>
         <li>Saisissez-les sur l’équipement, avec l’adresse EST d’AegisEST, puis lancez l’inscription depuis l’équipement.</li>
         <li>Rechargez la page de l’équipement : le certificat doit apparaître avec l’état <strong>Actif</strong>.</li>
       </ol>
@@ -507,6 +508,15 @@
         <li>Une modification s’applique à la prochaine demande de chaque équipement qui a ce profil. Les certificats déjà émis ne changent pas.</li>
         <li>Un profil ne peut être ni renommé ni supprimé.</li>
       </ul>
+      <h2 id="root" tabindex="-1">Donner le certificat de la racine à un équipement</h2>
+      <p>Avant de s’inscrire, un équipement doit faire confiance à l’autorité qui a signé le certificat HTTPS de la passerelle EST. C’est souvent la même que celle du profil. Sur la page <strong>Profils</strong> :</p>
+      <ol>
+        <li>Repérez l’autorité marquée <strong>Racine à importer dans les équipements</strong>.</li>
+        <li><strong>Copier</strong> place son certificat, au format PEM, dans le presse-papiers. Collez-le dans la console de l’équipement. <strong>Télécharger</strong> donne le même certificat dans un fichier.</li>
+        <li>Comparez l’empreinte affichée par l’équipement avec celle de cette page avant d’accepter. Beaucoup d’équipements réseau affichent l’empreinte SHA-1.</li>
+      </ol>
+      <p class="note">Si le certificat HTTPS de la passerelle vient d’une autre autorité, importez aussi la racine de cette autorité : AegisEST ne la montre pas ici.</p>
+      <h2 id="profile-risk" tabindex="-1">Avant de modifier un profil</h2>
       <p class="warning">Une erreur dans un profil peut bloquer tous ses équipements. Après une modification, essayez avec un seul équipement.</p>
     </article>
     <article id="messages">

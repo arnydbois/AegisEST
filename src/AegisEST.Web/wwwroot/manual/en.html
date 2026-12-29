@@ -150,6 +150,7 @@
         <li>Check that a <a href="#profiles">profile</a> exists for this use. If not, an administrator creates it.</li>
         <li><a href="#new-device">Add the device</a>, with this profile and the names that its certificate must contain.</li>
         <li>On the page of the device, <a href="#enroll">open an enrollment</a> and copy the user name and the code.</li>
+        <li>If the device does not know the authority yet, <a href="#root">give it the certificate of the root</a>.</li>
         <li>Enter them on the device, with the EST address of AegisEST, then start the enrollment from the device.</li>
         <li>Reload the page of the device: the certificate must appear with the state <strong>Active</strong>.</li>
       </ol>
@@ -507,6 +508,15 @@
         <li>A change applies to the next request of every device that has this profile. The certificates already issued do not change.</li>
         <li>A profile can be neither renamed nor deleted.</li>
       </ul>
+      <h2 id="root" tabindex="-1">Give the certificate of the root to a device</h2>
+      <p>Before it enrolls, a device must trust the authority that signed the HTTPS certificate of the EST gateway. It is often the same one as in the profile. On the <strong>Profiles</strong> page:</p>
+      <ol>
+        <li>Find the authority marked <strong>Root to import in the devices</strong>.</li>
+        <li><strong>Copy</strong> puts its certificate, in PEM, in the clipboard. Paste it in the console of the device. <strong>Download</strong> gives the same certificate in a file.</li>
+        <li>Compare the fingerprint that the device displays with the one on this page before you accept. Many network devices display the SHA-1 fingerprint.</li>
+      </ol>
+      <p class="note">If the HTTPS certificate of the gateway comes from another authority, import the root of that authority too: AegisEST does not show it here.</p>
+      <h2 id="profile-risk" tabindex="-1">Before you change a profile</h2>
       <p class="warning">A mistake in a profile can block all its devices. After a change, try with a single device.</p>
     </article>
     <article id="messages">

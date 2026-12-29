@@ -154,6 +154,13 @@
   <data name="Usage_1.3.6.1.5.5.7.3.2" xml:space="preserve"><value>Client TLS</value></data>
   <data name="Authority" xml:space="preserve"><value>Autorité</value></data>
   <data name="Until" xml:space="preserve"><value>jusqu’au {0}</value></data>
+  <data name="Root_to_import" xml:space="preserve"><value>Racine à importer dans les équipements</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Copy_certificate" xml:space="preserve"><value>Copier le certificat de {0}</value></data>
+  <data name="Download" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="Download_certificate" xml:space="preserve"><value>Télécharger le certificat de {0}</value></data>
+  <data name="Certificate_copied" xml:space="preserve"><value>Certificat copié.</value></data>
+  <data name="Copy_refused" xml:space="preserve"><value>Le navigateur a refusé la copie. Téléchargez plutôt le certificat.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>Aucun certificat. Ouvrez une inscription pour donner à cet équipement un code à usage unique.</value></data>
   <data name="Certificate_active" xml:space="preserve"><value>Actif</value></data>

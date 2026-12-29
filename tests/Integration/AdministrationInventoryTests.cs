@@ -37,6 +37,16 @@ public sealed partial class AdministrationTests
             _programs.Authority.Chain.Select(c => Convert.ToHexString(SHA256.HashData(c))),
             certificates.Select(c => c.GetProperty("fingerprint").GetString()));
 
+        // What an operator gives to a device: the certificate, the fingerprint that the device displays, and the root.
+        Assert.Equal(
+            _programs.Authority.Chain, certificates.Select(c => X509Certificate2.CreateFromPem(c.GetProperty("pem").GetString()).RawData));
+        Assert.Equal(
+            _programs.Authority.Chain.Select(c => X509CertificateLoader.LoadCertificate(c).Thumbprint),
+            certificates.Select(c => c.GetProperty("sha1Fingerprint").GetString()));
+        Assert.Equal(
+            certificates.Select((_, i) => i == certificates.Count - 1),
+            certificates.Select(c => c.GetProperty("isRoot").GetBoolean()));
+
         // Written as it was read: nothing changes.
         var written = Settings(profile);
         Assert.Equal(HttpStatusCode.OK, (await Send("administrator", HttpMethod.Put, "profiles/web", written)).StatusCode);

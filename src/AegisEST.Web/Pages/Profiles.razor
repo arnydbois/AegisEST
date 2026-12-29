@@ -49,10 +49,7 @@
                 <div><dt>@T["Key_usages"]</dt><dd>@string.Join(", ", profile.ExtendedKeyUsages.Select(u => T.Word("Usage", u)))</dd></div>
                 @foreach (var authority in profile.AuthorityCertificates)
                 {
-                    <div>
-                        <dt>@T["Authority"]</dt>
-                        <dd>@authority.Subject, @T["Until", Translations.Date(authority.NotAfter)]<br><span class="mono muted">SHA-256 @authority.Fingerprint</span></dd>
-                    </div>
+                    <AuthorityCertificate Authority="authority" @key="authority.Fingerprint" />
                 }
             </dl>
         </section>
