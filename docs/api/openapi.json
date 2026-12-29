@@ -4309,7 +4309,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Domains to which the names of the devices must belong, such as `switches.example.com`. Without any, an\noperator can give any name to a device."
+            "description": "Domains of the names of the devices, such as `switches.example.com`. Without any, every name is accepted."
           }
         },
         "additionalProperties": false,
@@ -4384,7 +4384,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Domains to which the names of the devices must belong, such as `switches.example.com`. Without any, an\noperator can give any name to a device."
+            "description": "Domains of the names of the devices, such as `switches.example.com`. Without any, every name is accepted."
           }
         },
         "additionalProperties": false,

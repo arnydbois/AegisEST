@@ -47,8 +47,7 @@ public abstract partial record ProfileSettings
     public bool ChannelBindingRequired { get; init; }
 
     /// <summary>
-    /// Domains to which the names of the devices must belong, such as <c>switches.example.com</c>. Without any, an
-    /// operator can give any name to a device.
+    /// Domains of the names of the devices, such as <c>switches.example.com</c>. Without any, every name is accepted.
     /// </summary>
     public IReadOnlyList<string> DnsDomains { get; init; } = [];
 
