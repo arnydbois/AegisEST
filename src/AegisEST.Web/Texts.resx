@@ -331,6 +331,10 @@
   <data name="Authority_profile_help" xml:space="preserve"><value>With AD CS, the name of the template, not its display name.</value></data>
   <data name="Authorities" xml:space="preserve"><value>Certificates of the authorities</value></data>
   <data name="Authorities_help" xml:space="preserve"><value>In PEM, from the issuing authority to the root.</value></data>
+  <data name="Domains" xml:space="preserve"><value>Accepted domains</value></data>
+  <data name="Domains_help" xml:space="preserve"><value>One on each line. The names of the devices must be below one of them. Without any, an operator can give any name to a device, even that of another server.</value></data>
+  <data name="Domains_not_limited" xml:space="preserve"><value>Not limited: an operator can give any name to a device</value></data>
+  <data name="Domains_of_profile" xml:space="preserve"><value>With this profile, the names must be below: {0}</value></data>
   <data name="Labels_help" xml:space="preserve"><value>One on each line. The label web gives the address /.well-known/est/web/.</value></data>
   <data name="Default_choice" xml:space="preserve"><value>Also use this profile when a device sends no label. It replaces the current default profile.</value></data>
   <data name="Other_usages" xml:space="preserve"><value>Other usages</value></data>

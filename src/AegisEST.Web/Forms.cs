@@ -71,6 +71,8 @@ public sealed class ProfileForm
 
     public bool ChannelBindingRequired { get; set; }
 
+    public string DnsDomains { get; set; } = "";
+
     /// <summary>Fills the form with the current settings of a profile.</summary>
     public static ProfileForm From(ProfileView profile)
     {
@@ -89,6 +91,7 @@ public sealed class ProfileForm
             KeyReuse = profile.KeyReuse,
             MaximumKeyAgeDays = profile.MaximumKeyAgeDays,
             ChannelBindingRequired = profile.ChannelBindingRequired,
+            DnsDomains = Lines.Write(profile.DnsDomains),
         };
     }
 
@@ -96,7 +99,7 @@ public sealed class ProfileForm
     public ProfileRequest Read() => new(
         AuthorityProfile.Trim(), Authorities, Lines.Read(Labels), Default,
         [.. ServerUsage ? [Server] : Array.Empty<string>(), .. ClientUsage ? [Client] : Array.Empty<string>(), .. Lines.Read(OtherUsages)],
-        MaximumValidityDays, KeyReuse, MaximumKeyAgeDays, ChannelBindingRequired);
+        MaximumValidityDays, KeyReuse, MaximumKeyAgeDays, ChannelBindingRequired, Lines.Read(DnsDomains));
 }
 
 /// <summary>Lists are written with one value on each line.</summary>

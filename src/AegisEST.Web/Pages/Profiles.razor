@@ -34,6 +34,7 @@
                     <dt>@T["Labels"]</dt>
                     <dd>@(string.Join(", ", profile.Default ? profile.Labels.Append(T["Default_label"]) : profile.Labels))</dd>
                 </div>
+                <div><dt>@T["Domains"]</dt><dd>@(profile.DnsDomains.Count == 0 ? T["Domains_not_limited"] : string.Join(", ", profile.DnsDomains))</dd></div>
                 <div><dt>@T["Maximum_validity"]</dt><dd>@T["Days", profile.MaximumValidityDays]</dd></div>
                 <div>
                     <dt>@T["Key_reuse"]</dt>

@@ -330,6 +330,10 @@
   <data name="Authority_profile_help" xml:space="preserve"><value>Avec AD CS, le nom du modèle, pas son nom d’affichage.</value></data>
   <data name="Authorities" xml:space="preserve"><value>Certificats des autorités</value></data>
   <data name="Authorities_help" xml:space="preserve"><value>Au format PEM, de l’autorité émettrice à la racine.</value></data>
+  <data name="Domains" xml:space="preserve"><value>Domaines autorisés</value></data>
+  <data name="Domains_help" xml:space="preserve"><value>Un par ligne. Les noms des équipements doivent se trouver sous l’un d’eux. Sans domaine, un opérateur peut donner n’importe quel nom à un équipement, même celui d’un autre serveur.</value></data>
+  <data name="Domains_not_limited" xml:space="preserve"><value>Sans limite : un opérateur peut donner n’importe quel nom à un équipement</value></data>
+  <data name="Domains_of_profile" xml:space="preserve"><value>Avec ce profil, les noms doivent se trouver sous : {0}</value></data>
   <data name="Labels_help" xml:space="preserve"><value>Une par ligne. L’étiquette web donne l’adresse /.well-known/est/web/.</value></data>
   <data name="Default_choice" xml:space="preserve"><value>Utiliser aussi ce profil quand un équipement n’envoie pas d’étiquette. Il remplace le profil par défaut actuel.</value></data>
   <data name="Other_usages" xml:space="preserve"><value>Autres usages</value></data>

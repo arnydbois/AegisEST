@@ -55,6 +55,7 @@ Names of profiles and devices have at most 128 characters, without colon or slas
 | `extendedKeyUsages` | Server and client authentication | Usages accepted and expected, as object identifiers |
 | `maximumValidityDays` | 732 | Longer certificates are not delivered |
 | `keyReuse`, `maximumKeyAgeDays` | `Forbidden`, 1461 | With `AllowedUntilAge`, a renewal may keep its key until this age |
+| `dnsDomains` | None: no limit | Domains below which the DNS names must be, and the common names that contain a dot. `example.com` accepts `sw1.example.com`, but not `example.com`. IP addresses are not limited. The profile is refused if a device already has a name outside |
 | `channelBindingRequired` | `false` | Requires `tls-unique`, therefore TLS 1.2 |
 
 | Setting for each profile of a device | Default | Meaning |

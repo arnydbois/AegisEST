@@ -47,4 +47,10 @@ public sealed record CertificateProfile(string Name, string AuthorityProfile)
 
     /// <summary>Whether requests must carry a verified channel binding value.</summary>
     public bool ChannelBindingRequired { get; init; }
+
+    /// <summary>
+    /// Domains to which the names of the devices must belong, or an empty list for no limit. An operator chooses the
+    /// names of the devices: without a limit, one of them could be that of another server.
+    /// </summary>
+    public IReadOnlyList<string> DnsDomains { get; init; } = [];
 }

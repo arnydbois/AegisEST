@@ -8,6 +8,7 @@
 // Usage       : dotnet run --project tests/Unit -- -class AegisEST.Tests.Unit.EnrollmentTests
 //===============================================================================================================
 
+using System.Formats.Asn1;
 using System.Net;
 using System.Security.Cryptography;
 using AegisEST.CA;
@@ -157,6 +158,88 @@ public sealed class EnrollmentTests : IDisposable
     public async Task Names_outside_the_inventory_are_refused(string subject, string dns) => Expect.Refused(
         RefusalReason.NamesNotAccepted,
         await _world.BeginEnroll(await _world.Open(), World.Request(_key, subject, dns)));
+
+    [Theory]
+    [InlineData("example.com", true)]
+    [InlineData("EXAMPLE.com", true)]
+    [InlineData("other.example, example.com", true)]
+    [InlineData("other.example", false)]
+    [InlineData("ample.com", false)]
+    [InlineData(World.Dns, false)]
+    public async Task Domains_of_the_profile_limit_the_names_even_those_of_the_inventory(string domains, bool accepted)
+    {
+        _world.Set((CertificateProfile p) => p with { DnsDomains = domains.Split(", ") });
+        var decision = await _world.BeginEnroll(await _world.Open(), World.Request(_key));
+        if (accepted)
+        {
+            Assert.IsType<EnrollmentDecision.Approved>(decision);
+        }
+        else
+        {
+            Expect.Refused(RefusalReason.NamesNotAccepted, decision);
+        }
+    }
+
+    [Theory]
+    [InlineData("CN=sw1.net.example.com", "sw1.net.example.com", null)]
+    [InlineData("O=Example, CN=SW1", "SW1.Net.Example.COM", null)]
+    [InlineData("CN=sw1", null, null)]
+    [InlineData("CN=192.0.2.10", null, null)]
+    [InlineData("O=Example", null, null)]
+    [InlineData("CN=dc1.example.com", null, "dc1.example.com")]
+    [InlineData("CN=sw1", "dc1.example.com", "dc1.example.com")]
+    [InlineData("CN=sw1", "net.example.com", "net.example.com")]
+    [InlineData("CN=sw1", "dc1", "dc1")]
+    [InlineData("CN=sw1", "dc1.badnet.example.com", "dc1.badnet.example.com")]
+    [InlineData("CN=dc1.example.com.", null, "dc1.example.com.")]
+    [InlineData("CN=dc1.example.com x.net.example.com", null, "dc1.example.com x.net.example.com")]
+    [InlineData("CN=dc1\uff0eexample\u3002com", null, "dc1\uff0eexample\u3002com")]
+    [InlineData("CN=sw1, CN=dc1.example.com", null, "dc1.example.com")]
+    public void Names_must_be_below_a_domain_of_the_profile(string subject, string? dns, string? refused)
+    {
+        var profile = new CertificateProfile("web", "Lab") { DnsDomains = ["net.example.com"] };
+        var allowed = new AuthorizationSettings { Subjects = [subject], DnsNames = dns is null ? [] : [dns], IpAddresses = ["192.0.2.10"] }
+            .Convert(Guid.NewGuid(), "web");
+        Assert.Equal(refused, DomainLimit.FindRefusedName(profile, allowed.Subjects, allowed.AlternativeNames));
+        Assert.Null(DomainLimit.FindRefusedName(profile with { DnsDomains = [] }, allowed.Subjects, allowed.AlternativeNames));
+    }
+
+    [Theory]
+    [InlineData(true, "dc1.example.com")]
+    [InlineData(false, "(not a text).")]
+    public void Unusual_common_names_are_checked_too(bool text, string refused)
+    {
+        // One element of the subject with two values, the second of which is a common name.
+        var writer = new AsnWriter(AsnEncodingRules.DER);
+        using (writer.PushSequence())
+        using (writer.PushSetOf())
+        {
+            Write("2.5.4.11", () => writer.WriteCharacterString(UniversalTagNumber.UTF8String, "a"));
+            Write("2.5.4.3", () =>
+            {
+                if (text)
+                {
+                    writer.WriteCharacterString(UniversalTagNumber.UTF8String, "dc1.example.com");
+                }
+                else
+                {
+                    writer.WriteOctetString("dc1.example.com"u8);
+                }
+            });
+        }
+
+        var profile = new CertificateProfile("web", "Lab") { DnsDomains = ["net.example.com"] };
+        Assert.Equal(refused, DomainLimit.FindRefusedName(profile, [writer.Encode()], []));
+
+        void Write(string type, Action value)
+        {
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(type);
+                value();
+            }
+        }
+    }
 
     [Fact]
     public async Task Request_with_fewer_names_than_the_inventory_is_accepted() => Assert.IsType<EnrollmentDecision.Approved>(

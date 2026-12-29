@@ -5,6 +5,7 @@
       "authorityProfile": "ExampleDeviceP384",
       "authorityFiles": ["example-ca.pem"],
       "labels": ["web"],
+      "dnsDomains": ["example.com"],
       "default": true
     }
   ],

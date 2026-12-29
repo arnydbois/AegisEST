@@ -73,14 +73,7 @@ public sealed class StorageSession : IEnrollmentSession
 
     /// <inheritdoc/>
     public DeviceProfile? FindDeviceProfile(Guid deviceId, string profile) =>
-        _context.DeviceProfiles.Find(deviceId, profile) is { } row
-            ? new(row.DeviceId, row.Profile)
-            {
-                Subjects = row.Subjects,
-                AlternativeNames = row.AlternativeNames,
-                RenewalAllowed = row.RenewalAllowed,
-            }
-            : null;
+        _context.DeviceProfiles.Find(deviceId, profile) is { } row ? Convert(row) : null;
 
     /// <inheritdoc/>
     public IReadOnlyList<EnrollmentCode> ListCodes(Guid deviceId, string profile) =>
@@ -429,6 +422,12 @@ public sealed class StorageSession : IEnrollmentSession
         [.. _context.DeviceProfiles.Where(p => p.DeviceId == deviceId).Select(p => p.Profile).OrderBy(p => p)
             .AsEnumerable().Select(p => FindDeviceProfile(deviceId, p)!)];
 
+    /// <summary>Lists what the devices may request with a profile, by name of the device.</summary>
+    public IReadOnlyList<(string Device, DeviceProfile Allowed)> ListAuthorizations(string profile) =>
+        [.. _context.DeviceProfiles.AsNoTracking().Where(p => p.Profile == profile)
+            .Join(_context.Devices, p => p.DeviceId, d => d.Id, (p, d) => new { d.Name, Allowed = p })
+            .OrderBy(p => p.Name).AsEnumerable().Select(p => (p.Name, Convert(p.Allowed)))];
+
     /// <summary>Lists the events that follow a number, oldest first.</summary>
     public IReadOnlyList<AuditEvent> ListAuditEventsAfter(long sequence, int count) =>
         [.. _context.AuditEvents.AsNoTracking().Where(a => a.Sequence > sequence).OrderBy(a => a.Sequence).Take(count)
@@ -574,6 +573,13 @@ public sealed class StorageSession : IEnrollmentSession
             EnrollmentRequired = row.EnrollmentRequired,
             StateReason = row.StateReason,
         };
+
+    private static DeviceProfile Convert(DeviceProfileRow row) => new(row.DeviceId, row.Profile)
+    {
+        Subjects = row.Subjects,
+        AlternativeNames = row.AlternativeNames,
+        RenewalAllowed = row.RenewalAllowed,
+    };
 
     private static EnrollmentCode Convert(CodeRow row) =>
         new(row.Id, row.DeviceId, row.Profile, row.Hash, row.ExpiresAt)

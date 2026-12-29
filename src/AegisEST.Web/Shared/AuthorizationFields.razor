@@ -5,6 +5,10 @@
  Function    : Fields of what a device may request.
  Description : Used to add a device and to change an authorization.
 ===============================================================================================================*@
+@if (Domains is { Count: > 0 })
+{
+    <p class="field">@T["Domains_of_profile", string.Join(", ", Domains)]</p>
+}
 <Field Id="subjects" Label="@T["Subjects"]" Help="@T["Subjects_help"]">
     <textarea id="subjects" class="mono" rows="2" required placeholder="O=Example, CN=sw1.example.com" @bind="Form.Subjects"></textarea>
 </Field>
@@ -20,4 +24,8 @@
     /// <summary>Form that receives what is typed.</summary>
     [Parameter, EditorRequired]
     public required AuthorizationForm Form { get; set; }
+
+    /// <summary>Domains of the chosen profile, which limit the names.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Domains { get; set; }
 }

@@ -506,6 +506,7 @@
       <div class="wide"><table>
         <thead><tr><th scope="col">Réglage</th><th scope="col">Explication</th></tr></thead>
         <tbody>
+          <tr><th scope="row">Domaines autorisés</th><td>Noms qu’un opérateur peut donner aux équipements. Avec <code>switches.example.com</code>, <code>sw1.switches.example.com</code> est accepté, mais ni <code>srv1.example.com</code>, ni le domaine lui-même. Le contrôle porte sur les noms DNS et sur le nom commun (CN) qui contient un point ; les adresses IP ne sont pas limitées. Sans domaine, tous les noms sont acceptés : remplissez ce champ. L’enregistrement est refusé si un équipement a déjà un nom en dehors.</td></tr>
           <tr><th scope="row">Validité maximale</th><td>Si l’autorité émet un certificat plus long, il n’est pas remis à l’équipement et il est révoqué. Mettez au moins la durée du modèle.</td></tr>
           <tr><th scope="row">Même clé au renouvellement</th><td>Refusée par défaut : une nouvelle clé à chaque renouvellement est plus sûre. Acceptez-la, avec un âge maximal, pour les équipements qui ne savent pas en changer.</td></tr>
           <tr><th scope="row">Liaison au canal TLS</th><td>Protection en plus contre un intermédiaire malveillant. Elle impose TLS 1.2, et peu d’équipements savent la faire.</td></tr>

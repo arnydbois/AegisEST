@@ -62,7 +62,7 @@ A published CRL is not necessarily taken into account everywhere at once, becaus
 
 The [administration API](../api/README.md) checks them for each request, also for the web interface, which only hides what the person cannot do. The `aegisest` command does not: it has the rights of the account that runs it on the files of the server.
 
-**An operator chooses the names of the devices, so also those of the certificates.** AegisEST gives a device exactly the names that the operator wrote, and does not know which ones belong to other servers. Give this role as carefully as the right to request a certificate for any name, and limit the names in the authority's own policy.
+**An operator chooses the names of the devices, so also those of the certificates.** Without a limit, one of them could be the name of another server. An administrator limits them in each profile with its [accepted domains](../administration/README.md#import-profiles-and-devices): use a domain that only holds devices. The limit is checked when a name is saved and at each request. It does not cover IP addresses, nor a common name without a dot.
 
 Not yet: approval by a second operator for sensitive actions. Administering AegisEST does not grant any administration rights over AD CS.
 

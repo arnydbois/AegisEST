@@ -240,7 +240,8 @@ public sealed class EnrollmentService(
         }
 
         if ((current is not null && RequestPolicy.CheckRenewal(request, current).Count > 0)
-            || !AreNamesAllowed(request, allowed))
+            || !AreNamesAllowed(request, allowed)
+            || DomainLimit.FindRefusedName(profile, [request.Subject], request.AlternativeNames) is not null)
         {
             return Refuse(RefusalReason.NamesNotAccepted);
         }

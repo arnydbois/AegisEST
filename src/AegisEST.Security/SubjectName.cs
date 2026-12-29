@@ -51,6 +51,28 @@ public static class SubjectName
         return result.Count > 0 ? result : throw new AsnContentException();
     }
 
+    /// <summary>Reads the common names of a distinguished name. It can have several, or none.</summary>
+    /// <returns>The names, with <see langword="null"/> for one that is not text.</returns>
+    public static IReadOnlyList<string?> ReadCommonNames(byte[] encodedName)
+    {
+        var name = new AsnReader(encodedName, AsnEncodingRules.DER).ReadSequence();
+        var result = new List<string?>();
+        while (name.HasData)
+        {
+            var set = name.ReadSetOf();
+            while (set.HasData)
+            {
+                var pair = set.ReadSequence();
+                if (pair.ReadObjectIdentifier() == Oids.CommonName)
+                {
+                    result.Add(ReadText(pair));
+                }
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Converts a name to one comparable string for each relative distinguished name.</summary>
     internal static List<string> Read(byte[] encodedName)
     {

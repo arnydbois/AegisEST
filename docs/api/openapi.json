@@ -4303,6 +4303,13 @@
           "channelBindingRequired": {
             "type": "boolean",
             "description": "Whether requests must carry `tls-unique`, and therefore use TLS 1.2."
+          },
+          "dnsDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Domains to which the names of the devices must belong, such as `switches.example.com`. Without any, an\noperator can give any name to a device."
           }
         },
         "additionalProperties": false,
@@ -4371,6 +4378,13 @@
           "channelBindingRequired": {
             "type": "boolean",
             "description": "Whether requests must carry `tls-unique`, and therefore use TLS 1.2."
+          },
+          "dnsDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Domains to which the names of the devices must belong, such as `switches.example.com`. Without any, an\noperator can give any name to a device."
           }
         },
         "additionalProperties": false,

@@ -54,6 +54,9 @@ else
                 <textarea id="usages" class="mono" rows="2" @bind="_form.OtherUsages"></textarea>
             </Field>
         </fieldset>
+        <Field Id="domains" Label="@T["Domains"]" Help="@T["Domains_help"]">
+            <textarea id="domains" class="mono" rows="2" placeholder="switches.example.com" @bind="_form.DnsDomains"></textarea>
+        </Field>
         <Field Id="validity" Label="@T["Maximum_validity_days"]" Help="@T["Maximum_validity_help"]">
             <input id="validity" type="number" min="1" max="36525" required @bind="_form.MaximumValidityDays">
         </Field>

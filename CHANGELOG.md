@@ -41,9 +41,10 @@ Notable changes to the project are recorded in this file.
 
 ### Security
 
+- Accepted domains for each profile. An operator can no longer give a device a name outside of them, such as the name of a server. A profile without a domain has no limit, as before: fill them in.
 - One address can no longer take all the connections of the gateway or of the administration port: 50 at most, whatever the total.
 - In the sign-in page, a name written with accents or wide letters counts as the same account. It could otherwise give more attempts than the limit.
-- The security documentation says which protections do not exist yet, and that an operator chooses the names in the certificates.
+- The security documentation says which protections do not exist yet.
 
 ### Fixed
 

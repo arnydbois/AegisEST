@@ -25,10 +25,20 @@ namespace AegisEST.Storage;
 /// <param name="now">Date.</param>
 public sealed class InventoryEditor(StorageSession session, AuditAuthor author, DateTimeOffset now)
 {
-    /// <summary>Saves a profile.</summary>
+    /// <summary>Saves a profile. Its domains must include the names that its devices already have.</summary>
     public void Save(CertificateProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
+
+        // Otherwise, these devices could not renew any more, and nobody would know until their certificates expire.
+        if (profile.DnsDomains.Count > 0)
+        {
+            foreach (var (device, allowed) in session.ListAuthorizations(profile.Name))
+            {
+                CheckDomains(device, profile, allowed);
+            }
+        }
+
         if (session.Save(profile))
         {
             Record(AuditAction.ProfileSaved, null, profile.Name, Describe(profile));
@@ -72,10 +82,8 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(allowed);
-        if (session.FindProfile(profile) is null)
-        {
-            throw new InvalidDataException($"{device.Name}: the profile {profile} does not exist.");
-        }
+        var found = session.FindProfile(profile)
+            ?? throw new InvalidDataException($"{device.Name}: the profile {profile} does not exist.");
 
         DeviceProfile converted;
         try
@@ -88,6 +96,7 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
             throw new InvalidDataException($"{device.Name}: {e.Message}", e);
         }
 
+        CheckDomains(device.Name, found, converted);
         var changed = session.Save(converted);
         if (changed)
         {
@@ -120,6 +129,17 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
         return true;
     }
 
+    /// <summary>Checks that the names of a device belong to the domains of the profile.</summary>
+    private static void CheckDomains(string device, CertificateProfile profile, DeviceProfile allowed)
+    {
+        if (DomainLimit.FindRefusedName(profile, allowed.Subjects, allowed.AlternativeNames) is { } name)
+        {
+            throw new InvalidDataException(
+                $"{device}: the name {name} is not below a domain of the profile {profile.Name}, which accepts "
+                + $"{string.Join(", ", profile.DnsDomains)}.");
+        }
+    }
+
     /// <summary>Describes a label for the audit log.</summary>
     private static string Describe(string? label) => label is null ? "default label" : $"label {label}";
 
@@ -129,6 +149,7 @@ public sealed class InventoryEditor(StorageSession session, AuditAuthor author, 
         $"template {profile.AuthorityProfile}; usages {string.Join(' ', profile.ExtendedKeyUsages)}; "
         + $"at most {profile.MaximumValidity.TotalDays} days; key reuse {profile.KeyReuse}, "
         + $"{profile.MaximumKeyAge.TotalDays} days; channel binding required {profile.ChannelBindingRequired}; "
+        + $"domains {(profile.DnsDomains.Count == 0 ? "not limited" : string.Join(' ', profile.DnsDomains))}; "
         + $"authorities {string.Join(' ', profile.Authorities.Select(a => Convert.ToHexString(SHA256.HashData(a))))}");
 
     /// <summary>Writes a change in the audit log.</summary>

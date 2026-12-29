@@ -46,6 +46,12 @@ public abstract partial record ProfileSettings
     /// <summary>Whether requests must carry <c>tls-unique</c>, and therefore use TLS 1.2.</summary>
     public bool ChannelBindingRequired { get; init; }
 
+    /// <summary>
+    /// Domains to which the names of the devices must belong, such as <c>switches.example.com</c>. Without any, an
+    /// operator can give any name to a device.
+    /// </summary>
+    public IReadOnlyList<string> DnsDomains { get; init; } = [];
+
     /// <summary>Checks the settings and converts them.</summary>
     /// <param name="name">Name of the profile.</param>
     /// <param name="authorities">Certificates of the accepted authorities, in PEM, root included.</param>
@@ -66,6 +72,9 @@ public abstract partial record ProfileSettings
         Check(
             MaximumValidityDays is > 0 and <= LongestPeriod && MaximumKeyAgeDays is > 0 and <= LongestPeriod,
             $"a period must be between 1 and {LongestPeriod} days.");
+        Check(
+            DnsDomains.All(DomainLimit.IsDomain),
+            "a domain is not valid. Write it as example.com, without a star or a dot at the beginning.");
         return new(name, AuthorityProfile)
         {
             Authorities = ReadAuthorities(),
@@ -75,6 +84,7 @@ public abstract partial record ProfileSettings
             KeyReuse = KeyReuse,
             MaximumKeyAge = TimeSpan.FromDays(MaximumKeyAgeDays),
             ChannelBindingRequired = ChannelBindingRequired,
+            DnsDomains = [.. DnsDomains.Select(d => d.ToLowerInvariant())],
         };
 
         // Every message starts with the name of the profile, which matters in a file that holds several.
