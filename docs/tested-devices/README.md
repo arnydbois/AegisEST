@@ -2,7 +2,7 @@
 
 Commands and procedure for each device on which EST was tried.
 
-> These devices were tested with **another EST server** and a disposable authority, on December 24 and 25, 2026. None has been connected to AegisEST yet. The steps that concern AegisEST come from its design, not from a test with the device.
+> The IE340 was tested **with AegisEST** on December 29, 2026: enrollment, renewal by command, then ban until its certificates were in the CRL. Everything else was tested with another EST server and a disposable authority, on December 24 and 25, 2026. For the Cisco switch, the steps that concern AegisEST come from its design.
 
 ## Network
 
@@ -39,7 +39,8 @@ The examples use `sw-example-01`, `est.example.com:8443` and the organization `E
 
 ## Not tested yet
 
-- Any of these devices with AegisEST.
-- An authority chain with an intermediate. The test authority was a single root, so check which certificate the device displays before accepting its fingerprint.
+- The Cisco switch with AegisEST.
+- The renewal of the IE340 with AegisEST without a command.
+- An authority chain with an intermediate on the Cisco switch. Check which certificate it displays before accepting its fingerprint.
 - A restart of the device between two renewals.
 - Renewal of a certificate that lasts more than about one hour.

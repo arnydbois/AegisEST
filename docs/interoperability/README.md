@@ -49,6 +49,8 @@ These observations guide the interoperability tests. They do not change what the
 |---|---|---|
 | Sends an RSA request, then a P-384 one, with the same code | Allied Telesis | A request refused by policy does not consume the code |
 | Tries each key three times after a refusal | Allied Telesis | Limits slow requests down and do not lock the device |
+| Only the first of the three attempts counts: the next two always received a 400, probably because the request is not sent again in full | Allied Telesis | After a temporary failure, repeat the command |
+| Reports `unable to get local issuer certificate` when a subordinate authority signs, but installs and uses the certificate | Allied Telesis | None: the response holds only the issued certificate, as RFC 7030 requires |
 | Treats a pending response (202) as a failure | Allied Telesis | Approve the device before opening enrollment, or repeat the command |
 | Keeps the same key when it renews | Allied Telesis | Needs the key reuse option of the profile. A new key needs a new enrollment |
 | Can add its host name and serial number to the subject | Cisco | The inventory must contain the subject exactly as the device sends it |

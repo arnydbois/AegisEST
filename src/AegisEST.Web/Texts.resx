@@ -161,6 +161,11 @@
   <data name="Download" xml:space="preserve"><value>Download</value></data>
   <data name="Download_certificate" xml:space="preserve"><value>Download the certificate of {0}</value></data>
   <data name="Certificate_copied" xml:space="preserve"><value>Certificate copied.</value></data>
+  <data name="Whole_chain" xml:space="preserve"><value>Whole chain</value></data>
+  <data name="Whole_chain_text" xml:space="preserve"><value>All these authorities in one file, for the devices that take them together.</value></data>
+  <data name="Copy_chain" xml:space="preserve"><value>Copy the whole chain of {0}</value></data>
+  <data name="Download_chain" xml:space="preserve"><value>Download the whole chain of {0}</value></data>
+  <data name="Chain_copied" xml:space="preserve"><value>Chain copied.</value></data>
   <data name="Copy_refused" xml:space="preserve"><value>The browser refused the copy. Download the certificate instead.</value></data>
   <data name="Services" xml:space="preserve"><value>Services</value></data>
   <data name="Services_text" xml:space="preserve"><value>Programs of AegisEST on this server.</value></data>

@@ -1,0 +1,55 @@
+@*===============================================================================================================
+ Name        : PemButtons.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Buttons that copy or download one or more certificates in PEM.
+ Description : Shows the result of the copy next to the buttons.
+===============================================================================================================*@
+@inject IJSRuntime Browser
+
+<span class="acts">
+    <button class="b" type="button" aria-label="@CopyLabel" @onclick="CopyAsync">@T["Copy"]</button>
+    <a class="b" download="@FileName" href="@Content" aria-label="@DownloadLabel">@T["Download"]</a>
+    <span aria-live="polite">@_result</span>
+</span>
+
+@code {
+    private string _result = "";
+
+    /// <summary>The certificates, in PEM.</summary>
+    [Parameter, EditorRequired]
+    public required string Pem { get; set; }
+
+    /// <summary>Name given to the downloaded file.</summary>
+    [Parameter, EditorRequired]
+    public required string FileName { get; set; }
+
+    /// <summary>What the copy button copies, for a screen reader.</summary>
+    [Parameter, EditorRequired]
+    public required string CopyLabel { get; set; }
+
+    /// <summary>What the link downloads, for a screen reader.</summary>
+    [Parameter, EditorRequired]
+    public required string DownloadLabel { get; set; }
+
+    /// <summary>Text after the copy.</summary>
+    [Parameter, EditorRequired]
+    public required string Copied { get; set; }
+
+    /// <summary>Address that holds the certificates themselves: the download needs no other request.</summary>
+    private string Content => "data:application/x-pem-file," + Uri.EscapeDataString(Pem);
+
+    /// <summary>Copies the certificates. A browser can refuse, for example because of a policy of the company.</summary>
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync("navigator.clipboard.writeText", Pem);
+            _result = Copied;
+        }
+        catch (JSException)
+        {
+            _result = T["Copy_refused"];
+        }
+    }
+}

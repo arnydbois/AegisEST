@@ -23,7 +23,7 @@ Notable changes to the project are recorded in this file.
 - `AegisEST.CrlPublisher`: program for the server of the authority, which publishes the CRL when it lacks a revoked certificate. AegisEST reads the CRL every minute while it waits for one.
 - Backup of the database, check and export of the audit log in the web interface.
 - State of the services in the web interface, with their restart by an administrator.
-- Certificate and fingerprints of each authority in the web interface, to copy or download when a device is configured.
+- Certificate and fingerprints of each authority in the web interface, to copy or download when a device is configured, one by one or as a whole chain.
 - Link of an unknown certificate to a device, from the web interface or the API. A ban of the device then revokes it too.
 - Sign-in page with the name of the product and of the server. The name and the password of a Windows account are typed in the page, and the session can be closed.
 - Automatic stop of the issuance after the restore of a backup, until the records of the authority were read and an administrator resumes it. New command `aegisest restored`, for copies made with another tool.
