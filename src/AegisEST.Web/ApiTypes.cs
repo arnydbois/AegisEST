@@ -155,6 +155,8 @@ public sealed record ProfileView(
     string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired);
 
 /// <summary>Description of the certificate of an authority.</summary>
+public sealed record AuditCheck(bool Intact, long First, long Last, string LastHash, IReadOnlyList<AuditSent> Sent);
+public sealed record AuditSent(string Server, long Sequence, DateTimeOffset At);
 public sealed record ServiceView(string Id, string Name, string State, bool CanRestart);
 public sealed record AuthorityView(
     string Subject, string Fingerprint, string Sha1Fingerprint, DateTimeOffset NotAfter, bool IsRoot, string Pem);
@@ -186,6 +188,7 @@ public sealed record AuthorityView(
 [JsonSerializable(typeof(AuditPage))]
 [JsonSerializable(typeof(IReadOnlyList<ProfileView>))]
 [JsonSerializable(typeof(IReadOnlyList<ServiceView>))]
+[JsonSerializable(typeof(AuditCheck))]
 internal sealed partial class ApiJson : JsonSerializerContext
 {
     /// <summary>

@@ -104,6 +104,27 @@ public sealed class SqliteStore : IEnrollmentStore, IDisposable
         }
     }
 
+    /// <summary>
+    /// Copies the database while the service is running, to send the copy elsewhere. The temporary file is next to the
+    /// database, where the same accounts can read it, and disappears when the stream is closed.
+    /// </summary>
+    public async Task<Stream> OpenBackupAsync(CancellationToken cancellationToken)
+    {
+        var target = $"{_connection.DataSource}.{Guid.NewGuid():N}.download";
+        try
+        {
+            await BackupAsync(target, cancellationToken).ConfigureAwait(false);
+            return new FileStream(
+                target, FileMode.Open, FileAccess.Read, FileShare.None, bufferSize: 81920,
+                FileOptions.Asynchronous | FileOptions.DeleteOnClose);
+        }
+        catch
+        {
+            File.Delete(target);
+            throw;
+        }
+    }
+
     /// <summary>Closes the database, after the transaction in progress.</summary>
     public void Dispose()
     {

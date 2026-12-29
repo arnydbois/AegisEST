@@ -154,6 +154,7 @@ dt { flex: 0 0 220px; color: var(--muted); }
 dd { flex: 1 1 260px; overflow-wrap: anywhere; }
 .authority .mono, .authority strong { display: block; }
 .authority .acts { margin-top: 6px; }
+.acts.tools { margin: 12px 0; }
 
 /* Certificate: what it is, how much of its life has passed, and its state */
 .cert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }

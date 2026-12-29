@@ -1350,6 +1350,200 @@
         }
       }
     },
+    "/api/v1/backup": {
+      "post": {
+        "tags": [
+          "Maintenance"
+        ],
+        "summary": "Gives a copy of the database. AegisEST stops the issuance when it starts with this copy.",
+        "operationId": "backUp",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.sqlite3": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-check": {
+      "get": {
+        "tags": [
+          "Supervision"
+        ],
+        "summary": "Checks that no event of the audit log was changed, moved or removed.",
+        "operationId": "checkAuditLog",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditCheckView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-export": {
+      "get": {
+        "tags": [
+          "Supervision"
+        ],
+        "summary": "Gives the whole audit log, with one JSON object on each line.",
+        "operationId": "exportAuditLog",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/jsonl": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/session": {
       "get": {
         "tags": [
@@ -2611,7 +2805,8 @@
           "issuanceResumed",
           "databaseRestored",
           "auditLogShortened",
-          "serviceRestarted"
+          "serviceRestarted",
+          "databaseBackedUp"
         ],
         "description": "What happened."
       },
@@ -2622,6 +2817,45 @@
           "service"
         ],
         "description": "Who caused an event."
+      },
+      "AuditCheckView": {
+        "required": [
+          "intact",
+          "first",
+          "last",
+          "lastHash",
+          "sent"
+        ],
+        "type": "object",
+        "properties": {
+          "intact": {
+            "type": "boolean",
+            "description": "Whether no event was changed, moved or removed."
+          },
+          "first": {
+            "type": "integer",
+            "description": "Number of the first event. It is more than 1 when the old events were removed.",
+            "format": "int64"
+          },
+          "last": {
+            "type": "integer",
+            "description": "Number of the last event found intact.",
+            "format": "int64"
+          },
+          "lastHash": {
+            "type": "string",
+            "description": "Hash of this event. Kept elsewhere, it shows later whether the end of the log was cut."
+          },
+          "sent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditSentView"
+            },
+            "description": "What the syslog servers received."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Result of the check of the audit log."
       },
       "AuditEventView": {
         "required": [
@@ -2746,6 +2980,32 @@
           "pending"
         ],
         "description": "How it ended."
+      },
+      "AuditSentView": {
+        "required": [
+          "server",
+          "sequence",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Address of the server."
+          },
+          "sequence": {
+            "type": "integer",
+            "description": "Number of the event.",
+            "format": "int64"
+          },
+          "at": {
+            "type": "string",
+            "description": "Date on which it was sent.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Last event that a syslog server received."
       },
       "AuthorityStatus": {
         "required": [
@@ -3777,6 +4037,10 @@
         "additionalProperties": false,
         "description": "Name and password of a Windows account."
       },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
+      },
       "UnfinishedRevocation": {
         "required": [
           "device",
@@ -3905,6 +4169,9 @@
     },
     {
       "name": "Services"
+    },
+    {
+      "name": "Maintenance"
     }
   ]
 }

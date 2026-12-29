@@ -90,6 +90,9 @@ public enum AuditAction
 
     /// <summary>An administrator restarted a program of AegisEST.</summary>
     ServiceRestarted,
+
+    /// <summary>An administrator downloaded a copy of the database.</summary>
+    DatabaseBackedUp,
 }
 
 /// <summary>How it ended.</summary>

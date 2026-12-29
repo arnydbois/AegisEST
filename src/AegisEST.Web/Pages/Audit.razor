@@ -6,9 +6,33 @@
  Description : Shows the events from the most recent one, page by page.
 ===============================================================================================================*@
 @page "/audit"
+@inject Api Api
 @inject NavigationManager Navigation
 
 <Heading Title="@T["Audit_log"]" Icon="log" Text="@T["Audit_text"]" />
+<div class="acts tools">
+    <button class="b" type="button" disabled="@_checking" @onclick="CheckAsync">@T["Check_log"]</button>
+    <SaveButton Path="audit-export" Text="@T["Export_log"]" Done="@T["Log_exported"]" />
+</div>
+@if (_failure is not null)
+{
+    <p class="alert err" role="alert">@T.Failure(_failure)</p>
+}
+else if (_check is { Intact: false })
+{
+    <p class="alert err" role="alert">@T["Log_altered", _check.Last]</p>
+}
+else if (_check is not null)
+{
+    <div class="alert info">
+        <strong>@T["Log_intact", _check.First, _check.Last]</strong>
+        <p>@T["Last_hash"] <span class="mono">@_check.LastHash</span></p>
+        @foreach (var sent in _check.Sent)
+        {
+            <p>@T["Log_sent", sent.Server, sent.Sequence, Translations.Time(sent.At)]</p>
+        }
+    </div>
+}
 <Load TAnswer="AuditPage" Path="@Address("audit-events", Before)">
     <div class="card"><AuditTable Events="context.Events" /></div>
     <div class="pages">
@@ -24,9 +48,29 @@
 </Load>
 
 @code {
+    private bool _checking;
+    private AuditCheck? _check;
+    private ApiException? _failure;
+
     /// <summary>Number of an event: the page shows those that come before. Without it, the last ones.</summary>
     [SupplyParameterFromQuery]
     public long? Before { get; set; }
+
+    /// <summary>Checks the whole log on the server.</summary>
+    private async Task CheckAsync()
+    {
+        (_checking, _check, _failure) = (true, null, null);
+        try
+        {
+            _check = await Api.GetAsync<AuditCheck>("audit-check");
+        }
+        catch (ApiException e)
+        {
+            _failure = e;
+        }
+
+        _checking = false;
+    }
 
     /// <summary>Writes the address of a part of the log, for the API and for this page.</summary>
     private string Address(string path, long? before) => Navigation.GetUriWithQueryParameters(

@@ -183,6 +183,23 @@
   <data name="Restart_control_text" xml:space="preserve"><value>Cette interface et les décisions s’arrêtent pendant quelques secondes. Les sessions se terminent : il faudra vous reconnecter.</value></data>
   <data name="Restart_not_allowed" xml:space="preserve"><value>Windows n’autorise pas encore AegisEST à redémarrer ce service. Le manuel explique le réglage à faire.</value></data>
   <data name="Service_returning" xml:space="preserve"><value>AegisEST redémarre. Cette page revient toute seule.</value></data>
+  <data name="Backup" xml:space="preserve"><value>Sauvegarde</value></data>
+  <data name="Backup_text" xml:space="preserve"><value>Copie de la base de données, à garder sur un autre ordinateur.</value></data>
+  <data name="Backup_content" xml:space="preserve"><value>La copie contient l’inventaire, les certificats et le journal d’audit. Elle ne contient ni clé privée, ni code d’inscription lisible. Protégez-la comme le serveur.</value></data>
+  <data name="Backup_do" xml:space="preserve"><value>Télécharger une sauvegarde</value></data>
+  <data name="Backup_done" xml:space="preserve"><value>La sauvegarde est téléchargée.</value></data>
+  <data name="Backup_role" xml:space="preserve"><value>Seul un administrateur peut télécharger une sauvegarde.</value></data>
+  <data name="Preparing_file" xml:space="preserve"><value>Préparation du fichier...</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restauration</value></data>
+  <data name="Restore_text" xml:space="preserve"><value>Une restauration se fait sur le serveur, avec le programme de contrôle arrêté. Cette page n’est alors plus disponible.</value></data>
+  <data name="Restore_help" xml:space="preserve"><value>Lire les étapes dans le manuel</value></data>
+  <data name="Check_log" xml:space="preserve"><value>Vérifier le journal</value></data>
+  <data name="Export_log" xml:space="preserve"><value>Exporter le journal</value></data>
+  <data name="Log_exported" xml:space="preserve"><value>Le journal est exporté.</value></data>
+  <data name="Log_altered" xml:space="preserve"><value>Le journal a été MODIFIÉ après l’événement {0}. Exportez-le maintenant : c’est une preuve.</value></data>
+  <data name="Log_intact" xml:space="preserve"><value>Le journal est intact, de l’événement {0} à l’événement {1}.</value></data>
+  <data name="Last_hash" xml:space="preserve"><value>Gardez cette empreinte ailleurs, pour détecter plus tard un journal coupé :</value></data>
+  <data name="Log_sent" xml:space="preserve"><value>Envoyé à {0} : jusqu’à l’événement {1}, le {2}.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>Aucun certificat. Ouvrez une inscription pour donner à cet équipement un code à usage unique.</value></data>
   <data name="Certificate_active" xml:space="preserve"><value>Actif</value></data>
@@ -309,6 +326,7 @@
   <data name="Action_databaseRestored" xml:space="preserve"><value>Base restaurée</value></data>
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Anciens événements supprimés</value></data>
   <data name="Action_serviceRestarted" xml:space="preserve"><value>Service redémarré</value></data>
+  <data name="Action_databaseBackedUp" xml:space="preserve"><value>Sauvegarde téléchargée</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>

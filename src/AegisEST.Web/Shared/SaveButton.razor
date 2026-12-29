@@ -1,0 +1,44 @@
+@*===============================================================================================================
+ Name        : SaveButton.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Button that saves an answer of the API in a file.
+ Description : Shows the progress and the failure next to the button.
+===============================================================================================================*@
+@inject IJSRuntime Browser
+
+<button class="b @(Main ? "p" : "")" type="button" disabled="@_running" @onclick="SaveAsync">@Text</button>
+<span aria-live="polite">@_result</span>
+
+@code {
+    private bool _running;
+    private string _result = "";
+
+    /// <summary>Text of the button.</summary>
+    [Parameter, EditorRequired]
+    public required string Text { get; set; }
+
+    /// <summary>Text after the download.</summary>
+    [Parameter, EditorRequired]
+    public required string Done { get; set; }
+
+    /// <summary>Method of the request.</summary>
+    [Parameter]
+    public string Method { get; set; } = "GET";
+
+    /// <summary>Address in the API.</summary>
+    [Parameter, EditorRequired]
+    public required string Path { get; set; }
+
+    /// <summary>Whether this is the main action of the page.</summary>
+    [Parameter]
+    public bool Main { get; set; }
+
+    /// <summary>Asks the browser to save the answer.</summary>
+    private async Task SaveAsync()
+    {
+        (_running, _result) = (true, T["Preparing_file"]);
+        var failure = await Browser.InvokeAsync<string?>("aegisest.save", Method, Path);
+        (_running, _result) = (false, failure is null ? Done : T.Failure(new(failure, failure)));
+    }
+}
