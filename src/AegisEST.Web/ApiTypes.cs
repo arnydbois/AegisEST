@@ -155,7 +155,8 @@ public sealed record ProfileView(
     string KeyReuse, int MaximumKeyAgeDays, bool ChannelBindingRequired);
 
 /// <summary>Description of the certificate of an authority.</summary>
-public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeOffset NotAfter);
+public sealed record AuthorityView(
+    string Subject, string Fingerprint, string Sha1Fingerprint, DateTimeOffset NotAfter, bool IsRoot, string Pem);
 
 /// <summary>Conversions prepared during the build: the published interface contains no unused code.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]

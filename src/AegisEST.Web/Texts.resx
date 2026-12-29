@@ -155,6 +155,13 @@
   <data name="Usage_1.3.6.1.5.5.7.3.2" xml:space="preserve"><value>TLS client</value></data>
   <data name="Authority" xml:space="preserve"><value>Authority</value></data>
   <data name="Until" xml:space="preserve"><value>until {0}</value></data>
+  <data name="Root_to_import" xml:space="preserve"><value>Root to import in the devices</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Copy_certificate" xml:space="preserve"><value>Copy the certificate of {0}</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Download_certificate" xml:space="preserve"><value>Download the certificate of {0}</value></data>
+  <data name="Certificate_copied" xml:space="preserve"><value>Certificate copied.</value></data>
+  <data name="Copy_refused" xml:space="preserve"><value>The browser refused the copy. Download the certificate instead.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificates</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>No certificate. Open an enrollment to give this device a single-use code.</value></data>
   <data name="Certificate_active" xml:space="preserve"><value>Active</value></data>

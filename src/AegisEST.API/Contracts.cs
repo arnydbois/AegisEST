@@ -262,15 +262,24 @@ public sealed record ProfileView : ProfileSettings
 /// <summary>Certificate of an authority.</summary>
 /// <param name="Subject">Name of the authority.</param>
 /// <param name="Fingerprint">SHA-256 fingerprint, in hexadecimal.</param>
+/// <param name="Sha1Fingerprint">SHA-1 fingerprint, in hexadecimal. Network devices often display this one.</param>
 /// <param name="NotAfter">End of validity.</param>
-public sealed record AuthorityView(string Subject, string Fingerprint, DateTimeOffset NotAfter)
+/// <param name="IsRoot">Whether this authority signed its own certificate: devices import the root.</param>
+/// <param name="Pem">The certificate, in PEM.</param>
+public sealed record AuthorityView(
+    string Subject, string Fingerprint, string Sha1Fingerprint, DateTimeOffset NotAfter, bool IsRoot, string Pem)
 {
     internal static AuthorityView From(byte[] der)
     {
         using var certificate = X509CertificateLoader.LoadCertificate(der);
         return new(
             certificate.SubjectName.Decode(X500DistinguishedNameFlags.None),
-            certificate.GetCertHashString(HashAlgorithmName.SHA256), certificate.NotAfter.ToUniversalTime());
+            certificate.GetCertHashString(HashAlgorithmName.SHA256),
+            certificate.Thumbprint,
+            certificate.NotAfter.ToUniversalTime(),
+            certificate.SubjectName.RawData.AsSpan().SequenceEqual(certificate.IssuerName.RawData),
+            // A device reads the last line only when it ends.
+            PemEncoding.WriteString("CERTIFICATE", der) + "\n");
     }
 }
 

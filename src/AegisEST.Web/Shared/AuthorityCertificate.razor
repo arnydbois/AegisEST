@@ -1,0 +1,51 @@
+@*===============================================================================================================
+ Name        : AuthorityCertificate.razor
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Certificate of an authority, in the card of a profile.
+ Description : Shows its fingerprints, and gives the certificate to paste or import in a device.
+===============================================================================================================*@
+@inject IJSRuntime Browser
+
+<div class="authority">
+    <dt>@T["Authority"]</dt>
+    <dd>
+        @Authority.Subject, @T["Until", Translations.Date(Authority.NotAfter)]
+        @if (Authority.IsRoot)
+        {
+            <strong>@T["Root_to_import"]</strong>
+        }
+        <span class="mono muted">SHA-1 @Authority.Sha1Fingerprint</span>
+        <span class="mono muted">SHA-256 @Authority.Fingerprint</span>
+        <span class="acts">
+            <button class="b" type="button" aria-label="@T["Copy_certificate", Authority.Subject]" @onclick="CopyAsync">@T["Copy"]</button>
+            <a class="b" download="@(Authority.IsRoot ? "root.pem" : "authority.pem")" href="@Content" aria-label="@T["Download_certificate", Authority.Subject]">@T["Download"]</a>
+            <span aria-live="polite">@_result</span>
+        </span>
+    </dd>
+</div>
+
+@code {
+    private string _result = "";
+
+    /// <summary>Certificate to show.</summary>
+    [Parameter, EditorRequired]
+    public required AuthorityView Authority { get; set; }
+
+    /// <summary>Address that holds the certificate itself: the download needs no other request.</summary>
+    private string Content => "data:application/x-pem-file," + Uri.EscapeDataString(Authority.Pem);
+
+    /// <summary>Copies the certificate. A browser can refuse, for example because of a policy of the company.</summary>
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync("navigator.clipboard.writeText", Authority.Pem);
+            _result = T["Certificate_copied"];
+        }
+        catch (JSException)
+        {
+            _result = T["Copy_refused"];
+        }
+    }
+}

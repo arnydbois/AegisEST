@@ -20,7 +20,7 @@ Whatever the device:
 1. **Clock.** Set the time and synchronize it with NTP. Both devices were behind during the tests, and one refused its new certificate because it was "not yet valid".
 2. **Network.** The device opens the connection. Allow TCP from the device to the address and port of the gateway.
 3. **Address.** The name or IP address written on the device must be in the HTTPS certificate of the gateway. With a name, the device needs a DNS server.
-4. **Root certificate.** Have in PEM form the root of the authority that signed the HTTPS certificate of the gateway, and the root of the authority that signs the device certificates. This is often the same one. Read the SHA-1 fingerprint, which both vendors display, from a copy you trust:
+4. **Root certificate.** Have in PEM form the root of the authority that signed the HTTPS certificate of the gateway, and the root of the authority that signs the device certificates. This is often the same one. If both are the same as in the profile, the **Profiles** page of the web interface gives the root to copy, with its SHA-1 fingerprint, which both vendors display. Otherwise, read the fingerprint from a copy you trust:
 
    ```
    openssl x509 -in root.pem -noout -fingerprint -sha1
