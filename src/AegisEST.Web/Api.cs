@@ -28,6 +28,18 @@ public sealed class Api(HttpClient client)
     /// <summary>Header required to change anything. A page of another site cannot send it.</summary>
     private const string RequestHeader = "AegisEST-Request";
 
+    /// <summary>
+    /// The session has ended, because the person chose to (<see langword="true"/>) or because of its age.
+    /// </summary>
+    public event Action<bool>? SessionEnded;
+
+    /// <summary>Ends the session.</summary>
+    public async Task SignOutAsync()
+    {
+        await DeleteAsync("session");
+        SessionEnded?.Invoke(true);
+    }
+
     /// <summary>Writes the part of an address that identifies a device.</summary>
     public static string Device(string name) => $"devices/{Uri.EscapeDataString(name)}";
 
@@ -76,6 +88,11 @@ public sealed class Api(HttpClient client)
                 // The API explains each refusal with a code. A proxy could answer in its place, with something else
                 // than JSON.
                 var problem = await response.Content.ReadFromJsonAsync(ApiJson.For<Problem>(), cancellationToken);
+                if (problem?.Code == "authentication-required")
+                {
+                    SessionEnded?.Invoke(false);
+                }
+
                 throw new ApiException(problem?.Code ?? "internal-error", problem?.Title ?? "");
             }
             catch (Exception e) when (e is HttpRequestException or JsonException)

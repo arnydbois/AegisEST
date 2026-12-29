@@ -48,9 +48,11 @@ Consequences for the design:
 |---|---|
 | Device, initial enrollment | Device identifier and single-use code, HTTP Basic over TLS |
 | Device, renewal | TLS client certificate |
-| Operator | Windows integrated authentication (Kerberos). Roles come from directory groups |
+| Operator | Windows integrated authentication, or name and password checked with Kerberos. Roles come from directory groups |
 | External tool | Kerberos or client certificate, with explicit permissions. No long-lived shared token in the first release |
 | Gateway to control process | Windows account, through the pipe's access list |
+
+The password typed in the web interface passes through the control process, which was not the case with integrated authentication alone. An intruder who controls this process could read the passwords typed from then on. This is accepted for ease of use, with these limits: TLS only, NTLM never used, no password kept or logged, failed attempts limited below the usual lockout of a domain, session in a protected cookie and in memory only. Use an account made for AegisEST, not one that administers the domain, or the Windows session.
 
 An OpenID Connect provider can be added later behind the same interface. Outside Windows, client certificates replace integrated authentication until then.
 

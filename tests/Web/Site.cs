@@ -69,10 +69,13 @@ internal sealed class Site : IAsyncDisposable
     public World World { get; } = new();
 
     /// <summary>What the program knows of the authority, chosen by the test.</summary>
-    public AuthorityMonitor Monitor { get; private init; } = new([CrlAddress], canRevoke: true, canReadRecords: true);
+    public required AuthorityMonitor Monitor { get; init; }
 
     /// <summary>Records of the authority, chosen by the test.</summary>
     public AuthorityRecords Records { get; } = new();
+
+    /// <summary>Simulated domain. Without it, only the certificates are accepted.</summary>
+    public required LabDomain? Domain { get; init; }
 
     /// <summary>Errors that the browser has shown, such as something that the security policy refused.</summary>
     public List<string> Errors { get; } = [];
@@ -81,9 +84,14 @@ internal sealed class Site : IAsyncDisposable
 
     /// <summary>Starts the server in a state where all is well.</summary>
     /// <param name="monitor">Configured CRLs, if the usual one is not enough.</param>
-    public static async Task<Site> StartAsync(AuthorityMonitor? monitor = null)
+    /// <param name="windowsAccounts">Whether Windows accounts can sign in.</param>
+    public static async Task<Site> StartAsync(AuthorityMonitor? monitor = null, bool windowsAccounts = true)
     {
-        var site = monitor is null ? new Site() : new Site { Monitor = monitor };
+        var site = new Site
+        {
+            Monitor = monitor ?? new([CrlAddress], canRevoke: true, canReadRecords: true),
+            Domain = windowsAccounts ? new LabDomain() : null,
+        };
         site.World.Clock.Now = DateTimeOffset.UtcNow;
         var now = site.World.Clock.Now;
         site.Monitor.AcceptCrl(CrlAddress, now, "CN=Lab issuing authority", now.AddDays(-1), now.AddDays(6));
@@ -95,7 +103,7 @@ internal sealed class Site : IAsyncDisposable
     /// <summary>Opens a browser session.</summary>
     public async Task<IPage> OpenAsync(
         Chrome chrome, string path = "/", string? identity = "operator", string language = "en-US",
-        ColorScheme colors = ColorScheme.Light, bool firstVisit = false)
+        ColorScheme colors = ColorScheme.Light)
     {
         var context = await chrome.Browser.NewContextAsync(new()
         {
@@ -110,11 +118,6 @@ internal sealed class Site : IAsyncDisposable
         });
         context.SetDefaultTimeout(Chrome.Timeout);
         _contexts.Add(context);
-        if (!firstVisit)
-        {
-            await context.AddInitScriptAsync("localStorage.setItem('signed-in', 'yes');");
-        }
-
         var page = await context.NewPageAsync();
         page.Console += (_, message) =>
         {
@@ -174,7 +177,7 @@ internal sealed class Site : IAsyncDisposable
                 Clients = clients,
             },
             ((SqliteTestStore)World.Store).Store, World.Service, Monitor, TimeProvider.System, NullLoggerFactory.Instance,
-            Path.Combine(AppContext.BaseDirectory, "web"), Records);
+            Path.Combine(AppContext.BaseDirectory, "web"), Records, Domain);
         await _application.StartAsync(TestContext.Current.CancellationToken);
     }
 
@@ -190,4 +193,20 @@ internal sealed class Site : IAsyncDisposable
 
     /// <summary>Path of a file of this test.</summary>
     private string In(string name) => Path.Combine(_folder.FullName, name);
+}
+
+/// <summary>A domain with one operator, whose next answer can be kept waiting.</summary>
+internal sealed class LabDomain : IDomainAccounts
+{
+    public const string Password = "a password of the lab";
+
+    /// <summary>Lets the domain answer.</summary>
+    public ManualResetEventSlim Ready { get; } = new(initialState: true);
+
+    public DomainAnswer Check(string name, string password, string server)
+    {
+        Ready.Wait(TimeSpan.FromSeconds(30));
+        return (name, password) == (@"LAB\alice", Password)
+            ? new DomainAnswer.Accepted(name, [Role.Operator]) : new DomainAnswer.Refused();
+    }
 }

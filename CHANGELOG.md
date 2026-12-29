@@ -22,7 +22,7 @@ Notable changes to the project are recorded in this file.
 - Installation guide for Windows services with one gMSA each, tried on an enterprise AD CS authority in a lab.
 - `AegisEST.CrlPublisher`: program for the server of the authority, which publishes the CRL when it lacks a revoked certificate. AegisEST reads the CRL every minute while it waits for one.
 - Link of an unknown certificate to a device, from the web interface or the API. A ban of the device then revokes it too.
-- Sign-in page with the name of the product and of the server, shown before the browser asks for an account.
+- Sign-in page with the name of the product and of the server. The name and the password of a Windows account are typed in the page, and the session can be closed.
 - Automatic stop of the issuance after the restore of a backup, until the records of the authority were read and an administrator resumes it. New command `aegisest restored`, for copies made with another tool.
 - Delta CRLs, with the setting `deltaCrls`. A certificate revoked at the authority is refused without waiting for the next complete CRL.
 - Folder of the technical log, chosen for each program on any partition, with one file a day.

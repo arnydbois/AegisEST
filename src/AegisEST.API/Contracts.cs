@@ -19,7 +19,22 @@ namespace AegisEST.API;
 /// <summary>The caller.</summary>
 /// <param name="Name">Windows account, or <c>certificate:</c> and the name of the program.</param>
 /// <param name="Roles">Roles.</param>
-public sealed record CallerView(string Name, IReadOnlyList<Role> Roles);
+/// <param name="Session">Whether it signed in on this site, so that it can also sign out.</param>
+public sealed record CallerView(string Name, IReadOnlyList<Role> Roles, bool Session);
+
+/// <summary>Whether the caller is known, and how it can sign in.</summary>
+/// <param name="Caller">The caller, if it is known and has a role.</param>
+/// <param name="WindowsAccounts">Whether a Windows account can sign in. If not, a certificate is needed.</param>
+public sealed record SessionView(CallerView? Caller, bool WindowsAccounts);
+
+/// <summary>Name and password of a Windows account.</summary>
+/// <param name="Name">Name, such as <c>EXAMPLE\alice</c>, <c>alice@example.com</c> or <c>alice</c>.</param>
+/// <param name="Password">Password. It is only used to ask the domain, and never kept.</param>
+public sealed record SignInRequest(string Name, string Password)
+{
+    /// <summary>Hides the password if the request is ever written somewhere.</summary>
+    public override string ToString() => $"SignInRequest {{ Name = {Name} }}";
+}
 
 /// <summary>A device in a list.</summary>
 /// <param name="Name">Name.</param>

@@ -19,7 +19,13 @@
   <data name="Theme_dark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Areas" xml:space="preserve"><value>Domaines</value></data>
   <data name="Sign_in" xml:space="preserve"><value>Se connecter</value></data>
-  <data name="Sign_in_text" xml:space="preserve"><value>Utilisez votre compte Windows du domaine ou un certificat accepté. Si le navigateur demande un nom et un mot de passe, ce sont ceux de votre compte Windows, par exemple DOMAINE\nom.</value></data>
+  <data name="Account" xml:space="preserve"><value>Compte Windows</value></data>
+  <data name="Account_help" xml:space="preserve"><value>Par exemple DOMAINE\nom ou nom@domaine</value></data>
+  <data name="Password" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="Sign_in_windows" xml:space="preserve"><value>Utiliser ma session Windows</value></data>
+  <data name="Sign_out" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Session_ended" xml:space="preserve"><value>Votre session est terminée. Reconnectez-vous pour continuer.</value></data>
+  <data name="Certificate_needed" xml:space="preserve"><value>Ce serveur n’accepte que les certificats. Choisissez le vôtre quand le navigateur le demande, après avoir fermé toutes ses fenêtres.</value></data>
   <data name="Signing_in" xml:space="preserve"><value>Connexion en cours...</value></data>
   <data name="Sign_in_help" xml:space="preserve"><value>Aide pour se connecter</value></data>
   <data name="Loading" xml:space="preserve"><value>Chargement...</value></data>
@@ -277,6 +283,10 @@
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>
   <data name="Problem_kerberos-required" xml:space="preserve"><value>Windows a utilisé NTLM au lieu de Kerberos. Ouvrez cette page avec le nom complet du serveur.</value></data>
+  <data name="Problem_sign-in-refused" xml:space="preserve"><value>Le nom ou le mot de passe est faux, ou ce compte ne peut pas être utilisé.</value></data>
+  <data name="Problem_too-many-attempts" xml:space="preserve"><value>Trop d’essais refusés. Attendez 15 minutes avant de réessayer.</value></data>
+  <data name="Problem_windows-not-used" xml:space="preserve"><value>Aucun compte Windows n’a de rôle dans AegisEST. Utilisez un certificat accepté.</value></data>
+  <data name="Problem_domain-unavailable" xml:space="preserve"><value>AegisEST n’a pas pu vérifier le mot de passe auprès du domaine. Ouvrez cette page avec le nom complet du serveur. Si le message reste, le journal du serveur en donne la raison.</value></data>
   <data name="Problem_unknown-device" xml:space="preserve"><value>Cet équipement n’existe pas.</value></data>
   <data name="Problem_unknown-profile" xml:space="preserve"><value>Ce profil n’existe pas.</value></data>
   <data name="Problem_unknown-authorization" xml:space="preserve"><value>L’équipement n’a pas ce profil.</value></data>

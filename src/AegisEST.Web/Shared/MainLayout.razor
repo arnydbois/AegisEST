@@ -7,6 +7,7 @@
 ===============================================================================================================*@
 @inherits LayoutComponentBase
 @implements IDisposable
+@inject Api Api
 @inject NavigationManager Navigation
 @inject IJSRuntime Browser
 
@@ -32,6 +33,11 @@
             <option value="light">@T["Theme_light"]</option>
             <option value="dark">@T["Theme_dark"]</option>
         </select>
+        @* Someone known by a certificate has nothing to close. *@
+        @if (Caller.Session)
+        {
+            <button class="b" @onclick="SignOutAsync">@T["Sign_out"]</button>
+        }
     </div>
 </header>
 <div class="lay">
@@ -123,6 +129,19 @@
 
     /// <summary>Draws the menu again.</summary>
     private void Update(object? sender, LocationChangedEventArgs change) => StateHasChanged();
+
+    /// <summary>Ends the session. If the server does not answer, the next request will tell why.</summary>
+    private async Task SignOutAsync()
+    {
+        try
+        {
+            await Api.SignOutAsync();
+        }
+        catch (ApiException)
+        {
+            Navigation.Refresh(forceReload: true);
+        }
+    }
 
     /// <summary>Applies a theme at once.</summary>
     private Task SetThemeAsync() => Browser.InvokeVoidAsync("aegisest.setTheme", _theme).AsTask();

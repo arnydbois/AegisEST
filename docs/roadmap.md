@@ -39,6 +39,7 @@ Items that are not checked are not established:
 - [x] Copy of the audit log on a syslog server, with rsyslog on Linux.
 - [x] Administration API with client certificates, on Linux and Windows.
 - [x] Administration API and web interface with Kerberos, in a domain.
+- [ ] Sign-in with a name and a password in the web interface, in a domain.
 - [x] Web interface in Chrome, on Linux and Windows, with client certificates.
 - [x] Delta CRL reading, with CRLs made for the tests.
 - [ ] Delta CRL reading with an AD CS authority.

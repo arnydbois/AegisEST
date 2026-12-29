@@ -68,15 +68,17 @@
     <article id="sign-in">
       <h1 tabindex="-1">Ouvrir l’interface et se connecter</h1>
       <p>L’interface s’ouvre dans un navigateur, à l’adresse donnée par votre administrateur, par exemple <code>https://est.example.com:8444/</code>. Il n’y a rien à installer.</p>
-      <p>À votre première visite, la page montre le nom d’AegisEST et du serveur. Choisissez <strong>Se connecter</strong>. AegisEST reconnaît votre compte Windows ou votre certificat. Les visites suivantes ne demandent aucun clic.</p>
+      <p>La page de connexion montre le nom d’AegisEST et du serveur. Vérifiez ce nom avant de saisir un mot de passe.</p>
       <h2 id="sign-in-windows" tabindex="-1">Avec un compte Windows</h2>
       <ol>
-        <li>Ouvrez votre session Windows avec un compte du domaine.</li>
         <li>Ouvrez l’adresse avec le <strong>nom complet</strong> du serveur, comme <code>est.example.com</code>. Avec une adresse IP ou un nom court, la connexion peut être refusée.</li>
-        <li>Si le navigateur propose de choisir un certificat, choisissez <strong>Annuler</strong>, sauf si on vous en a donné un pour AegisEST.</li>
-        <li>Si le navigateur demande un nom et un mot de passe, entrez ceux de votre compte Windows, par exemple <code>DOMAINE\nom</code>. AegisEST ne reçoit jamais ce mot de passe. Votre administrateur peut régler les navigateurs pour que cette fenêtre n’apparaisse plus.</li>
+        <li>Entrez le nom et le mot de passe de votre compte Windows, par exemple <code>DOMAINE\nom</code>, puis choisissez <strong>Se connecter</strong>. AegisEST fait vérifier le mot de passe par le domaine et ne le garde pas.</li>
+        <li>Choisissez <strong>Se déconnecter</strong>, en haut, quand vous avez terminé.</li>
       </ol>
-      <p class="note">Votre rôle vient des groupes Windows. Après un changement de groupe, fermez puis rouvrez votre session Windows.</p>
+      <p>Si vous avez ouvert votre session Windows avec le même compte, choisissez <strong>Utiliser ma session Windows</strong> : il n’y a rien à saisir. Si le navigateur ne fait pas confiance à ce site, il demande le mot de passe dans sa propre fenêtre.</p>
+      <p>Si le navigateur propose de choisir un certificat, choisissez <strong>Annuler</strong>, sauf si on vous en a donné un pour AegisEST.</p>
+      <p class="note">Une session se termine après 30 minutes sans utilisation, après 8 heures, ou quand AegisEST redémarre. La page vous demande alors de vous reconnecter. Un formulaire non enregistré est perdu.</p>
+      <p class="note">Votre rôle vient des groupes Windows. Après un changement de groupe, déconnectez-vous puis reconnectez-vous.</p>
       <h2 id="sign-in-roles" tabindex="-1">Ce que votre rôle permet</h2>
       <p>Votre nom et vos rôles sont affichés en haut de chaque page. Une même personne peut avoir plusieurs rôles.</p>
       <div class="wide"><table>
@@ -95,6 +97,9 @@
       <div class="wide"><table>
         <thead><tr><th scope="col">Message</th><th scope="col">Que faire</th></tr></thead>
         <tbody>
+          <tr><th scope="row">Le nom ou le mot de passe est faux</th><td>Vérifiez les deux, et écrivez le domaine avant le nom. Le compte peut aussi être verrouillé, désactivé ou avoir un mot de passe expiré.</td></tr>
+          <tr><th scope="row">Trop d’essais refusés</th><td>Attendez 15 minutes. Un compte doit attendre après 4 échecs, et un ordinateur après 20.</td></tr>
+          <tr><th scope="row">AegisEST n’a pas pu vérifier le mot de passe</th><td>Ouvrez la page avec le nom complet du serveur. Si le message reste, l’administrateur trouve la raison dans le journal du programme de contrôle, événement 146.</td></tr>
           <tr><th scope="row">AegisEST ne sait pas qui vous êtes</th><td>Utilisez un compte du domaine ou un certificat accepté par AegisEST.</td></tr>
           <tr><th scope="row">Votre compte n’a pas le rôle nécessaire</th><td>Demandez un rôle à l’administrateur d’AegisEST.</td></tr>
           <tr><th scope="row">Windows a utilisé NTLM au lieu de Kerberos</th><td>Ouvrez la page avec le nom complet du serveur. Si le message reste, l’administrateur doit vérifier l’enregistrement du nom du serveur dans le domaine.</td></tr>

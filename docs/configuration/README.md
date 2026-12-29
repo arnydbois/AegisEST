@@ -85,7 +85,9 @@ The [API](../api/README.md) and the [web interface](../administration/README.md#
 - **Readers** see everything, audit log included. **Operators** also act on devices. **Administrators** manage profiles. They cannot act on devices: give both roles to a person who needs both.
 - Windows accounts connect with Kerberos. NTLM is refused, because another server could relay it. Kerberos needs the name of the server to be registered for the account of the control program, see the [installation guide](../installation/README.md#administration-api).
 - A client certificate is recognized by its fingerprint, whoever issued it, until it expires. Change the setting when the certificate is replaced. If there is at least one client, a browser may ask its user to choose a certificate: any choice, or none, still allows Kerberos.
-- A change of role in this file needs a restart. A change in a Windows group takes effect at the next Kerberos ticket.
+- In the web interface, a person can also type the name and the password of a Windows account. AegisEST uses them once, to ask the domain for a Kerberos ticket for itself, and does not keep them. The same registered name is necessary.
+- A session of the web interface ends after 30 minutes without use, after 8 hours, or at a restart. After 4 failed sign-ins, an account must wait 15 minutes. A computer must wait after 20.
+- A change of role in this file needs a restart. A change in a Windows group takes effect at the next sign-in, or at the next Kerberos ticket for a program.
 
 ### Syslog
 

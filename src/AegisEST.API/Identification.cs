@@ -108,10 +108,15 @@ internal sealed class WindowsRoles : IClaimsTransformation
             return Task.FromResult(Callers.Create(windows.Name, [], Callers.KerberosRequired));
         }
 
+        return Task.FromResult(Callers.Create(windows.Name, Of(windows)));
+    }
+
+    /// <summary>Gives the roles of an account.</summary>
+    public IReadOnlyList<Role> Of(WindowsIdentity windows)
+    {
         // Windows knows the groups of the account, those that contain other groups included.
         var account = new WindowsPrincipal(windows);
-        return Task.FromResult(Callers.Create(
-            windows.Name, _accounts.Where(a => account.IsInRole(a.Account)).Select(a => a.Role)));
+        return [.. _accounts.Where(a => account.IsInRole(a.Account)).Select(a => a.Role).Distinct()];
     }
 
     /// <summary>Turns a name into an identifier, which stays the same if the account is renamed.</summary>
@@ -133,6 +138,9 @@ internal static class Callers
 {
     /// <summary>Marks a Windows account that did not use Kerberos.</summary>
     public const string KerberosRequired = "kerberos-required";
+
+    /// <summary>Marks a caller who signed in on this site.</summary>
+    public const string Session = "session";
 
     /// <summary>Builds the identity of a caller, whatever the way it connected.</summary>
     public static ClaimsPrincipal Create(string name, IEnumerable<Role> roles, params string[] marks) => new(
