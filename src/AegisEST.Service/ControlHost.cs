@@ -8,6 +8,7 @@
 //===============================================================================================================
 
 using AegisEST.API;
+using AegisEST.Audit;
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
 using AegisEST.Channel;
@@ -17,6 +18,7 @@ using AegisEST.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting.WindowsServices;
+using Microsoft.Extensions.Logging;
 
 namespace AegisEST.Service;
 
@@ -88,9 +90,32 @@ public static class ControlHost
             throw new InvalidDataException("The audit log can be kept from 30 to 36500 days.");
         }
 
+        var builder = LocalTransport.CreateBuilder("AegisEST.Service", options.Logs);
+
+        // Opened now, so that a problem with the database stops the program at once, and because it holds the settings
+        // changed from the web interface.
+        var store = SqliteStore.Open(options.Database, TimeProvider.System);
+        try
+        {
+            return Build(builder, options, store, revoker, reader);
+        }
+        catch
+        {
+            store.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Prepares the program with the settings of the database.</summary>
+    private static WebApplication Build(
+        WebApplicationBuilder builder, ControlOptions file, SqliteStore store, ICertificateRevoker? revoker,
+        IAuthorityReader? reader)
+    {
+        var (options, messages) = store.ChangeAsync(s => ControlSettings.Merge(file, s), CancellationToken.None)
+            .GetAwaiter().GetResult();
+
         // One object of each kind for the whole program: the lists of revocations and the counters of failures are in
         // memory, and must be shared by every request.
-        var builder = LocalTransport.CreateBuilder("AegisEST.Service", options.Logs);
         builder.Services
             .AddSingleton(TimeProvider.System)
             .AddSingleton(new EnrollmentSettings())
@@ -100,7 +125,7 @@ public static class ControlHost
             .AddSingleton(s => new AuthorityMonitor(
                 options.Crls, s.GetService<ICertificateRevoker>() is not null,
                 s.GetService<IAuthorityReader>() is not null, options.DeltaCrls))
-            .AddSingleton(_ => SqliteStore.Open(options.Database, TimeProvider.System))
+            .AddSingleton(_ => store)
             .AddSingleton<IEnrollmentStore>(s => s.GetRequiredService<SqliteStore>())
             .AddHostedService<CrlRefresh>()
             .AddHostedService<RevocationRun>()
@@ -112,7 +137,9 @@ public static class ControlHost
         if (options.Administration is { } administration)
         {
             builder.Services.AddSingleton(administration).AddSingleton<AdministrationRun>()
-                .AddHostedService(s => s.GetRequiredService<AdministrationRun>());
+                .AddHostedService(s => s.GetRequiredService<AdministrationRun>())
+                .AddSingleton<IProgramSettings>(s => new ControlSettings(
+                    file, options, administration, store, TimeProvider.System, s.GetService<SyslogSender>()));
 
             // In a console, nothing would start the program again.
             if (OperatingSystem.IsWindows() && WindowsServiceHelpers.IsWindowsService())
@@ -139,8 +166,14 @@ public static class ControlHost
         builder.AddDecisionsServer(options.Channel);
         var application = builder.Build();
 
-        // Opened now, so that a problem with the database stops the program at once.
+        // Asked for now, so that the program closes the database when it stops.
         application.Services.GetRequiredService<IEnrollmentStore>();
+        var logger = application.Services.GetRequiredService<ILogger<ControlSettings>>();
+        foreach (var write in messages)
+        {
+            write(logger);
+        }
+
         application.MapDecisions();
         application.Lifetime.ApplicationStarted.Register(() => LocalTransport.ProtectSocket(options.Channel));
         return application;

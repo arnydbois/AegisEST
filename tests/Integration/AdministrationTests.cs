@@ -109,7 +109,7 @@ public sealed partial class AdministrationTests : IAsyncLifetime
                 continue;
             }
 
-            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path is "issuance/resume" or "services/gateway/restart" or "backup" ? "operator" : "administrator";
+            var other = path.StartsWith("profiles", StringComparison.Ordinal) || path is "issuance/resume" or "services/gateway/restart" or "backup" || path.StartsWith("settings", StringComparison.Ordinal) ? "operator" : "administrator";
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error("reader", method, path));
             Assert.Equal((HttpStatusCode.Forbidden, "not-allowed"), await Error(other, method, path));
         }

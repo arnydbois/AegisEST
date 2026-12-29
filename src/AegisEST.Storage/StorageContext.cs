@@ -45,6 +45,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
 
     public DbSet<UnknownCertificateRow> UnknownCertificates => Set<UnknownCertificateRow>();
 
+    public DbSet<SettingRow> Settings => Set<SettingRow>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // SQLite has no date type. Numbers of ticks in UTC can be compared.
@@ -111,6 +113,8 @@ internal sealed class StorageContext(DbContextOptions<StorageContext> options) :
         modelBuilder.Entity<IssuanceStopRow>().Property(s => s.Id).ValueGeneratedNever();
 
         modelBuilder.Entity<SentPositionRow>().HasKey(p => p.Server);
+
+        modelBuilder.Entity<SettingRow>().HasKey(s => s.Name);
 
         // No link to the other tables: the log keeps what was true at the time. Triggers refuse any change.
         modelBuilder.Entity<AuditRow>(audit =>

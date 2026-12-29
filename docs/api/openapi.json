@@ -1544,6 +1544,362 @@
         }
       }
     },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Gives the settings of the control program. Those that are pending wait for its next start.",
+        "operationId": "readSettings",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/crls": {
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Changes the addresses of the CRLs, after having read and verified each one.",
+        "operationId": "changeCrls",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrlSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/syslog": {
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Changes the syslog server, after a connection to it.",
+        "operationId": "changeSyslog",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyslogSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/retention": {
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Changes how long the events of the audit log are kept.",
+        "operationId": "changeRetention",
+        "parameters": [
+          {
+            "name": "AegisEST-Request",
+            "in": "header",
+            "description": "Any value. Shows that the request does not come from a page of another site.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/session": {
       "get": {
         "tags": [
@@ -2782,6 +3138,28 @@
   },
   "components": {
     "schemas": {
+      "AccessView": {
+        "required": [
+          "role",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "description": "Role.",
+            "$ref": "#/components/schemas/Role"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Windows accounts and groups, then programs that connect with a certificate."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who has a role."
+      },
       "AuditAction": {
         "enum": [
           "profileSaved",
@@ -2806,7 +3184,8 @@
           "databaseRestored",
           "auditLogShortened",
           "serviceRestarted",
-          "databaseBackedUp"
+          "databaseBackedUp",
+          "settingsChanged"
         ],
         "description": "What happened."
       },
@@ -3273,6 +3652,31 @@
         "additionalProperties": false,
         "description": "A certificate of a device."
       },
+      "CrlSettings": {
+        "required": [
+          "complete",
+          "delta"
+        ],
+        "type": "object",
+        "properties": {
+          "complete": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Addresses of the complete CRLs."
+          },
+          "delta": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Addresses of the delta CRLs, which complete the others."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Where to read the revocations."
+      },
       "CrlState": {
         "enum": [
           "notReadYet",
@@ -3629,6 +4033,57 @@
         "additionalProperties": false,
         "description": "Enrollment to open."
       },
+      "FileSettings": {
+        "required": [
+          "database",
+          "logs",
+          "listen",
+          "authority",
+          "gatewayAccount",
+          "access"
+        ],
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "description": "Path of the database."
+          },
+          "logs": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Folder of the technical log, if there is one."
+          },
+          "listen": {
+            "type": "string",
+            "description": "Address and port of the API."
+          },
+          "authority": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Authority that revokes the certificates, if there is one."
+          },
+          "gatewayAccount": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Account of the gateway, if it is not the one of the control program."
+          },
+          "access": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessView"
+            },
+            "description": "Who has each role."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Settings that only the configuration file can change."
+      },
       "IssuanceStopRequest": {
         "required": [
           "reason"
@@ -3955,6 +4410,24 @@
         ],
         "description": "Whether the database was restored from a backup. It then lacks the last bans and the last certificates."
       },
+      "RetentionSettings": {
+        "required": [
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Days, from 30 to 36500. Nothing to keep every event.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "How long to keep the audit log."
+      },
       "Role": {
         "enum": [
           "reader",
@@ -4018,6 +4491,128 @@
         "additionalProperties": false,
         "description": "Whether the caller is known, and how it can sign in."
       },
+      "SettingsView": {
+        "required": [
+          "crls",
+          "syslog",
+          "retention",
+          "file"
+        ],
+        "type": "object",
+        "properties": {
+          "crls": {
+            "description": "Addresses of the CRLs.",
+            "$ref": "#/components/schemas/SettingViewOfCrlSettings"
+          },
+          "syslog": {
+            "description": "Syslog server.",
+            "$ref": "#/components/schemas/SettingViewOfSyslogSettings"
+          },
+          "retention": {
+            "description": "Retention of the audit log.",
+            "$ref": "#/components/schemas/SettingViewOfRetentionSettings"
+          },
+          "file": {
+            "description": "What only the configuration file can change.",
+            "$ref": "#/components/schemas/FileSettings"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Settings of the control program."
+      },
+      "SettingViewOfCrlSettings": {
+        "required": [
+          "value",
+          "fromWeb",
+          "pending"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Value after the next start of the control program.",
+                "$ref": "#/components/schemas/CrlSettings"
+              }
+            ]
+          },
+          "fromWeb": {
+            "type": "boolean",
+            "description": "Whether it was changed here. It then replaces that of the configuration file."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Whether the control program must restart to use it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A setting that can be changed."
+      },
+      "SettingViewOfRetentionSettings": {
+        "required": [
+          "value",
+          "fromWeb",
+          "pending"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Value after the next start of the control program.",
+                "$ref": "#/components/schemas/RetentionSettings"
+              }
+            ]
+          },
+          "fromWeb": {
+            "type": "boolean",
+            "description": "Whether it was changed here. It then replaces that of the configuration file."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Whether the control program must restart to use it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A setting that can be changed."
+      },
+      "SettingViewOfSyslogSettings": {
+        "required": [
+          "value",
+          "fromWeb",
+          "pending"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Value after the next start of the control program.",
+                "$ref": "#/components/schemas/SyslogSettings"
+              }
+            ]
+          },
+          "fromWeb": {
+            "type": "boolean",
+            "description": "Whether it was changed here. It then replaces that of the configuration file."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Whether the control program must restart to use it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A setting that can be changed."
+      },
       "SignInRequest": {
         "required": [
           "name",
@@ -4040,6 +4635,39 @@
       "Stream": {
         "type": "string",
         "format": "binary"
+      },
+      "SyslogSettings": {
+        "required": [
+          "server",
+          "authorities",
+          "fingerprint"
+        ],
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name or address of the server, and port if it is not 6514. Nothing for no copy."
+          },
+          "authorities": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Certificates of the only authorities to accept, in PEM."
+          },
+          "fingerprint": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Fingerprint of the only certificate to accept, instead of the authorities."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Where to send a copy of the audit log."
       },
       "UnfinishedRevocation": {
         "required": [
@@ -4172,6 +4800,9 @@
     },
     {
       "name": "Maintenance"
+    },
+    {
+      "name": "Settings"
     }
   ]
 }

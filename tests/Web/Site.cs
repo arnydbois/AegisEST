@@ -77,6 +77,9 @@ internal sealed class Site : IAsyncDisposable
     /// <summary>Services of the server, chosen by the test.</summary>
     public LabServices Services { get; } = new();
 
+    /// <summary>Settings of the control program, chosen by the test.</summary>
+    public LabSettings Settings { get; } = new();
+
     /// <summary>Simulated domain. Without it, only the certificates are accepted.</summary>
     public required LabDomain? Domain { get; init; }
 
@@ -180,7 +183,7 @@ internal sealed class Site : IAsyncDisposable
                 Clients = clients,
             },
             ((SqliteTestStore)World.Store).Store, World.Service, Monitor, TimeProvider.System, NullLoggerFactory.Instance,
-            Path.Combine(AppContext.BaseDirectory, "web"), Records, Domain, Services);
+            Path.Combine(AppContext.BaseDirectory, "web"), Records, Domain, Services, Settings);
         await _application.StartAsync(TestContext.Current.CancellationToken);
     }
 

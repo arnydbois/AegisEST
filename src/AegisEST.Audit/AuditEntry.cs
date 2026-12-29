@@ -93,6 +93,9 @@ public enum AuditAction
 
     /// <summary>An administrator downloaded a copy of the database.</summary>
     DatabaseBackedUp,
+
+    /// <summary>An administrator changed a setting of AegisEST.</summary>
+    SettingsChanged,
 }
 
 /// <summary>How it ended.</summary>

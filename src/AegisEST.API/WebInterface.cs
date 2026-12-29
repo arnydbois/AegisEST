@@ -35,7 +35,7 @@ internal sealed class WebInterface
     internal static readonly string[] Pages =
     [
         "/", "/devices", "/device", "/new-device", "/authorization", "/import", "/late", "/unknown", "/authority", "/audit",
-        "/profiles", "/profile", "/services", "/backup", "/not-found",
+        "/profiles", "/profile", "/services", "/settings", "/backup", "/not-found",
     ];
 
     // Folder of the control program that contains the interface.

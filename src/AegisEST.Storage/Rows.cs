@@ -250,3 +250,12 @@ internal sealed class UnknownCertificateRow
 
     public required bool Revoked { get; set; }
 }
+
+/// <summary>A setting changed from the web interface, which replaces that of the configuration file.</summary>
+internal sealed class SettingRow
+{
+    public required string Name { get; init; }
+
+    /// <summary>JSON, because each setting has its own content.</summary>
+    public required string Value { get; init; }
+}

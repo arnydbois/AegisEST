@@ -188,6 +188,53 @@
   <data name="Restart_control_text" xml:space="preserve"><value>Cette interface et les décisions s’arrêtent pendant quelques secondes. Les sessions se terminent : il faudra vous reconnecter.</value></data>
   <data name="Restart_not_allowed" xml:space="preserve"><value>Windows n’autorise pas encore AegisEST à redémarrer ce service. Le manuel explique le réglage à faire.</value></data>
   <data name="Service_returning" xml:space="preserve"><value>AegisEST redémarre. Cette page revient toute seule.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Settings_text" xml:space="preserve"><value>Réglages d’AegisEST sur ce serveur.</value></data>
+  <data name="Settings_pending" xml:space="preserve"><value>Un changement attend le redémarrage du programme de contrôle.</value></data>
+  <data name="Settings_restart" xml:space="preserve"><value>Le redémarrer</value></data>
+  <data name="Setting_pending" xml:space="preserve"><value>Après redémarrage</value></data>
+  <data name="Setting_saved" xml:space="preserve"><value>Le réglage est enregistré. Il s’appliquera au redémarrage du programme de contrôle.</value></data>
+  <data name="Change_setting" xml:space="preserve"><value>Modifier : {0}</value></data>
+  <data name="Setting_crls" xml:space="preserve"><value>Adresses des CRL</value></data>
+  <data name="Setting_crls_text" xml:space="preserve"><value>AegisEST lit ces listes de certificats révoqués avant d’accepter un renouvellement.</value></data>
+  <data name="Setting_complete" xml:space="preserve"><value>CRL complètes</value></data>
+  <data name="Setting_complete_help" xml:space="preserve"><value>Une adresse par ligne, une pour chaque clé d’une autorité émettrice.</value></data>
+  <data name="Setting_delta" xml:space="preserve"><value>CRL delta</value></data>
+  <data name="Setting_delta_help" xml:space="preserve"><value>Facultatif. Une adresse par ligne. Le nom finit souvent par +.</value></data>
+  <data name="Setting_syslog" xml:space="preserve"><value>Serveur syslog</value></data>
+  <data name="Setting_syslog_text" xml:space="preserve"><value>Ce serveur reçoit une copie de chaque événement du journal d’audit, par TLS.</value></data>
+  <data name="Setting_server" xml:space="preserve"><value>Serveur</value></data>
+  <data name="Setting_server_help" xml:space="preserve"><value>Nom du serveur, comme dans son certificat, avec le port si ce n’est pas 6514. Vide : aucune copie n’est envoyée.</value></data>
+  <data name="Setting_recognized" xml:space="preserve"><value>Le serveur est reconnu par</value></data>
+  <data name="Recognized_system" xml:space="preserve"><value>Les autorités de confiance de Windows</value></data>
+  <data name="Recognized_authorities" xml:space="preserve"><value>Des autorités choisies</value></data>
+  <data name="Recognized_fingerprint" xml:space="preserve"><value>L’empreinte de son certificat</value></data>
+  <data name="Setting_authorities" xml:space="preserve"><value>Certificats des autorités</value></data>
+  <data name="Setting_authorities_help" xml:space="preserve"><value>Au format PEM. Seuls les serveurs qu’elles certifient sont acceptés.</value></data>
+  <data name="Setting_fingerprint" xml:space="preserve"><value>Empreinte</value></data>
+  <data name="Setting_fingerprint_help" xml:space="preserve"><value>sha-256: ou sha-1:, puis l’empreinte. À changer quand le certificat du serveur est remplacé.</value></data>
+  <data name="Setting_retention" xml:space="preserve"><value>Conservation du journal d’audit</value></data>
+  <data name="Setting_retention_text" xml:space="preserve"><value>Les événements trop anciens sont supprimés environ une fois par semaine.</value></data>
+  <data name="Setting_kept" xml:space="preserve"><value>Les événements sont gardés</value></data>
+  <data name="Kept_for_ever" xml:space="preserve"><value>Sans limite</value></data>
+  <data name="Setting_days" xml:space="preserve"><value>Jours</value></data>
+  <data name="Setting_days_help" xml:space="preserve"><value>De 30 à 36500, par exemple 365. Vide : rien n’est jamais supprimé.</value></data>
+  <data name="Setting_days_warning" xml:space="preserve"><value>Un événement supprimé est perdu, sauf sur le serveur syslog et dans les sauvegardes. Exportez d’abord le journal si vous raccourcissez cette durée.</value></data>
+  <data name="Setting_tried" xml:space="preserve"><value>AegisEST essaie la nouvelle valeur avant de l’enregistrer. Cela peut prendre jusqu’à une minute.</value></data>
+  <data name="Setting_later" xml:space="preserve"><value>Le changement s’applique au redémarrage du programme de contrôle.</value></data>
+  <data name="Setting_running" xml:space="preserve"><value>Essai en cours...</value></data>
+  <data name="Setting_origin" xml:space="preserve"><value>Origine</value></data>
+  <data name="Setting_from_web" xml:space="preserve"><value>Modifié dans cette page</value></data>
+  <data name="Setting_from_file" xml:space="preserve"><value>Fichier de configuration</value></data>
+  <data name="Setting_file" xml:space="preserve"><value>Réglé sur le serveur</value></data>
+  <data name="Setting_file_text" xml:space="preserve"><value>Ces réglages sont dans le fichier control.json. Une erreur pourrait fermer cette interface, ou en donner l’accès à quelqu’un d’autre.</value></data>
+  <data name="Setting_database" xml:space="preserve"><value>Base de données</value></data>
+  <data name="Setting_logs" xml:space="preserve"><value>Dossier du journal technique</value></data>
+  <data name="Setting_listen" xml:space="preserve"><value>Adresse de cette interface</value></data>
+  <data name="Setting_authority" xml:space="preserve"><value>Autorité qui révoque</value></data>
+  <data name="Setting_gateway" xml:space="preserve"><value>Compte de la passerelle</value></data>
+  <data name="Setting_role" xml:space="preserve"><value>Rôle : {0}</value></data>
+  <data name="Nothing_set" xml:space="preserve"><value>Aucun</value></data>
   <data name="Backup" xml:space="preserve"><value>Sauvegarde</value></data>
   <data name="Backup_text" xml:space="preserve"><value>Copie de la base de données, à garder sur un autre ordinateur.</value></data>
   <data name="Backup_content" xml:space="preserve"><value>La copie contient l’inventaire, les certificats et le journal d’audit. Elle ne contient ni clé privée, ni code d’inscription lisible. Protégez-la comme le serveur.</value></data>
@@ -332,6 +379,7 @@
   <data name="Action_auditLogShortened" xml:space="preserve"><value>Anciens événements supprimés</value></data>
   <data name="Action_serviceRestarted" xml:space="preserve"><value>Service redémarré</value></data>
   <data name="Action_databaseBackedUp" xml:space="preserve"><value>Sauvegarde téléchargée</value></data>
+  <data name="Action_settingsChanged" xml:space="preserve"><value>Réglage modifié</value></data>
   <data name="Problem_unreachable" xml:space="preserve"><value>AegisEST ne répond pas. Vérifiez que le programme de contrôle est démarré.</value></data>
   <data name="Problem_authentication-required" xml:space="preserve"><value>AegisEST ne sait pas qui vous êtes. Utilisez un compte Windows du domaine ou un certificat accepté.</value></data>
   <data name="Problem_not-allowed" xml:space="preserve"><value>Votre compte n’a pas le rôle nécessaire.</value></data>
@@ -346,6 +394,7 @@
   <data name="Problem_unknown-certificate" xml:space="preserve"><value>Ce certificat n’est plus dans la liste, ou l’autorité l’a révoqué. Rechargez la page.</value></data>
   <data name="Problem_certificate-in-use" xml:space="preserve"><value>Ce certificat, ou sa clé, appartient déjà à un équipement.</value></data>
   <data name="Problem_records-not-read" xml:space="preserve"><value>AegisEST n’a pas relu les registres de l’autorité depuis la restauration. Réessayez dans quelques minutes.</value></data>
+  <data name="Problem_setting-not-working" xml:space="preserve"><value>AegisEST a essayé cette valeur et elle ne fonctionne pas. Rien n’a été changé. Précision : {0}</value></data>
   <data name="Problem_unknown-service" xml:space="preserve"><value>Ce service n’existe pas sur ce serveur.</value></data>
   <data name="Problem_restart-not-possible" xml:space="preserve"><value>Windows n’autorise pas AegisEST à redémarrer ce service.</value></data>
   <data name="Problem_restart-failed" xml:space="preserve"><value>Le service n’a pas redémarré. Le journal du serveur en donne la raison.</value></data>

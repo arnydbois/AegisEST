@@ -13,9 +13,9 @@ The interface is in French or English, as the browser prefers. The top of each p
 | Dashboard | Number of devices by state, what needs attention, last events |
 | Devices | Search the inventory, add devices one by one or from a file. The page of a device shows its certificates, what it may request and its history |
 | Security | Late renewals, [certificates that AegisEST does not know](#find-unknown-certificates), the state of the authority and the [emergency stop](#stop-the-issuance) |
-| Administration | Audit log and profiles |
+| Administration | Audit log, profiles, [settings](../configuration/README.md#settings-changed-from-the-web-interface), state and restart of the services, backup |
 
-An operator can open an enrollment, ban, reinstate, disable or enable a device from its page, and change what it may request. An administrator can create and change profiles. Both can [stop the issuance](#stop-the-issuance).
+An operator can open an enrollment, ban, reinstate, disable or enable a device from its page, and change what it may request. An administrator can create and change profiles, and change some settings. Both can [stop the issuance](#stop-the-issuance).
 
 The file of an import is the same as [for the command](#import-profiles-and-devices), but only its devices are read.
 
@@ -185,7 +185,7 @@ If a [syslog server](../configuration/README.md#syslog) is configured, `audit-ch
 
 ### Remove the old events
 
-By default, the log only grows. With [`auditRetentionDays`](../configuration/README.md#retention-of-the-audit-log), the control program removes the events that are too old:
+By default, the log only grows. With [`auditRetentionDays`](../configuration/README.md#retention-of-the-audit-log), or the *Settings* page, the control program removes the events that are too old:
 
 - About once a week, and never before the syslog server has received them, if one is configured.
 - The removal is itself an event, `AuditLogShortened`, which holds the number and the hash of the last event removed. `audit-check` can therefore still check the rest, and shows where the log now begins.
@@ -231,6 +231,8 @@ On Windows, the services write to the Application event log. The number tells wh
 | 136 | `AegisEST.Service` | The old events cannot be removed. It will be tried again |
 | 141 | `AegisEST.Service` | A known caller of the API does not have the role for an operation |
 | 148 | `AegisEST.Service` | A service did not restart when an administrator asked for it |
+| 149 | `AegisEST.Service` | A setting saved in the web interface is used instead of the one of the file. Written at each start |
+| 150 | `AegisEST.Service` | A setting saved in the web interface cannot be used: the one of the file is used instead |
 | 201, 202 | `AegisEST.Gateway` | The authority did not process a request, or too many are waiting |
 | 203 | `AegisEST.Gateway` | The name of a template is not valid |
 | 301 | `AegisEST.Gateway` | A request was refused |
@@ -250,7 +252,7 @@ aegisest backup <database> <file>
 
 The *Backup* page of the web interface downloads the same copy. Both copy the database while it is in use. Copying the file itself could give an unusable result.
 
-Keep the backups like the database: they hold the inventory and the audit log. Take one regularly, for example each night.
+Keep the backups like the database: they hold the inventory, the audit log and the settings changed from the web interface. Take one regularly, for example each night.
 
 ## Restore a backup
 
