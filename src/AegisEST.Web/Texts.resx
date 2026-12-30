@@ -255,6 +255,11 @@
   <data name="Log_sent" xml:space="preserve"><value>Sent to {0}: up to event {1}, on {2}.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificates</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>No certificate. Open an enrollment to give this device a single-use code.</value></data>
+  <data name="Certificate_content" xml:space="preserve"><value>Content of the certificate</value></data>
+  <data name="Certificate_subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Certificate_issuer" xml:space="preserve"><value>Issued by</value></data>
+  <data name="Certificate_names" xml:space="preserve"><value>Alternative names</value></data>
+  <data name="Certificate_fingerprints" xml:space="preserve"><value>Fingerprints</value></data>
   <data name="Certificate_active" xml:space="preserve"><value>Active</value></data>
   <data name="Certificate_expired" xml:space="preserve"><value>Expired</value></data>
   <data name="Certificate_replaced" xml:space="preserve"><value>Replaced</value></data>

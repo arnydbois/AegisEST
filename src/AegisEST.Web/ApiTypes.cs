@@ -56,7 +56,8 @@ public sealed record OpenEnrollment(string Profile, DateTimeOffset ExpiresAt);
 /// <summary>A certificate of a device, with the progress of its revocation.</summary>
 public sealed record CertificateView(
     string SerialNumber, string Profile, DateTimeOffset NotBefore, DateTimeOffset NotAfter, string State,
-    DateTimeOffset? RevokedAt, DateTimeOffset? PublishedAt, int RevocationAttempts, string? RevocationError);
+    DateTimeOffset? RevokedAt, DateTimeOffset? PublishedAt, int RevocationAttempts, string? RevocationError,
+    string Subject, string Issuer, IReadOnlyList<string> Names, string Fingerprint, string Sha1Fingerprint, string Pem);
 
 /// <summary>What a device may request with a profile.</summary>
 public sealed record DeviceAuthorization(

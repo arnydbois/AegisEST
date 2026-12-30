@@ -84,16 +84,46 @@ public sealed record OpenEnrollment(string Profile, DateTimeOffset ExpiresAt);
 /// <param name="PublishedAt">Date on which the certificate was first seen in a verified CRL.</param>
 /// <param name="RevocationAttempts">Number of times that the revocation was asked for.</param>
 /// <param name="RevocationError">Reason of the last failure.</param>
+/// <param name="Subject">Name of the device in the certificate.</param>
+/// <param name="Issuer">Name of the authority that signed it.</param>
+/// <param name="Names">DNS names and IP addresses in the certificate.</param>
+/// <param name="Fingerprint">SHA-256 fingerprint, in hexadecimal.</param>
+/// <param name="Sha1Fingerprint">SHA-1 fingerprint, in hexadecimal, as many devices show it.</param>
+/// <param name="Pem">The certificate, in PEM. It does not contain the private key, which stays in the device.</param>
 public sealed record CertificateView(
     string SerialNumber, string Profile, DateTimeOffset NotBefore, DateTimeOffset NotAfter, CertificateState State,
-    DateTimeOffset? RevokedAt, DateTimeOffset? PublishedAt, int RevocationAttempts, string? RevocationError)
+    DateTimeOffset? RevokedAt, DateTimeOffset? PublishedAt, int RevocationAttempts, string? RevocationError,
+    string Subject, string Issuer, IReadOnlyList<string> Names, string Fingerprint, string Sha1Fingerprint, string Pem)
 {
     internal static CertificateView From(CertificateRecord record)
     {
         using var certificate = X509CertificateLoader.LoadCertificate(record.Der);
         return new(
             certificate.SerialNumber, record.Profile, record.NotBefore, record.NotAfter, record.State,
-            record.RevokedAt, record.PublishedAt, record.RevocationAttempts, record.RevocationError);
+            record.RevokedAt, record.PublishedAt, record.RevocationAttempts, record.RevocationError,
+            certificate.SubjectName.Decode(X500DistinguishedNameFlags.None),
+            certificate.IssuerName.Decode(X500DistinguishedNameFlags.None),
+            ReadNames(certificate),
+            certificate.GetCertHashString(HashAlgorithmName.SHA256),
+            certificate.Thumbprint,
+            PemEncoding.WriteString("CERTIFICATE", record.Der) + "\n");
+    }
+
+    /// <summary>
+    /// Reads the alternative names. A linked certificate was not checked by AegisEST: names that cannot be read must not
+    /// prevent an operator from seeing the device.
+    /// </summary>
+    private static IReadOnlyList<string> ReadNames(X509Certificate2 certificate)
+    {
+        try
+        {
+            return [.. certificate.Extensions.OfType<X509SubjectAlternativeNameExtension>()
+                .SelectMany(n => n.EnumerateDnsNames().Concat(n.EnumerateIPAddresses().Select(a => a.ToString())))];
+        }
+        catch (CryptographicException)
+        {
+            return [];
+        }
     }
 }
 

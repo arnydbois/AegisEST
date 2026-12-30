@@ -7,6 +7,9 @@
 // Usage       : dotnet run --project tests/Web -- -class AegisEST.Tests.Web.DevicePageTests
 //===============================================================================================================
 
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using AegisEST.Audit;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
@@ -85,6 +88,37 @@ public sealed class DevicePageTests(Chrome chrome) : IAsyncLifetime
         await _site.World.Submit(await _site.World.BeginEnroll(code, request), request);
         await page.ReloadAsync();
         await Expect(page.Locator(".cert")).ToContainTextAsync("Active");
+    }
+
+    /// <summary>A certificate can last a few hours: its dates are not enough.</summary>
+    [Fact]
+    public async Task Certificate_shows_its_hours_and_its_content()
+    {
+        using var key = World.NewKey();
+        await _site.World.Enroll(key);
+        var stored = Assert.Single(_site.World.Store.Current.Certificates.Values);
+        using var issued = X509CertificateLoader.LoadCertificate(stored.Der);
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01", "reader", "fr-FR");
+        var card = page.Locator(".cert");
+        await Expect(card.Locator(".life")).ToContainTextAsync(Hour(stored.NotBefore));
+        await Expect(card.Locator(".life strong")).ToHaveTextAsync(Hour(stored.NotAfter));
+
+        var content = card.Locator("details");
+        await Expect(content.GetByText("SHA-256")).ToBeHiddenAsync();
+        await content.GetByText("Contenu du certificat").ClickAsync();
+        await Expect(content).ToContainTextAsync(issued.SubjectName.Decode(X500DistinguishedNameFlags.None));
+        await Expect(content).ToContainTextAsync(issued.IssuerName.Decode(X500DistinguishedNameFlags.None));
+        await Expect(content).ToContainTextAsync("sw-lab-01.example.com");
+        await Expect(content).ToContainTextAsync($"SHA-1 {issued.Thumbprint}");
+        await Expect(content).ToContainTextAsync($"SHA-256 {issued.GetCertHashString(HashAlgorithmName.SHA256)}");
+        var download = await page.RunAndWaitForDownloadAsync(
+            () => content.GetByRole(AriaRole.Link, new() { Name = "Télécharger" }).ClickAsync());
+        Assert.Equal("sw-lab-01.pem", download.SuggestedFilename);
+        Assert.Equal(issued.ExportCertificatePem() + "\n", await File.ReadAllTextAsync(await download.PathAsync(), TestContext.Current.CancellationToken));
+        Assert.Empty(_site.Errors);
+
+        // The browser of the tests is in Paris.
+        static string Hour(DateTimeOffset at) => TimeZoneInfo.ConvertTimeBySystemTimeZoneId(at, "Europe/Paris").ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
     }
 
     [Fact]

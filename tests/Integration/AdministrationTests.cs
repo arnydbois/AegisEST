@@ -212,6 +212,12 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         Assert.Equal("active", certificate.GetProperty("state").GetString());
         using var identity = await _programs.Identity(key);
         Assert.Equal(identity.SerialNumber, certificate.GetProperty("serialNumber").GetString());
+        Assert.Equal(identity.SubjectName.Decode(X500DistinguishedNameFlags.None), certificate.GetProperty("subject").GetString());
+        Assert.Equal(identity.IssuerName.Decode(X500DistinguishedNameFlags.None), certificate.GetProperty("issuer").GetString());
+        Assert.Equal(["sw-lab-01.example.com"], certificate.GetProperty("names").EnumerateArray().Select(n => n.GetString()));
+        Assert.Equal(identity.GetCertHashString(HashAlgorithmName.SHA256), certificate.GetProperty("fingerprint").GetString());
+        Assert.Equal(identity.Thumbprint, certificate.GetProperty("sha1Fingerprint").GetString());
+        Assert.Equal(identity.ExportCertificatePem() + "\n", certificate.GetProperty("pem").GetString());
         Assert.Equal(
             certificate.GetProperty("notAfter").GetDateTimeOffset(),
             (await Get("reader", "devices")).GetProperty("devices")[0].GetProperty("firstExpiry").GetDateTimeOffset());
@@ -683,6 +689,21 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         clock ?? TimeProvider.System, NullLoggerFactory.Instance, records: _records, services: _services);
 
     /// <summary>Asks to link a certificate as an operator.</summary>
+    /// <summary>A certificate issued without AegisEST may be badly made. The page of the device must still open.</summary>
+    [Fact]
+    public void Certificate_with_unreadable_names_is_still_shown()
+    {
+        using var key = World.NewKey();
+        var request = new CertificateRequest("CN=old", key, HashAlgorithmName.SHA256);
+        request.CertificateExtensions.Add(new X509Extension("2.5.29.17", [0x30, 0x03, 0x87, 0x01, 0x0A], false));
+        var now = DateTimeOffset.UtcNow;
+        using var certificate = request.CreateSelfSigned(now, now.AddDays(1));
+        var view = CertificateView.From(new(
+            "00", certificate.RawData, Guid.NewGuid(), "", "00", now, now.AddDays(1), CertificateState.Linked));
+        Assert.Equal("CN=old", view.Subject);
+        Assert.Empty(view.Names);
+    }
+
     private Task<HttpResponseMessage> Link(string device, string serialNumber) =>
         Send("operator", HttpMethod.Post, $"devices/{device}/certificates", new { serialNumber });
 
