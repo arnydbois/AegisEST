@@ -254,6 +254,11 @@
   <data name="Log_sent" xml:space="preserve"><value>Envoyé à {0} : jusqu’à l’événement {1}, le {2}.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>Aucun certificat. Ouvrez une inscription pour donner à cet équipement un code à usage unique.</value></data>
+  <data name="Certificate_content" xml:space="preserve"><value>Contenu du certificat</value></data>
+  <data name="Certificate_subject" xml:space="preserve"><value>Sujet</value></data>
+  <data name="Certificate_issuer" xml:space="preserve"><value>Délivré par</value></data>
+  <data name="Certificate_names" xml:space="preserve"><value>Noms alternatifs</value></data>
+  <data name="Certificate_fingerprints" xml:space="preserve"><value>Empreintes</value></data>
   <data name="Certificate_active" xml:space="preserve"><value>Actif</value></data>
   <data name="Certificate_expired" xml:space="preserve"><value>Expiré</value></data>
   <data name="Certificate_replaced" xml:space="preserve"><value>Remplacé</value></data>

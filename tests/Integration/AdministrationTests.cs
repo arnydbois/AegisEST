@@ -212,6 +212,12 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         Assert.Equal("active", certificate.GetProperty("state").GetString());
         using var identity = await _programs.Identity(key);
         Assert.Equal(identity.SerialNumber, certificate.GetProperty("serialNumber").GetString());
+        Assert.Equal(identity.SubjectName.Decode(X500DistinguishedNameFlags.None), certificate.GetProperty("subject").GetString());
+        Assert.Equal(identity.IssuerName.Decode(X500DistinguishedNameFlags.None), certificate.GetProperty("issuer").GetString());
+        Assert.Equal(["sw-lab-01.example.com"], certificate.GetProperty("names").EnumerateArray().Select(n => n.GetString()));
+        Assert.Equal(identity.GetCertHashString(HashAlgorithmName.SHA256), certificate.GetProperty("fingerprint").GetString());
+        Assert.Equal(identity.Thumbprint, certificate.GetProperty("sha1Fingerprint").GetString());
+        Assert.Equal(identity.ExportCertificatePem() + "\n", certificate.GetProperty("pem").GetString());
         Assert.Equal(
             certificate.GetProperty("notAfter").GetDateTimeOffset(),
             (await Get("reader", "devices")).GetProperty("devices")[0].GetProperty("firstExpiry").GetDateTimeOffset());
@@ -517,10 +523,25 @@ public sealed partial class AdministrationTests : IAsyncLifetime
 
         // Nothing stays on the server, and the copy stops the issuance when it is used.
         await File.WriteAllBytesAsync(_programs.In("copy.db"), await response.Content.ReadAsByteArrayAsync(Cancellation), Cancellation);
-        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(_programs.Database)!, "*.download*"));
+        await NothingLeft("*.download*");
         using var copy = SqliteStore.Open(_programs.In("copy.db"), TimeProvider.System);
         Assert.NotNull(await copy.ChangeAsync(s => s.FindDevice("sw-lab-01"), Cancellation));
         Assert.Equal(RestoreState.RecordsNotRead, (await copy.ChangeAsync(s => s.FindIssuanceStop(), Cancellation))!.Restore);
+    }
+
+    /// <summary>
+    /// Waits until the folder of the database has no such file. The server deletes a file that it sent after its last byte:
+    /// the client can have the whole answer a little before.
+    /// </summary>
+    private async Task NothingLeft(string pattern)
+    {
+        var folder = Path.GetDirectoryName(_programs.Database)!;
+        for (var attempt = 0; attempt < 100 && Directory.GetFiles(folder, pattern).Length > 0; attempt++)
+        {
+            await Task.Delay(50, Cancellation);
+        }
+
+        Assert.Empty(Directory.GetFiles(folder, pattern));
     }
 
     [Fact]
@@ -683,6 +704,21 @@ public sealed partial class AdministrationTests : IAsyncLifetime
         clock ?? TimeProvider.System, NullLoggerFactory.Instance, records: _records, services: _services);
 
     /// <summary>Asks to link a certificate as an operator.</summary>
+    /// <summary>A certificate issued without AegisEST may be badly made. The page of the device must still open.</summary>
+    [Fact]
+    public void Certificate_with_unreadable_names_is_still_shown()
+    {
+        using var key = World.NewKey();
+        var request = new CertificateRequest("CN=old", key, HashAlgorithmName.SHA256);
+        request.CertificateExtensions.Add(new X509Extension("2.5.29.17", [0x30, 0x03, 0x87, 0x01, 0x0A], false));
+        var now = DateTimeOffset.UtcNow;
+        using var certificate = request.CreateSelfSigned(now, now.AddDays(1));
+        var view = CertificateView.From(new(
+            "00", certificate.RawData, Guid.NewGuid(), "", "00", now, now.AddDays(1), CertificateState.Linked));
+        Assert.Equal("CN=old", view.Subject);
+        Assert.Empty(view.Names);
+    }
+
     private Task<HttpResponseMessage> Link(string device, string serialNumber) =>
         Send("operator", HttpMethod.Post, $"devices/{device}/certificates", new { serialNumber });
 

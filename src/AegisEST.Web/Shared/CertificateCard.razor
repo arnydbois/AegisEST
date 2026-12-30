@@ -3,7 +3,8 @@
  Version     : 0.1.0-dev
  Author      : GASTIGER Arnaud
  Function    : Card of a certificate.
- Description : Shows how much of its validity has passed, its state, and the progress of its revocation.
+ Description : Shows how much of its validity has passed, its state, the progress of its revocation, and its
+               content.
 ===============================================================================================================*@
 <article class="card cert">
     <Icon Name="cert" Size="32" />
@@ -16,7 +17,7 @@
         <svg class="@Tone" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
             <rect class="whole" width="100" height="10" /><rect class="spent" width="@Spent.ToString("0.#", CultureInfo.InvariantCulture)" height="10" /><rect class="mark" x="80" width="0.6" height="10" />
         </svg>
-        <div><span class="muted">@Translations.Date(Certificate.NotBefore)</span><strong>@Translations.Date(Certificate.NotAfter)</strong></div>
+        <div><span class="muted">@Translations.Time(Certificate.NotBefore)</span><strong>@Translations.Time(Certificate.NotAfter)</strong></div>
     </div>
     <div class="how">
         <span class="@($"pill {Tone}")">@T[State]</span>
@@ -29,12 +30,27 @@
             <small class="muted">@T["Seen_in_crl", Translations.Time(seen)]</small>
         }
     </div>
+    <details>
+        <summary>@T["Certificate_content"]</summary>
+        <dl>
+            <div><dt>@T["Certificate_subject"]</dt><dd class="mono">@Certificate.Subject</dd></div>
+            <div><dt>@T["Certificate_issuer"]</dt><dd class="mono">@Certificate.Issuer</dd></div>
+            <div><dt>@T["Certificate_names"]</dt><dd class="mono">@foreach (var name in Certificate.Names) { <div>@name</div> }</dd></div>
+            <div><dt>@T["Certificate_fingerprints"]</dt><dd class="mono"><div>SHA-1 @Certificate.Sha1Fingerprint</div><div>SHA-256 @Certificate.Fingerprint</div></dd></div>
+        </dl>
+        <PemButtons Pem="@Certificate.Pem" FileName="@($"{Device}.pem")" Copied="@T["Certificate_copied"]"
+                    CopyLabel="@T["Copy_certificate", Certificate.SerialNumber]" DownloadLabel="@T["Download_certificate", Certificate.SerialNumber]" />
+    </details>
 </article>
 
 @code {
     /// <summary>Certificate to show.</summary>
     [Parameter, EditorRequired]
     public required CertificateView Certificate { get; set; }
+
+    /// <summary>Name of the device, given to the downloaded file.</summary>
+    [Parameter, EditorRequired]
+    public required string Device { get; set; }
 
     /// <summary>Part of the validity period that has passed, in percent.</summary>
     private double Spent => Math.Clamp(

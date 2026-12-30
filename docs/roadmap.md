@@ -36,7 +36,7 @@ Items that are not checked are not established:
 - [x] Enrollment and renewal with a P-384 template on an enterprise AD CS authority, with a test client.
 - [x] Refusal by an enterprise authority when the account of the gateway may not enroll. The device receives a clear refusal, and its code works again once the right is given.
 - [x] Revocation refused by an enterprise authority when a right is missing: the failure is recorded, and AegisEST tries again by itself.
-- [ ] The same revocation, once the right is given back.
+- [x] The same revocation, once the right is given back: it passed without any action in AegisEST.
 - [x] Enrollment and renewal of 3,000 devices, 200 at once, with a simulated authority ([measures](administration/README.md#number-of-devices)).
 - [ ] The same load with AD CS, on Windows.
 - [x] Reading of the records, on a standalone AD CS authority.

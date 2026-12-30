@@ -62,7 +62,7 @@
     }
     @foreach (var certificate in context.Certificates)
     {
-        <CertificateCard Certificate="certificate" @key="certificate.SerialNumber" />
+        <CertificateCard Certificate="certificate" Device="@context.Name" @key="certificate.SerialNumber" />
     }
 
     <h2>

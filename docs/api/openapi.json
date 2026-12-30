@@ -3594,7 +3594,13 @@
           "revokedAt",
           "publishedAt",
           "revocationAttempts",
-          "revocationError"
+          "revocationError",
+          "subject",
+          "issuer",
+          "names",
+          "fingerprint",
+          "sha1Fingerprint",
+          "pem"
         ],
         "type": "object",
         "properties": {
@@ -3647,6 +3653,33 @@
               "string"
             ],
             "description": "Reason of the last failure."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Name of the device in the certificate."
+          },
+          "issuer": {
+            "type": "string",
+            "description": "Name of the authority that signed it."
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "DNS names and IP addresses in the certificate."
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "SHA-256 fingerprint, in hexadecimal."
+          },
+          "sha1Fingerprint": {
+            "type": "string",
+            "description": "SHA-1 fingerprint, in hexadecimal, as many devices show it."
+          },
+          "pem": {
+            "type": "string",
+            "description": "The certificate, in PEM. It does not contain the private key, which stays in the device."
           }
         },
         "additionalProperties": false,
