@@ -372,8 +372,8 @@
   <data name="Action_deviceDisabled" xml:space="preserve"><value>Équipement désactivé</value></data>
   <data name="Action_deviceEnabled" xml:space="preserve"><value>Équipement réactivé</value></data>
   <data name="Action_certificateRequested" xml:space="preserve"><value>Certificat demandé</value></data>
-  <data name="Action_certificateIssued" xml:space="preserve"><value>Certificat émis</value></data>
-  <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificat révoqué</value></data>
+  <data name="Action_certificateIssued" xml:space="preserve"><value>Émission du certificat</value></data>
+  <data name="Action_certificateRevoked" xml:space="preserve"><value>Révocation du certificat</value></data>
   <data name="Action_revocationPublished" xml:space="preserve"><value>Révocation publiée</value></data>
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Certificat inconnu trouvé</value></data>
   <data name="Action_certificateLinked" xml:space="preserve"><value>Certificat rattaché à un équipement</value></data>
@@ -500,6 +500,8 @@
   <data name="Server_records-not-read" xml:space="preserve"><value>Les registres de l’autorité n’avaient pas été relus après la restauration.</value></data>
   <data name="Server_request-of" xml:space="preserve"><value>demande {0} de {1}, pour {2}</value></data>
   <data name="Server_request-linked" xml:space="preserve"><value>Demande {0} de {1}</value></data>
+  <data name="Server_request" xml:space="preserve"><value>Demande {0} : {1}</value></data>
+  <data name="Server_request-revoked" xml:space="preserve"><value>Demande {0} : le certificat a été révoqué</value></data>
   <data name="Server_never-received" xml:space="preserve"><value>L’autorité ne l’a jamais reçue</value></data>
   <data name="Server_maybe-received" xml:space="preserve"><value>L’autorité l’a peut-être reçue</value></data>
   <data name="Server_withheld" xml:space="preserve"><value>Retenu</value></data>

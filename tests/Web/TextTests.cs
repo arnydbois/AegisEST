@@ -72,6 +72,8 @@ public partial class TextTests
         "template LabWeb; usages 1.3.6.1.5.5.7.3.1; at most 732 days; key reuse AllowedUntilAge, 1461 days; channel binding required False; domains not limited; authorities AB CD",
         "modèle LabWeb ; usages 1.3.6.1.5.5.7.3.1 ; 732 jours au plus ; même clé acceptée pendant 1461 jours ; liaison au canal non exigée ; domaines sans limite ; autorités AB CD")]
     [InlineData("\"CN=a; b\" is not a valid subject. Write it as O=Example, CN=sw1.", "« CN=a; b » n’est pas un sujet valable. Écrivez-le comme O=Example, CN=sw1.")]
+    [InlineData("Request 32: Refusé par le module de stratégie", "Demande 32 : Refusé par le module de stratégie")]
+    [InlineData("Request 32: the certificate was revoked", "Demande 32 : le certificat a été révoqué")]
     [InlineData("Withheld: public key", "Retenu : clé publique")]
     [InlineData("CRL: http://a.example/1.crl; delta CRL: http://a.example/2.crl", "CRL : http://a.example/1.crl ; CRL delta : http://a.example/2.crl")]
     [InlineData("syslog: log.example.com, recognized by the authorities of the system", "syslog : log.example.com, reconnu par les autorités du système")]

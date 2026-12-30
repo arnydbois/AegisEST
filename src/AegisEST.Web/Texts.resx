@@ -373,8 +373,8 @@
   <data name="Action_deviceDisabled" xml:space="preserve"><value>Device disabled</value></data>
   <data name="Action_deviceEnabled" xml:space="preserve"><value>Device enabled</value></data>
   <data name="Action_certificateRequested" xml:space="preserve"><value>Certificate requested</value></data>
-  <data name="Action_certificateIssued" xml:space="preserve"><value>Certificate issued</value></data>
-  <data name="Action_certificateRevoked" xml:space="preserve"><value>Certificate revoked</value></data>
+  <data name="Action_certificateIssued" xml:space="preserve"><value>Issue of the certificate</value></data>
+  <data name="Action_certificateRevoked" xml:space="preserve"><value>Revocation of the certificate</value></data>
   <data name="Action_revocationPublished" xml:space="preserve"><value>Revocation published</value></data>
   <data name="Action_unknownCertificateFound" xml:space="preserve"><value>Unknown certificate found</value></data>
   <data name="Action_certificateLinked" xml:space="preserve"><value>Certificate linked to a device</value></data>
@@ -501,6 +501,8 @@
   <data name="Server_records-not-read" xml:space="preserve"><value>The records of the authority were not read after the restore.</value></data>
   <data name="Server_request-of" xml:space="preserve"><value>request {0} of {1}, for {2}</value></data>
   <data name="Server_request-linked" xml:space="preserve"><value>Request {0} of {1}</value></data>
+  <data name="Server_request" xml:space="preserve"><value>Request {0}: {1}</value></data>
+  <data name="Server_request-revoked" xml:space="preserve"><value>Request {0}: the certificate was revoked</value></data>
   <data name="Server_never-received" xml:space="preserve"><value>The authority never received it</value></data>
   <data name="Server_maybe-received" xml:space="preserve"><value>The authority may have received it</value></data>
   <data name="Server_withheld" xml:space="preserve"><value>Withheld</value></data>

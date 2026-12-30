@@ -106,6 +106,9 @@ internal sealed class Programs : IAsyncDisposable
 
     public int? AuditRetentionDays { get; set; }
 
+    /// <summary>Authority of the gateway, instead of the usual one.</summary>
+    public ICertificateIssuer? Issuer { get; set; }
+
     /// <summary>Starts the control program.</summary>
     public Task<WebApplication> StartControl(params string[] crls) => Start(ControlHost.Build(
         new()
@@ -130,7 +133,7 @@ internal sealed class Programs : IAsyncDisposable
                 Authority = new() { Adcs = adcs ?? "unused\\unused" },
                 Channel = channel ?? Channel,
             },
-            adcs is null ? Authority : null));
+            adcs is null ? Issuer ?? Authority : null));
         return new(new Uri(gateway.Urls.Single()), "/.well-known/est/");
     }
 

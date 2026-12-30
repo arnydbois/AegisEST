@@ -36,6 +36,7 @@ Notable changes to the project are recorded in this file.
 - Contribution rules, security policy and code of conduct.
 - Header in each file written by hand, and more comments in the code. The rule is in `CONTRIBUTING.md`.
 - `.gitignore` rules that exclude keys, certificates, local configuration and network captures.
+- Measure of the enrollment and renewal of thousands of devices at once.
 - Project icon, with a simplified version for sizes of 32 px and below.
 - Project website, published by GitHub Pages.
 
@@ -48,6 +49,7 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- In the audit log of the web interface, a failed revocation is no longer called "Certificate revoked", nor a refusal "Certificate issued".
 - In French, the web interface also translates the explanation of a mistake, the problems of the CRLs and the details of the audit log. The log itself stays in English, as does its copy sent to a syslog server.
 - A name of a device that is not valid is named in the refusal, without a message from the system.
 - The web interface explains that the browser is too old, instead of only showing the name of the product.
