@@ -523,10 +523,25 @@ public sealed partial class AdministrationTests : IAsyncLifetime
 
         // Nothing stays on the server, and the copy stops the issuance when it is used.
         await File.WriteAllBytesAsync(_programs.In("copy.db"), await response.Content.ReadAsByteArrayAsync(Cancellation), Cancellation);
-        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(_programs.Database)!, "*.download*"));
+        await NothingLeft("*.download*");
         using var copy = SqliteStore.Open(_programs.In("copy.db"), TimeProvider.System);
         Assert.NotNull(await copy.ChangeAsync(s => s.FindDevice("sw-lab-01"), Cancellation));
         Assert.Equal(RestoreState.RecordsNotRead, (await copy.ChangeAsync(s => s.FindIssuanceStop(), Cancellation))!.Restore);
+    }
+
+    /// <summary>
+    /// Waits until the folder of the database has no such file. The server deletes a file that it sent after its last byte:
+    /// the client can have the whole answer a little before.
+    /// </summary>
+    private async Task NothingLeft(string pattern)
+    {
+        var folder = Path.GetDirectoryName(_programs.Database)!;
+        for (var attempt = 0; attempt < 100 && Directory.GetFiles(folder, pattern).Length > 0; attempt++)
+        {
+            await Task.Delay(50, Cancellation);
+        }
+
+        Assert.Empty(Directory.GetFiles(folder, pattern));
     }
 
     [Fact]

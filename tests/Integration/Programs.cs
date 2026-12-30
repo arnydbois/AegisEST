@@ -177,11 +177,27 @@ internal sealed class Programs : IAsyncDisposable
             SslOptions = new()
             {
                 ClientCertificates = identity is null ? null : [identity],
-                RemoteCertificateValidationCallback = (_, certificate, chain, _) =>
-                    chain!.ChainPolicy.ExtraStore.Any(c => c.RawData.AsSpan().SequenceEqual(Authority.Chain[0])),
+                RemoteCertificateValidationCallback = (_, certificate, _, _) => IsFromAuthority(certificate),
             },
         })
         { BaseAddress = address };
+
+    /// <summary>
+    /// Whether the authority of this test signed the certificate of a server. The chain that the server sends is not used:
+    /// Windows takes it from a store of the computer, which all the tests change at the same time, so that a certificate
+    /// can be missing. The tests of the protocol check that chain, with one server.
+    /// </summary>
+    private bool IsFromAuthority(X509Certificate? certificate)
+    {
+        using var leaf = X509CertificateLoader.LoadCertificate(certificate!.GetRawCertData());
+        using var chain = new X509Chain();
+        chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+        chain.ChainPolicy.DisableCertificateDownloads = true;
+        chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+        chain.ChainPolicy.CustomTrustStore.Add(X509CertificateLoader.LoadCertificate(Authority.Chain[^1]));
+        chain.ChainPolicy.ExtraStore.Add(X509CertificateLoader.LoadCertificate(Authority.Chain[0]));
+        return chain.Build(leaf);
+    }
 
     /// <summary>Writes an EST request, with a code if one is given.</summary>
     public static HttpRequestMessage Post(string path, byte[] request, string? code = null)
