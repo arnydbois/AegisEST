@@ -207,6 +207,19 @@ For example, to another partition. In PowerShell as an administrator, with the p
 
 Never let two copies of the database be used: a ban recorded in one would be missing from the other.
 
+## Number of devices
+
+`LoadTests` measured the two programs with 3,000 devices, each with its own address, on Linux with 4 processors. The simulated authority answered in 100 ms, and the clients ran on the same computer.
+
+| Requests at once | Enrollments each second | Renewals each second | Longest answer |
+|---|---|---|---|
+| 20 | 70 | 59 | 0.9 s |
+| 200 | 79 | 57 | 3.9 s |
+
+No request failed. With AD CS, the authority can be slower: this was not measured, nor was Windows.
+
+The gateway accepts 500 connections at once, and 50 from one address. With 1,000 devices at the same moment, it served 500 and closed the other connections. Some devices do not try again by themselves: after a long outage, look at the [late renewals](#find-late-renewals).
+
 ## Watch the event log
 
 On Windows, the services write to the Application event log. The number tells what happened:

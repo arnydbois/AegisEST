@@ -34,7 +34,11 @@ Items that are not checked are not established:
 - [x] CRL verification, with CRLs made by OpenSSL and .NET.
 - [x] CRL verification with a standalone AD CS authority.
 - [x] Enrollment and renewal with a P-384 template on an enterprise AD CS authority, with a test client.
-- [ ] Refusals by an enterprise authority when a right is missing.
+- [x] Refusal by an enterprise authority when the account of the gateway may not enroll. The device receives a clear refusal, and its code works again once the right is given.
+- [x] Revocation refused by an enterprise authority when a right is missing: the failure is recorded, and AegisEST tries again by itself.
+- [ ] The same revocation, once the right is given back.
+- [x] Enrollment and renewal of 3,000 devices, 200 at once, with a simulated authority ([measures](administration/README.md#number-of-devices)).
+- [ ] The same load with AD CS, on Windows.
 - [x] Reading of the records, on a standalone AD CS authority.
 - [x] Reading of the records of an enterprise authority, where templates have numbers. AegisEST reported two certificates requested without it, and none of its own.
 - [x] Copy of the audit log on a syslog server, with rsyslog on Linux.
