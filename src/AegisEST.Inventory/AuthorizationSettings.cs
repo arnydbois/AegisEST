@@ -77,37 +77,51 @@ public record AuthorizationSettings
         }
 
         var names = new SubjectAlternativeNameBuilder();
+        foreach (var name in DnsNames)
+        {
+            if (name.Contains('*', StringComparison.Ordinal))
+            {
+                throw new InvalidDataException($"{name}: wildcards are not supported.");
+            }
+
+            Read(name, $"\"{name}\" is not a valid DNS name.", n =>
+            {
+                names.AddDnsName(n);
+                return 0;
+            });
+        }
+
+        foreach (var text in IpAddresses)
+        {
+            // .NET also reads "1" as an address.
+            names.AddIpAddress(Read(text, $"\"{text}\" is not a valid IP address.", t =>
+                IPAddress.Parse(t) is var address && (address.AddressFamily != AddressFamily.InterNetwork || address.ToString() == t)
+                    ? address
+                    : throw new FormatException()));
+        }
+
+        // The names are stored encoded, as they are found in a request, so that comparing them needs no conversion.
+        return new(device, profile)
+        {
+            Subjects = [.. Subjects.Select(s => Read(
+                s, $"\"{s}\" is not a valid subject. Write it as O=Example, CN=sw1.", t => new X500DistinguishedName(t, X500DistinguishedNameFlags.None).RawData))],
+            AlternativeNames = DnsNames.Count + IpAddresses.Count == 0
+                ? []
+                : SubjectName.ReadAlternativeNames(names.Build().RawData),
+            RenewalAllowed = RenewalAllowed,
+        };
+    }
+
+    /// <summary>Reads a name, and says which one is wrong.</summary>
+    private static T Read<T>(string text, string mistake, Func<string, T> read)
+    {
         try
         {
-            foreach (var name in DnsNames)
-            {
-                names.AddDnsName(name.Contains('*', StringComparison.Ordinal)
-                    ? throw new InvalidDataException($"{name}: wildcards are not supported.")
-                    : name);
-            }
-
-            foreach (var text in IpAddresses)
-            {
-                // .NET also reads "1" as an address.
-                var address = IPAddress.Parse(text);
-                names.AddIpAddress(address.AddressFamily != AddressFamily.InterNetwork || address.ToString() == text
-                    ? address
-                    : throw new FormatException($"{text} is not a complete address."));
-            }
-
-            // The names are stored encoded, as they are found in a request, so that comparing them needs no conversion.
-            return new(device, profile)
-            {
-                Subjects = [.. Subjects.Select(s => new X500DistinguishedName(s, X500DistinguishedNameFlags.None).RawData)],
-                AlternativeNames = DnsNames.Count + IpAddresses.Count == 0
-                    ? []
-                    : SubjectName.ReadAlternativeNames(names.Build().RawData),
-                RenewalAllowed = RenewalAllowed,
-            };
+            return read(text);
         }
         catch (Exception e) when (e is CryptographicException or FormatException or ArgumentException)
         {
-            throw new InvalidDataException($"A name for the profile {profile} is not valid. {e.Message}", e);
+            throw new InvalidDataException(mistake, e);
         }
     }
 }

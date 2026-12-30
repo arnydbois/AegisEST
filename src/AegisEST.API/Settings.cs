@@ -212,7 +212,7 @@ public static class SettingRules
         }
         catch (CryptographicException e)
         {
-            throw new InvalidDataException($"The certificates of the authorities cannot be read: {e.Message}", e);
+            throw new InvalidDataException("The certificates of the authorities cannot be read.", e);
         }
 
         return authorities.Count is >= 1 and <= LongestList

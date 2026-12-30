@@ -415,4 +415,131 @@
   <data name="Problem_not-found" xml:space="preserve"><value>This address does not exist.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>The operation failed. The log of the server gives the reason.</value></data>
   <data name="Manual" xml:space="preserve"><value>Manual: help about this page</value></data>
+  <!-- Texts of the server. In English, each one is the model that recognizes it: it must stay the same. -->
+  <data name="Server_name-not-valid" xml:space="preserve"><value>"{0}" is not a valid name: use 1 to {1} characters, without colon or slash.</value></data>
+  <data name="Server_authority-profile" xml:space="preserve"><value>the name of the authority profile is not valid.</value></data>
+  <data name="Server_label-empty" xml:space="preserve"><value>a label is empty.</value></data>
+  <data name="Server_usages" xml:space="preserve"><value>the extended key usages must be object identifiers.</value></data>
+  <data name="Server_period" xml:space="preserve"><value>a period must be between 1 and {0} days.</value></data>
+  <data name="Server_domain-not-valid" xml:space="preserve"><value>a domain is not valid. Write it as example.com, without a star or a dot at the beginning.</value></data>
+  <data name="Server_not-an-authority" xml:space="preserve"><value>one of the certificates is not an authority.</value></data>
+  <data name="Server_root-missing" xml:space="preserve"><value>the authorities do not contain the root.</value></data>
+  <data name="Server_authority-not-read" xml:space="preserve"><value>a certificate of an authority cannot be read.</value></data>
+  <data name="Server_subject-missing" xml:space="preserve"><value>A device needs at least one subject for each profile, and none can be empty.</value></data>
+  <data name="Server_name-empty" xml:space="preserve"><value>A name for the profile {0} is empty.</value></data>
+  <data name="Server_wildcard" xml:space="preserve"><value>wildcards are not supported.</value></data>
+  <data name="Server_dns-name" xml:space="preserve"><value>"{0}" is not a valid DNS name.</value></data>
+  <data name="Server_ip-address" xml:space="preserve"><value>"{0}" is not a valid IP address.</value></data>
+  <data name="Server_subject" xml:space="preserve"><value>"{0}" is not a valid subject. Write it as O=Example, CN=sw1.</value></data>
+  <data name="Server_label-not-valid" xml:space="preserve"><value>{0} cannot be used as a label.</value></data>
+  <data name="Server_profile-unknown" xml:space="preserve"><value>the profile {0} does not exist.</value></data>
+  <data name="Server_name-outside" xml:space="preserve"><value>the name {0} is not below a domain of the profile {1}, which accepts {2}.</value></data>
+  <data name="Server_import-size" xml:space="preserve"><value>An import has between 1 and {0} devices.</value></data>
+  <data name="Server_device-empty" xml:space="preserve"><value>A device or one of its profiles is empty.</value></data>
+  <data name="Server_label-in-use" xml:space="preserve"><value>The label {0} already selects the profile {1}.</value></data>
+  <data name="Server_limit" xml:space="preserve"><value>The limit must be between 1 and {0}.</value></data>
+  <data name="Server_reason" xml:space="preserve"><value>A reason is required, of {0} characters at most.</value></data>
+  <data name="Server_state-unknown" xml:space="preserve"><value>This state does not exist.</value></data>
+  <data name="Server_request-not-valid" xml:space="preserve"><value>The request is not valid.</value></data>
+  <data name="Server_credentials" xml:space="preserve"><value>A name and a password are required, with 256 characters at most.</value></data>
+  <data name="Server_setting-empty" xml:space="preserve"><value>The setting is empty.</value></data>
+  <data name="Server_crl-missing" xml:space="preserve"><value>At least one complete CRL is necessary: without it, every renewal is refused.</value></data>
+  <data name="Server_web-address" xml:space="preserve"><value>{0} is not an http:// or https:// address.</value></data>
+  <data name="Server_twice" xml:space="preserve"><value>{0} is there twice.</value></data>
+  <data name="Server_syslog-missing" xml:space="preserve"><value>The address of the syslog server is missing.</value></data>
+  <data name="Server_syslog-both" xml:space="preserve"><value>A syslog server is recognized by its authority or by its fingerprint, not both.</value></data>
+  <data name="Server_syslog-address" xml:space="preserve"><value>{0} is not a valid syslog server address.</value></data>
+  <data name="Server_retention" xml:space="preserve"><value>The audit log can be kept from 30 to 36500 days.</value></data>
+  <data name="Server_authorities-not-read" xml:space="preserve"><value>The certificates of the authorities cannot be read.</value></data>
+  <data name="Server_authorities-count" xml:space="preserve"><value>From 1 to {0} certificates of authorities are expected, in PEM.</value></data>
+  <data name="Server_list-too-long" xml:space="preserve"><value>A list has at most {0} addresses of {1} characters.</value></data>
+  <data name="Server_fingerprint" xml:space="preserve"><value>{0} is not a SHA-1 or SHA-256 fingerprint, such as sha-256:0A:1B:…</value></data>
+  <data name="Server_http-status" xml:space="preserve"><value>Response status code does not indicate success: {0}.</value></data>
+  <data name="Server_crl-future" xml:space="preserve"><value>Its date is in the future. Check the clocks.</value></data>
+  <data name="Server_crl-expired" xml:space="preserve"><value>It has expired.</value></data>
+  <data name="Server_crl-signer" xml:space="preserve"><value>It is not signed by an accepted authority.</value></data>
+  <data name="Server_crl-older" xml:space="preserve"><value>It is older than the last verified one.</value></data>
+  <data name="Server_crl-base-missing" xml:space="preserve"><value>The complete CRL that it completes was not read.</value></data>
+  <data name="Server_crl-base-older" xml:space="preserve"><value>It needs the complete CRL number {0}, or a later one. The last one read is number {1}.</value></data>
+  <data name="Server_crl-algorithm" xml:space="preserve"><value>Its signature algorithm {0} is not accepted.</value></data>
+  <data name="Server_crl-complete" xml:space="preserve"><value>It is a complete CRL, not a delta CRL.</value></data>
+  <data name="Server_crl-delta" xml:space="preserve"><value>It is a delta CRL, not a complete one.</value></data>
+  <data name="Server_crl-removed" xml:space="preserve"><value>An entry is removed from a complete CRL.</value></data>
+  <data name="Server_crl-not-valid" xml:space="preserve"><value>It is not a valid CRL.</value></data>
+  <data name="Server_crl-repeated" xml:space="preserve"><value>It has a repeated extension.</value></data>
+  <data name="Server_crl-version" xml:space="preserve"><value>Its version is not 2.</value></data>
+  <data name="Server_crl-algorithms" xml:space="preserve"><value>It names two different signature algorithms.</value></data>
+  <data name="Server_crl-next-update" xml:space="preserve"><value>It has no next update date.</value></data>
+  <data name="Server_crl-number" xml:space="preserve"><value>It has no number.</value></data>
+  <data name="Server_crl-entry-extension" xml:space="preserve"><value>An entry has the unsupported critical extension {0}.</value></data>
+  <data name="Server_crl-extension" xml:space="preserve"><value>It has the unsupported critical extension {0}.</value></data>
+  <data name="Server_crl-limited" xml:space="preserve"><value>It is limited to authorities or to some reasons, or is indirect.</value></data>
+  <data name="Server_subjects" xml:space="preserve"><value>subjects {0}</value></data>
+  <data name="Server_names" xml:space="preserve"><value>names {0}</value></data>
+  <data name="Server_names-none" xml:space="preserve"><value>names </value></data>
+  <data name="Server_renewal-allowed" xml:space="preserve"><value>renewal allowed</value></data>
+  <data name="Server_renewal-refused" xml:space="preserve"><value>renewal refused</value></data>
+  <data name="Server_template" xml:space="preserve"><value>template {0}</value></data>
+  <data name="Server_validity" xml:space="preserve"><value>at most {0} days</value></data>
+  <data name="Server_key-new" xml:space="preserve"><value>key reuse Forbidden, {0} days</value></data>
+  <data name="Server_key-kept" xml:space="preserve"><value>key reuse AllowedUntilAge, {0} days</value></data>
+  <data name="Server_binding-required" xml:space="preserve"><value>channel binding required True</value></data>
+  <data name="Server_binding-not-required" xml:space="preserve"><value>channel binding required False</value></data>
+  <data name="Server_domains-not-limited" xml:space="preserve"><value>domains not limited</value></data>
+  <data name="Server_domains" xml:space="preserve"><value>domains {0}</value></data>
+  <data name="Server_authorities" xml:space="preserve"><value>authorities {0}</value></data>
+  <data name="Server_default-label" xml:space="preserve"><value>default label</value></data>
+  <data name="Server_label" xml:space="preserve"><value>label {0}</value></data>
+  <data name="Server_crl" xml:space="preserve"><value>CRL: {0}</value></data>
+  <data name="Server_delta-crl" xml:space="preserve"><value>delta CRL: {0}</value></data>
+  <data name="Server_syslog-none" xml:space="preserve"><value>syslog: none</value></data>
+  <data name="Server_syslog" xml:space="preserve"><value>syslog: {0}, recognized by {1}</value></data>
+  <data name="Server_syslog-system" xml:space="preserve"><value>syslog: {0}, recognized by the authorities of the system</value></data>
+  <data name="Server_audit-days" xml:space="preserve"><value>audit log kept for {0} days</value></data>
+  <data name="Server_audit-ever" xml:space="preserve"><value>audit log kept for ever</value></data>
+  <data name="Server_audit-removed" xml:space="preserve"><value>Events up to {0} removed. Last hash: {1}</value></data>
+  <data name="Server_records-not-read" xml:space="preserve"><value>The records of the authority were not read after the restore.</value></data>
+  <data name="Server_request-of" xml:space="preserve"><value>request {0} of {1}, for {2}</value></data>
+  <data name="Server_request-linked" xml:space="preserve"><value>Request {0} of {1}</value></data>
+  <data name="Server_never-received" xml:space="preserve"><value>The authority never received it</value></data>
+  <data name="Server_maybe-received" xml:space="preserve"><value>The authority may have received it</value></data>
+  <data name="Server_withheld" xml:space="preserve"><value>Withheld</value></data>
+  <data name="Server_difference-key" xml:space="preserve"><value>public key</value></data>
+  <data name="Server_difference-subject" xml:space="preserve"><value>subject</value></data>
+  <data name="Server_difference-names" xml:space="preserve"><value>alternative names</value></data>
+  <data name="Server_difference-algorithm" xml:space="preserve"><value>signature algorithm</value></data>
+  <data name="Server_difference-authority" xml:space="preserve"><value>authority certificate</value></data>
+  <data name="Server_difference-usage" xml:space="preserve"><value>extended key usage</value></data>
+  <data name="Server_difference-validity" xml:space="preserve"><value>validity period</value></data>
+  <data name="Server_difference-issuer" xml:space="preserve"><value>issuer</value></data>
+  <data name="Server_difference-profile" xml:space="preserve"><value>profile removed</value></data>
+  <data name="Server_difference-known" xml:space="preserve"><value>certificate already known</value></data>
+  <data name="Server_difference-unreadable" xml:space="preserve"><value>unreadable certificate</value></data>
+  <data name="Join_elements" xml:space="preserve"><value>{0}; {1}</value></data>
+  <data name="Join_about" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Refusal_simpleEnroll" xml:space="preserve"><value>Enrollment</value></data>
+  <data name="Refusal_simpleReenroll" xml:space="preserve"><value>Renewal</value></data>
+  <data name="Refusal_unknownLabel" xml:space="preserve"><value>Unknown label</value></data>
+  <data name="Refusal_unsupportedOperation" xml:space="preserve"><value>Unsupported operation</value></data>
+  <data name="Refusal_malformedRequest" xml:space="preserve"><value>Unreadable request</value></data>
+  <data name="Refusal_invalidSignature" xml:space="preserve"><value>Wrong signature of the request</value></data>
+  <data name="Refusal_channelBinding" xml:space="preserve"><value>TLS channel binding missing or wrong</value></data>
+  <data name="Refusal_policyViolation" xml:space="preserve"><value>Key or options outside of the rules</value></data>
+  <data name="Refusal_credentialsMissing" xml:space="preserve"><value>No code and no certificate</value></data>
+  <data name="Refusal_certificateMissing" xml:space="preserve"><value>No certificate presented</value></data>
+  <data name="Refusal_credentialsInvalid" xml:space="preserve"><value>Unknown device or wrong code</value></data>
+  <data name="Refusal_tooManyFailures" xml:space="preserve"><value>Too many wrong codes</value></data>
+  <data name="Refusal_tooManyCertificates" xml:space="preserve"><value>Too many certificates in 24 hours</value></data>
+  <data name="Refusal_codeInUse" xml:space="preserve"><value>Code used with another key</value></data>
+  <data name="Refusal_deviceNotAuthorized" xml:space="preserve"><value>Device not authorized</value></data>
+  <data name="Refusal_enrollmentRequired" xml:space="preserve"><value>New enrollment required</value></data>
+  <data name="Refusal_renewalNotAllowed" xml:space="preserve"><value>Renewal not allowed</value></data>
+  <data name="Refusal_certificateNotAccepted" xml:space="preserve"><value>Certificate not accepted</value></data>
+  <data name="Refusal_revocationUnknown" xml:space="preserve"><value>Revocation unknown: no valid CRL</value></data>
+  <data name="Refusal_namesNotAccepted" xml:space="preserve"><value>Names not accepted</value></data>
+  <data name="Refusal_keyNotAccepted" xml:space="preserve"><value>Key not accepted</value></data>
+  <data name="Refusal_issuanceStopped" xml:space="preserve"><value>Issuance stopped</value></data>
+  <data name="Refusal_authorityDenied" xml:space="preserve"><value>Refused by the authority</value></data>
+  <data name="Refusal_authorityUnavailable" xml:space="preserve"><value>Authority unavailable</value></data>
+  <data name="Refusal_certificateWithheld" xml:space="preserve"><value>Certificate withheld</value></data>
 </root>

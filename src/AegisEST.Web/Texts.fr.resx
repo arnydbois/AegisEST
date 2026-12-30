@@ -407,11 +407,138 @@
   <data name="Problem_profile-exists" xml:space="preserve"><value>Un profil porte déjà ce nom.</value></data>
   <data name="Problem_wrong-state" xml:space="preserve"><value>L’état de l’équipement a changé. Rechargez la page.</value></data>
   <data name="Problem_enrollment-not-possible" xml:space="preserve"><value>L’équipement n’est pas autorisé ou n’a pas ce profil.</value></data>
-  <data name="Problem_invalid-request" xml:space="preserve"><value>Vérifiez votre saisie. Précision, en anglais : {0}</value></data>
-  <data name="Problem_label-in-use" xml:space="preserve"><value>Un autre profil utilise déjà cette étiquette. Précision, en anglais : {0}</value></data>
+  <data name="Problem_invalid-request" xml:space="preserve"><value>Vérifiez votre saisie. {0}</value></data>
+  <data name="Problem_label-in-use" xml:space="preserve"><value>Un autre profil utilise déjà cette étiquette. {0}</value></data>
   <data name="Problem_request-too-large" xml:space="preserve"><value>Le fichier est trop gros : 4 Mo au plus.</value></data>
   <data name="Problem_invalid-file" xml:space="preserve"><value>Ce fichier ne contient pas de liste d’équipements.</value></data>
   <data name="Problem_not-found" xml:space="preserve"><value>Cette adresse n’existe pas.</value></data>
   <data name="Problem_internal-error" xml:space="preserve"><value>L’opération a échoué. Le journal du serveur en donne la raison.</value></data>
   <data name="Manual" xml:space="preserve"><value>Manuel : aide sur cette page</value></data>
+  <!-- Texts of the server, which it writes in English. -->
+  <data name="Server_name-not-valid" xml:space="preserve"><value>« {0} » n’est pas un nom valable : 1 à {1} caractères, sans deux-points ni barre oblique.</value></data>
+  <data name="Server_authority-profile" xml:space="preserve"><value>le nom du modèle de l’autorité n’est pas valable.</value></data>
+  <data name="Server_label-empty" xml:space="preserve"><value>une étiquette est vide.</value></data>
+  <data name="Server_usages" xml:space="preserve"><value>les usages de la clé doivent être des identifiants d’objet, comme 1.3.6.1.5.5.7.3.1.</value></data>
+  <data name="Server_period" xml:space="preserve"><value>une durée doit être comprise entre 1 et {0} jours.</value></data>
+  <data name="Server_domain-not-valid" xml:space="preserve"><value>un domaine n’est pas valable. Écrivez-le comme example.com, sans étoile ni point au début.</value></data>
+  <data name="Server_not-an-authority" xml:space="preserve"><value>l’un des certificats n’est pas celui d’une autorité.</value></data>
+  <data name="Server_root-missing" xml:space="preserve"><value>le certificat de l’autorité racine manque.</value></data>
+  <data name="Server_authority-not-read" xml:space="preserve"><value>le certificat d’une autorité est illisible.</value></data>
+  <data name="Server_subject-missing" xml:space="preserve"><value>il faut au moins un sujet pour chaque profil, et aucun ne peut être vide.</value></data>
+  <data name="Server_name-empty" xml:space="preserve"><value>un nom est vide pour le profil {0}.</value></data>
+  <data name="Server_wildcard" xml:space="preserve"><value>les noms avec une étoile ne sont pas acceptés.</value></data>
+  <data name="Server_dns-name" xml:space="preserve"><value>« {0} » n’est pas un nom DNS valable.</value></data>
+  <data name="Server_ip-address" xml:space="preserve"><value>« {0} » n’est pas une adresse IP valable.</value></data>
+  <data name="Server_subject" xml:space="preserve"><value>« {0} » n’est pas un sujet valable. Écrivez-le comme O=Example, CN=sw1.</value></data>
+  <data name="Server_label-not-valid" xml:space="preserve"><value>{0} ne peut pas servir d’étiquette.</value></data>
+  <data name="Server_profile-unknown" xml:space="preserve"><value>le profil {0} n’existe pas.</value></data>
+  <data name="Server_name-outside" xml:space="preserve"><value>le nom {0} n’est pas sous un domaine du profil {1}, qui accepte {2}.</value></data>
+  <data name="Server_import-size" xml:space="preserve"><value>Un import contient de 1 à {0} équipements.</value></data>
+  <data name="Server_device-empty" xml:space="preserve"><value>Un équipement ou l’un de ses profils est vide.</value></data>
+  <data name="Server_label-in-use" xml:space="preserve"><value>L’étiquette {0} désigne déjà le profil {1}.</value></data>
+  <data name="Server_limit" xml:space="preserve"><value>La limite doit être comprise entre 1 et {0}.</value></data>
+  <data name="Server_reason" xml:space="preserve"><value>Indiquez une raison, de {0} caractères au plus.</value></data>
+  <data name="Server_state-unknown" xml:space="preserve"><value>Cet état n’existe pas.</value></data>
+  <data name="Server_request-not-valid" xml:space="preserve"><value>La demande n’est pas valable.</value></data>
+  <data name="Server_credentials" xml:space="preserve"><value>Indiquez un nom et un mot de passe, de 256 caractères au plus.</value></data>
+  <data name="Server_setting-empty" xml:space="preserve"><value>Le réglage est vide.</value></data>
+  <data name="Server_crl-missing" xml:space="preserve"><value>Il faut au moins une CRL complète : sans elle, tous les renouvellements sont refusés.</value></data>
+  <data name="Server_web-address" xml:space="preserve"><value>{0} n’est pas une adresse http:// ou https://.</value></data>
+  <data name="Server_twice" xml:space="preserve"><value>{0} est présent deux fois.</value></data>
+  <data name="Server_syslog-missing" xml:space="preserve"><value>L’adresse du serveur syslog manque.</value></data>
+  <data name="Server_syslog-both" xml:space="preserve"><value>Un serveur syslog est reconnu par son autorité ou par son empreinte, pas par les deux.</value></data>
+  <data name="Server_syslog-address" xml:space="preserve"><value>{0} n’est pas une adresse valable de serveur syslog.</value></data>
+  <data name="Server_retention" xml:space="preserve"><value>Le journal d’audit peut être conservé de 30 à 36500 jours.</value></data>
+  <data name="Server_authorities-not-read" xml:space="preserve"><value>Les certificats des autorités sont illisibles.</value></data>
+  <data name="Server_authorities-count" xml:space="preserve"><value>Il faut de 1 à {0} certificats d’autorités, en PEM.</value></data>
+  <data name="Server_list-too-long" xml:space="preserve"><value>Une liste contient au plus {0} adresses de {1} caractères.</value></data>
+  <data name="Server_fingerprint" xml:space="preserve"><value>{0} n’est pas une empreinte SHA-1 ou SHA-256, comme sha-256:0A:1B:…</value></data>
+  <data name="Server_http-status" xml:space="preserve"><value>Le serveur a répondu par une erreur : {0}.</value></data>
+  <data name="Server_crl-future" xml:space="preserve"><value>Sa date est dans le futur. Vérifiez l’heure des serveurs.</value></data>
+  <data name="Server_crl-expired" xml:space="preserve"><value>Elle a expiré.</value></data>
+  <data name="Server_crl-signer" xml:space="preserve"><value>Elle n’est pas signée par une autorité acceptée.</value></data>
+  <data name="Server_crl-older" xml:space="preserve"><value>Elle est plus ancienne que la dernière CRL vérifiée.</value></data>
+  <data name="Server_crl-base-missing" xml:space="preserve"><value>La CRL complète qu’elle complète n’a pas été lue.</value></data>
+  <data name="Server_crl-base-older" xml:space="preserve"><value>Il lui faut la CRL complète numéro {0}, ou une plus récente. La dernière lue est la numéro {1}.</value></data>
+  <data name="Server_crl-algorithm" xml:space="preserve"><value>Son algorithme de signature {0} n’est pas accepté.</value></data>
+  <data name="Server_crl-complete" xml:space="preserve"><value>C’est une CRL complète, pas une CRL delta.</value></data>
+  <data name="Server_crl-delta" xml:space="preserve"><value>C’est une CRL delta, pas une CRL complète.</value></data>
+  <data name="Server_crl-removed" xml:space="preserve"><value>Une CRL complète contient un retrait, réservé aux CRL delta.</value></data>
+  <data name="Server_crl-not-valid" xml:space="preserve"><value>Ce n’est pas une CRL valable.</value></data>
+  <data name="Server_crl-repeated" xml:space="preserve"><value>Une de ses extensions est répétée.</value></data>
+  <data name="Server_crl-version" xml:space="preserve"><value>Sa version n’est pas 2.</value></data>
+  <data name="Server_crl-algorithms" xml:space="preserve"><value>Elle annonce deux algorithmes de signature différents.</value></data>
+  <data name="Server_crl-next-update" xml:space="preserve"><value>Elle n’a pas de date de prochaine mise à jour.</value></data>
+  <data name="Server_crl-number" xml:space="preserve"><value>Elle n’a pas de numéro.</value></data>
+  <data name="Server_crl-entry-extension" xml:space="preserve"><value>Une entrée a l’extension critique {0}, qui n’est pas prise en charge.</value></data>
+  <data name="Server_crl-extension" xml:space="preserve"><value>Elle a l’extension critique {0}, qui n’est pas prise en charge.</value></data>
+  <data name="Server_crl-limited" xml:space="preserve"><value>Elle est limitée aux autorités ou à certaines raisons, ou elle est indirecte.</value></data>
+  <data name="Server_subjects" xml:space="preserve"><value>sujets {0}</value></data>
+  <data name="Server_names" xml:space="preserve"><value>noms {0}</value></data>
+  <data name="Server_names-none" xml:space="preserve"><value>aucun autre nom</value></data>
+  <data name="Server_renewal-allowed" xml:space="preserve"><value>renouvellement permis</value></data>
+  <data name="Server_renewal-refused" xml:space="preserve"><value>renouvellement refusé</value></data>
+  <data name="Server_template" xml:space="preserve"><value>modèle {0}</value></data>
+  <data name="Server_validity" xml:space="preserve"><value>{0} jours au plus</value></data>
+  <data name="Server_key-new" xml:space="preserve"><value>même clé refusée (durée réglée : {0} jours)</value></data>
+  <data name="Server_key-kept" xml:space="preserve"><value>même clé acceptée pendant {0} jours</value></data>
+  <data name="Server_binding-required" xml:space="preserve"><value>liaison au canal exigée</value></data>
+  <data name="Server_binding-not-required" xml:space="preserve"><value>liaison au canal non exigée</value></data>
+  <data name="Server_domains-not-limited" xml:space="preserve"><value>domaines sans limite</value></data>
+  <data name="Server_domains" xml:space="preserve"><value>domaines {0}</value></data>
+  <data name="Server_authorities" xml:space="preserve"><value>autorités {0}</value></data>
+  <data name="Server_default-label" xml:space="preserve"><value>étiquette par défaut</value></data>
+  <data name="Server_label" xml:space="preserve"><value>étiquette {0}</value></data>
+  <data name="Server_crl" xml:space="preserve"><value>CRL : {0}</value></data>
+  <data name="Server_delta-crl" xml:space="preserve"><value>CRL delta : {0}</value></data>
+  <data name="Server_syslog-none" xml:space="preserve"><value>syslog : aucun</value></data>
+  <data name="Server_syslog" xml:space="preserve"><value>syslog : {0}, reconnu par {1}</value></data>
+  <data name="Server_syslog-system" xml:space="preserve"><value>syslog : {0}, reconnu par les autorités du système</value></data>
+  <data name="Server_audit-days" xml:space="preserve"><value>journal d’audit conservé {0} jours</value></data>
+  <data name="Server_audit-ever" xml:space="preserve"><value>journal d’audit conservé sans limite</value></data>
+  <data name="Server_audit-removed" xml:space="preserve"><value>Événements supprimés jusqu’au numéro {0}. Dernière empreinte : {1}</value></data>
+  <data name="Server_records-not-read" xml:space="preserve"><value>Les registres de l’autorité n’avaient pas été relus après la restauration.</value></data>
+  <data name="Server_request-of" xml:space="preserve"><value>demande {0} de {1}, pour {2}</value></data>
+  <data name="Server_request-linked" xml:space="preserve"><value>Demande {0} de {1}</value></data>
+  <data name="Server_never-received" xml:space="preserve"><value>L’autorité ne l’a jamais reçue</value></data>
+  <data name="Server_maybe-received" xml:space="preserve"><value>L’autorité l’a peut-être reçue</value></data>
+  <data name="Server_withheld" xml:space="preserve"><value>Retenu</value></data>
+  <data name="Server_difference-key" xml:space="preserve"><value>clé publique</value></data>
+  <data name="Server_difference-subject" xml:space="preserve"><value>sujet</value></data>
+  <data name="Server_difference-names" xml:space="preserve"><value>autres noms</value></data>
+  <data name="Server_difference-algorithm" xml:space="preserve"><value>algorithme de signature</value></data>
+  <data name="Server_difference-authority" xml:space="preserve"><value>certificat d’autorité</value></data>
+  <data name="Server_difference-usage" xml:space="preserve"><value>usages de la clé</value></data>
+  <data name="Server_difference-validity" xml:space="preserve"><value>durée de validité</value></data>
+  <data name="Server_difference-issuer" xml:space="preserve"><value>émetteur</value></data>
+  <data name="Server_difference-profile" xml:space="preserve"><value>profil retiré</value></data>
+  <data name="Server_difference-known" xml:space="preserve"><value>certificat déjà connu</value></data>
+  <data name="Server_difference-unreadable" xml:space="preserve"><value>certificat illisible</value></data>
+  <data name="Join_elements" xml:space="preserve"><value>{0} ; {1}</value></data>
+  <data name="Join_about" xml:space="preserve"><value>{0} : {1}</value></data>
+  <data name="Refusal_simpleEnroll" xml:space="preserve"><value>Inscription</value></data>
+  <data name="Refusal_simpleReenroll" xml:space="preserve"><value>Renouvellement</value></data>
+  <data name="Refusal_unknownLabel" xml:space="preserve"><value>Étiquette inconnue</value></data>
+  <data name="Refusal_unsupportedOperation" xml:space="preserve"><value>Opération non prise en charge</value></data>
+  <data name="Refusal_malformedRequest" xml:space="preserve"><value>Demande illisible</value></data>
+  <data name="Refusal_invalidSignature" xml:space="preserve"><value>Signature de la demande fausse</value></data>
+  <data name="Refusal_channelBinding" xml:space="preserve"><value>Liaison au canal TLS absente ou fausse</value></data>
+  <data name="Refusal_policyViolation" xml:space="preserve"><value>Clé ou options hors des règles</value></data>
+  <data name="Refusal_credentialsMissing" xml:space="preserve"><value>Aucun code ni certificat</value></data>
+  <data name="Refusal_certificateMissing" xml:space="preserve"><value>Aucun certificat présenté</value></data>
+  <data name="Refusal_credentialsInvalid" xml:space="preserve"><value>Identifiant inconnu ou code faux</value></data>
+  <data name="Refusal_tooManyFailures" xml:space="preserve"><value>Trop de codes faux</value></data>
+  <data name="Refusal_tooManyCertificates" xml:space="preserve"><value>Trop de certificats en 24 heures</value></data>
+  <data name="Refusal_codeInUse" xml:space="preserve"><value>Code utilisé avec une autre clé</value></data>
+  <data name="Refusal_deviceNotAuthorized" xml:space="preserve"><value>Équipement non autorisé</value></data>
+  <data name="Refusal_enrollmentRequired" xml:space="preserve"><value>Nouvelle inscription nécessaire</value></data>
+  <data name="Refusal_renewalNotAllowed" xml:space="preserve"><value>Renouvellement non permis</value></data>
+  <data name="Refusal_certificateNotAccepted" xml:space="preserve"><value>Certificat présenté non accepté</value></data>
+  <data name="Refusal_revocationUnknown" xml:space="preserve"><value>Révocation inconnue : aucune CRL valable</value></data>
+  <data name="Refusal_namesNotAccepted" xml:space="preserve"><value>Noms non acceptés</value></data>
+  <data name="Refusal_keyNotAccepted" xml:space="preserve"><value>Clé non acceptée</value></data>
+  <data name="Refusal_issuanceStopped" xml:space="preserve"><value>Émissions arrêtées</value></data>
+  <data name="Refusal_authorityDenied" xml:space="preserve"><value>Refus de l’autorité</value></data>
+  <data name="Refusal_authorityUnavailable" xml:space="preserve"><value>Autorité indisponible</value></data>
+  <data name="Refusal_certificateWithheld" xml:space="preserve"><value>Certificat retenu</value></data>
 </root>

@@ -18,7 +18,9 @@
     <ProjectReference Include="..\..\src\AegisEST.API\AegisEST.API.csproj" />
     <Compile Include="..\Unit\LabAuthority.cs;..\Unit\StoreData.cs;..\Unit\World.cs" LinkBase="Unit" />
     <Compile Include="..\Integration\SqliteTestStore.cs" LinkBase="Integration" />
-    <Compile Include="..\..\src\AegisEST.Web\Manual.cs" LinkBase="source" />
+    <Compile Include="..\..\src\AegisEST.Web\Manual.cs;..\..\src\AegisEST.Web\ServerTexts.cs" LinkBase="source" />
+    <None Include="..\..\src\AegisEST.API\*.cs;..\..\src\AegisEST.Inventory\*.cs;..\..\src\AegisEST.Revocation\*.cs;..\..\src\AegisEST.Security\CertificateFingerprint.cs;..\..\src\AegisEST.Storage\InventoryEditor.cs"
+          LinkBase="server" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\AegisEST.Web\**\*.resx;..\..\src\AegisEST.Web\**\*.razor" Exclude="..\..\src\AegisEST.Web\bin\**;..\..\src\AegisEST.Web\obj\**"
           LinkBase="source" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
