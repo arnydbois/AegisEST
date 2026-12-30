@@ -47,7 +47,7 @@
                     }
                     @if (crl.Problem is not null)
                     {
-                        <div><dt>@T["Problem"]</dt><dd>@crl.Problem</dd></div>
+                        <div><dt>@T["Problem"]</dt><dd>@T.Server(crl.Problem)</dd></div>
                     }
                 </dl>
             </div>
@@ -63,7 +63,7 @@
                     <div><dt>@T["Compared_at"]</dt><dd>@(records.ComparedAt is { } at ? Translations.Time(at) : T["Never"])</dd></div>
                     @if (records.Problem is not null)
                     {
-                        <div><dt>@T["Problem"]</dt><dd>@records.Problem</dd></div>
+                        <div><dt>@T["Problem"]</dt><dd>@T.Server(records.Problem)</dd></div>
                     }
                 </dl>
             </div>
@@ -99,7 +99,7 @@
                                     @T[item.State == "revoked" ? "Certificate_revoked_not_published" : "Certificate_revoking"]
                                     @if (item.State != "revoked" && item.Attempts > 0)
                                     {
-                                        <br><small>@T["Attempts", item.Attempts] <span>@item.Error</span></small>
+                                        <br><small>@T["Attempts", item.Attempts] <span>@T.Server(item.Error ?? "")</span></small>
                                     }
                                 </td>
                             </tr>

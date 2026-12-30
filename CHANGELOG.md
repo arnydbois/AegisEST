@@ -48,6 +48,8 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- In French, the web interface also translates the explanation of a mistake, the problems of the CRLs and the details of the audit log. The log itself stays in English, as does its copy sent to a syslog server.
+- A name of a device that is not valid is named in the refusal, without a message from the system.
 - The web interface explains that the browser is too old, instead of only showing the name of the product.
 - A certificate request is refused when its public key declares unused bits. The same key could otherwise be written in two ways, and pass for a new one.
 - The administration API answers 400, and no longer 500, when a list contains `null`.

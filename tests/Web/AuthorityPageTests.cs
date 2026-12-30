@@ -51,7 +51,7 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
         var issue = page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "autorité ou sa CRL" });
         await issue.GetByRole(AriaRole.Link).ClickAsync();
         await Expect(page.GetByText("Non actualisée")).ToBeVisibleAsync();
-        await Expect(page.GetByText("It has expired.")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Elle a expiré.")).ToBeVisibleAsync();
         await Expect(page.GetByText("The authority is stopped.")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "sw-lab-01" }).ClickAsync();
         await Expect(page.Locator("h1")).ToContainTextAsync("sw-lab-01");

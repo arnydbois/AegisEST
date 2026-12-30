@@ -116,7 +116,7 @@ public abstract partial record ProfileSettings
             }
             catch (CryptographicException e)
             {
-                throw new InvalidDataException($"{name}: an authority cannot be read. {e.Message}", e);
+                throw new InvalidDataException($"{name}: a certificate of an authority cannot be read.", e);
             }
             finally
             {

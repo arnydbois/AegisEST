@@ -10,6 +10,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using AegisEST.API;
+using AegisEST.Audit;
 using AegisEST.Inventory;
 using AegisEST.Tests.Unit;
 using Microsoft.Playwright;
@@ -37,7 +38,7 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
         await page.GetByLabel("DNS names").FillAsync("cam-lab-03.example.com\ncam.example.com\n");
         await page.GetByLabel("IP addresses").FillAsync("192.0.2.30");
         await page.GetByRole(AriaRole.Button, new() { Name = "Add the device" }).ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("web");
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("\"not a subject\" is not a valid subject.");
         Assert.DoesNotContain(_site.World.Store.Current.Devices.Values, d => d.Name == "cam-lab-03");
 
         await page.GetByLabel("Accepted subjects").FillAsync("O=Example, CN=cam-lab-03");
@@ -50,6 +51,47 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
         Assert.Equal(["cam-lab-03.example.com", "cam.example.com"], allowed.DnsNames);
         Assert.Equal(["192.0.2.30"], allowed.IpAddresses);
         Assert.True(allowed.RenewalAllowed);
+    }
+
+    [Fact]
+    public async Task Mistakes_and_events_are_explained_in_French()
+    {
+        _site.World.Set(p => p with { DnsDomains = ["example.com"] });
+        var page = await _site.OpenAsync(chrome, "/authorization?device=sw-lab-01&profile=web", language: "fr-FR");
+        var names = page.GetByLabel("Noms DNS");
+        await names.FillAsync("dc.other.example");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToHaveTextAsync(
+            "Vérifiez votre saisie. sw-lab-01 : le nom dc.other.example n’est pas sous un domaine du profil web, qui accepte example.com.");
+
+        await names.FillAsync("other.example.com");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Cell).Filter(new() { HasText = "noms other.example.com" })).ToContainTextAsync("renouvellement permis");
+
+        // The word that the manual explains stays visible. What a person wrote is never translated.
+        var device = _site.World.Device.Name;
+        await _site.World.Store.TransactAsync(
+            s =>
+            {
+                foreach (var (action, detail) in ((AuditAction, string)[])[
+                    (AuditAction.CertificateRequested, "NamesNotAccepted"), (AuditAction.CertificateRequested, "SimpleReenroll"),
+                    (AuditAction.DeviceBanned, "public key")])
+                {
+                    s.Record(new(DateTimeOffset.UtcNow, new(AuditAuthorKind.Device, device), action, AuditResult.Refused)
+                    {
+                        Device = device,
+                        Detail = detail,
+                    });
+                }
+
+                return 0;
+            },
+            TestContext.Current.CancellationToken);
+        await page.ReloadAsync();
+        foreach (var expected in (string[])["Noms non acceptés (NamesNotAccepted)", "Renouvellement (SimpleReenroll)", "public key"])
+        {
+            await Expect(page.GetByText(expected, new() { Exact = true })).ToBeVisibleAsync();
+        }
     }
 
     [Fact]

@@ -22,7 +22,7 @@
         <span class="@($"pill {Tone}")">@T[State]</span>
         @if (Certificate.State == "revoking" && Certificate.RevocationAttempts > 0)
         {
-            <small>@T["Attempts", Certificate.RevocationAttempts] <span lang="en">@Certificate.RevocationError</span></small>
+            <small>@T["Attempts", Certificate.RevocationAttempts] <span>@T.Server(Certificate.RevocationError ?? "")</span></small>
         }
         @if (Certificate.PublishedAt is { } seen)
         {
