@@ -21,19 +21,20 @@ jobs:
           $A = [Windows.Automation.AutomationElement]
           function Window { foreach ($i in 1..60) { $w = $A::RootElement.FindFirst('Children', (New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty, 'MsiDialogCloseClass'))); if ($w) { return $w }; Start-Sleep -Milliseconds 500 } }
           function Shot($n) { $b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $r = (Window).Current.BoundingRectangle; $c = $i.Clone((New-Object Drawing.Rectangle ([int]$r.X), ([int]$r.Y), ([int]$r.Width), ([int]$r.Height)), $i.PixelFormat); $m = New-Object IO.MemoryStream; $c.Save($m, 'Png'); "PNG ui/$n.png " + [Convert]::ToBase64String($m.ToArray()) }
-          function Texts { (Window).FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { "$($_.Current.ControlType.ProgrammaticName) | $($_.Current.Name) | $($_.Current.IsEnabled)" } }
-          function Press($name) { $e = (Window).FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -replace '&' -match $name } | Select-Object -First 1; if (-not $e) { "NO $name"; return }; [void][Windows.Automation.AutomationElement]; try { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { $e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }; Start-Sleep 2 }
+          function Texts { (Window).FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { "ControlType $($_.Current.ClassName) | $($_.Current.Name) | $($_.Current.IsEnabled)" } }
+          Add-Type -Namespace U -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, string l);'
+          $ErrorActionPreference = 'Continue'
+          function Press($name) { $e = (Window).FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -replace '&' -match $name } | Select-Object -First 1; if (-not $e) { "NO $name"; return }; [void][U.W]::PostMessage([IntPtr]$e.Current.NativeWindowHandle, 0xF5, 0, 0); Start-Sleep 2 }
+          function Fill($text) { $e = (Window).FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.ClassName -match 'Edit' } | Select-Object -First 1; if (-not $e) { 'NO edit'; return }; [void][U.W]::SendMessage([IntPtr]$e.Current.NativeWindowHandle, 0xC, 0, $text) }
           Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /l*v `"$env:RUNNER_TEMP\ui.log`""
           Start-Sleep 8
           Texts; Shot 1
           Press '^Suivant'; Texts; Press 'accepte'; Press '^Suivant'; '--- roles'; Texts; Shot 2
           Press '^Suivant'; '--- folder'; Texts; Shot 3
-          $edit = (Window).FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, [Windows.Automation.ControlType]::Edit)))
-          $edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('D:\')
+          Fill 'D:\'
           Press '^Suivant'; '--- whole disk'; Texts; Shot 4
           Press '^OK'
-          $edit = (Window).FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, [Windows.Automation.ControlType]::Edit)))
-          $edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('D:\AegisEST\')
+          Fill 'D:\AegisEST\'
           Press '^Suivant'; '--- ready'; Texts; Shot 5
           Press '^Installer'; Start-Sleep 60; '--- end'; Texts; Shot 6
           icacls D:\AegisEST; icacls D:\AegisEST\setup; icacls D:\AegisEST\setup\AegisEST.Setup.exe; Get-ChildItem D:\AegisEST
