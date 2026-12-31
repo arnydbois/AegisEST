@@ -154,6 +154,10 @@ public sealed class ServerInstallationTests : IDisposable
                 AppContext.BaseDirectory, second.Settings with { PublisherAccount = ControlAccount }, new Steps(), Cancellation);
             Assert.Equal(ControlAccount, PublisherInstallation.Find(Root).Settings.PublisherAccount, ignoreCase: true);
         }
+        catch (InstallationException e)
+        {
+            Assert.Fail(e.Step + "\n" + Run("icacls.exe", Root, "/T") + Run("sc.exe", "qc", Publisher) + Run("wevtutil.exe", "qe", "Application", "/c:6", "/rd:true", "/f:text") + Run("wevtutil.exe", "qe", "System", "/c:4", "/rd:true", "/f:text"));
+        }
         finally
         {
             Run("sc.exe", "stop", Publisher);
