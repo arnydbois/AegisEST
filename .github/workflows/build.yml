@@ -104,4 +104,12 @@ jobs:
           # The update changes the language on purpose: both files are the same product.
           Copy-Item installer\bin\old\en-US\AegisEST.msi "$env:AEGISEST_INSTALLERS\old.msi"
           Copy-Item installer\bin\new\fr-FR\AegisEST.msi "$env:AEGISEST_INSTALLERS\new.msi"
-          tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.InstallerTests -showLiveOutput -diagnostics
+          tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.InstallerTests
+      - name: Show the logs of Windows Installer
+        if: failure()
+        run: |
+          Get-ChildItem "$env:RUNNER_TEMP\installers" -Filter *.log | Sort-Object LastWriteTime | ForEach-Object {
+            "===== $($_.Name)"
+            Select-String -Path $_.FullName -Pattern 'value 3|^Error |Product: |WIX_|Feature: |RemoveExistingProducts|FindRelated|\.exe;|Component: (Folder|\w+(Events|Start));|Property\(S\): (INSTALLFOLDER|REMOVE|ProductCode|UPGRADINGPRODUCTCODE|\w+SERVICE) ' |
+              ForEach-Object Line | Select-Object -First 70
+          }

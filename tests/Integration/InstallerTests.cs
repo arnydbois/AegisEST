@@ -25,6 +25,8 @@ public sealed class InstallerTests
     private static readonly string Folder =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AegisEST");
 
+    private static int _runs;
+
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -96,23 +98,16 @@ public sealed class InstallerTests
     private static async Task Install(string file, params string[] properties) =>
         Assert.Equal(0, await Msi("/i", file, properties));
 
-    /// <summary>Runs Windows Installer without any window. Its log is shown after a failure.</summary>
+    /// <summary>Runs Windows Installer without any window. Its logs stay next to the installers.</summary>
     private static async Task<int> Msi(string action, string file, params string[] properties)
     {
-        var log = Path.GetTempFileName();
+        var log = Path.Combine(Installers!, $"{Interlocked.Increment(ref _runs)}{action[1]}-{file}.log");
 
         // msiexec wants the quotes inside each property, which the usual way to give arguments does not do.
         var line = $"{action} \"{Path.Combine(Installers!, file)}\" /qn /norestart /l*v \"{log}\" "
             + string.Join(' ', properties.Select(p => p.Replace("=", "=\"", StringComparison.Ordinal) + "\""));
         using var process = Process.Start(new ProcessStartInfo("msiexec.exe", line))!;
         await process.WaitForExitAsync(Cancellation);
-        if (process.ExitCode != 0)
-        {
-            var lines = await File.ReadAllLinesAsync(log, Cancellation);
-            TestContext.Current.SendDiagnosticMessage(
-                "{0}", string.Join('\n', lines.Where(l => l.Contains("rror", StringComparison.Ordinal) || l.Contains("value 3", StringComparison.Ordinal)).Take(60)));
-        }
-
         return process.ExitCode;
     }
 
