@@ -94,7 +94,7 @@ jobs:
       - run: dotnet restore AegisEST.slnx --locked-mode
       - run: dotnet restore installer/AegisEST.Installer.wixproj --locked-mode
       - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.1 -p:OutputPath=bin\old\
-      - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.2 -p:OutputPath=bin\new\ -p:Republish=false
+      - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.2 -p:OutputPath=bin\new\ -p:Republish=false --no-incremental
       - run: dotnet build tests/Integration --no-restore --configuration Release
       - name: Test
         run: |
