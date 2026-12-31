@@ -3,8 +3,8 @@
  Version     : 0.1.0-dev
  Author      : GASTIGER Arnaud
  Function    : Page of a device.
- Description : State, certificates, authorizations and history. An operator can open enrollment, ban, reinstate,
-               disable and enable.
+ Description : State, then one tab each for the certificates in use, the old ones, the authorizations and the
+               history. An operator can open enrollment, ban, reinstate, disable and enable.
 ===============================================================================================================*@
 @page "/device"
 @inject Api Api
@@ -55,56 +55,79 @@
         <p class="alert info">@T["Enrollment_open", enrollment.Profile, Translations.Time(enrollment.ExpiresAt)]</p>
     }
 
-    <h2><Icon Name="cert" />@T["Certificates"]</h2>
-    @if (context.Certificates.Count == 0)
-    {
-        <p class="card">@T["No_certificate_text"]</p>
+    @{
+        var old = context.Certificates.Where(CertificateCard.IsOld).ToList();
+        var current = context.Certificates.Except(old).ToList();
     }
-    @foreach (var certificate in context.Certificates)
+    @* The address holds the tab, so that F5, the history of the browser and links keep it. *@
+    <nav class="tabs" aria-label="@context.Name">
+        <a href="@Address(context.Name)" aria-current="@Mark(CurrentTab)"><Icon Name="cert" />@T["Certificates"]</a>
+        <a href="@Address(context.Name, OldTab)" aria-current="@Mark(OldTab)"><Icon Name="clock" />@T["Old_certificates", old.Count]</a>
+        <a href="@Address(context.Name, IdentityTab)" aria-current="@Mark(IdentityTab)"><Icon Name="identity" />@T["Identity"]</a>
+        <a href="@Address(context.Name, HistoryTab)" aria-current="@Mark(HistoryTab)"><Icon Name="history" />@T["History"]</a>
+    </nav>
+    @switch (Shown)
     {
-        <CertificateCard Certificate="certificate" Device="@context.Name" @key="certificate.SerialNumber" />
+        case IdentityTab:
+            if (Caller.IsOperator)
+            {
+                <p class="acts tools"><a class="b" href="@Authorization.Address(context.Name)">@T["Add_profile"]</a></p>
+            }
+            <Load TAnswer="IReadOnlyList<DeviceAuthorization>" Path="@($"{Api.Device(context.Name)}/profiles")" Context="authorizations" @ref="_authorizations">
+                @if (authorizations.Count == 0)
+                {
+                    <p class="card">@T["No_authorization"]</p>
+                }
+                @foreach (var allowed in authorizations)
+                {
+                    <section class="card" @key="allowed.Profile">
+                        <h3>
+                            @allowed.Profile
+                            @if (Caller.IsOperator)
+                            {
+                                <span class="acts end">
+                                    <a class="b" href="@Authorization.Address(context.Name, allowed.Profile)" aria-label="@T["Change_authorization", allowed.Profile]">@T["Change"]</a>
+                                    <button class="b d" aria-label="@T["Remove_profile", allowed.Profile]" @onclick="() => Ask(Action.Remove, context, allowed.Profile)">@T["Remove"]</button>
+                                </span>
+                            }
+                        </h3>
+                        <dl>
+                            <div><dt>@T["Subjects"]</dt><dd class="mono">@foreach (var subject in allowed.Subjects) { <div>@subject</div> }</dd></div>
+                            <div><dt>@T["Names"]</dt><dd class="mono">@foreach (var other in allowed.DnsNames.Concat(allowed.IpAddresses)) { <div>@other</div> }</dd></div>
+                            <div><dt>@T["Renewal_allowed"]</dt><dd>@T[allowed.RenewalAllowed ? "Yes" : "No"]</dd></div>
+                        </dl>
+                    </section>
+                }
+            </Load>
+            break;
+        case HistoryTab:
+            <div class="card">
+                <Load TAnswer="AuditPage" Path="@($"audit-events?device={Uri.EscapeDataString(context.Name)}")" @ref="_history" Context="page">
+                    <AuditTable Events="page.Events" ShowDevice="false" />
+                </Load>
+            </div>
+            break;
+        case OldTab:
+            if (old.Count == 0)
+            {
+                <p class="card">@T["No_old_certificate"]</p>
+            }
+            foreach (var certificate in old)
+            {
+                <CertificateCard Certificate="certificate" Device="@context.Name" @key="certificate.SerialNumber" />
+            }
+            break;
+        default:
+            if (current.Count == 0)
+            {
+                <p class="card">@T[old.Count == 0 ? "No_certificate_text" : "Only_old_certificates"]</p>
+            }
+            foreach (var certificate in current)
+            {
+                <CertificateCard Certificate="certificate" Device="@context.Name" @key="certificate.SerialNumber" />
+            }
+            break;
     }
-
-    <h2>
-        <Icon Name="identity" />@T["Identity"]
-        @if (Caller.IsOperator)
-        {
-            <a class="b end" href="@Authorization.Address(context.Name)">@T["Add_profile"]</a>
-        }
-    </h2>
-    <Load TAnswer="IReadOnlyList<DeviceAuthorization>" Path="@($"{Api.Device(context.Name)}/profiles")" Context="authorizations" @ref="_authorizations">
-        @if (authorizations.Count == 0)
-        {
-            <p class="card">@T["No_authorization"]</p>
-        }
-        @foreach (var allowed in authorizations)
-        {
-            <section class="card" @key="allowed.Profile">
-                <h3>
-                    @allowed.Profile
-                    @if (Caller.IsOperator)
-                    {
-                        <span class="acts end">
-                            <a class="b" href="@Authorization.Address(context.Name, allowed.Profile)" aria-label="@T["Change_authorization", allowed.Profile]">@T["Change"]</a>
-                            <button class="b d" aria-label="@T["Remove_profile", allowed.Profile]" @onclick="() => Ask(Action.Remove, context, allowed.Profile)">@T["Remove"]</button>
-                        </span>
-                    }
-                </h3>
-                <dl>
-                    <div><dt>@T["Subjects"]</dt><dd class="mono">@foreach (var subject in allowed.Subjects) { <div>@subject</div> }</dd></div>
-                    <div><dt>@T["Names"]</dt><dd class="mono">@foreach (var other in allowed.DnsNames.Concat(allowed.IpAddresses)) { <div>@other</div> }</dd></div>
-                    <div><dt>@T["Renewal_allowed"]</dt><dd>@T[allowed.RenewalAllowed ? "Yes" : "No"]</dd></div>
-                </dl>
-            </section>
-        }
-    </Load>
-
-    <h2><Icon Name="history" />@T["History"]</h2>
-    <div class="card">
-        <Load TAnswer="AuditPage" Path="@($"audit-events?device={Uri.EscapeDataString(context.Name)}")" @ref="_history" Context="page">
-            <AuditTable Events="page.Events" ShowDevice="false" />
-        </Load>
-    </div>
 </Load>
 
 @* One dialog for the six operations. After an enrollment, it shows the code, which cannot be shown again. *@
@@ -151,6 +174,14 @@
 }
 
 @code {
+    // Tabs, as they are written in the address. The first one needs nothing there.
+    private const string CurrentTab = "";
+    private const string OldTab = "old";
+    private const string HistoryTab = "history";
+
+    /// <summary>Tab of what the device may request.</summary>
+    public const string IdentityTab = "identity";
+
     private Load<DeviceView>? _load;
     private Load<AuditPage>? _history;
     private Load<IReadOnlyList<DeviceAuthorization>>? _authorizations;
@@ -179,12 +210,23 @@
     [SupplyParameterFromQuery]
     public string? Name { get; set; }
 
+    /// <summary>Tab to show.</summary>
+    [SupplyParameterFromQuery]
+    public string? Tab { get; set; }
+
     /// <summary>Person who uses the interface.</summary>
     [CascadingParameter]
     public required Caller Caller { get; set; }
 
     /// <summary>Address of the page of a device. A name in the path could look like that of a file.</summary>
-    public static string Address(string name) => $"/device?name={Uri.EscapeDataString(name)}";
+    public static string Address(string name, string tab = CurrentTab) =>
+        $"/device?name={Uri.EscapeDataString(name)}{(tab.Length > 0 ? $"&tab={tab}" : "")}";
+
+    /// <summary>Tab shown. An unknown one gives the first.</summary>
+    private string Shown => Tab is OldTab or IdentityTab or HistoryTab ? Tab : CurrentTab;
+
+    /// <summary>Says which tab is shown to the style and to screen readers.</summary>
+    private string? Mark(string tab) => tab == Shown ? "page" : null;
 
     /// <summary>Shows the confirmation of an operation.</summary>
     private void Ask(Action action, DeviceView device, string? profile = null)

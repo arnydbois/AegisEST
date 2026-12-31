@@ -41,25 +41,29 @@
     </div>
 </header>
 <div class="lay">
-    @* First level: the areas. The last one stays at the bottom. *@
+    @* First level: the areas. In both levels, .pin keeps the links in the window when the content is long. *@
     <nav class="rail" aria-label="@T["Areas"]">
-        @foreach (var area in Areas)
-        {
-            <a class="@(area.Last ? "dom last" : "dom")" href="@area.Pages[0].Address" aria-current="@(area == Current ? "true" : null)">
-                <Icon Name="@area.Icon" Size="28" /><span>@T[area.Title]</span>
-            </a>
-        }
+        <div class="pin">
+            @foreach (var area in Areas)
+            {
+                <a class="dom" href="@area.Pages[0].Address" aria-current="@(area == Current ? "true" : null)">
+                    <Icon Name="@area.Icon" Size="28" /><span>@T[area.Title]</span>
+                </a>
+            }
+        </div>
     </nav>
     @* Second level: the pages of the area, unless it has only one. *@
     @if (Current is { Pages.Length: > 1 })
     {
         <nav class="sub" aria-label="@T[Current.Title]">
-            @foreach (var item in Current.Pages)
-            {
-                <a class="nl" href="@item.Address" aria-current="@(item.Address == Address ? "page" : null)">
-                    <Icon Name="@item.Icon" Size="22" /><span>@T[item.Title]</span>
-                </a>
-            }
+            <div class="pin">
+                @foreach (var item in Current.Pages)
+                {
+                    <a class="nl" href="@item.Address" aria-current="@(item.Address == Address ? "page" : null)">
+                        <Icon Name="@item.Icon" Size="22" /><span>@T[item.Title]</span>
+                    </a>
+                }
+            </div>
         </nav>
     }
     <main>@Body</main>
@@ -80,7 +84,7 @@
             new("/late", "Late_renewals", "clock"), new("/unknown", "Unknown_certificates", "cert"),
             new("/authority", "Authority_and_crl", "shield"),
         ]),
-        new("Administration", "gear", [new("/audit", "Audit_log", "log"), new("/profiles", "Profiles", "profile"), new("/settings", "Settings", "list"), new("/services", "Services", "gear"), new("/backup", "Backup", "history")], Last: true),
+        new("Administration", "gear", [new("/audit", "Audit_log", "log"), new("/profiles", "Profiles", "profile"), new("/settings", "Settings", "list"), new("/services", "Services", "gear"), new("/backup", "Backup", "history")]),
     ];
 
     private string _theme = "system";
@@ -151,7 +155,7 @@
         Browser.InvokeVoidAsync("aegisest.setLanguage", change.Value).AsTask();
 
     /// <summary>Area of the menu.</summary>
-    private sealed record Area(string Title, string Icon, Page[] Pages, bool Last = false);
+    private sealed record Area(string Title, string Icon, Page[] Pages);
 
     /// <summary>Page of an area.</summary>
     private sealed record Page(string Address, string Title, string Icon);

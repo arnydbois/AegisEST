@@ -57,12 +57,21 @@
         100 * (DateTimeOffset.UtcNow - Certificate.NotBefore) / (Certificate.NotAfter - Certificate.NotBefore), 0, 100);
 
     /// <summary>Text that describes the certificate. A revocation is only complete once it was seen in a CRL.</summary>
-    private string State => Certificate.State switch
+    private string State => Describe(Certificate);
+
+    /// <summary>
+    /// Whether nothing is expected from this certificate any more: expired, replaced, or revoked and seen in a CRL.
+    /// </summary>
+    public static bool IsOld(CertificateView certificate) =>
+        Describe(certificate) is "Certificate_expired" or "Certificate_replaced" or "Certificate_revoked";
+
+    /// <summary>Name of the text that describes a certificate.</summary>
+    private static string Describe(CertificateView certificate) => certificate.State switch
     {
         "revoking" => "Certificate_revoking",
-        "revoked" when Certificate.PublishedAt is null => "Certificate_revoked_not_published",
+        "revoked" when certificate.PublishedAt is null => "Certificate_revoked_not_published",
         "revoked" => "Certificate_revoked",
-        _ when Certificate.NotAfter <= DateTimeOffset.UtcNow => "Certificate_expired",
+        _ when certificate.NotAfter <= DateTimeOffset.UtcNow => "Certificate_expired",
         "replaced" => "Certificate_replaced",
         "linked" => "Certificate_linked",
         _ => "Certificate_active",

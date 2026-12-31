@@ -151,6 +151,7 @@ public sealed class AuthorityPageTests(Chrome chrome) : IAsyncLifetime
         await Expect(page.Locator("h1")).ToContainTextAsync("sw-lab-01");
         await Expect(page.Locator(".cert h3")).ToHaveTextAsync("Issued without AegisEST");
         await Expect(page.Locator(".cert .pill")).ToHaveTextAsync("Linked");
+        await page.GetByRole(AriaRole.Link, new() { Name = "History" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Rowheader, new() { Name = "Certificate linked to a device" })).ToBeVisibleAsync();
         Assert.Equal(CertificateState.Linked, Assert.Single(_site.World.Store.Current.Certificates.Values).State);
     }

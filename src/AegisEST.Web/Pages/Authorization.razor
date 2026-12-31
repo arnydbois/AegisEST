@@ -12,7 +12,7 @@
 <Heading Title="@T["Authorization_title", Device ?? ""]" Icon="identity" Text="@T["Authorization_text"]" />
 <Load TAnswer="IReadOnlyList<DeviceAuthorization>" Path="@Path" OnLoad="Fill">
     <Load TAnswer="IReadOnlyList<ProfileView>" Path="profiles" Context="profiles">
-        <ChangeForm Role="operator" Do="@T["Save"]" Back="@Pages.Device.Address(Device ?? "")" Submit="SaveAsync">
+        <ChangeForm Role="operator" Do="@T["Save"]" Back="@Pages.Device.Address(Device ?? "", Pages.Device.IdentityTab)" Submit="SaveAsync">
             <Field Id="profile" Label="@T["Profile"]">
                 <select id="profile" required disabled="@(Profile is not null)" @bind="_profile">
                     <option value="">@T["Choose"]</option>
@@ -62,6 +62,6 @@
     {
         await Api.PutAsync<AuthorizationRequest, DeviceAuthorization>(
             $"{Path}/{Uri.EscapeDataString(_profile)}", _form.Read());
-        Navigation.NavigateTo(Pages.Device.Address(Device!));
+        Navigation.NavigateTo(Pages.Device.Address(Device!, Pages.Device.IdentityTab));
     }
 }

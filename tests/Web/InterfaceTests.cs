@@ -55,6 +55,24 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
         _ => path,
     };
 
+    /// <summary>The menu stays in the window, at the same place, even when the content is long.</summary>
+    [Fact]
+    public async Task Menu_stays_visible_on_a_long_page()
+    {
+        var page = await _site.OpenAsync(chrome, "/devices");
+        await page.SetViewportSizeAsync(1280, 600);
+        var administration = page.Locator(".rail").GetByRole(AriaRole.Link, new() { Name = "Administration" });
+        await Expect(administration).ToBeInViewportAsync(new() { Ratio = 1 });
+        var before = await administration.BoundingBoxAsync();
+        await page.EvaluateAsync("document.querySelector('main').style.height = '4000px'");
+        var after = await administration.BoundingBoxAsync();
+        Assert.Equal(before!.Y, after!.Y);
+
+        await page.EvaluateAsync("window.scrollTo(0, 3000)");
+        await Expect(administration).ToBeInViewportAsync(new() { Ratio = 1 });
+        await Expect(page.Locator(".sub .nl").First).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
     [Fact]
     public async Task Old_browser_is_told_apart_from_a_failure()
     {

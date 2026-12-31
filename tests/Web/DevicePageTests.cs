@@ -42,6 +42,7 @@ public sealed class DevicePageTests(Chrome chrome) : IAsyncLifetime
         await confirm.ClickAsync();
         await Expect(page.GetByText("Banned: stolen <img src=x onerror=alert(1)>")).ToBeVisibleAsync();
         await Expect(page.GetByText("Revocation in progress")).ToBeVisibleAsync();
+        await Tab(page, "History").ClickAsync();
         await Expect(page.GetByRole(AriaRole.Rowheader, new() { Name = "Device banned" })).ToBeVisibleAsync();
         Assert.Equal(DeviceState.Banned, Device.State);
         var recorded = _site.World.Store.Current.Events.Single(e => e.Action == AuditAction.DeviceBanned);
@@ -121,6 +122,57 @@ public sealed class DevicePageTests(Chrome chrome) : IAsyncLifetime
         static string Hour(DateTimeOffset at) => TimeZoneInfo.ConvertTimeBySystemTimeZoneId(at, "Europe/Paris").ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>A device keeps years of certificates. Only those that still matter are shown first.</summary>
+    [Fact]
+    public async Task Tabs_split_the_page_of_a_device()
+    {
+        var world = _site.World;
+        var now = world.Clock.Now;
+        using var oldKey = World.NewKey();
+        using var key = World.NewKey();
+        world.Authority.Validity = TimeSpan.FromHours(4);
+        world.Clock.Now = now.AddDays(-2);
+        await world.Enroll(oldKey);
+        world.Clock.Now = now;
+        world.Authority.Validity = TimeSpan.FromDays(365);
+        await world.Enroll(key);
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01", language: "fr-FR");
+        await Expect(page.Locator(".cert .pill")).ToHaveTextAsync(["Actif"]);
+        await Expect(Tab(page, "Certificats")).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(page.GetByText("Sujets acceptés")).ToHaveCountAsync(0);
+
+        await Tab(page, "Anciens certificats (1)").ClickAsync();
+        await Expect(page.Locator(".cert .pill")).ToHaveTextAsync(["Expiré"]);
+        await Tab(page, "Identité autorisée").ClickAsync();
+        await Expect(page.GetByText("Sujets acceptés")).ToBeVisibleAsync();
+        await Expect(page.Locator(".cert")).ToHaveCountAsync(0);
+        await Tab(page, "Historique").ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Table)).ToBeVisibleAsync();
+
+        // The address holds the tab: F5 and the button "Back" of the browser keep their usual meaning.
+        await page.ReloadAsync();
+        await Expect(page.GetByRole(AriaRole.Table)).ToBeVisibleAsync();
+        await page.GoBackAsync();
+        await Expect(page.GetByText("Sujets acceptés")).ToBeVisibleAsync();
+        Assert.Empty(_site.Errors);
+    }
+
+    /// <summary>Without a valid certificate, the page must say so, and not look like that of a new device.</summary>
+    [Fact]
+    public async Task Device_with_only_old_certificates_says_so()
+    {
+        var world = _site.World;
+        var now = world.Clock.Now;
+        using var key = World.NewKey();
+        world.Authority.Validity = TimeSpan.FromHours(4);
+        world.Clock.Now = now.AddDays(-2);
+        await world.Enroll(key);
+        world.Clock.Now = now;
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        await Expect(page.GetByText("No valid certificate any more")).ToBeVisibleAsync();
+        await Expect(page.Locator(".cert")).ToHaveCountAsync(0);
+    }
+
     [Fact]
     public async Task Change_made_elsewhere_is_explained()
     {
@@ -157,8 +209,11 @@ public sealed class DevicePageTests(Chrome chrome) : IAsyncLifetime
     [Fact]
     public async Task Reader_sees_no_action()
     {
-        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01", "reader");
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01&tab=identity", "reader");
         await Expect(page.GetByText("Accepted subjects")).ToBeVisibleAsync();
         await Expect(page.Locator("main").GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
     }
+
+    private static ILocator Tab(IPage page, string name) =>
+        page.Locator(".tabs").GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
 }

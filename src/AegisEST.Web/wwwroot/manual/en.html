@@ -279,13 +279,11 @@
           <li><strong>Open an enrollment</strong> Creates a code to request a certificate. See <a href="#enroll">Open an enrollment</a>.</li>
           <li><strong>Disable</strong> Refuses the device for a time. See <a href="#disable">Disable</a>.</li>
           <li><strong>Ban</strong> Refuses the device and revokes its certificates. See <a href="#ban">Ban</a>.</li>
+          <li><strong>Tabs</strong> The certificates in use, the <a href="#old-certificates">old certificates</a>, the <a href="#authorization">authorized identity</a> and the history, which shows the last events of this device.</li>
           <li><strong>Certificate</strong> Its profile and its serial number. Below, “Content of the certificate” shows its subject, the authority that signed it, its names and its fingerprints, and lets you copy or download it.</li>
           <li><strong>Lifetime</strong> The start and the end of the certificate, in the time of your computer. The bar fills up with time. The mark, at 80 %, is where a renewal is considered late.</li>
-          <li><strong>Add a profile</strong> For another use, and therefore another certificate.</li>
-          <li><strong>Change or remove</strong> Changes what the device may request with this profile. See <a href="#authorization">Change what a device may request</a>.</li>
         </ol>
       </figure>
-      <p>Below, <strong>History</strong> shows the last events of this device.</p>
       <h2 id="certificate-states" tabindex="-1">States of a certificate</h2>
       <div class="wide"><table>
         <thead><tr><th scope="col">State</th><th scope="col">What it means</th></tr></thead>
@@ -299,6 +297,8 @@
           <tr><th scope="row">Linked</th><td>It was issued without AegisEST, then <a href="#link">linked to this device</a>. A ban revokes it, but the device cannot renew it.</td></tr>
         </tbody>
       </table></div>
+      <h2 id="old-certificates" tabindex="-1">Old certificates</h2>
+      <p>A certificate that is expired, replaced, or revoked and seen in a CRL moves to the tab <strong>Old certificates</strong>. The number in brackets says how many there are. A certificate whose revocation is in progress stays in the first tab.</p>
       <h2 id="enroll" tabindex="-1">Open an enrollment</h2>
       <p>An enrollment gives the device a code to request a certificate with a profile. You need the operator role, and an authorized device with at least one profile.</p>
       <figure id="shot-enroll">
@@ -316,7 +316,14 @@
       </ul>
       <p class="warning">Send the code in a safe way. Whoever has it can request the certificate of this device.</p>
       <h2 id="authorization" tabindex="-1">Change what a device may request</h2>
-      <p>The part <strong>Authorized identity</strong> lists the profiles of the device, with the accepted subjects and names.</p>
+      <p>The tab <strong>Authorized identity</strong> lists the profiles of the device, with the accepted subjects and names.</p>
+      <figure id="shot-identity">
+        <img src="en/identity.png" alt="Tab of the authorized identity" width="1160" height="460" loading="lazy">
+        <ol>
+          <li><strong>Add a profile</strong> For another use, and therefore another certificate.</li>
+          <li><strong>Change or remove</strong> Changes what the device may request with this profile.</li>
+        </ol>
+      </figure>
       <ul>
         <li><strong>Add a profile</strong> and <strong>Change</strong> open the same form as for <a href="#new-device">a new device</a>.</li>
         <li>A change applies to the next request. The certificates already issued do not change.</li>

@@ -73,18 +73,19 @@ h1:focus { outline: none; }
 /* Navigation: the areas (.rail, .dom), then the pages of an area (.sub, .nl), then the content */
 #app { min-height: 100vh; display: flex; flex-direction: column; }
 .lay { flex: 1; display: flex; }
-.rail { flex: none; width: 104px; display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; background: var(--soft); border-right: 1px solid var(--border); }
+.rail { flex: none; width: 104px; padding: 8px 4px; background: var(--soft); border-right: 1px solid var(--border); }
+.pin { position: sticky; top: 8px; }
+.rail .pin { display: flex; flex-direction: column; gap: 2px; }
 .dom { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; font-size: 12px; line-height: 1.2; text-align: center; color: var(--muted); text-decoration: none; }
 .dom:hover, .dom[aria-current] { background: var(--surface); }
 .dom[aria-current] { border-color: var(--domain); color: var(--text); font-weight: 600; }
-.dom.last { margin-top: auto; }
 .sub { flex: none; width: 240px; padding: 12px 6px; background: var(--surface); border-right: 1px solid var(--border); }
 .nl { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 10px; border-radius: 6px; color: var(--text); text-decoration: none; }
 .nl:hover { background: var(--soft); }
 .nl[aria-current] { background: var(--selected); font-weight: 600; }
 main { flex: 1; max-width: 1240px; padding: 16px 20px 28px; }
 
-/* Title of a page, and general blocks: cards, states and alerts */
+/* Title of a page, and general blocks: tabs, cards, states and alerts */
 .ph { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
 .ph > div:nth-child(2) { flex: 1 1 300px; }
 h1 { font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
@@ -92,6 +93,10 @@ h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-siz
 h3 { display: flex; align-items: center; font-size: 14px; }
 main > h2 { margin-top: 20px; }
 .back { display: inline-block; margin-bottom: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.tabs a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; color: var(--muted); text-decoration: none; }
+.tabs a:hover { background: var(--soft); }
+.tabs a[aria-current] { border-color: var(--domain); color: var(--text); font-weight: 600; }
 .card { margin-bottom: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .pill { display: inline-block; padding: 1px 8px; border: 1px solid transparent; border-radius: 10px; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; vertical-align: middle; }
 .pill.ok { background: none; border-color: var(--border); color: var(--good); }
@@ -189,10 +194,12 @@ dialog .alert { margin: 14px 0 0; }
 /* Small screens: the two levels of navigation move above the content. */
 @media (max-width: 860px) {
   .lay { flex-direction: column; }
-  .rail { width: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border); }
+  .rail { width: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .pin { position: static; }
+  .rail .pin { flex-direction: row; }
   .dom { flex: 1; border-left: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; }
-  .dom.last { margin-top: 0; }
-  .sub { width: auto; display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sub .pin { display: flex; flex-wrap: wrap; }
+  .sub { width: auto; border-right: 0; border-bottom: 1px solid var(--border); }
   main { padding: 14px 12px; }
   dt { flex-basis: 100%; }
 }
