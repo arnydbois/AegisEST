@@ -157,7 +157,7 @@ internal sealed class ServerWindow : Wizard
         _webName.Text = names.Count > 0 && !names.Contains(typed, StringComparer.OrdinalIgnoreCase) ? names[0] : typed;
     }
 
-    protected override IReadOnlyList<InstallationStep> Steps => Enum.GetValues<InstallationStep>();
+    protected override IReadOnlyList<InstallationStep> Steps => ServerInstallation.Steps;
 
     protected override IReadOnlyList<Problem>? Problems() => _installation?.Check(Collect());
 

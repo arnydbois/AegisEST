@@ -13,8 +13,11 @@
   <String Id="ServerText" Value="Gateway, control program, web interface and administration command. For the server that the devices reach." />
   <String Id="Publisher" Value="CRL publisher" />
   <String Id="PublisherText" Value="For the server of the authority only. Publishes the CRL as soon as a certificate is revoked." />
+  <String Id="Domain" Value="Preparation of the domain" />
+  <String Id="DomainText" Value="For a domain administrator, on any computer of the domain. Creates the accounts, the access groups and the DNS name." />
   <String Id="Culture" Value="en-US" />
   <String Id="Setup" Value="Configure AegisEST" />
+  <String Id="PrepareDomain" Value="Prepare the domain for AegisEST" />
   <String Id="WholeDisk" Value="Choose a folder of its own for AegisEST, not a whole disk: the installer closes it to the other users." />
   <!-- These two replace the texts of WiX. -->
   <String Id="InvalidDirDlgText" Value="Choose a local folder that is only for AegisEST. A whole disk is not accepted." />

@@ -89,7 +89,7 @@ internal static partial class Rules
     public static bool IsLocal(string path) => LocalFolder().IsMatch(path);
 
     /// <summary>Whether this is a whole address. .NET also reads <c>10</c> as 0.0.0.10.</summary>
-    private static bool IsAddress(string value) =>
+    public static bool IsAddress(string value) =>
         IPAddress.TryParse(value, out var address) && (value.Contains(':', StringComparison.Ordinal) || address.ToString() == value);
 
     private static bool Contains(string folder, string other) =>
@@ -100,6 +100,22 @@ internal static partial class Rules
 
     [GeneratedRegex(@"^[0-9A-Fa-f]{40}\z")]
     public static partial Regex Thumbprint();
+
+    /// <summary>A DNS name with its domain, without the dot at the end.</summary>
+    [GeneratedRegex(@"^(?=.{4,253}\z)([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]\z")]
+    public static partial Regex HostName();
+
+    /// <summary>The name of a computer of the domain, as Windows shows it.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9-]{0,14}\z")]
+    public static partial Regex ComputerName();
+
+    /// <summary>The name of a gMSA without its domain. Windows does not accept more than 15 characters.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9_-]{0,14}\z")]
+    public static partial Regex ManagedName();
+
+    /// <summary>The name of a group, with or without its domain. No character needs an escape in the directory.</summary>
+    [GeneratedRegex(@"^([^\\/""\p{C}]+\\)?[\p{L}\p{N}_.][\p{L}\p{N}_. -]{0,62}(?<! )\z")]
+    public static partial Regex GroupName();
 
     /// <summary>A gMSA is written with its domain, and ends with a dollar sign.</summary>
     [GeneratedRegex(@"^[^\\/""\s]+\\[^\\/""\s]+\$\z")]

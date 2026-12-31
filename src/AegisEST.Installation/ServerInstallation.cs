@@ -16,6 +16,13 @@ namespace AegisEST.Installation;
 [SupportedOSPlatform("windows")]
 public sealed class ServerInstallation
 {
+    /// <summary>Steps of the installation.</summary>
+    public static IReadOnlyList<InstallationStep> Steps { get; } =
+    [
+        InstallationStep.Stop, InstallationStep.Folders, InstallationStep.Configuration, InstallationStep.Keys,
+        InstallationStep.Services, InstallationStep.Firewall, InstallationStep.Start,
+    ];
+
     private const string Control = "AegisEST.Service";
     private const string Gateway = "AegisEST.Gateway";
 

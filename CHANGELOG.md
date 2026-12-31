@@ -27,6 +27,7 @@ Notable changes to the project are recorded in this file.
 - Certificate and fingerprints of each authority in the web interface, to copy or download when a device is configured, one by one or as a whole chain.
 - First part of the Windows installer: an MSI with the *EST server* and *Publisher* roles, which writes, updates and removes the programs.
 - Assistant that configures the EST server, in English and in French: accounts, certificates, ports, firewall, access groups, folders with their rights, and services. It checks what the domain must provide before it changes anything. A second one configures the CRL publisher on the server of the authority.
+- Assistant that prepares the domain: managed accounts, Kerberos name, access groups, new or existing, and DNS name. It shows what it will create, and keeps what exists.
 - The programs, the configuration, the data and the logs can all be on another disk than Windows. The installer closes the folder of the programs to the other users.
 - Tabs on the page of a device: certificates in use, old certificates, authorized identity and history. The menu stays in the window on a long page, with Administration at the same place.
 - Hour of the start and the end of each certificate on the page of a device, with its content, to copy or download.

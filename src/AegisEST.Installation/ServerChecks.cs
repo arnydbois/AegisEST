@@ -22,6 +22,9 @@ public enum FindingLevel
     /// <summary>What was expected.</summary>
     Good,
 
+    /// <summary>Something that the assistant will create or change.</summary>
+    Planned,
+
     /// <summary>Something will not work, or could not be checked.</summary>
     Warning,
 

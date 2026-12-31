@@ -1,18 +1,18 @@
 # Windows installer
 
-Design of the installer. **It is not complete**: the MSI and the assistants of both roles exist, and are not signed yet. For the rest, follow the [installation guide](../installation/README.md).
+Design of the installer. **It is not complete**: the MSI and the three assistants exist, and are not signed yet. For the rest, follow the [installation guide](../installation/README.md).
 
 | Part | State |
 |---|---|
-| MSI with both roles, in English and in French | Written, and tried at each change on a disposable server: installation, update, removal |
+| MSI with both roles and the preparation of the domain, in English and in French | Written, and tried at each change on a disposable server: installation, update, removal |
 | Assistant of the *EST server* role | Written. Its work on Windows is tried at each change on a disposable server, without a domain. Not tried yet with gMSAs and in a domain |
 | Assistant of the *Publisher* role | Written, and tried in the same way |
-| Assistant that prepares the domain | To do |
+| Assistant that prepares the domain | Written. Its work is tried at each change on a disposable Samba domain. Not tried yet with a domain controller of Windows |
 | Signature | To do |
 
 ## Three steps
 
-An installation touches three places, with different administrators. A single signed MSI covers the servers, with a choice of role, so that both roles always have the same version. A small separate assistant prepares the domain.
+An installation touches three places, with different administrators. A single signed MSI covers the servers, with a choice of role, so that both roles always have the same version. A separate assistant prepares the domain. The same MSI installs it alone, on any computer.
 
 | Step | Where | Who | Result |
 |---|---|---|---|
@@ -24,12 +24,16 @@ Each step checks what the previous one had to do, and says what is missing. No P
 
 ### 1. Prepare the domain
 
-The assistant shows everything that it will create, and waits for a confirmation. It can be run again: what already exists is kept.
+In the MSI, choose *Preparation of the domain* and nothing else. It adds no service, and can be removed afterwards. The assistant works through LDAP, signed and encrypted, under the account of the administrator who opens it.
 
-- **DNS name** of the web interface, as a host record. With an alias (CNAME), a browser can ask Kerberos for the name of the server instead.
-- **gMSAs**: gateway, control program and CRL publisher. Only the server that uses an account may retrieve its password.
+It shows everything that it will create, and waits for a confirmation. It can be run again: what already exists is kept, and what is missing is added. If one point is refused, nothing is created.
+
+- **DNS name** of the web interface, as a host record. With an alias (CNAME), a browser can ask Kerberos for the name of the server instead. If the domain does not hold the zone, the assistant says which record to create.
+- **gMSAs**: gateway, control program and CRL publisher. Only the server that uses an account may retrieve its password. If the account exists, the server is added to the ones that can use it. The domain needs a KDS root key: Windows has no window to create it, so `Add-KdsRootKey -EffectiveImmediately` must be typed once on a domain controller if no gMSA was ever used.
 - **SPN** `HTTP/<name>` on the account of the control program. The assistant refuses a name that another account already has.
-- **Access groups**: for each role (reader, operator, administrator), either **create a group** or **enter the name of an existing group**. An existing group is checked in the directory and is not changed. Its members are shown, because they all receive the role.
+- **Access groups**: for each role (reader, operator, administrator), either **create a group** or **enter the name of an existing group**. An existing group is checked in the directory and is not changed. Its members are shown, because they all receive the role. It must be a security group of the same domain.
+
+At the end, it reminds of the rights that an administrator of AD CS gives to each account. It never gives them itself.
 
 ### The MSI and the assistant
 
@@ -43,7 +47,7 @@ The MSI only writes the programs. An assistant, opened at the end, does what dep
 | Failure | Puts the previous version back |
 | Removal | Removes the programs and the services. Never touches the configuration, the data or the logs |
 
-After a first installation, its last page offers to open the assistant. It stays in the Start menu, as *Configure AegisEST*.
+After a first installation, its last page offers to open the assistant. It stays in the Start menu, as *Configure AegisEST*. The one of the domain is there as *Prepare the domain for AegisEST*, if it was chosen.
 
 It is built on Windows with [WiX Toolset](https://github.com/wixtoolset/wix) 5, one file for each language:
 

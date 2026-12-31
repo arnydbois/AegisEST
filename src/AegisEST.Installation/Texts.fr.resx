@@ -127,7 +127,7 @@
 3. Ajoutez un profil, puis les équipements.</value></data>
   <data name="Failed" xml:space="preserve"><value>L’étape « {0} » a échoué : {1}
 
-Corrigez la cause, puis choisissez à nouveau Installer. Le journal des événements de Windows peut donner plus de détails.</value></data>
+Corrigez la cause, puis choisissez à nouveau {2}. Le journal des événements de Windows peut donner plus de détails.</value></data>
   <data name="Unreadable" xml:space="preserve"><value>La configuration actuelle est illisible. Corrigez-la, puis ouvrez à nouveau l’assistant.
 
 {0}</value></data>
@@ -152,4 +152,73 @@ Corrigez la cause, puis choisissez à nouveau Installer. Le journal des événem
   <data name="Finding.TooManyRights" xml:space="preserve"><value>Le compte {0} peut aussi émettre et gérer des certificats. Il n’a besoin que de « Gérer l’autorité de certification » : retirez l’autre droit.</value></data>
   <data name="Finding.RemoteAuthority" xml:space="preserve"><value>L’autorité {0} n’est pas sur ce serveur. La publication doit fonctionner sur le serveur de l’autorité.</value></data>
   <data name="PublisherDone" xml:space="preserve"><value>La publication de la CRL est installée. Le programme compare la CRL aux certificats révoqués toutes les 30 secondes, et écrit ce qu’il fait dans le journal des événements de Windows.</value></data>
+  <data name="DomainTitle" xml:space="preserve"><value>AegisEST : préparation du domaine</value></data>
+  <data name="Prepare" xml:space="preserve"><value>Préparer</value></data>
+  <data name="Page.Servers" xml:space="preserve"><value>Serveurs</value></data>
+  <data name="Page.ManagedAccounts" xml:space="preserve"><value>Comptes</value></data>
+  <data name="Page.Groups" xml:space="preserve"><value>Groupes d’accès</value></data>
+  <data name="Page.Preparation" xml:space="preserve"><value>Préparation</value></data>
+  <data name="Intro.Servers" xml:space="preserve"><value>Cet assistant crée dans le domaine ce dont AegisEST a besoin. Ouvrez-le comme administrateur du domaine, sur n’importe quel ordinateur du domaine. Rien n’est installé sur les contrôleurs de domaine.</value></data>
+  <data name="Intro.ManagedAccounts" xml:space="preserve"><value>Chaque programme a son propre compte géré (gMSA). Windows choisit et change son mot de passe, que seul le serveur du programme peut obtenir.</value></data>
+  <data name="Intro.Groups" xml:space="preserve"><value>Les membres de ces groupes peuvent se connecter à l’interface web. Un groupe existant n’est jamais modifié.</value></data>
+  <data name="Intro.Plan" xml:space="preserve"><value>Ce qui existe est gardé, et ce qui est marqué d’un + sera créé ou complété. Rien n’est modifié dans le domaine avant que vous ne choisissiez Préparer.</value></data>
+  <data name="Intro.Preparation" xml:space="preserve"><value>Vous pouvez relancer l’assistant : il n’ajoute que ce qui manque.</value></data>
+  <data name="Hint.EstServer" xml:space="preserve"><value>Nom de l’ordinateur dans le domaine, comme EST1. Son compte d’ordinateur doit exister.</value></data>
+  <data name="Field.EstServer" xml:space="preserve"><value>Serveur EST</value></data>
+  <data name="Field.WebAddress" xml:space="preserve"><value>Adresse du serveur EST</value></data>
+  <data name="Hint.WebAddress" xml:space="preserve"><value>Adresse IPv4 du nom DNS de l’interface web, comme 192.0.2.10.</value></data>
+  <data name="Field.AuthorityServer" xml:space="preserve"><value>Serveur de l’autorité</value></data>
+  <data name="Hint.AuthorityServer" xml:space="preserve"><value>Nom de l’ordinateur où fonctionne AD CS, pour la publication de la CRL.</value></data>
+  <data name="Field.ControlName" xml:space="preserve"><value>Programme de contrôle</value></data>
+  <data name="Hint.ControlName" xml:space="preserve"><value>15 caractères au plus, sans le domaine ni le signe dollar.</value></data>
+  <data name="Field.GatewayName" xml:space="preserve"><value>Passerelle</value></data>
+  <data name="Hint.GatewayName" xml:space="preserve"><value>Elle reçoit les demandes des équipements, et ne peut que demander des certificats.</value></data>
+  <data name="Field.PublisherName" xml:space="preserve"><value>Publication de la CRL</value></data>
+  <data name="Hint.PublisherName" xml:space="preserve"><value>Il est utilisé sur le serveur de l’autorité.</value></data>
+  <data name="Field.ReaderGroup" xml:space="preserve"><value>Lecteurs</value></data>
+  <data name="Hint.ReaderGroup" xml:space="preserve"><value>Ils voient tout et ne modifient rien.</value></data>
+  <data name="Field.OperatorGroup" xml:space="preserve"><value>Opérateurs</value></data>
+  <data name="Hint.OperatorGroup" xml:space="preserve"><value>Ils gèrent les équipements : codes, bannissements et leur fin.</value></data>
+  <data name="Field.AdministratorGroup" xml:space="preserve"><value>Administrateurs</value></data>
+  <data name="Hint.AdministratorGroup" xml:space="preserve"><value>Ils gèrent les profils et les paramètres.</value></data>
+  <data name="ExistingGroup" xml:space="preserve"><value>Utiliser un groupe existant</value></data>
+  <data name="Problem.BadHostName" xml:space="preserve"><value>Écrivez le nom complet, comme pki-admin.example.com.</value></data>
+  <data name="Problem.BadAddress" xml:space="preserve"><value>Écrivez une adresse IPv4, comme 192.0.2.10.</value></data>
+  <data name="Problem.BadComputer" xml:space="preserve"><value>Écrivez le nom de l’ordinateur sans son domaine, 15 caractères au plus.</value></data>
+  <data name="Problem.BadManagedName" xml:space="preserve"><value>N’utilisez que des lettres, des chiffres, - et _, 15 caractères au plus.</value></data>
+  <data name="Problem.SharedAccount" xml:space="preserve"><value>Chaque programme a besoin de son propre compte.</value></data>
+  <data name="Problem.BadGroup" xml:space="preserve"><value>Écrivez le nom d’un groupe, avec des lettres, des chiffres, des espaces, des points, - et _.</value></data>
+  <data name="Finding.NoDomain" xml:space="preserve"><value>Le domaine ne répond pas. Cet ordinateur doit être dans le domaine, et la session doit être celle d’un administrateur du domaine. ({0})</value></data>
+  <data name="Finding.KnownKdsKey" xml:space="preserve"><value>Le domaine peut gérer les mots de passe des comptes (clé racine KDS).</value></data>
+  <data name="Finding.NoKdsKey" xml:space="preserve"><value>Aucune clé racine KDS n’est visible, et le domaine ne peut pas créer de comptes gérés sans elle. Ouvrez l’assistant comme administrateur du domaine. Si la clé n’existe pas, Windows ne la crée qu’avec Add-KdsRootKey -EffectiveImmediately sur un contrôleur de domaine. Les comptes peuvent être créés dix heures plus tard.</value></data>
+  <data name="Finding.UnknownComputer" xml:space="preserve"><value>Le domaine ne connaît pas l’ordinateur {0}. Joignez-le d’abord au domaine.</value></data>
+  <data name="Finding.NewAccount" xml:space="preserve"><value>Le compte {0} sera créé, pour le serveur {1} seulement.</value></data>
+  <data name="Finding.OtherAccount" xml:space="preserve"><value>{0} existe, mais n’est pas un compte géré (gMSA). Choisissez un autre nom.</value></data>
+  <data name="Finding.KeptAccount" xml:space="preserve"><value>Le compte {0} existe, et le serveur {1} peut l’utiliser.</value></data>
+  <data name="Finding.ExtendedAccount" xml:space="preserve"><value>Le compte {0} existe. Le serveur {1} pourra aussi l’utiliser.</value></data>
+  <data name="Finding.TakenPrincipal" xml:space="preserve"><value>Le nom Kerberos {0} appartient à {1}. Choisissez un autre nom DNS pour AegisEST.</value></data>
+  <data name="Finding.NewPrincipal" xml:space="preserve"><value>Le nom Kerberos {0} sera donné à {1}.</value></data>
+  <data name="Finding.OtherDomain" xml:space="preserve"><value>{0} n’est pas dans le domaine {1}. Choisissez un groupe de ce domaine.</value></data>
+  <data name="Finding.UnknownGroup" xml:space="preserve"><value>Le groupe {0} n’existe pas.</value></data>
+  <data name="Finding.NewGroup" xml:space="preserve"><value>Le groupe {0} sera créé, sans aucun membre.</value></data>
+  <data name="Finding.NotAGroup" xml:space="preserve"><value>{0} n’est pas un groupe de sécurité. Choisissez un autre nom.</value></data>
+  <data name="Finding.EmptyGroup" xml:space="preserve"><value>Le groupe {0} existe et n’a aucun membre.</value></data>
+  <data name="Finding.KeptGroup" xml:space="preserve"><value>Le groupe {0} existe. Ses membres ({1}) recevront le rôle : {2}</value></data>
+  <data name="Finding.NoZone" xml:space="preserve"><value>Le domaine ne contient pas la zone DNS de {0}. Créez-y un enregistrement d’hôte avec l’adresse {1}, et non un alias.</value></data>
+  <data name="Finding.KeptAddress" xml:space="preserve"><value>Le nom DNS {0} existe, avec l’adresse {1}.</value></data>
+  <data name="Finding.OtherAddress" xml:space="preserve"><value>Le nom DNS {0} existe, mais pas comme enregistrement d’hôte avec la seule adresse {1}. Corrigez-le dans la console DNS, ou choisissez un autre nom.</value></data>
+  <data name="Finding.NewAddress" xml:space="preserve"><value>Le nom DNS {0} sera créé, avec l’adresse {1}.</value></data>
+  <data name="CheckResult.Planned" xml:space="preserve"><value>Choisissez Préparer pour créer ce qui est marqué d’un +.</value></data>
+  <data name="Step.Accounts" xml:space="preserve"><value>Créer les comptes gérés</value></data>
+  <data name="Step.Principal" xml:space="preserve"><value>Enregistrer le nom Kerberos</value></data>
+  <data name="Step.Groups" xml:space="preserve"><value>Créer les groupes d’accès</value></data>
+  <data name="Step.Address" xml:space="preserve"><value>Créer le nom DNS</value></data>
+  <data name="Error.AccessDenied" xml:space="preserve"><value>Le domaine refuse cette modification à votre compte. Ouvrez l’assistant comme administrateur du domaine.</value></data>
+  <data name="Error.Directory" xml:space="preserve"><value>Le domaine refuse cette modification : {0} {1}</value></data>
+  <data name="DomainDone" xml:space="preserve"><value>Le domaine est prêt. Ce qu’il reste à faire :
+
+1. Un administrateur d’AD CS donne les droits Lecture et Inscrire sur le modèle à {0}, puis, sur l’autorité, « Émettre et gérer des certificats » à {1} et « Gérer l’autorité de certification » à {2}. Rien d’autre.
+2. Ajoutez les administrateurs, les opérateurs et les lecteurs aux nouveaux groupes.
+3. Redémarrez {3} et {4} s’ils ne voient pas encore leurs comptes. Le nom DNS répond après quelques minutes.
+4. Installez le rôle Publication de la CRL sur {4}, puis le rôle Serveur EST sur {3}.</value></data>
 </root>

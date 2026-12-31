@@ -23,6 +23,12 @@ internal static class Program
             return Pictures.Draw(folder);
         }
 
+        var domain = arguments is ["--domain", ..];
+        if (domain)
+        {
+            arguments = arguments[1..];
+        }
+
         if (arguments is ["--language", var language])
         {
             CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
@@ -31,7 +37,7 @@ internal static class Program
 
         try
         {
-            if (Choose() is { } window)
+            if ((domain ? new DomainWindow() : Choose()) is { } window)
             {
                 Application.Run(window);
             }
@@ -45,13 +51,20 @@ internal static class Program
             return 1;
         }
     }
+
     /// <summary>Opens the assistant of the role installed on this server. With both roles, the administrator chooses.</summary>
     /// <returns>The window, or <see langword="null"/> if the administrator gave up.</returns>
     private static Wizard? Choose()
     {
         // The MSI writes each program in its own folder, next to the one of this program.
         var publisher = IsInstalled("publisher");
-        if (publisher && IsInstalled("control"))
+        var control = IsInstalled("control");
+        if (!publisher && !control)
+        {
+            return new DomainWindow();
+        }
+
+        if (publisher && control)
         {
             var server = new TaskDialogCommandLinkButton(Texts.Get("Title"));
             var authority = new TaskDialogCommandLinkButton(Texts.Get("PublisherTitle"));

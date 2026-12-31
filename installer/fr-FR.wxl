@@ -13,8 +13,11 @@
   <String Id="ServerText" Value="Passerelle, programme de contrôle, interface web et commande d’administration. Pour le serveur que les équipements contactent." />
   <String Id="Publisher" Value="Publication de la CRL" />
   <String Id="PublisherText" Value="Seulement pour le serveur de l’autorité. Publie la CRL dès qu’un certificat est révoqué." />
+  <String Id="Domain" Value="Préparation du domaine" />
+  <String Id="DomainText" Value="Pour un administrateur du domaine, sur n’importe quel ordinateur du domaine. Crée les comptes, les groupes d’accès et le nom DNS." />
   <String Id="Culture" Value="fr-FR" />
   <String Id="Setup" Value="Configurer AegisEST" />
+  <String Id="PrepareDomain" Value="Préparer le domaine pour AegisEST" />
   <String Id="WholeDisk" Value="Choisissez un dossier réservé à AegisEST, et non un disque entier : l’installeur le ferme aux autres utilisateurs." />
   <!-- These two replace the texts of WiX. -->
   <String Id="InvalidDirDlgText" Value="Choisissez un dossier local réservé à AegisEST. Un disque entier n’est pas accepté." />

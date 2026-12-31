@@ -2,7 +2,7 @@
 // Name        : Wizard.cs
 // Version     : 0.1.0-dev
 // Author      : GASTIGER Arnaud
-// Function    : What the assistants of both roles have in common.
+// Function    : What the assistants have in common.
 // Description : List of the pages, buttons, checks, then installation step by step. Nothing changes before "Install". An
 //               assistant can be opened again to change the settings.
 //===============================================================================================================
@@ -12,7 +12,7 @@ using AegisEST.Installation;
 
 namespace AegisEST.Setup;
 
-/// <summary>Window of an assistant. Each role adds its pages of settings and its work.</summary>
+/// <summary>Window of an assistant. Each one adds its pages of settings and its work.</summary>
 internal abstract class Wizard : Form
 {
     private readonly FlowLayoutPanel _names = new()
@@ -30,8 +30,9 @@ internal abstract class Wizard : Form
     private readonly Button _next = NewButton("Next");
     private readonly Button _cancel = NewButton("Cancel");
     private readonly List<Page> _pages = [];
-    private readonly Page _checks = new("Checks");
-    private readonly Page _progress = new("Installation");
+    private readonly Page _checks;
+    private readonly Page _progress;
+    private readonly string _action;
     private readonly TableLayoutPanel _findings = List();
     private readonly TableLayoutPanel _steps = List();
     private readonly Label _verdict = new() { AutoSize = true, Margin = new(0, 12, 0, 6) };
@@ -43,8 +44,14 @@ internal abstract class Wizard : Form
 
     /// <summary>Creates the window without its pages.</summary>
     /// <param name="title">Name of the text of the title.</param>
-    protected Wizard(string title)
+    /// <param name="action">Name of the text of the button that begins the work.</param>
+    /// <param name="checks">Page of the checks.</param>
+    /// <param name="progress">Page of the work.</param>
+    protected Wizard(string title, string action = "Install", Page? checks = null, Page? progress = null)
     {
+        _action = action;
+        _checks = checks ?? new("Checks");
+        _progress = progress ?? new("Installation");
         Text = Texts.Get(title);
         using (var icon = typeof(Wizard).Assembly.GetManifestResourceStream("aegisest.ico")!)
         {
@@ -86,7 +93,7 @@ internal abstract class Wizard : Form
             _names.Controls[i].ForeColor = i == index ? Page.Accent : SystemColors.ControlText;
         }
 
-        _next.Text = Texts.Get(_pages[index] == _checks || _pages[index] == _progress ? "Install" : "Next");
+        _next.Text = Texts.Get(_pages[index] == _checks || _pages[index] == _progress ? _action : "Next");
         UpdateButtons();
     }
 
@@ -99,6 +106,7 @@ internal abstract class Wizard : Form
             var (mark, color) = finding.Level switch
             {
                 FindingLevel.Good => ("✓", Color.DarkGreen),
+                FindingLevel.Planned => ("+", Page.Accent),
                 FindingLevel.Warning => ("!", Color.DarkOrange),
                 _ => ("✗", Page.Danger),
             };
@@ -239,7 +247,7 @@ internal abstract class Wizard : Form
         {
             SetBusy(false);
             ShowSteps(e.Step, failed: true);
-            _result.Text = Texts.Get("Failed", Texts.Get($"Step.{e.Step}"), e.Message);
+            _result.Text = Texts.Get("Failed", Texts.Get($"Step.{e.Step}"), e.Message, Texts.Get(_action));
         }
     }
 
