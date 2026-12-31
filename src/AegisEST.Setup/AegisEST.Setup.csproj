@@ -1,0 +1,23 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Setup.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the window of the installation assistant.
+ Description : Windows Forms, so it only runs on Windows. It can be built everywhere.
+==============================================================================================================-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>aegisest.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="aegisest.ico" LogicalName="aegisest.ico" />
+    <ProjectReference Include="..\AegisEST.Installation\AegisEST.Installation.csproj" />
+  </ItemGroup>
+</Project>

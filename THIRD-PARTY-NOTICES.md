@@ -5,7 +5,7 @@ Each dependency is listed here when it is added.
 | Component | Version | License | Purpose | Source |
 |---|---|---|---|---|
 | EF Core for SQLite, Microsoft.Data.Sqlite | 10.0.16 | MIT | Database access | [dotnet/efcore](https://github.com/dotnet/efcore) |
-| .NET extensions (caching, logging, options, dependency injection, Windows services) | 10.0.16 | MIT | Used by EF Core and by the programs | [dotnet/runtime](https://github.com/dotnet/runtime) |
+| .NET extensions (caching, logging, options, dependency injection, Windows services and their control, reading of the directory) | 10.0.16 | MIT | Used by EF Core and by the programs | [dotnet/runtime](https://github.com/dotnet/runtime) |
 | ASP.NET Core: Negotiate authentication and OpenAPI | 10.0.16 | MIT | Windows accounts and description of the API | [dotnet/aspnetcore](https://github.com/dotnet/aspnetcore) |
 | OpenAPI.NET | 2.13.0 | MIT | Description of the API | [microsoft/OpenAPI.NET](https://github.com/microsoft/OpenAPI.NET) |
 | .NET runtime for WebAssembly, ASP.NET Core Blazor | 10.0.16 | MIT | Runs the web interface in the browser | [dotnet/aspnetcore](https://github.com/dotnet/aspnetcore) |

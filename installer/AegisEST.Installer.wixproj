@@ -15,16 +15,19 @@
     <InstallerPlatform>x64</InstallerPlatform>
     <Cultures>en-US;fr-FR</Cultures>
     <DefineConstants>ProductVersion=$(ProductVersion)</DefineConstants>
-    <!-- This rule is about the language of two files of .NET, which has no effect here. -->
-    <SuppressIces>ICE60</SuppressIces>
+    <!-- ICE60 is about the language of two files of .NET, which has no effect here. The others want a shortcut to belong
+         to one user, but this one is for every administrator of the server. -->
+    <SuppressIces>ICE38;ICE43;ICE57;ICE60</SuppressIces>
     <Programs>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)programs</Programs>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
     <BindPath Include="$(Programs)" BindName="Programs" />
     <Program Include="control" Project="AegisEST.Service" />
     <Program Include="gateway" Project="AegisEST.Gateway" />
     <Program Include="cli" Project="AegisEST.CLI" />
+    <Program Include="setup" Project="AegisEST.Setup" />
     <Program Include="publisher" Project="AegisEST.CrlPublisher" />
   </ItemGroup>
   <!-- Old files must not stay in the folder: everything in it goes to the MSI. With Republish=false, the programs of

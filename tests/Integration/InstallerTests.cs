@@ -25,6 +25,8 @@ public sealed class InstallerTests
     private static readonly string Folder =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AegisEST");
 
+    private const string Setup = @"setup\AegisEST.Setup.exe";
+
     private static int _runs;
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -35,10 +37,13 @@ public sealed class InstallerTests
         Assert.SkipUnless(Installers is not null, "Needs the installer and a disposable Windows server.");
         await using var programs = new Programs();
         await Install("old.msi");
-        foreach (var program in (string[])[@"control\AegisEST.Service.exe", @"gateway\AegisEST.Gateway.exe", @"cli\aegisest.exe"])
+        foreach (var program in (string[])[@"control\AegisEST.Service.exe", @"gateway\AegisEST.Gateway.exe", @"cli\aegisest.exe", Setup])
         {
             Assert.True(File.Exists(Path.Combine(Folder, program)), program);
         }
+
+        // The assistant opens in both languages, and gives back the values that it shows.
+        Assert.Equal(0, (await Run(Path.Combine(Folder, Setup), "--pictures", Path.Combine(Installers!, "pictures"))).Code);
 
         // The other role is for another server, and the services wait for their account.
         Assert.False(Directory.Exists(Path.Combine(Folder, "publisher")));

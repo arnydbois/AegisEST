@@ -162,11 +162,6 @@
         "resolved": "6.0.1",
         "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
       },
-      "System.ServiceProcess.ServiceController": {
-        "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
-      },
       "xunit.analyzers": {
         "type": "Transitive",
         "resolved": "2.4.0",
@@ -306,6 +301,13 @@
           "AegisEST.Security": "[0.1.0-dev, )"
         }
       },
+      "aegisest.installation": {
+        "type": "Project",
+        "dependencies": {
+          "System.DirectoryServices": "[10.0.16, )",
+          "System.ServiceProcess.ServiceController": "[10.0.16, )"
+        }
+      },
       "aegisest.inventory": {
         "type": "Project",
         "dependencies": {
@@ -412,6 +414,18 @@
         "dependencies": {
           "System.ServiceProcess.ServiceController": "10.0.16"
         }
+      },
+      "System.DirectoryServices": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DRlDhWdN0JUzWseZyB1vIcrBlGcy+Mb2T3noIq2kbuf7jr9Dt/NLuwbTLCPAv/oQdNPvkOe1dNukbnpTB7FZ7A=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
       }
     },
     "net10.0/linux-x64": {
@@ -435,8 +449,15 @@
         "resolved": "6.0.1",
         "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
       },
+      "System.DirectoryServices": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DRlDhWdN0JUzWseZyB1vIcrBlGcy+Mb2T3noIq2kbuf7jr9Dt/NLuwbTLCPAv/oQdNPvkOe1dNukbnpTB7FZ7A=="
+      },
       "System.ServiceProcess.ServiceController": {
-        "type": "Transitive",
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
       }
@@ -462,8 +483,15 @@
         "resolved": "6.0.1",
         "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
       },
+      "System.DirectoryServices": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DRlDhWdN0JUzWseZyB1vIcrBlGcy+Mb2T3noIq2kbuf7jr9Dt/NLuwbTLCPAv/oQdNPvkOe1dNukbnpTB7FZ7A=="
+      },
       "System.ServiceProcess.ServiceController": {
-        "type": "Transitive",
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
       }

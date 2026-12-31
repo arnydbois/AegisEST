@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\src\AegisEST.CLI\AegisEST.CLI.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.CrlPublisher\AegisEST.CrlPublisher.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Gateway\AegisEST.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.Installation\AegisEST.Installation.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Service\AegisEST.Service.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Storage\AegisEST.Storage.csproj" />
     <!-- The enrollment and renewal tests run a second time here, on a real database. -->

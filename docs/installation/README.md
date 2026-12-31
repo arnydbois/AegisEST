@@ -25,6 +25,8 @@ Replace `win-x64` with `linux-x64` for Linux. The result needs neither .NET nor 
 
 This procedure was followed on a lab server that is a member of a domain, with an enterprise issuing authority. Replace `EXAMPLE`, `example.com`, `SERVER` and the names of the authority. In production, use a server of its own.
 
+The [installer](../architecture/windows-installer.md) replaces step 3 with an assistant. It is not signed yet, and was not tried in a domain yet.
+
 ### 1. Create the certificate template
 
 In the Certificate Templates console, duplicate *Web Server*:

@@ -1,0 +1,201 @@
+//===============================================================================================================
+// Name        : ServerInstallationTests.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Test of the work of the installation assistant on a real Windows server.
+// Description : Installs the EST server with two accounts of Windows that have no password, as a gMSA. Then checks the
+//               rights, the firewall and the services. Skipped everywhere but on a disposable server.
+// Usage       : AEGISEST_DISPOSABLE_SERVER=1 dotnet run --project tests/Integration -- -class AegisEST.Tests.Integration.ServerInstallationTests
+//===============================================================================================================
+
+using System.Diagnostics;
+using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Security.Principal;
+using AegisEST.Installation;
+
+namespace AegisEST.Tests.Integration;
+
+/// <summary>Whole installation, then a change, on a server that is thrown away after the tests.</summary>
+[Collection(WindowsServicesTests.Names)]
+public sealed class ServerInstallationTests : IDisposable
+{
+    private const string Control = "AegisEST.Service";
+    private const string Gateway = "AegisEST.Gateway";
+    private const string ControlAccount = @"NT AUTHORITY\NetworkService";
+    private const string GatewayAccount = @"NT AUTHORITY\LocalService";
+
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("aegisest-");
+    private readonly List<X509Certificate2> _certificates = [];
+
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    private string Root => Path.Combine(_folder.FullName, "AegisEST");
+
+    public void Dispose()
+    {
+        if (OperatingSystem.IsWindows() && _certificates.Count > 0)
+        {
+            foreach (var name in new[] { Gateway, Control })
+            {
+                // Without this, the recovery would start the program again.
+                Run("sc.exe", "failure", name, "reset=", "0", "actions=", "");
+                Run("sc.exe", "stop", name);
+                Run("sc.exe", "delete", name);
+            }
+
+            Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST EST");
+            Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST Web");
+            using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine, OpenFlags.ReadWrite);
+            _certificates.ForEach(store.Remove);
+
+            // The files of a program are free a little after its stop.
+            Thread.Sleep(2000);
+        }
+
+        _folder.Delete(recursive: true);
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public async Task Server_is_installed_then_changed()
+    {
+        Assert.SkipUnless(WindowsServicesTests.IsDisposable, "Needs a disposable Windows server.");
+        var web = AddCertificate("web", RSA.Create(3072));
+        var devices = AddCertificate("devices", ECDsa.Create(ECCurve.NamedCurves.nistP384));
+        var first = ServerInstallation.Find(Root);
+        Assert.False(first.Exists);
+        var settings = new ServerSettings
+        {
+            ControlAccount = ControlAccount,
+            GatewayAccount = GatewayAccount,
+            Authority = @"unused\unused",
+            GatewayListen = "127.0.0.1:18446",
+            GatewayCertificate = devices,
+            GatewayNetworks = "192.0.2.0/24, 198.51.100.7",
+            WebListen = "127.0.0.1:18447",
+            WebCertificate = web,
+            WebNetworks = "*",
+            Administrators = [@"BUILTIN\Administrators"],
+            Database = Path.Combine(Root, @"data\aegisest.db"),
+            ControlLogs = Path.Combine(Root, @"logs\control"),
+            GatewayLogs = Path.Combine(Root, @"logs\gateway"),
+        };
+        var steps = await Apply(first, settings);
+        Assert.Equal(Enum.GetValues<InstallationStep>(), steps);
+
+        // Each program shows its own certificate: its account can read the key.
+        Assert.Equal(devices, await Certificate(18446));
+        Assert.Equal(web, await Certificate(18447));
+
+        // Each folder and each file is only open to the program that uses it.
+        Assert.Equal([], Others(new DirectoryInfo(Root).GetAccessControl()));
+        Assert.Equal([ControlAccount], Others(new DirectoryInfo(settings.DataFolder).GetAccessControl()));
+        Assert.Equal([ControlAccount], Others(new FileInfo(settings.Database).GetAccessControl()));
+        Assert.Equal([GatewayAccount], Others(new DirectoryInfo(settings.GatewayLogs).GetAccessControl()));
+        Assert.Equal([ControlAccount], Others(new FileInfo(Path.Combine(Root, "control.json")).GetAccessControl()));
+        Assert.Equal([GatewayAccount], Others(new FileInfo(Path.Combine(Root, "gateway.json")).GetAccessControl()));
+
+        // Right to start and stop the gateway, and recovery of the control program.
+        Assert.Contains("(A;;LCRPWP;;;NS)", Run("sc.exe", "sdshow", Gateway), StringComparison.Ordinal);
+        Assert.Contains("RESTART", Run("sc.exe", "qfailure", Control), StringComparison.Ordinal);
+
+        // Opened again, the assistant shows what is installed, and changes it.
+        var second = ServerInstallation.Find(Root);
+        Assert.True(second.Exists);
+        Assert.Equivalent(settings with { GatewayNetworks = "192.0.2.0/24, 198.51.100.7" }, second.Settings, strict: true);
+        await Apply(second, second.Settings with { GatewayListen = "127.0.0.1:18448", WebNetworks = "192.0.2.0/24" });
+        Assert.Equal(devices, await Certificate(18448));
+        Assert.Equal("192.0.2.0/24", ServerInstallation.Find(Root).Settings.WebNetworks);
+        Assert.Single(Run("sc.exe", "sdshow", Gateway).Split("(A;;LCRPWP;;;NS)")[1..]);
+
+        // A mistake is told with its step, before anything stops.
+        var wrong = await Assert.ThrowsAsync<InstallationException>(
+            () => Apply(ServerInstallation.Find(Root), second.Settings with { ControlAccount = @"UNKNOWN\nobody$" }));
+        Assert.Contains("nobody$", wrong.Message, StringComparison.Ordinal);
+        Assert.Equal(devices, await Certificate(18448));
+
+        // The assistant never changes the rights of a folder that something else uses.
+        Assert.Contains(second.Check(second.Settings with { ControlLogs = Environment.SystemDirectory }), p => p.Text == "UsedFolder");
+    }
+
+    /// <summary>Applies settings with the programs of these tests, which are all in one folder.</summary>
+    [SupportedOSPlatform("windows")]
+    private static async Task<List<InstallationStep>> Apply(ServerInstallation installation, ServerSettings settings)
+    {
+        var steps = new Steps();
+        await installation.ApplyAsync(settings, AppContext.BaseDirectory, AppContext.BaseDirectory, steps, Cancellation);
+        return steps;
+    }
+
+    /// <summary>Creates a certificate in the store of the computer, as an administrator would.</summary>
+    private string AddCertificate(string name, AsymmetricAlgorithm key)
+    {
+        using (key)
+        {
+            var request = key is RSA rsa
+                ? new CertificateRequest($"CN={name}", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
+                : new CertificateRequest($"CN={name}", (ECDsa)key, HashAlgorithmName.SHA384);
+            using var created = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddDays(1));
+            var kept = X509CertificateLoader.LoadPkcs12(
+                created.Export(X509ContentType.Pfx), null, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
+            using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine, OpenFlags.ReadWrite);
+            store.Add(kept);
+            _certificates.Add(kept);
+            return kept.Thumbprint;
+        }
+    }
+
+    /// <summary>Thumbprint of the certificate that a program shows on a port.</summary>
+    private static async Task<string> Certificate(int port)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var client = new TcpClient();
+                await client.ConnectAsync(IPAddress.Loopback, port, Cancellation);
+                await using var tls = new SslStream(client.GetStream());
+                await tls.AuthenticateAsClientAsync(
+                    new SslClientAuthenticationOptions { TargetHost = "localhost", RemoteCertificateValidationCallback = (_, certificate, _, _) => certificate is not null },
+                    Cancellation);
+                return tls.RemoteCertificate!.GetCertHashString();
+            }
+            catch (SocketException) when (attempt < 40)
+            {
+                await Task.Delay(500, Cancellation);
+            }
+        }
+    }
+
+    /// <summary>Accounts that have a right, without the administrators and the system.</summary>
+    [SupportedOSPlatform("windows")]
+    private static List<string> Others(FileSystemSecurity rights) =>
+    [
+        .. rights.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+            .Cast<FileSystemAccessRule>()
+            .Select(r => (SecurityIdentifier)r.IdentityReference)
+            .Where(s => !s.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid) && !s.IsWellKnown(WellKnownSidType.LocalSystemSid))
+            .Select(s => s.IsWellKnown(WellKnownSidType.NetworkServiceSid) ? ControlAccount
+                : s.IsWellKnown(WellKnownSidType.LocalServiceSid) ? GatewayAccount : s.Value),
+    ];
+
+    private static string Run(string program, params string[] arguments)
+    {
+        using var process = Process.Start(new ProcessStartInfo(program, arguments) { RedirectStandardOutput = true })!;
+        var output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        return output;
+    }
+
+    /// <summary>Keeps the steps in the order in which they are reported.</summary>
+    private sealed class Steps : List<InstallationStep>, IProgress<InstallationStep>
+    {
+        public void Report(InstallationStep value) => Add(value);
+    }
+}

@@ -13,4 +13,7 @@
   <String Id="ServerText" Value="Passerelle, programme de contrôle, interface web et commande d’administration. Pour le serveur que les équipements contactent." />
   <String Id="Publisher" Value="Publication de la CRL" />
   <String Id="PublisherText" Value="Seulement pour le serveur de l’autorité. Publie la CRL dès qu’un certificat est révoqué." />
+  <String Id="Culture" Value="fr-FR" />
+  <String Id="Setup" Value="Configurer AegisEST" />
+  <String Id="OpenSetup" Value="Configurer le serveur EST maintenant" />
 </WixLocalization>
