@@ -27,6 +27,7 @@ public sealed class ServerInstallationTests : IDisposable
 {
     private const string Control = "AegisEST.Service";
     private const string Gateway = "AegisEST.Gateway";
+    private const string Publisher = "AegisEST.CrlPublisher";
     private const string ControlAccount = @"NT AUTHORITY\NetworkService";
     private const string GatewayAccount = @"NT AUTHORITY\LocalService";
 
@@ -122,6 +123,43 @@ public sealed class ServerInstallationTests : IDisposable
 
         // The assistant never changes the rights of a folder that something else uses.
         Assert.Contains(second.Check(second.Settings with { ControlLogs = Environment.SystemDirectory }), p => p.Text == "UsedFolder");
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public async Task Publisher_is_installed_then_changed()
+    {
+        Assert.SkipUnless(WindowsServicesTests.IsDisposable, "Needs a disposable Windows server.");
+        var settings = new PublisherSettings
+        {
+            PublisherAccount = GatewayAccount,
+            Authority = @"unused\unused",
+            PublisherLogs = Path.Combine(Root, @"logs\publisher"),
+        };
+        try
+        {
+            var steps = new Steps();
+            await PublisherInstallation.Find(Root).ApplyInAsync(AppContext.BaseDirectory, settings, steps, Cancellation);
+            Assert.Equal(steps.Order(), steps);
+            Assert.Contains("RUNNING", Run("sc.exe", "query", Publisher), StringComparison.Ordinal);
+            Assert.Equal([GatewayAccount], Others(new FileInfo(Path.Combine(Root, "publisher.json")).GetAccessControl()));
+            Assert.Equal([GatewayAccount], Others(new DirectoryInfo(settings.PublisherLogs).GetAccessControl()));
+
+            // The program reads the file, and writes its own log.
+            Assert.NotEmpty(Directory.GetFiles(settings.PublisherLogs));
+
+            var second = PublisherInstallation.Find(Root);
+            Assert.Equal(settings, second.Settings);
+            await second.ApplyInAsync(
+                AppContext.BaseDirectory, second.Settings with { PublisherAccount = ControlAccount }, new Steps(), Cancellation);
+            Assert.Equal(ControlAccount, PublisherInstallation.Find(Root).Settings.PublisherAccount, ignoreCase: true);
+        }
+        finally
+        {
+            Run("sc.exe", "stop", Publisher);
+            Run("sc.exe", "delete", Publisher);
+            await Task.Delay(2000, CancellationToken.None);
+        }
     }
 
     /// <summary>Applies settings with the programs of these tests, which are all in one folder.</summary>

@@ -47,6 +47,24 @@ public class ServerChecksTests
         Assert.Equal(expected, DomainDirectory.CanEnroll(content, identities));
     }
 
+    [Theory]
+    [InlineData($"D:(A;;0x1;;;{Account})", "GoodManageCa")]
+    [InlineData("D:(A;;0x101;;;S-1-5-11)", "GoodManageCa")]
+    [InlineData($"D:(A;;0x3;;;{Account})", "TooManyRights")]
+    [InlineData($"D:(A;;0x200;;;{Account})", "NoManageCa")]
+    [InlineData($"D:(D;;0x1;;;S-1-5-11)(A;;0x1;;;{Account})", "NoManageCa")]
+    [InlineData("D:(A;;0x3;;;BA)", "NoManageCa")]
+    [SupportedOSPlatform("windows")]
+    public void Publisher_only_needs_to_manage_the_authority(string rights, string expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Needs Windows.");
+        var descriptor = new RawSecurityDescriptor(rights);
+        var content = new byte[descriptor.BinaryLength];
+        descriptor.GetBinaryForm(content, 0);
+        HashSet<SecurityIdentifier> identities = [new(Account), new("S-1-5-11")];
+        Assert.Equal(expected, PublisherInstallation.Describe(content, identities, "account").Text);
+    }
+
     [Fact]
     public void Certificate_must_be_valid_for_the_name_and_for_a_server()
     {

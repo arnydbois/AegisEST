@@ -7,8 +7,6 @@
 //               that the assistant does not know, such as the CRLs or the syslog server, are kept.
 //===============================================================================================================
 
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace AegisEST.Installation;
@@ -16,11 +14,6 @@ namespace AegisEST.Installation;
 /// <summary>Content of <c>control.json</c> and <c>gateway.json</c>.</summary>
 public sealed class ServerConfiguration
 {
-    private static readonly JsonDocumentOptions Reading = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
-
-    /// <summary>The names of the accounts stay readable: these files are not part of a web page.</summary>
-    private static readonly JsonSerializerOptions Writing = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
     private readonly JsonObject _control;
     private readonly JsonObject _gateway;
 
@@ -38,22 +31,8 @@ public sealed class ServerConfiguration
     /// <param name="control">Content of <c>control.json</c>, or <see langword="null"/> if there is none.</param>
     /// <param name="gateway">Content of <c>gateway.json</c>, or <see langword="null"/> if there is none.</param>
     /// <exception cref="InvalidDataException">A file is not valid.</exception>
-    public static ServerConfiguration Parse(string? control, string? gateway)
-    {
-        return new(Read(control, "control.json"), Read(gateway, "gateway.json"));
-
-        static JsonObject Read(string? content, string name)
-        {
-            try
-            {
-                return content is null ? [] : JsonNode.Parse(content, documentOptions: Reading)!.AsObject();
-            }
-            catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException)
-            {
-                throw new InvalidDataException(Texts.Get("Error.BadFile", name, e.Message), e);
-            }
-        }
-    }
+    public static ServerConfiguration Parse(string? control, string? gateway) =>
+        new(JsonFile.Read(control, "control.json"), JsonFile.Read(gateway, "gateway.json"));
 
     /// <summary>Values to show in the assistant. What the files do not say keeps its usual value.</summary>
     /// <exception cref="InvalidDataException">A setting has not the right type.</exception>
@@ -66,19 +45,19 @@ public sealed class ServerConfiguration
             return usual with
             {
                 // Each program names the account of the other one.
-                ControlAccount = Text(_gateway["channel"]?["peerAccount"]) ?? "",
-                GatewayAccount = Text(_control["channel"]?["peerAccount"]) ?? "",
-                Authority = Text(_gateway["authority"]?["adcs"]) ?? Text(_control["authority"]?["adcs"]) ?? "",
-                GatewayListen = Text(_gateway["listen"]) ?? usual.GatewayListen,
+                ControlAccount = JsonFile.Text(_gateway["channel"]?["peerAccount"]) ?? "",
+                GatewayAccount = JsonFile.Text(_control["channel"]?["peerAccount"]) ?? "",
+                Authority = JsonFile.Text(_gateway["authority"]?["adcs"]) ?? JsonFile.Text(_control["authority"]?["adcs"]) ?? "",
+                GatewayListen = JsonFile.Text(_gateway["listen"]) ?? usual.GatewayListen,
                 GatewayCertificate = Thumbprint(_gateway["certificate"]),
-                WebListen = Text(web?["listen"]) ?? usual.WebListen,
+                WebListen = JsonFile.Text(web?["listen"]) ?? usual.WebListen,
                 WebCertificate = Thumbprint(web?["certificate"]),
                 Readers = Members(web, "reader"),
                 Operators = Members(web, "operator"),
                 Administrators = Members(web, "administrator"),
-                Database = Text(_control["database"]) ?? usual.Database,
-                ControlLogs = Text(_control["logs"]?["folder"]) ?? usual.ControlLogs,
-                GatewayLogs = Text(_gateway["logs"]?["folder"]) ?? usual.GatewayLogs,
+                Database = JsonFile.Text(_control["database"]) ?? usual.Database,
+                ControlLogs = JsonFile.Text(_control["logs"]?["folder"]) ?? usual.ControlLogs,
+                GatewayLogs = JsonFile.Text(_gateway["logs"]?["folder"]) ?? usual.GatewayLogs,
             };
         }
         catch (InvalidOperationException e)
@@ -93,13 +72,13 @@ public sealed class ServerConfiguration
         ArgumentNullException.ThrowIfNull(settings);
         var control = _control.DeepClone().AsObject();
         control["database"] = settings.Database;
-        Part(control, "logs")["folder"] = settings.ControlLogs;
+        JsonFile.Part(control, "logs")["folder"] = settings.ControlLogs;
         Connect(control, settings.GatewayAccount);
-        Part(control, "authority")["adcs"] = settings.Authority;
-        var web = Part(control, "administration");
+        JsonFile.Part(control, "authority")["adcs"] = settings.Authority;
+        var web = JsonFile.Part(control, "administration");
         web["listen"] = settings.WebListen;
         Choose(web, settings.WebCertificate);
-        var roles = Part(web, "roles");
+        var roles = JsonFile.Part(web, "roles");
         Give(roles, "reader", settings.Readers);
         Give(roles, "operator", settings.Operators);
         Give(roles, "administrator", settings.Administrators);
@@ -107,15 +86,15 @@ public sealed class ServerConfiguration
         var gateway = _gateway.DeepClone().AsObject();
         gateway["listen"] = settings.GatewayListen;
         Choose(gateway, settings.GatewayCertificate);
-        Part(gateway, "authority")["adcs"] = settings.Authority;
+        JsonFile.Part(gateway, "authority")["adcs"] = settings.Authority;
         Connect(gateway, settings.ControlAccount);
-        Part(gateway, "logs")["folder"] = settings.GatewayLogs;
-        return (control.ToJsonString(Writing), gateway.ToJsonString(Writing));
+        JsonFile.Part(gateway, "logs")["folder"] = settings.GatewayLogs;
+        return (JsonFile.Write(control), JsonFile.Write(gateway));
 
         void Connect(JsonObject file, string peer)
         {
-            var channel = Part(file, "channel");
-            channel["address"] = Text(_control["channel"]?["address"]) ?? "AegisEST";
+            var channel = JsonFile.Part(file, "channel");
+            channel["address"] = JsonFile.Text(_control["channel"]?["address"]) ?? "AegisEST";
             channel["peerAccount"] = peer;
         }
 
@@ -132,27 +111,12 @@ public sealed class ServerConfiguration
             roles[role] = new JsonArray([.. members.Select(m => JsonValue.Create(m))]);
     }
 
-    /// <summary>Finds a part of a file, or adds it.</summary>
-    private static JsonObject Part(JsonObject parent, string name)
-    {
-        if (parent[name] is JsonObject found)
-        {
-            return found;
-        }
-
-        var added = new JsonObject();
-        parent[name] = added;
-        return added;
-    }
-
-    private static string? Text(JsonNode? node) => node?.GetValue<string>();
-
     /// <summary>Reads a thumbprint, which can be written with spaces.</summary>
     private static string Thumbprint(JsonNode? certificate) =>
-        string.Concat((Text(certificate?["thumbprint"]) ?? "").Where(char.IsAsciiHexDigit)).ToUpperInvariant();
+        string.Concat((JsonFile.Text(certificate?["thumbprint"]) ?? "").Where(char.IsAsciiHexDigit)).ToUpperInvariant();
 
     private static bool HasFiles(JsonNode? certificate) => (certificate as JsonObject)?.ContainsKey("certificateFile") == true;
 
     private static IReadOnlyList<string> Members(JsonNode? web, string role) =>
-        [.. (web?["roles"]?[role]?.AsArray() ?? []).Select(m => Text(m) ?? "")];
+        [.. (web?["roles"]?[role]?.AsArray() ?? []).Select(m => JsonFile.Text(m) ?? "")];
 }

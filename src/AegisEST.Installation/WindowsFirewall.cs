@@ -55,7 +55,7 @@ internal static class WindowsFirewall
         try
         {
             string networks = Create("HNetCfg.FwPolicy2").Rules.Item(name).RemoteAddresses;
-            return string.Join(", ", networks.Split(',').Select(ServerSettings.Shorten));
+            return string.Join(", ", networks.Split(',').Select(Rules.Shorten));
         }
         catch (Exception e) when (e is FileNotFoundException or COMException)
         {

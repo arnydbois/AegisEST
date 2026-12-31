@@ -15,5 +15,5 @@
   <String Id="PublisherText" Value="For the server of the authority only. Publishes the CRL as soon as a certificate is revoked." />
   <String Id="Culture" Value="en-US" />
   <String Id="Setup" Value="Configure AegisEST" />
-  <String Id="OpenSetup" Value="Configure the EST server now" />
+  <String Id="OpenSetup" Value="Configure AegisEST now" />
 </WixLocalization>

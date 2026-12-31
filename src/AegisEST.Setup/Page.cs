@@ -54,15 +54,19 @@ internal sealed class Page : TableLayoutPanel
     }
 
     /// <summary>Adds a field with its name, its hint and a place for its problem.</summary>
-    public T AddField<T>(string setting, T control)
+    /// <param name="setting">Name of the setting, which its problems hold.</param>
+    /// <param name="control">Control that holds the value.</param>
+    /// <param name="text">Name of the texts, if it is not the one of the setting.</param>
+    public T AddField<T>(string setting, T control, string? text = null)
         where T : Control
     {
-        var name = Texts.Get($"Field.{setting}");
+        text ??= setting;
+        var name = Texts.Get($"Field.{text}");
         Add(new Label { Text = name, AutoSize = true, Margin = new(0, 6, 0, 2) }).Font = new(Font, FontStyle.Bold);
 
         // Screen readers read the name and the hint with the field.
         control.AccessibleName = name;
-        control.AccessibleDescription = Texts.Get($"Hint.{setting}");
+        control.AccessibleDescription = Texts.Get($"Hint.{text}");
         control.Dock = DockStyle.Top;
         control.Margin = new(0, 0, 0, 2);
         Add(control);

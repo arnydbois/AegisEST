@@ -49,13 +49,13 @@ public static class ServerChecks
         ArgumentNullException.ThrowIfNull(webName);
         var findings = new List<Finding>();
 
-        var control = Account(settings.ControlAccount);
-        var gateway = Account(settings.GatewayAccount);
+        var control = Account(settings.ControlAccount, findings);
+        var gateway = Account(settings.GatewayAccount, findings);
         foreach (var member in settings.Readers.Concat(settings.Operators).Concat(settings.Administrators)
             .Distinct(StringComparer.OrdinalIgnoreCase))
         {
             // The control program does not start with an unknown name.
-            Try(() => findings.Add(Find(member) is null ? new(FindingLevel.Error, "UnknownMember", member) : new(FindingLevel.Good, "KnownMember", member)));
+            Try(() => Find(member) is null ? new(FindingLevel.Error, "UnknownMember", member) : new(FindingLevel.Good, "KnownMember", member));
         }
 
         Certificate(settings.GatewayCertificate, "");
@@ -64,58 +64,27 @@ public static class ServerChecks
         Port(settings.WebListen, installed?.WebListen);
         if (webName.Length > 0)
         {
-            Try(() => findings.Add(Name(webName)));
+            Try(() => Name(webName));
             if (control is not null)
             {
-                Try(() => findings.Add(Kerberos(webName, control)));
+                Try(() => Kerberos(webName, control));
             }
         }
 
         if (gateway is not null)
         {
-            Try(() => findings.Add(Templates(settings.Authority, gateway)));
+            Try(() => Templates(settings.Authority, gateway));
         }
 
         return findings;
 
-        // An unexpected answer of the domain must not prevent an installation that could work.
-        void Try(Action check)
-        {
-            try
-            {
-                check();
-            }
-            catch (Exception e) when (e is System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException
-                or DllNotFoundException or EntryPointNotFoundException or InvalidOperationException or UnauthorizedAccessException
-                or SocketException or NetworkInformationException or ArgumentException)
-            {
-                findings.Add(new(FindingLevel.Warning, "NotChecked", e.Message));
-            }
-        }
-
-        SecurityIdentifier? Account(string account)
-        {
-            var found = Find(account);
-            if (found is null)
-            {
-                findings.Add(new(FindingLevel.Error, "UnknownAccount", account));
-                return null;
-            }
-
-            Try(() => findings.Add(DomainDirectory.Test(account) switch
-            {
-                ManagedAccountState.Usable => new(FindingLevel.Good, "UsableAccount", account),
-                ManagedAccountState.Refused => new(FindingLevel.Warning, "RefusedAccount", account, Environment.MachineName),
-                _ => new(FindingLevel.Warning, "OrdinaryAccount", account),
-            }));
-            return found;
-        }
+        void Try(Func<Finding> check) => ServerChecks.Try(findings, check);
 
         void Certificate(string thumbprint, string name)
         {
             if (thumbprint.Length > 0)
             {
-                Try(() => findings.Add(ServerCertificates.Check(thumbprint, name, DateTimeOffset.Now)));
+                Try(() => ServerCertificates.Check(thumbprint, name, DateTimeOffset.Now));
             }
         }
 
@@ -124,9 +93,9 @@ public static class ServerChecks
             var wanted = IPEndPoint.Parse(listen);
             if (current is null || !IPEndPoint.TryParse(current, out var used) || used.Port != wanted.Port)
             {
-                Try(() => findings.Add(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(l => Overlaps(l, wanted))
+                Try(() => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(l => Overlaps(l, wanted))
                     ? new(FindingLevel.Warning, "UsedPort", wanted.Port)
-                    : new(FindingLevel.Good, "FreePort", wanted.Port)));
+                    : new(FindingLevel.Good, "FreePort", wanted.Port));
             }
         }
     }
@@ -136,6 +105,41 @@ public static class ServerChecks
         first.Port == second.Port
         && (first.Address.Equals(second.Address) || new[] { first, second }.Any(
             e => e.Address.Equals(IPAddress.Any) || e.Address.Equals(IPAddress.IPv6Any)));
+
+    /// <summary>Keeps the result of a check, or the reason why it was not possible.</summary>
+    /// <remarks>An unexpected answer of the domain must not prevent an installation that could work.</remarks>
+    internal static void Try(List<Finding> findings, Func<Finding> check)
+    {
+        try
+        {
+            findings.Add(check());
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException
+            or DllNotFoundException or EntryPointNotFoundException or InvalidOperationException or UnauthorizedAccessException
+            or SocketException or NetworkInformationException or ArgumentException)
+        {
+            findings.Add(new(FindingLevel.Warning, "NotChecked", e.Message));
+        }
+    }
+
+    /// <summary>Checks a gMSA, and finds its identifier.</summary>
+    internal static SecurityIdentifier? Account(string account, List<Finding> findings)
+    {
+        var found = Find(account);
+        if (found is null)
+        {
+            findings.Add(new(FindingLevel.Error, "UnknownAccount", account));
+            return null;
+        }
+
+        Try(findings, () => DomainDirectory.Test(account) switch
+        {
+            ManagedAccountState.Usable => new(FindingLevel.Good, "UsableAccount", account),
+            ManagedAccountState.Refused => new(FindingLevel.Warning, "RefusedAccount", account, Environment.MachineName),
+            _ => new(FindingLevel.Warning, "OrdinaryAccount", account),
+        });
+        return found;
+    }
 
     private static SecurityIdentifier? Find(string account)
     {

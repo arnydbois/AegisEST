@@ -1,6 +1,6 @@
 # AegisEST.Setup
 
-Window of the assistant that configures the EST server, in English and in French. The work is in [`AegisEST.Installation`](../AegisEST.Installation/README.md).
+Windows of the assistants that configure the EST server and the CRL publisher, in English and in French. The one of the role installed on the server opens; with both roles, the administrator chooses. The work is in [`AegisEST.Installation`](../AegisEST.Installation/README.md).
 
 | Command | Effect |
 |---|---|

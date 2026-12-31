@@ -90,6 +90,7 @@ public sealed class InstallerTests
         await Install("old.msi", "ADDLOCAL=Publisher", $"INSTALLFOLDER={chosen}");
         var program = Path.Combine(chosen, "publisher", "AegisEST.CrlPublisher.exe");
         Assert.True(File.Exists(program));
+        Assert.True(File.Exists(Path.Combine(chosen, Setup)));
         Assert.False(Directory.Exists(Path.Combine(chosen, "gateway")));
 
         // The update keeps the folder and the role without being told.

@@ -31,7 +31,11 @@ internal static class Program
 
         try
         {
-            Application.Run(new ServerWindow(ServerInstallation.Find()));
+            if (Choose() is { } window)
+            {
+                Application.Run(window);
+            }
+
             return 0;
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
@@ -40,5 +44,34 @@ internal static class Program
             MessageBox.Show(Texts.Get("Unreadable", e.Message), Texts.Get("Title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+    }
+    /// <summary>Opens the assistant of the role installed on this server. With both roles, the administrator chooses.</summary>
+    /// <returns>The window, or <see langword="null"/> if the administrator gave up.</returns>
+    private static Wizard? Choose()
+    {
+        // The MSI writes each program in its own folder, next to the one of this program.
+        var publisher = IsInstalled("publisher");
+        if (publisher && IsInstalled("control"))
+        {
+            var server = new TaskDialogCommandLinkButton(Texts.Get("Title"));
+            var authority = new TaskDialogCommandLinkButton(Texts.Get("PublisherTitle"));
+            var chosen = TaskDialog.ShowDialog(new()
+            {
+                Caption = "AegisEST",
+                Heading = Texts.Get("Role"),
+                Buttons = { server, authority, TaskDialogButton.Cancel },
+                AllowCancel = true,
+            });
+            if (chosen == TaskDialogButton.Cancel)
+            {
+                return null;
+            }
+
+            publisher = chosen == authority;
+        }
+
+        return publisher ? new PublisherWindow(PublisherInstallation.Find()) : new ServerWindow(ServerInstallation.Find());
+
+        static bool IsInstalled(string folder) => Directory.Exists(Path.Combine(AppContext.BaseDirectory, "..", folder));
     }
 }

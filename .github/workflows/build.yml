@@ -76,7 +76,8 @@ jobs:
       - name: Test
         run: tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.AdcsTests -showLiveOutput
 
-  # Two versions of the installer, to try an update. The runner is thrown away.
+  # Two versions of the installer, to try an update. The runner is thrown away. The number of the second one always grows,
+  # so that each build can update the previous one.
   installer:
     runs-on: windows-2025
     timeout-minutes: 20
@@ -94,7 +95,7 @@ jobs:
       - run: dotnet restore AegisEST.slnx --locked-mode
       - run: dotnet restore installer/AegisEST.Installer.wixproj --locked-mode
       - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.1 -p:OutputPath=bin\old\
-      - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.2 -p:OutputPath=bin\new\ -p:Republish=false --no-incremental
+      - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.${{ github.run_number }} -p:OutputPath=bin\new\ -p:Republish=false --no-incremental
       - run: dotnet build tests/Integration --no-restore --configuration Release
       - name: Test
         run: |
@@ -105,6 +106,19 @@ jobs:
           Copy-Item installer\bin\old\en-US\AegisEST.msi "$env:AEGISEST_INSTALLERS\old.msi"
           Copy-Item installer\bin\new\fr-FR\AegisEST.msi "$env:AEGISEST_INSTALLERS\new.msi"
           tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.InstallerTests
+      - name: Keep the installer for the trials in the lab
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: AegisEST-installer-unsigned
+          path: installer/bin/new/fr-FR/AegisEST.msi
+          compression-level: 0
+          retention-days: 7
+      - name: Keep the pictures of the assistants, to look at them
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: assistant-pictures
+          path: ${{ runner.temp }}/installers/pictures
+          retention-days: 7
       - name: Show the logs of Windows Installer
         if: failure()
         run: |

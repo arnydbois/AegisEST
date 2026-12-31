@@ -1,12 +1,12 @@
 # Windows installer
 
-Design of the installer. **It is not complete**: the MSI and the assistant of the *EST server* role exist, and are not signed yet. For the rest, follow the [installation guide](../installation/README.md).
+Design of the installer. **It is not complete**: the MSI and the assistants of both roles exist, and are not signed yet. For the rest, follow the [installation guide](../installation/README.md).
 
 | Part | State |
 |---|---|
 | MSI with both roles, in English and in French | Written, and tried at each change on a disposable server: installation, update, removal |
 | Assistant of the *EST server* role | Written. Its work on Windows is tried at each change on a disposable server, without a domain. Not tried yet with gMSAs and in a domain |
-| Assistant of the *Publisher* role | To do |
+| Assistant of the *Publisher* role | Written, and tried in the same way |
 | Assistant that prepares the domain | To do |
 | Signature | To do |
 
@@ -53,7 +53,9 @@ dotnet build installer -c Release -p:ProductVersion=0.1.42
 
 ### 2. *Publisher* role
 
-The installer writes the program, its folders and its service with its gMSA. An administrator of AD CS gives *Manage CA* to this account. The installer checks that it has this right, and no other on the authority.
+The assistant creates the folders of the program and its service with its gMSA. An administrator of AD CS gives *Manage CA* to this account. The assistant checks that the authority is on this server, and that the account has this right without *Issue and Manage Certificates*. It only warns: the service starts, and publishes once the right is given.
+
+If both roles are on the same server, the assistant asks which one to configure.
 
 ### 3. *EST server* role
 

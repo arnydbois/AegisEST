@@ -1,0 +1,91 @@
+//===============================================================================================================
+// Name        : InstallationRun.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : What the installation of both roles has in common.
+// Description : Steps, report of a failure with its step, and configuration file of a service.
+//===============================================================================================================
+
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+
+namespace AegisEST.Installation;
+
+/// <summary>Steps of the installation, in their order. The publisher has no key and no port.</summary>
+public enum InstallationStep
+{
+    /// <summary>Stops the services.</summary>
+    Stop,
+
+    /// <summary>Creates the folders and closes them.</summary>
+    Folders,
+
+    /// <summary>Writes the configuration files.</summary>
+    Configuration,
+
+    /// <summary>Gives access to the private keys.</summary>
+    Keys,
+
+    /// <summary>Creates or changes the services.</summary>
+    Services,
+
+    /// <summary>Opens the ports.</summary>
+    Firewall,
+
+    /// <summary>Starts the services.</summary>
+    Start,
+}
+
+/// <summary>A step failed. The message is for the administrator.</summary>
+/// <param name="step">Step.</param>
+/// <param name="cause">Cause.</param>
+public sealed class InstallationException(InstallationStep step, Exception cause) : Exception(cause?.Message, cause)
+{
+    /// <summary>Step that failed.</summary>
+    public InstallationStep Step { get; } = step;
+}
+
+/// <summary>Runs the steps of an installation.</summary>
+[SupportedOSPlatform("windows")]
+internal static class InstallationRun
+{
+    /// <summary>Runs the steps, and tells which one failed.</summary>
+    /// <param name="progress">Receives each step when it begins.</param>
+    /// <param name="run">Work, which names each step when it begins.</param>
+    /// <exception cref="InstallationException">A step failed.</exception>
+    public static async Task RunAsync(IProgress<InstallationStep> progress, Func<Action<InstallationStep>, Task> run)
+    {
+        var step = InstallationStep.Stop;
+        try
+        {
+            await run(next =>
+            {
+                step = next;
+                progress.Report(next);
+            }).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is Win32Exception or COMException or IOException or UnauthorizedAccessException
+            or InvalidDataException or InvalidOperationException or CryptographicException or System.ServiceProcess.TimeoutException)
+        {
+            // The message about a service only names it. Windows gives the reason below.
+            throw new InstallationException(step, e is InvalidOperationException { InnerException: Win32Exception inner } ? inner : e);
+        }
+    }
+
+    /// <summary>
+    /// Reads the configuration of a service, wherever it is. Without the service, the file of a previous installation can
+    /// be left in the usual place.
+    /// </summary>
+    public static string? ReadConfiguration(string service, string usual)
+    {
+        string?[] places = [WindowsServices.Find(service)?.ConfigurationFile, usual];
+        return places.FirstOrDefault(File.Exists) is { } found ? File.ReadAllText(found) : null;
+    }
+
+    /// <summary>
+    /// Command of a service. The quotes matter: without them, Windows would first look for <c>C:\Program.exe</c>.
+    /// </summary>
+    public static string Command(string program, string file) => $"\"{program}\" --config \"{file}\"";
+}
