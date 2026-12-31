@@ -54,11 +54,6 @@
           "Grpc.Core.Api": "2.85.0"
         }
       },
-      "System.ServiceProcess.ServiceController": {
-        "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
-      },
       "aegisest.audit": {
         "type": "Project"
       },
@@ -86,18 +81,26 @@
       },
       "aegisest.security": {
         "type": "Project"
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
       }
     },
     "net10.0/linux-x64": {
       "System.ServiceProcess.ServiceController": {
-        "type": "Transitive",
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
       }
     },
     "net10.0/win-x64": {
       "System.ServiceProcess.ServiceController": {
-        "type": "Transitive",
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
       }

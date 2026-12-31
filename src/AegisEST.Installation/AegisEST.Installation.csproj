@@ -1,0 +1,14 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Installation.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the work of the installation assistants.
+ Description : Checks what an administrator enters, writes the configuration files and prepares Windows. It has no
+               window, so that the tests can use it.
+==============================================================================================================-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+    <InternalsVisibleTo Include="AegisEST.Tests.Integration" />
+  </ItemGroup>
+</Project>

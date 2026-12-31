@@ -11,6 +11,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
+using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -19,22 +20,28 @@ using AegisEST.Tests.Unit;
 namespace AegisEST.Tests.Integration;
 
 /// <summary>Both programs, installed as services on a server that is thrown away after the tests.</summary>
+[Collection(Names)]
 public sealed class WindowsServicesTests : IAsyncDisposable
 {
+    /// <summary>Tests that use the real names of the services, so one at a time.</summary>
+    internal const string Names = "Names of the services";
+
     private const string Gateway = "AegisEST.Gateway";
     private const string Control = "AegisEST.Service";
 
     private static readonly string[] Administrator = ["administrator"];
 
     private readonly Programs _programs = new();
-    private readonly bool _disposable =
+
+    [SupportedOSPlatformGuard("windows")]
+    internal static bool IsDisposable =>
         OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("AEGISEST_DISPOSABLE_SERVER") == "1";
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     public async ValueTask DisposeAsync()
     {
-        if (_disposable)
+        if (IsDisposable)
         {
             foreach (var name in new[] { Gateway, Control })
             {
@@ -54,7 +61,7 @@ public sealed class WindowsServicesTests : IAsyncDisposable
     [Fact]
     public async Task Both_services_are_restarted_through_the_api()
     {
-        Assert.SkipUnless(_disposable, "Needs a disposable Windows server.");
+        Assert.SkipUnless(IsDisposable, "Needs a disposable Windows server.");
         using var key = World.NewKey();
         var identity = _programs.Authority.Issue(World.Request(key, "CN=admin", "admin.example.com")).Certificate;
         using var client = Client(identity, key);
