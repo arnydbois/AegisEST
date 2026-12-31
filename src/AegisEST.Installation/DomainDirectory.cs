@@ -86,6 +86,17 @@ public static class DomainDirectory
             && !matching.Exists(a => a.AceQualifier == AceQualifier.AccessDenied);
     }
 
+    /// <summary>Rights that these identities have on an object that has no typed entries, such as an authority.</summary>
+    internal static int Granted(byte[] descriptor, IReadOnlySet<SecurityIdentifier> identities)
+    {
+        var entries = (new RawSecurityDescriptor(descriptor, 0).DiscretionaryAcl ?? new RawAcl(GenericAcl.AclRevision, 0))
+            .OfType<CommonAce>().Where(a => identities.Contains(a.SecurityIdentifier)).ToList();
+        return Sum(AceQualifier.AccessAllowed) & ~Sum(AceQualifier.AccessDenied);
+
+        int Sum(AceQualifier qualifier) =>
+            entries.Where(a => a.AceQualifier == qualifier).Aggregate(0, (sum, a) => sum | a.AccessMask);
+    }
+
     /// <summary>Asks whether this server can use a gMSA.</summary>
     /// <param name="account">Account, as <c>EXAMPLE\est-control$</c>.</param>
     internal static ManagedAccountState Test(string account)
@@ -120,7 +131,7 @@ public static class DomainDirectory
     }
 
     /// <summary>Identities of an account: itself, its groups with those that contain them, and those of every account.</summary>
-    private static HashSet<SecurityIdentifier> Groups(SecurityIdentifier account)
+    internal static HashSet<SecurityIdentifier> Groups(SecurityIdentifier account)
     {
         using var entry = new DirectoryEntry($"LDAP://<SID={account.Value}>");
         entry.RefreshCache(["tokenGroups"]);

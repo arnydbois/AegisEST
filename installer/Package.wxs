@@ -42,6 +42,7 @@
     <Feature Id="Publisher" Title="!(loc.Publisher)" Description="!(loc.PublisherText)" Level="2" AllowAdvertise="no">
       <ComponentRef Id="Folder" />
       <ComponentGroupRef Id="Publisher" />
+      <ComponentGroupRef Id="Setup" />
     </Feature>
 
     <ui:WixUI Id="WixUI_FeatureTree" />
@@ -49,7 +50,7 @@
 
     <!-- The last page offers to open the assistant after a first installation. An update keeps the configuration. The
          assistant asks for the rights of an administrator, which this page does not have: Windows must open it. -->
-    <SetProperty Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenSetup)" After="ExecuteAction" Sequence="ui" Condition="&amp;Server = 3 AND NOT CONTROLSERVICE" />
+    <SetProperty Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenSetup)" After="ExecuteAction" Sequence="ui" Condition="(&amp;Server = 3 AND NOT CONTROLSERVICE) OR (&amp;Publisher = 3 AND NOT PUBLISHERSERVICE)" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <SetProperty Id="WixShellExecTarget" Value="[ProgramMenuFolder]!(loc.Setup).lnk" After="ExecuteAction" Sequence="ui" />
     <CustomAction Id="OpenSetup" DllEntry="WixShellExec" BinaryRef="Wix4UtilCA_X64" Impersonate="yes" Return="ignore" />

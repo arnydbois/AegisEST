@@ -133,4 +133,19 @@ Correct the cause, then choose Install again. The event log of Windows can give 
   <data name="Error.MissingCertificate" xml:space="preserve"><value>The certificate {0} is not on this server any more.</value></data>
   <data name="Error.UnusableKey" xml:space="preserve"><value>The private key of the certificate {0} cannot be used.</value></data>
   <data name="Error.Stopped" xml:space="preserve"><value>The service {0} stopped just after its start.</value></data>
+  <data name="PublisherTitle" xml:space="preserve"><value>AegisEST: CRL publisher</value></data>
+  <data name="Role" xml:space="preserve"><value>Which role do you want to configure?</value></data>
+  <data name="Page.Publisher" xml:space="preserve"><value>CRL publisher</value></data>
+  <data name="Intro.Publisher" xml:space="preserve"><value>This program publishes the CRL as soon as a certificate is revoked. It opens no port and receives no order. It runs on the server of the authority.</value></data>
+  <data name="Field.PublisherAccount" xml:space="preserve"><value>Account of the publisher</value></data>
+  <data name="Hint.PublisherAccount" xml:space="preserve"><value>As EXAMPLE\est-publish$. A managed account (gMSA) that a domain administrator has created for this server.</value></data>
+  <data name="Field.PublisherAuthority" xml:space="preserve"><value>AD CS authority</value></data>
+  <data name="Hint.PublisherAuthority" xml:space="preserve"><value>Authority of this server.</value></data>
+  <data name="Field.PublisherLogs" xml:space="preserve"><value>Log</value></data>
+  <data name="Hint.PublisherLogs" xml:space="preserve"><value>The assistant creates this folder, and closes it to every other account. One file a day.</value></data>
+  <data name="Finding.GoodManageCa" xml:space="preserve"><value>The account {0} may publish the CRL (Manage CA).</value></data>
+  <data name="Finding.NoManageCa" xml:space="preserve"><value>The account {0} may not publish the CRL. An administrator of AD CS must give it Manage CA on the authority.</value></data>
+  <data name="Finding.TooManyRights" xml:space="preserve"><value>The account {0} may also issue and manage certificates. It only needs Manage CA: remove the other right.</value></data>
+  <data name="Finding.RemoteAuthority" xml:space="preserve"><value>The authority {0} is not on this server. The publisher must run on the server of the authority.</value></data>
+  <data name="PublisherDone" xml:space="preserve"><value>The publisher is installed. It compares the CRL with the revoked certificates every 30 seconds, and writes what it does in the event log of Windows.</value></data>
 </root>

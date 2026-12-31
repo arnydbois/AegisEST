@@ -133,4 +133,19 @@ Corrigez la cause, puis choisissez à nouveau Installer. Le journal des événem
   <data name="Error.MissingCertificate" xml:space="preserve"><value>Le certificat {0} n’est plus sur ce serveur.</value></data>
   <data name="Error.UnusableKey" xml:space="preserve"><value>La clé privée du certificat {0} n’est pas utilisable.</value></data>
   <data name="Error.Stopped" xml:space="preserve"><value>Le service {0} s’est arrêté juste après son démarrage.</value></data>
+  <data name="PublisherTitle" xml:space="preserve"><value>AegisEST : publication de la CRL</value></data>
+  <data name="Role" xml:space="preserve"><value>Quel rôle voulez-vous configurer ?</value></data>
+  <data name="Page.Publisher" xml:space="preserve"><value>Publication de la CRL</value></data>
+  <data name="Intro.Publisher" xml:space="preserve"><value>Ce programme publie la CRL dès qu’un certificat est révoqué. Il n’ouvre aucun port et ne reçoit aucun ordre. Il fonctionne sur le serveur de l’autorité.</value></data>
+  <data name="Field.PublisherAccount" xml:space="preserve"><value>Compte de publication</value></data>
+  <data name="Hint.PublisherAccount" xml:space="preserve"><value>Comme EXAMPLE\est-publish$. Un compte géré (gMSA) créé par un administrateur du domaine pour ce serveur.</value></data>
+  <data name="Field.PublisherAuthority" xml:space="preserve"><value>Autorité AD CS</value></data>
+  <data name="Hint.PublisherAuthority" xml:space="preserve"><value>Autorité de ce serveur.</value></data>
+  <data name="Field.PublisherLogs" xml:space="preserve"><value>Journal</value></data>
+  <data name="Hint.PublisherLogs" xml:space="preserve"><value>L’assistant crée ce dossier et le ferme à tous les autres comptes. Un fichier par jour.</value></data>
+  <data name="Finding.GoodManageCa" xml:space="preserve"><value>Le compte {0} peut publier la CRL (Gérer l’autorité de certification).</value></data>
+  <data name="Finding.NoManageCa" xml:space="preserve"><value>Le compte {0} ne peut pas publier la CRL. Un administrateur d’AD CS doit lui donner « Gérer l’autorité de certification » sur l’autorité.</value></data>
+  <data name="Finding.TooManyRights" xml:space="preserve"><value>Le compte {0} peut aussi émettre et gérer des certificats. Il n’a besoin que de « Gérer l’autorité de certification » : retirez l’autre droit.</value></data>
+  <data name="Finding.RemoteAuthority" xml:space="preserve"><value>L’autorité {0} n’est pas sur ce serveur. La publication doit fonctionner sur le serveur de l’autorité.</value></data>
+  <data name="PublisherDone" xml:space="preserve"><value>La publication de la CRL est installée. Le programme compare la CRL aux certificats révoqués toutes les 30 secondes, et écrit ce qu’il fait dans le journal des événements de Windows.</value></data>
 </root>

@@ -36,6 +36,12 @@ internal static class Pictures
         Operators = [@"EXAMPLE\network-team", @"EXAMPLE\pki-operators"],
     };
 
+    private static readonly PublisherSettings Publisher = new()
+    {
+        PublisherAccount = @"EXAMPLE\est-publish$",
+        Authority = @"ca.example.com\Example CA",
+    };
+
     /// <summary>Draws every page.</summary>
     /// <returns>0, or 1 if a value was lost.</returns>
     public static int Draw(string folder)
@@ -77,6 +83,25 @@ internal static class Pictures
             window.Go(0);
             window.Pages[0].Show(new ServerSettings().Check());
             Save(window, Path.Combine(folder, language, "problems.png"));
+
+            using var publisher = new PublisherWindow(Publisher, [Publisher.Authority]);
+            publisher.Show();
+            if (publisher.Collect() != Publisher)
+            {
+                return 1;
+            }
+
+            Save(publisher, Path.Combine(folder, language, "publisher-1.png"));
+            publisher.ShowFindings(
+            [
+                new(FindingLevel.Good, "UsableAccount", Publisher.PublisherAccount),
+                new(FindingLevel.Good, "GoodManageCa", Publisher.PublisherAccount),
+            ]);
+            publisher.Go(1);
+            Save(publisher, Path.Combine(folder, language, "publisher-2.png"));
+            publisher.ShowDone();
+            publisher.Go(2);
+            Save(publisher, Path.Combine(folder, language, "publisher-3.png"));
         }
 
         return 0;

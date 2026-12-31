@@ -26,7 +26,7 @@ Notable changes to the project are recorded in this file.
 - State of the services in the web interface, with their restart by an administrator.
 - Certificate and fingerprints of each authority in the web interface, to copy or download when a device is configured, one by one or as a whole chain.
 - First part of the Windows installer: an MSI with the *EST server* and *Publisher* roles, which writes, updates and removes the programs.
-- Assistant that configures the EST server, in English and in French: accounts, certificates, ports, firewall, access groups, folders with their rights, and services. It checks what the domain must provide before it changes anything. The *Publisher* role is still configured by hand.
+- Assistant that configures the EST server, in English and in French: accounts, certificates, ports, firewall, access groups, folders with their rights, and services. It checks what the domain must provide before it changes anything. A second one configures the CRL publisher on the server of the authority.
 - Tabs on the page of a device: certificates in use, old certificates, authorized identity and history. The menu stays in the window on a long page, with Administration at the same place.
 - Hour of the start and the end of each certificate on the page of a device, with its content, to copy or download.
 - Link of an unknown certificate to a device, from the web interface or the API. A ban of the device then revokes it too.

@@ -39,7 +39,7 @@ Six modules are added to the initial breakdown.
 | `AegisEST.Gateway` | Host for the process exposed to devices |
 | `AegisEST.CrlPublisher` | Host for the publisher on the authority server |
 | `AegisEST.Installation` | Work of the installation assistants: checks, configuration files, rights, services, firewall |
-| `AegisEST.Setup` | Window of the assistant of the EST server |
+| `AegisEST.Setup` | Windows of the assistants of both roles |
 | `AegisEST.Channel` | Pipe or socket between the gateway and the control process, and reading of configuration files |
 | `AegisEST.Storage` | Database access, kept out of the business modules |
 

@@ -137,7 +137,7 @@ public class ServerSettingsTests
     [InlineData("2001:db8::/64", "2001:db8::/64")]
     [InlineData("LocalSubnet", "LocalSubnet")]
     public void Networks_of_the_firewall_are_shown_as_they_were_entered(string found, string shown) =>
-        Assert.Equal(shown, ServerSettings.Shorten(found));
+        Assert.Equal(shown, Rules.Shorten(found));
 
     [Theory]
     [InlineData("{ ")]
