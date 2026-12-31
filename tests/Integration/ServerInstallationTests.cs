@@ -153,10 +153,10 @@ public sealed class ServerInstallationTests : IDisposable
             await second.ApplyInAsync(
                 AppContext.BaseDirectory, second.Settings with { PublisherAccount = ControlAccount }, new Steps(), Cancellation);
             Assert.Equal(ControlAccount, PublisherInstallation.Find(Root).Settings.PublisherAccount, ignoreCase: true);
-        }
-        catch (InstallationException e)
-        {
-            Assert.Fail(e.Step + "\n" + Run("icacls.exe", Root, "/T") + Run("sc.exe", "qc", Publisher) + Run("wevtutil.exe", "qe", "Application", "/c:6", "/rd:true", "/f:text") + Run("wevtutil.exe", "qe", "System", "/c:4", "/rd:true", "/f:text"));
+
+            // The log of the day already existed: it now belongs to the new account, and no longer to the previous one.
+            var log = new FileInfo(Assert.Single(Directory.GetFiles(settings.PublisherLogs)));
+            Assert.Equal([ControlAccount], Others(log.GetAccessControl()));
         }
         finally
         {

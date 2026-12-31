@@ -68,11 +68,55 @@ internal static class WindowsRights
         if (folder.Exists)
         {
             folder.SetAccessControl(rights);
+            if (user is not null)
+            {
+                InheritRights(folder);
+            }
         }
         else
         {
             // Created with its rights, so that nobody can open it in between.
             folder.Create(rights);
+        }
+    }
+
+    /// <summary>
+    /// Gives the rights of a folder to everything in it. What a program has created there keeps the rights of the account
+    /// of that time: another account could not open its own log or its own database.
+    /// </summary>
+    private static void InheritRights(DirectoryInfo folder)
+    {
+        foreach (var item in folder.EnumerateFileSystemInfos())
+        {
+            // The target of a link is somewhere else, and is not changed.
+            if (item.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                continue;
+            }
+
+            if (item is DirectoryInfo child)
+            {
+                var rights = child.GetAccessControl(AccessControlSections.Access);
+                OnlyInherit(rights);
+                child.SetAccessControl(rights);
+                InheritRights(child);
+            }
+            else if (item is FileInfo file)
+            {
+                var rights = file.GetAccessControl(AccessControlSections.Access);
+                OnlyInherit(rights);
+                file.SetAccessControl(rights);
+            }
+        }
+
+        static void OnlyInherit(FileSystemSecurity rights)
+        {
+            foreach (FileSystemAccessRule rule in rights.GetAccessRules(true, false, typeof(SecurityIdentifier)))
+            {
+                rights.RemoveAccessRuleSpecific(rule);
+            }
+
+            rights.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
         }
     }
 
