@@ -35,7 +35,7 @@ public sealed class InstallerTests
         Assert.SkipUnless(Installers is not null, "Needs the installer and a disposable Windows server.");
         await using var programs = new Programs();
         await Install("old.msi");
-        foreach (var program in (string[])[@"control\AegisEST.Service.exe", @"gateway\AegisEST.Gateway.exe", @"cli\AegisEST.CLI.exe"])
+        foreach (var program in (string[])[@"control\AegisEST.Service.exe", @"gateway\AegisEST.Gateway.exe", @"cli\aegisest.exe"])
         {
             Assert.True(File.Exists(Path.Combine(Folder, program)), program);
         }
