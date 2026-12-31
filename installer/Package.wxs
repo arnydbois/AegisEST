@@ -12,8 +12,9 @@
   <Package Name="AegisEST" Manufacturer="AegisEST contributors" Version="$(ProductVersion)" Language="!(loc.Language)"
            UpgradeCode="C72BEA3E-1923-40CF-A8ED-35ECD1C2DC33" Scope="perMachine">
     <SummaryInformation Description="!(loc.Description)" />
-    <!-- The old version is removed first, so that no old file stays next to the new ones. A failure restores it. -->
-    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="!(loc.Downgrade)" />
+    <!-- The old version is removed first, so that no old file stays next to the new ones. A failure restores it.
+         An update can also change the language. -->
+    <MajorUpgrade IgnoreLanguage="yes" Schedule="afterInstallInitialize" DowngradeErrorMessage="!(loc.Downgrade)" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- An update uses the folder of the installed version. -->
