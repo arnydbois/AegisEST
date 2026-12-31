@@ -7,6 +7,9 @@
                window, so that the tests can use it.
 ==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.DirectoryServices" />
     <PackageReference Include="System.ServiceProcess.ServiceController" />

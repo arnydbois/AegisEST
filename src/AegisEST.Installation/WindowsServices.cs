@@ -212,7 +212,7 @@ internal static class WindowsServices
         controller.Refresh();
         if (controller.Status != ServiceControllerStatus.Running)
         {
-            throw new InvalidOperationException($"The service {name} stopped just after its start.");
+            throw new InvalidOperationException(Texts.Get("Error.Stopped", name));
         }
     }
 

@@ -1,0 +1,92 @@
+//===============================================================================================================
+// Name        : Pictures.cs
+// Version     : 0.1.0-dev
+// Author      : GASTIGER Arnaud
+// Function    : Draws the pages of the assistant.
+// Description : With sample values and in both languages, for the tests and the documentation. Also checks that the window
+//               gives back the values that it received. Reads and changes nothing on the server.
+//===============================================================================================================
+
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.Text.Json;
+using AegisEST.Installation;
+
+namespace AegisEST.Setup;
+
+/// <summary>Pictures of the window.</summary>
+internal static class Pictures
+{
+    private static readonly ServerCertificate[] Certificates =
+    [
+        new("0123456789ABCDEF0123456789ABCDEF01234567", "est.example.com", "Example CA", new(2027, 12, 31, 0, 0, 0, TimeSpan.Zero), ["est.example.com"]),
+        new("89ABCDEF0123456789ABCDEF0123456789ABCDEF", "pki-admin.example.com", "Example CA", new(2027, 12, 31, 0, 0, 0, TimeSpan.Zero), ["pki-admin.example.com"]),
+    ];
+
+    private static readonly ServerSettings Settings = new()
+    {
+        ControlAccount = @"EXAMPLE\est-control$",
+        GatewayAccount = @"EXAMPLE\est-gateway$",
+        Authority = @"ca.example.com\Example CA",
+        GatewayCertificate = Certificates[0].Thumbprint,
+        GatewayNetworks = "192.0.2.0/24, 198.51.100.7",
+        WebCertificate = Certificates[1].Thumbprint,
+        WebNetworks = "203.0.113.0/24",
+        Administrators = [@"EXAMPLE\pki-admins"],
+        Operators = [@"EXAMPLE\network-team", @"EXAMPLE\pki-operators"],
+    };
+
+    /// <summary>Draws every page.</summary>
+    /// <returns>0, or 1 if a value was lost.</returns>
+    public static int Draw(string folder)
+    {
+        foreach (var language in new[] { "en", "fr" })
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
+            Directory.CreateDirectory(Path.Combine(folder, language));
+            using var window = new ServerWindow(Settings, default, exists: false, Certificates);
+            window.Show();
+            if (JsonSerializer.Serialize(window.Collect()) != JsonSerializer.Serialize(Settings))
+            {
+                return 1;
+            }
+
+            window.ShowFindings(
+            [
+                new(FindingLevel.Good, "UsableAccount", Settings.ControlAccount),
+                new(FindingLevel.Good, "UsableAccount", Settings.GatewayAccount),
+                new(FindingLevel.Good, "KnownMember", Settings.Administrators[0]),
+                new(FindingLevel.Good, "GoodCertificate", Certificates[1].Subject, Certificates[1].End),
+                new(FindingLevel.Good, "FreePort", 443),
+                new(FindingLevel.Good, "GoodName", Certificates[1].Subject),
+                new(FindingLevel.Warning, "NoPrincipal", "HTTP/" + Certificates[1].Subject),
+                new(FindingLevel.Good, "GoodTemplates", "EstDevices"),
+            ]);
+            for (var i = 0; i < window.Pages.Count; i++)
+            {
+                if (i == window.Pages.Count - 1)
+                {
+                    window.ShowDone();
+                }
+
+                window.Go(i);
+                Save(window, Path.Combine(folder, language, $"{i + 1}.png"));
+            }
+
+            // The same page with its mistakes, which take more room.
+            window.Go(0);
+            window.Pages[0].Show(new ServerSettings().Check());
+            Save(window, Path.Combine(folder, language, "problems.png"));
+        }
+
+        return 0;
+    }
+
+    private static void Save(Form window, string file)
+    {
+        Application.DoEvents();
+        using var picture = new Bitmap(window.Width, window.Height);
+        window.DrawToBitmap(picture, new(Point.Empty, picture.Size));
+        picture.Save(file, ImageFormat.Png);
+    }
+}

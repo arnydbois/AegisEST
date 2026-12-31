@@ -3,6 +3,6 @@
  Version     : 0.1.0-dev
  Author      : GASTIGER Arnaud
  Function    : Versions of the dependencies of the installer.
- Description : Empty: the project names its only dependency, whose version must be that of the WiX SDK.
+ Description : Empty: the project names its dependencies, whose version must be that of the WiX SDK.
 ==============================================================================================================-->
 <Project />

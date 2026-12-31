@@ -40,7 +40,7 @@ public enum InstallationStep
     Start,
 }
 
-/// <summary>A step failed. The message is the one of Windows.</summary>
+/// <summary>A step failed. The message is for the administrator.</summary>
 /// <param name="step">Step.</param>
 /// <param name="cause">Cause.</param>
 public sealed class InstallationException(InstallationStep step, Exception cause) : Exception(cause?.Message, cause)

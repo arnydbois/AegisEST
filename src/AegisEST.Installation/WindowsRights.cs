@@ -34,7 +34,7 @@ internal static class WindowsRights
         }
         catch (IdentityNotMappedException e)
         {
-            throw new InvalidDataException($"The account {account} does not exist.", e);
+            throw new InvalidDataException(Texts.Get("Error.UnknownAccount", account), e);
         }
     }
 
@@ -49,7 +49,7 @@ internal static class WindowsRights
             // Anyone can create a folder in C:\ProgramData: a link prepared there would send the files elsewhere.
             if (part.Exists && part.Attributes.HasFlag(FileAttributes.ReparsePoint))
             {
-                throw new IOException($"{part.FullName} is a link to another folder.");
+                throw new IOException(Texts.Get("Error.Link", part.FullName));
             }
         }
 
@@ -111,7 +111,7 @@ internal static class WindowsRights
         using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
         store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
         using var certificate = store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint, validOnly: false).FirstOrDefault()
-            ?? throw new InvalidDataException($"The certificate {thumbprint} is not on this server any more.");
+            ?? throw new InvalidDataException(Texts.Get("Error.MissingCertificate", thumbprint));
         using AsymmetricAlgorithm? key = certificate.GetECDsaPrivateKey() ?? (AsymmetricAlgorithm?)certificate.GetRSAPrivateKey();
         switch (key)
         {
@@ -131,7 +131,7 @@ internal static class WindowsRights
                 file.SetAccessControl(rights);
                 break;
             default:
-                throw new InvalidDataException($"The private key of the certificate {thumbprint} cannot be used.");
+                throw new InvalidDataException(Texts.Get("Error.UnusableKey", thumbprint));
         }
     }
 

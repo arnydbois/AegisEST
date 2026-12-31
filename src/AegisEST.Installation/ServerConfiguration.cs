@@ -50,7 +50,7 @@ public sealed class ServerConfiguration
             }
             catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException)
             {
-                throw new InvalidDataException($"{name}: {e.Message}", e);
+                throw new InvalidDataException(Texts.Get("Error.BadFile", name, e.Message), e);
             }
         }
     }

@@ -4,8 +4,8 @@
  Author      : GASTIGER Arnaud
  Function    : Content of the Windows installer.
  Description : Two roles: the EST server, and the publisher for the server of the authority. The MSI writes the programs
-               only. It creates no account, right, configuration or service: these depend on the domain. It never touches
-               C:\ProgramData\AegisEST.
+               only. It creates no account, right, configuration or service: the assistant that it opens does it, because
+               these depend on the domain. It never touches C:\ProgramData\AegisEST.
 ==============================================================================================================-->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <!-- The upgrade code must never change: Windows finds the installed version with it. -->
@@ -36,6 +36,7 @@
       <ComponentGroupRef Id="Control" />
       <ComponentGroupRef Id="Gateway" />
       <ComponentGroupRef Id="Cli" />
+      <ComponentGroupRef Id="Setup" />
     </Feature>
     <!-- Not chosen by default: it goes to another server. -->
     <Feature Id="Publisher" Title="!(loc.Publisher)" Description="!(loc.PublisherText)" Level="2" AllowAdvertise="no">
@@ -46,25 +47,43 @@
     <ui:WixUI Id="WixUI_FeatureTree" />
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
 
+    <!-- The last page offers to open the assistant after a first installation. An update keeps the configuration. The
+         assistant asks for the rights of an administrator, which this page does not have: Windows must open it. -->
+    <SetProperty Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenSetup)" After="ExecuteAction" Sequence="ui" Condition="&amp;Server = 3 AND NOT CONTROLSERVICE" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <SetProperty Id="WixShellExecTarget" Value="[ProgramMenuFolder]!(loc.Setup).lnk" After="ExecuteAction" Sequence="ui" />
+    <CustomAction Id="OpenSetup" DllEntry="WixShellExec" BinaryRef="Wix4UtilCA_X64" Impersonate="yes" Return="ignore" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenSetup" Order="1"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT AND NOT Installed" />
+    </UI>
+
     <!-- An uninstallation removes the services, which would have no program any more. An update keeps them, with their
          account and their rights. -->
     <CustomAction Id="DeleteControl" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.Service" Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="DeleteGateway" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.Gateway" Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="DeletePublisher" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.CrlPublisher" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- Rules that the assistant adds to the firewall. -->
+    <CustomAction Id="DeleteGatewayRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST EST&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="DeleteWebRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST Web&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
     <InstallExecuteSequence>
       <Custom Action="DeleteControl" After="StopServices" Condition="&amp;Server = 2 AND CONTROLSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteGateway" After="StopServices" Condition="&amp;Server = 2 AND GATEWAYSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeletePublisher" After="StopServices" Condition="&amp;Publisher = 2 AND PUBLISHERSERVICE AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="DeleteGatewayRule" After="StopServices" Condition="&amp;Server = 2 AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="DeleteWebRule" After="StopServices" Condition="&amp;Server = 2 AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
   </Package>
 
   <Fragment>
+    <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="AegisEST">
         <Directory Id="ControlFolder" Name="control" />
         <Directory Id="GatewayFolder" Name="gateway" />
         <Directory Id="CliFolder" Name="cli" />
         <Directory Id="PublisherFolder" Name="publisher" />
+        <Directory Id="SetupFolder" Name="setup" />
       </Directory>
     </StandardDirectory>
     <Component Id="Folder" Directory="INSTALLFOLDER" Guid="ED2F8DBA-44BF-4B4F-8388-3DD63970AA1F">
@@ -86,11 +105,23 @@
     <ComponentGroup Id="Cli" Directory="CliFolder">
       <Files Include="!(bindpath.Programs)\cli\**" />
     </ComponentGroup>
+    <ComponentGroup Id="Setup" Directory="SetupFolder">
+      <Files Include="!(bindpath.Programs)\setup\**" />
+      <ComponentRef Id="SetupShortcut" />
+    </ComponentGroup>
     <ComponentGroup Id="Publisher" Directory="PublisherFolder">
       <Files Include="!(bindpath.Programs)\publisher\**" />
       <ComponentRef Id="PublisherEvents" />
       <ComponentRef Id="PublisherStart" />
     </ComponentGroup>
+  </Fragment>
+
+  <!-- The assistant stays in the Start menu, to change the configuration later. -->
+  <Fragment>
+    <Component Id="SetupShortcut" Directory="SetupFolder" Guid="5D0B7C0C-0B5E-4F6B-9E0B-7B1C1C0D4B52">
+      <RegistryValue Root="HKLM" Key="SOFTWARE\AegisEST" Name="Setup" Type="integer" Value="1" KeyPath="yes" />
+      <Shortcut Id="SetupMenu" Directory="ProgramMenuFolder" Name="!(loc.Setup)" Target="[SetupFolder]AegisEST.Setup.exe" Arguments="--language !(loc.Culture)" WorkingDirectory="SetupFolder" />
+    </Component>
   </Fragment>
 
   <!-- For each service: its source in the event log, which its account could not create, and its stop while the files

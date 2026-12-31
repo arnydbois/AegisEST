@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--=============================================================================================================
+ Name        : Texts.fr.resx
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : French texts of the installation assistants.
+ Description : Same keys and same {n} in every language: a test checks it.
+==============================================================================================================-->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>AegisEST : serveur EST</value></data>
+  <data name="Back" xml:space="preserve"><value>&lt; Précédent</value></data>
+  <data name="Next" xml:space="preserve"><value>Suivant &gt;</value></data>
+  <data name="Install" xml:space="preserve"><value>Installer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="CheckAgain" xml:space="preserve"><value>Vérifier à nouveau</value></data>
+  <data name="Page.Accounts" xml:space="preserve"><value>Comptes</value></data>
+  <data name="Page.Devices" xml:space="preserve"><value>Équipements</value></data>
+  <data name="Page.Web" xml:space="preserve"><value>Interface web</value></data>
+  <data name="Page.Access" xml:space="preserve"><value>Accès</value></data>
+  <data name="Page.Folders" xml:space="preserve"><value>Dossiers</value></data>
+  <data name="Page.Checks" xml:space="preserve"><value>Vérifications</value></data>
+  <data name="Page.Installation" xml:space="preserve"><value>Installation</value></data>
+  <data name="Intro.Accounts" xml:space="preserve"><value>Chaque programme utilise son propre compte géré (gMSA), créé par un administrateur du domaine. AegisEST ne s’accorde jamais de droit sur le domaine ni sur l’autorité.</value></data>
+  <data name="Intro.Devices" xml:space="preserve"><value>Les équipements se connectent ici pour s’inscrire et renouveler leurs certificats.</value></data>
+  <data name="Intro.Web" xml:space="preserve"><value>Les administrateurs ouvrent cette adresse dans leur navigateur. Utilisez un autre certificat que celui des équipements.</value></data>
+  <data name="Intro.Access" xml:space="preserve"><value>Un groupe ou un compte Windows par ligne, comme EXAMPLE\pki-admins. Une personne peut avoir plusieurs rôles. Un groupe existant garde ses membres, qui reçoivent tous le rôle.</value></data>
+  <data name="Intro.Folders" xml:space="preserve"><value>Chaque dossier est sur un disque local. L’assistant le crée et le ferme à tous les comptes, sauf aux administrateurs et au programme qui l’utilise.</value></data>
+  <data name="Intro.FixedFolders" xml:space="preserve"><value>Ces dossiers sont déjà utilisés. Pour les déplacer, suivez le guide d’administration : la base ne suivrait pas toute seule.</value></data>
+  <data name="Intro.Checks" xml:space="preserve"><value>Ce que les autres administrateurs devaient préparer. Rien n’est modifié sur ce serveur avant que vous ne choisissiez Installer.</value></data>
+  <data name="Intro.Installation" xml:space="preserve"><value>Les services sont arrêtés pendant l’installation.</value></data>
+  <data name="Field.ControlAccount" xml:space="preserve"><value>Compte du programme de contrôle</value></data>
+  <data name="Hint.ControlAccount" xml:space="preserve"><value>Comme EXAMPLE\est-control$. Il tient la base et affiche l’interface web.</value></data>
+  <data name="Field.GatewayAccount" xml:space="preserve"><value>Compte de la passerelle</value></data>
+  <data name="Hint.GatewayAccount" xml:space="preserve"><value>Comme EXAMPLE\est-gateway$. Il reçoit les demandes des équipements.</value></data>
+  <data name="Field.Authority" xml:space="preserve"><value>Autorité AD CS</value></data>
+  <data name="Hint.Authority" xml:space="preserve"><value>Serveur, puis nom de l’autorité. La liste vient du domaine.</value></data>
+  <data name="Field.GatewayListen" xml:space="preserve"><value>Adresse et port</value></data>
+  <data name="Hint.GatewayListen" xml:space="preserve"><value>0.0.0.0 désigne toutes les adresses de ce serveur.</value></data>
+  <data name="Field.WebListen" xml:space="preserve"><value>Adresse et port</value></data>
+  <data name="Hint.WebListen" xml:space="preserve"><value>0.0.0.0 désigne toutes les adresses de ce serveur.</value></data>
+  <data name="Field.GatewayCertificate" xml:space="preserve"><value>Certificat HTTPS</value></data>
+  <data name="Hint.GatewayCertificate" xml:space="preserve"><value>Certificats de ce serveur qui ont une clé privée. Le compte de la passerelle reçoit le droit d’utiliser la clé.</value></data>
+  <data name="Field.WebCertificate" xml:space="preserve"><value>Certificat HTTPS</value></data>
+  <data name="Hint.WebCertificate" xml:space="preserve"><value>Le compte du programme de contrôle reçoit le droit d’utiliser la clé.</value></data>
+  <data name="Field.WebName" xml:space="preserve"><value>Nom DNS de l’interface web</value></data>
+  <data name="Hint.WebName" xml:space="preserve"><value>Nom que tapent les administrateurs, contenu dans le certificat.</value></data>
+  <data name="Field.GatewayNetworks" xml:space="preserve"><value>Réseaux des équipements</value></data>
+  <data name="Hint.GatewayNetworks" xml:space="preserve"><value>Pour le pare-feu Windows, comme 192.0.2.0/24, 198.51.100.7. Une étoile (*) autorise toutes les adresses.</value></data>
+  <data name="Field.WebNetworks" xml:space="preserve"><value>Réseaux des administrateurs</value></data>
+  <data name="Hint.WebNetworks" xml:space="preserve"><value>Pour le pare-feu Windows, écrits de la même façon.</value></data>
+  <data name="Field.Administrators" xml:space="preserve"><value>Administrateurs</value></data>
+  <data name="Hint.Administrators" xml:space="preserve"><value>Ils gèrent les profils et les paramètres. Il en faut au moins un.</value></data>
+  <data name="Field.Operators" xml:space="preserve"><value>Opérateurs</value></data>
+  <data name="Hint.Operators" xml:space="preserve"><value>Ils gèrent les équipements : codes, bannissements et leur fin.</value></data>
+  <data name="Field.Readers" xml:space="preserve"><value>Lecteurs</value></data>
+  <data name="Hint.Readers" xml:space="preserve"><value>Ils voient tout et ne modifient rien.</value></data>
+  <data name="Field.Database" xml:space="preserve"><value>Base de données</value></data>
+  <data name="Hint.Database" xml:space="preserve"><value>Dossier des équipements, des certificats et du journal d’audit.</value></data>
+  <data name="Field.ControlLogs" xml:space="preserve"><value>Journal du programme de contrôle</value></data>
+  <data name="Hint.ControlLogs" xml:space="preserve"><value>Un fichier par jour.</value></data>
+  <data name="Field.GatewayLogs" xml:space="preserve"><value>Journal de la passerelle</value></data>
+  <data name="Hint.GatewayLogs" xml:space="preserve"><value>Un fichier par jour.</value></data>
+  <data name="Certificate" xml:space="preserve"><value>{0} (délivré par {1}, jusqu’au {2:d})</value></data>
+  <data name="CertificateFiles" xml:space="preserve"><value>Garder les fichiers de certificat de la configuration actuelle</value></data>
+  <data name="CertificateOther" xml:space="preserve"><value>Certificat actuel, qui n’est plus utilisable : {0}</value></data>
+  <data name="Problem.BadGmsa" xml:space="preserve"><value>Écrivez le compte comme EXAMPLE\compte$, avec le signe dollar.</value></data>
+  <data name="Problem.SameAccount" xml:space="preserve"><value>Chaque programme a besoin de son propre compte.</value></data>
+  <data name="Problem.BadAuthority" xml:space="preserve"><value>Écrivez le serveur, une barre oblique inverse, puis le nom de l’autorité.</value></data>
+  <data name="Problem.BadListen" xml:space="preserve"><value>Écrivez une adresse IP et un port, comme 192.0.2.1:443.</value></data>
+  <data name="Problem.SamePort" xml:space="preserve"><value>Les équipements utilisent déjà ce port. Choisissez-en un autre.</value></data>
+  <data name="Problem.NoCertificate" xml:space="preserve"><value>Choisissez un certificat.</value></data>
+  <data name="Problem.NoNetwork" xml:space="preserve"><value>Écrivez au moins un réseau, ou une étoile (*) pour toutes les adresses.</value></data>
+  <data name="Problem.BadNetwork" xml:space="preserve"><value>Ce n’est pas un réseau : {0}</value></data>
+  <data name="Problem.NoAdministrator" xml:space="preserve"><value>Écrivez au moins un groupe ou un compte.</value></data>
+  <data name="Problem.BadMember" xml:space="preserve"><value>Écrivez le nom avec son domaine, comme EXAMPLE\groupe : {0}</value></data>
+  <data name="Problem.BadFolder" xml:space="preserve"><value>Choisissez un dossier d’un disque local, comme D:\AegisEST\data.</value></data>
+  <data name="Problem.SharedFolder" xml:space="preserve"><value>Chaque dossier doit être séparé des autres.</value></data>
+  <data name="Problem.UsedFolder" xml:space="preserve"><value>Ce dossier contient déjà des fichiers. Choisissez un dossier vide ou nouveau.</value></data>
+  <data name="Finding.UsableAccount" xml:space="preserve"><value>Ce serveur peut utiliser le compte {0}.</value></data>
+  <data name="Finding.RefusedAccount" xml:space="preserve"><value>Ce serveur ({1}) n’a pas le droit de récupérer le mot de passe du compte {0}. Un administrateur du domaine doit l’autoriser.</value></data>
+  <data name="Finding.OrdinaryAccount" xml:space="preserve"><value>Le domaine ne connaît pas {0} comme compte géré (gMSA).</value></data>
+  <data name="Finding.UnknownAccount" xml:space="preserve"><value>Le compte {0} n’existe pas.</value></data>
+  <data name="Finding.KnownMember" xml:space="preserve"><value>{0} existe.</value></data>
+  <data name="Finding.UnknownMember" xml:space="preserve"><value>Le groupe ou le compte {0} n’existe pas.</value></data>
+  <data name="Finding.GoodCertificate" xml:space="preserve"><value>Le certificat {0} est valide jusqu’au {1:d}.</value></data>
+  <data name="Finding.MissingCertificate" xml:space="preserve"><value>Le certificat {0} n’est plus sur ce serveur.</value></data>
+  <data name="Finding.KeylessCertificate" xml:space="preserve"><value>La clé privée du certificat {0} est absente.</value></data>
+  <data name="Finding.ExpiredCertificate" xml:space="preserve"><value>Le certificat {0} est expiré ou pas encore valide.</value></data>
+  <data name="Finding.ClientCertificate" xml:space="preserve"><value>Le certificat {0} n’est pas prévu pour un serveur.</value></data>
+  <data name="Finding.OtherCertificate" xml:space="preserve"><value>Le certificat {0} ne contient pas le nom {1} : les navigateurs le refuseront.</value></data>
+  <data name="Finding.FreePort" xml:space="preserve"><value>Le port {0} est libre.</value></data>
+  <data name="Finding.UsedPort" xml:space="preserve"><value>Un autre programme utilise déjà le port {0}.</value></data>
+  <data name="Finding.GoodName" xml:space="preserve"><value>Le nom {0} mène à ce serveur.</value></data>
+  <data name="Finding.UnknownName" xml:space="preserve"><value>Le DNS ne connaît pas le nom {0}.</value></data>
+  <data name="Finding.OtherServer" xml:space="preserve"><value>Le nom {0} mène à un autre serveur.</value></data>
+  <data name="Finding.AliasName" xml:space="preserve"><value>Le nom {0} est un alias de {1}. Remplacez-le par un enregistrement d’hôte, sinon Kerberos peut échouer.</value></data>
+  <data name="Finding.GoodPrincipal" xml:space="preserve"><value>Le nom Kerberos {0} appartient au compte du programme de contrôle.</value></data>
+  <data name="Finding.NoPrincipal" xml:space="preserve"><value>Aucun compte, ou plusieurs, ont le nom Kerberos {0}. L’interface web refusera les connexions. Un administrateur du domaine doit l’enregistrer pour le compte du programme de contrôle.</value></data>
+  <data name="Finding.OtherPrincipal" xml:space="preserve"><value>Le nom Kerberos {0} appartient à {1}. Choisissez un autre nom DNS pour AegisEST.</value></data>
+  <data name="Finding.GoodTemplates" xml:space="preserve"><value>La passerelle peut s’inscrire avec : {0}.</value></data>
+  <data name="Finding.NoTemplate" xml:space="preserve"><value>La passerelle ne peut s’inscrire avec aucun modèle de {0}. Un administrateur d’AD CS doit lui donner Lecture et Inscription sur l’un d’eux.</value></data>
+  <data name="Finding.UnknownAuthority" xml:space="preserve"><value>Le domaine ne connaît pas l’autorité {0}.</value></data>
+  <data name="Finding.NotChecked" xml:space="preserve"><value>Une vérification n’a pas été possible : {0}</value></data>
+  <data name="Checking" xml:space="preserve"><value>Vérification en cours...</value></data>
+  <data name="CheckResult.Good" xml:space="preserve"><value>Tout est prêt.</value></data>
+  <data name="CheckResult.Warning" xml:space="preserve"><value>Vous pouvez installer maintenant et corriger plus tard les points marqués d’un !.</value></data>
+  <data name="CheckResult.Error" xml:space="preserve"><value>Corrigez d’abord les points marqués d’une croix.</value></data>
+  <data name="Step.Stop" xml:space="preserve"><value>Arrêter les services</value></data>
+  <data name="Step.Folders" xml:space="preserve"><value>Créer les dossiers et les fermer</value></data>
+  <data name="Step.Configuration" xml:space="preserve"><value>Écrire la configuration</value></data>
+  <data name="Step.Keys" xml:space="preserve"><value>Donner accès aux clés privées</value></data>
+  <data name="Step.Services" xml:space="preserve"><value>Créer les services</value></data>
+  <data name="Step.Firewall" xml:space="preserve"><value>Ouvrir les ports dans le pare-feu</value></data>
+  <data name="Step.Start" xml:space="preserve"><value>Démarrer les services</value></data>
+  <data name="Done" xml:space="preserve"><value>AegisEST est installé. Ce qu’il reste à faire :
+
+1. Un administrateur d’AD CS donne au compte {0} le droit « Émettre et gérer des certificats » sur l’autorité, et aucun autre.
+2. Dans l’interface web, page Paramètres, ajoutez les adresses des CRL de l’autorité. Sans elles, tous les renouvellements sont refusés.
+3. Ajoutez un profil, puis les équipements.</value></data>
+  <data name="Failed" xml:space="preserve"><value>L’étape « {0} » a échoué : {1}
+
+Corrigez la cause, puis choisissez à nouveau Installer. Le journal des événements de Windows peut donner plus de détails.</value></data>
+  <data name="Unreadable" xml:space="preserve"><value>La configuration actuelle est illisible. Corrigez-la, puis ouvrez à nouveau l’assistant.
+
+{0}</value></data>
+  <data name="Error.BadFile" xml:space="preserve"><value>{0} n’est pas valide : {1}</value></data>
+  <data name="Error.UnknownAccount" xml:space="preserve"><value>Le compte {0} n’existe pas.</value></data>
+  <data name="Error.Link" xml:space="preserve"><value>{0} est un lien vers un autre dossier.</value></data>
+  <data name="Error.MissingCertificate" xml:space="preserve"><value>Le certificat {0} n’est plus sur ce serveur.</value></data>
+  <data name="Error.UnusableKey" xml:space="preserve"><value>La clé privée du certificat {0} n’est pas utilisable.</value></data>
+  <data name="Error.Stopped" xml:space="preserve"><value>Le service {0} s’est arrêté juste après son démarrage.</value></data>
+</root>
