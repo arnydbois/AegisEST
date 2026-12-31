@@ -51,6 +51,8 @@
 
     <ui:WixUI Id="WixUI_FeatureTree" />
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <WixVariable Id="WixUIDialogBmp" Value="images\dialog.jpg" />
+    <WixVariable Id="WixUIBannerBmp" Value="images\banner.jpg" />
 
     <!-- The page of the folder comes after the one of the roles. An update does not show it: the services name the
          folder of their programs. For each button, the last event that applies is the one that counts. -->
