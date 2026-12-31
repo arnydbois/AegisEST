@@ -1,0 +1,16 @@
+<!--=============================================================================================================
+ Name        : en-US.wxl
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Texts of the installer in English.
+ Description : WiX gives those of its own pages.
+==============================================================================================================-->
+<WixLocalization Culture="en-US" Language="1033" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="Language" Value="1033" />
+  <String Id="Description" Value="EST gateway for AD CS" />
+  <String Id="Downgrade" Value="A newer version of AegisEST is already installed." />
+  <String Id="Server" Value="EST server" />
+  <String Id="ServerText" Value="Gateway, control program, web interface and administration command. For the server that the devices reach." />
+  <String Id="Publisher" Value="CRL publisher" />
+  <String Id="PublisherText" Value="For the server of the authority only. Publishes the CRL as soon as a certificate is revoked." />
+</WixLocalization>

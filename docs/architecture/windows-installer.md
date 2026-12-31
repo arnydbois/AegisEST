@@ -1,6 +1,14 @@
 # Windows installer
 
-Design of the future installer. **Nothing of it exists yet**: it will be developed once the programs are complete and validated. Until then, follow the [installation guide](../installation/README.md).
+Design of the installer. **Only its first part exists**: the MSI that writes, updates and removes the programs. The assistants that configure them do not exist yet: until then, follow the [installation guide](../installation/README.md).
+
+| Part | State |
+|---|---|
+| MSI with both roles, in English and in French | Written, and tried at each change on a disposable server: installation, update, removal |
+| Assistant of the *EST server* role | To do |
+| Assistant of the *Publisher* role | To do |
+| Assistant that prepares the domain | To do |
+| Signature | To do |
 
 ## Three steps
 
@@ -23,6 +31,24 @@ The assistant shows everything that it will create, and waits for a confirmation
 - **SPN** `HTTP/<name>` on the account of the control program. The assistant refuses a name that another account already has.
 - **Access groups**: for each role (reader, operator, administrator), either **create a group** or **enter the name of an existing group**. An existing group is checked in the directory and is not changed. Its members are shown, because they all receive the role.
 
+### The MSI and the assistant
+
+The MSI only writes the programs. An assistant, opened at the end, does what depends on the server and on the domain: accounts, rights, certificates, ports, configuration and services. The pages of an MSI cannot check these values well, and the assistant can be opened again later to change them.
+
+| Moment | What the MSI does |
+|---|---|
+| Installation | Writes the programs of the chosen role, and declares their sources in the event log. Creates no service |
+| Update | Finds the folder and the role again, stops the services, replaces every program, then starts the services again. Their account and their settings do not change |
+| Older version | Refused: it could not read the database |
+| Failure | Puts the previous version back |
+| Removal | Removes the programs and the services. Never touches `C:\ProgramData\AegisEST` |
+
+It is built on Windows with [WiX Toolset](https://github.com/wixtoolset/wix) 5, one file for each language:
+
+```
+dotnet build installer -c Release -p:ProductVersion=0.1.42
+```
+
 ### 2. *Publisher* role
 
 The installer writes the program, its folders and its service with its gMSA. An administrator of AD CS gives *Manage CA* to this account. The installer checks that it has this right, and no other on the authority.
@@ -43,5 +69,5 @@ It also checks that the certificate template exists and that the gateway may enr
 
 - AegisEST never gives itself a right on the domain or on the authority. An administrator gives it, and the installer checks it.
 - Programs go to `C:\Program Files\AegisEST`. Configuration, data and logs go to `C:\ProgramData\AegisEST`, or to other folders chosen during the installation.
-- An update keeps the configuration and the data, and makes a backup of the database first.
+- An update keeps the configuration and the data. It will make a backup of the database first: this is not done yet, so make one on the *Backup* page.
 - Removing the program keeps the database and the audit log, unless the administrator asks otherwise.

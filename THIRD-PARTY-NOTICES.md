@@ -18,4 +18,5 @@ Each dependency is listed here when it is added.
 | System.Security.Cryptography.Pkcs | 10.0.16 | MIT | Tests only, never shipped | [dotnet/runtime](https://github.com/dotnet/runtime) |
 | xUnit.net v3 | 4.0.4 | Apache 2.0 | Tests only, never shipped | [xunit/xunit](https://github.com/xunit/xunit) |
 | Playwright for .NET | 1.66.1 | MIT | Tests only, never shipped | [microsoft/playwright-dotnet](https://github.com/microsoft/playwright-dotnet) |
+| WiX Toolset, with its user interface | 5.0.2 | MS-RL | Builds the Windows installer. Its pages and their actions are in the MSI | [wixtoolset/wix](https://github.com/wixtoolset/wix) |
 | Red Hat Display, Red Hat Text | 6.0.0 (Fontsource) | OFL 1.1 | Fonts of the website, not part of the product | [RedHatOfficial/RedHatFont](https://github.com/RedHatOfficial/RedHatFont) |

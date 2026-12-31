@@ -1,0 +1,13 @@
+<!--=============================================================================================================
+ Name        : Directory.Build.props
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Settings of the installer project.
+ Description : Stands in for the file of the repository, whose settings are those of a .NET program.
+==============================================================================================================-->
+<Project>
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+</Project>
