@@ -2,13 +2,13 @@
 
 Commands and procedure for each device on which EST was tried.
 
-> The IE340 was tested **with AegisEST** on December 29, 2026: enrollment, renewal by command, then ban until its certificates were in the CRL. Everything else was tested with another EST server and a disposable authority, on December 24 and 25, 2026. For the Cisco switch, the steps that concern AegisEST come from its design.
+> The IE340 was tested **with AegisEST** on December 29, 2026: enrollment, renewal by command, then ban until its certificates were in the CRL. Its renewal without a command was then tried until December 31, and failed. Everything else was tested with another EST server and a disposable authority, on December 24 and 25, 2026. For the Cisco switch, the steps that concern AegisEST come from its design.
 
 ## Network
 
 | Vendor | Model | Version | First enrollment with a code | Automatic renewal | Guide |
 |---|---|---|---|---|---|
-| Allied Telesis | IE340 | AlliedWare Plus 5.5.6-2.1 | Tested | Tested, with the same key | [Allied Telesis](network/allied-telesis.md) |
+| Allied Telesis | IE340 | AlliedWare Plus 5.5.6-2.1 | Tested | Tested, with the same key. Only by command when a subordinate authority signs | [Allied Telesis](network/allied-telesis.md) |
 | Cisco | Catalyst 9200L | IOS XE 17.15.06 | **Not tested**: needs release 17.16 or later | Tested, with a new key | [Cisco](network/cisco.md) |
 
 The [interoperability page](../interoperability/README.md) gives the test method and the results.
@@ -40,7 +40,6 @@ The examples use `sw-example-01`, `est.example.com:8443` and the organization `E
 ## Not tested yet
 
 - The Cisco switch with AegisEST.
-- The renewal of the IE340 with AegisEST without a command.
 - An authority chain with an intermediate on the Cisco switch. Check which certificate it displays before accepting its fingerprint.
 - A restart of the device between two renewals.
 - Renewal of a certificate that lasts more than about one hour.

@@ -19,7 +19,7 @@ Each phase is validated before the next one starts. No dates are announced.
 Items that are not checked are not established:
 
 - [x] Enrollment, renewal by command and ban of an Allied Telesis IE340 with AegisEST itself.
-- [ ] Renewal without a command, and other devices, with AegisEST itself. The first tests used another EST server.
+- [ ] Renewal without a command with AegisEST itself. An Allied Telesis IE340 [does not do it](tested-devices/network/allied-telesis.md#with-a-subordinate-authority) when a subordinate authority signs. A Cisco switch and other devices remain to be tried.
 - [x] Automatic renewal on one Cisco and one Allied Telesis model.
 - [ ] Behavior of these devices after a long outage of the service.
 - [x] P-384 requests from these two models.
