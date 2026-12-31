@@ -32,12 +32,14 @@ The gateway and the control process communicate through a local named pipe, usin
 | `AegisEST.CLI` | Command-line client of the API, plus local setup and recovery commands | Administrator | No |
 | `AegisEST.Service` | Control process host | - | No |
 
-Four modules are added to the initial breakdown. Their folders will be created with their code.
+Six modules are added to the initial breakdown.
 
 | New module | Why |
 |---|---|
 | `AegisEST.Gateway` | Host for the process exposed to devices |
 | `AegisEST.CrlPublisher` | Host for the publisher on the authority server |
+| `AegisEST.Installation` | Work of the installation assistants: checks, configuration files, rights, services, firewall |
+| `AegisEST.Setup` | Window of the assistant of the EST server |
 | `AegisEST.Channel` | Pipe or socket between the gateway and the control process, and reading of configuration files |
 | `AegisEST.Storage` | Database access, kept out of the business modules |
 

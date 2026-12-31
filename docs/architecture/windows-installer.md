@@ -1,11 +1,11 @@
 # Windows installer
 
-Design of the installer. **Only its first part exists**: the MSI that writes, updates and removes the programs. The assistants that configure them do not exist yet: until then, follow the [installation guide](../installation/README.md).
+Design of the installer. **It is not complete**: the MSI and the assistant of the *EST server* role exist, and are not signed yet. For the rest, follow the [installation guide](../installation/README.md).
 
 | Part | State |
 |---|---|
 | MSI with both roles, in English and in French | Written, and tried at each change on a disposable server: installation, update, removal |
-| Assistant of the *EST server* role | To do |
+| Assistant of the *EST server* role | Written. Its work on Windows is tried at each change on a disposable server, without a domain. Not tried yet with gMSAs and in a domain |
 | Assistant of the *Publisher* role | To do |
 | Assistant that prepares the domain | To do |
 | Signature | To do |
@@ -43,6 +43,8 @@ The MSI only writes the programs. An assistant, opened at the end, does what dep
 | Failure | Puts the previous version back |
 | Removal | Removes the programs and the services. Never touches `C:\ProgramData\AegisEST` |
 
+After a first installation, its last page offers to open the assistant. It stays in the Start menu, as *Configure AegisEST*.
+
 It is built on Windows with [WiX Toolset](https://github.com/wixtoolset/wix) 5, one file for each language:
 
 ```
@@ -55,7 +57,7 @@ The installer writes the program, its folders and its service with its gMSA. An 
 
 ### 3. *EST server* role
 
-The installer writes the programs, the folders with their rights and both services with their gMSAs. It then sets:
+The assistant creates the folders with their rights and both services with their gMSAs. It then sets:
 
 - the HTTPS certificates, chosen among those of the server, and the right to read their private key;
 - the rights on the files, so that each program only reads its own configuration;
@@ -63,11 +65,30 @@ The installer writes the programs, the folders with their rights and both servic
 - the names of the access groups from step 1;
 - the rights that let the web interface [restart the services](../installation/README.md#restart-from-the-web-interface).
 
-It also checks that the certificate template exists and that the gateway may enroll with it. Profiles and devices are then added in the web interface.
+Before it changes anything, it checks the values, then what the other administrators had to prepare:
+
+| Check | Result when it fails |
+|---|---|
+| Accounts and access groups exist, certificates are on the server | The installation is refused, because the services could not start |
+| This server can use both gMSAs | Warning |
+| The certificates are valid, and the one of the web interface contains its name | Warning |
+| The ports are free | Warning |
+| The DNS name leads to this server, and is not an alias | Warning |
+| `HTTP/<name>` belongs to the account of the control program | Warning |
+| The authority is in the domain, and the gateway may enroll with at least one of its templates | Warning |
+
+It cannot check the right *Issue and Manage Certificates* of the control program, and reminds of it at the end.
+
+**On a server already configured**, it finds the configuration files from the services, and shows their values. What it does not know, such as the CRLs or the syslog server, is kept. The new files go to `C:\ProgramData\AegisEST`. The folders of the data and of the logs cannot be changed there, because the database would not follow.
+
+After a failure, it names the step and its cause. The administrator corrects it and starts the installation again: each step can be repeated.
+
+The CRLs, the profiles and the devices are then added in the web interface.
 
 ## Rules
 
 - AegisEST never gives itself a right on the domain or on the authority. An administrator gives it, and the installer checks it.
 - Programs go to `C:\Program Files\AegisEST`. Configuration, data and logs go to `C:\ProgramData\AegisEST`, or to other folders chosen during the installation.
 - An update keeps the configuration and the data. It will make a backup of the database first: this is not done yet, so make one on the *Backup* page.
-- Removing the program keeps the database and the audit log, unless the administrator asks otherwise.
+- Each configuration file can only be read by the program that uses it. The previous one is kept next to it, with the end `.old`.
+- Removing the program also removes its services and its rules in the firewall. It keeps the database and the audit log.
