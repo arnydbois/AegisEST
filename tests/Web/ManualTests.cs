@@ -72,7 +72,7 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
         await Expect(manual.Locator("nav [aria-current]")).ToHaveTextAsync("Renouvellements en retard");
 
         // The same tab shows the next page.
-        await page.GetByRole(AriaRole.Link, new() { Name = "Journal d’audit" }).Or(page.Locator(".dom.last")).First.ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Administration" }).ClickAsync();
         await Expect(page.Locator("h1")).ToHaveTextAsync("Journal d’audit");
         await page.Locator(".help").ClickAsync();
         await Expect(Title(manual)).ToHaveTextAsync("Journal d’audit");
@@ -230,9 +230,9 @@ public sealed partial class ManualTests(Chrome chrome) : IAsyncLifetime
         },
         new("device", "/device?name=sw-lab-01", 560,
         [
-            "h1 .pill", ".ph .b.p", ".ph .b:nth-of-type(2)", ".ph .b.d", ".cert .what", ".cert .life", "h2 .b.end",
-            "h3 .acts",
+            "h1 .pill", ".ph .b.p", ".ph .b:nth-of-type(2)", ".ph .b.d", ".tabs a", ".cert .what", ".cert .life",
         ]),
+        new("identity", "/device?name=sw-lab-01&tab=identity", 460, [".tools .b", "h3 .acts"]),
         new("enroll", "/device?name=sw-lab-01", 560,
             ["dialog dl > div:nth-child(1)", "dialog dl > div:nth-child(2)", "dialog dl > div:nth-child(3)", "dialog .b.p"])
         {

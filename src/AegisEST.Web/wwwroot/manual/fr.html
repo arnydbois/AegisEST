@@ -279,13 +279,11 @@
           <li><strong>Ouvrir une inscription</strong> Crée un code pour demander un certificat. Voir <a href="#enroll">Ouvrir une inscription</a>.</li>
           <li><strong>Désactiver</strong> Refuse l’équipement pour un temps. Voir <a href="#disable">Désactiver</a>.</li>
           <li><strong>Bannir</strong> Refuse l’équipement et révoque ses certificats. Voir <a href="#ban">Bannir</a>.</li>
+          <li><strong>Onglets</strong> Les certificats en cours, les <a href="#old-certificates">anciens certificats</a>, l’<a href="#authorization">identité autorisée</a> et l’historique, qui montre les derniers événements de cet équipement.</li>
           <li><strong>Certificat</strong> Son profil et son numéro de série. En dessous, « Contenu du certificat » montre son sujet, l’autorité qui l’a signé, ses noms et ses empreintes, et permet de le copier ou de le télécharger.</li>
           <li><strong>Durée de vie</strong> Le début et la fin du certificat, à l’heure de votre ordinateur. La barre se remplit avec le temps. Le trait, à 80 %, marque le moment où un renouvellement est considéré comme en retard.</li>
-          <li><strong>Ajouter un profil</strong> Pour un autre usage, donc un autre certificat.</li>
-          <li><strong>Modifier ou retirer</strong> Change ce que l’équipement peut demander avec ce profil. Voir <a href="#authorization">Changer ce qu’un équipement peut demander</a>.</li>
         </ol>
       </figure>
-      <p>Plus bas, <strong>Historique</strong> montre les derniers événements de cet équipement.</p>
       <h2 id="certificate-states" tabindex="-1">États d’un certificat</h2>
       <div class="wide"><table>
         <thead><tr><th scope="col">État</th><th scope="col">Ce qu’il veut dire</th></tr></thead>
@@ -299,6 +297,8 @@
           <tr><th scope="row">Rattaché</th><td>Il a été émis sans AegisEST, puis <a href="#link">rattaché à cet équipement</a>. Un bannissement le révoque, mais l’équipement ne peut pas le renouveler.</td></tr>
         </tbody>
       </table></div>
+      <h2 id="old-certificates" tabindex="-1">Anciens certificats</h2>
+      <p>Un certificat expiré, remplacé, ou révoqué et vu dans une CRL passe dans l’onglet <strong>Anciens certificats</strong>. Le nombre entre parenthèses dit combien il y en a. Un certificat en cours de révocation reste dans le premier onglet.</p>
       <h2 id="enroll" tabindex="-1">Ouvrir une inscription</h2>
       <p>Une inscription donne un code à l’équipement pour demander un certificat avec un profil. Il faut le rôle d’opérateur, et un équipement autorisé qui a au moins un profil.</p>
       <figure id="shot-enroll">
@@ -316,7 +316,14 @@
       </ul>
       <p class="warning">Transmettez le code par un moyen sûr. Qui le possède peut demander le certificat de cet équipement.</p>
       <h2 id="authorization" tabindex="-1">Changer ce qu’un équipement peut demander</h2>
-      <p>La partie <strong>Identité autorisée</strong> liste les profils de l’équipement, avec les sujets et les noms acceptés.</p>
+      <p>L’onglet <strong>Identité autorisée</strong> liste les profils de l’équipement, avec les sujets et les noms acceptés.</p>
+      <figure id="shot-identity">
+        <img src="fr/identity.png" alt="Onglet de l’identité autorisée" width="1160" height="460" loading="lazy">
+        <ol>
+          <li><strong>Ajouter un profil</strong> Pour un autre usage, donc un autre certificat.</li>
+          <li><strong>Modifier ou retirer</strong> Change ce que l’équipement peut demander avec ce profil.</li>
+        </ol>
+      </figure>
       <ul>
         <li><strong>Ajouter un profil</strong> et <strong>Modifier</strong> ouvrent le même formulaire que pour <a href="#new-device">un nouvel équipement</a>.</li>
         <li>Une modification s’applique à la prochaine demande. Les certificats déjà émis ne changent pas.</li>

@@ -254,6 +254,9 @@
   <data name="Log_sent" xml:space="preserve"><value>Envoyé à {0} : jusqu’à l’événement {1}, le {2}.</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
   <data name="No_certificate_text" xml:space="preserve"><value>Aucun certificat. Ouvrez une inscription pour donner à cet équipement un code à usage unique.</value></data>
+  <data name="Old_certificates" xml:space="preserve"><value>Anciens certificats ({0})</value></data>
+  <data name="No_old_certificate" xml:space="preserve"><value>Aucun ancien certificat.</value></data>
+  <data name="Only_old_certificates" xml:space="preserve"><value>Plus aucun certificat valable : voir les anciens certificats. Si l’équipement ne se renouvelle pas seul, ouvrez une inscription.</value></data>
   <data name="Certificate_content" xml:space="preserve"><value>Contenu du certificat</value></data>
   <data name="Certificate_subject" xml:space="preserve"><value>Sujet</value></data>
   <data name="Certificate_issuer" xml:space="preserve"><value>Délivré par</value></data>

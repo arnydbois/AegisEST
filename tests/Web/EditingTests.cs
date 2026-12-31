@@ -66,6 +66,7 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
 
         await names.FillAsync("other.example.com");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Historique" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Cell).Filter(new() { HasText = "noms other.example.com" })).ToContainTextAsync("renouvellement permis");
 
         // The word that the manual explains stays visible. What a person wrote is never translated.
@@ -98,7 +99,7 @@ public sealed class EditingTests(Chrome chrome) : IAsyncLifetime
     public async Task Operator_changes_what_a_device_may_request()
     {
         var id = _site.World.Device.Id;
-        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01");
+        var page = await _site.OpenAsync(chrome, "/device?name=sw-lab-01&tab=identity");
         await page.GetByRole(AriaRole.Link, new() { Name = "Change the authorization web" }).ClickAsync();
         await Expect(page.GetByLabel("DNS names")).ToHaveValueAsync(World.Dns);
         await page.GetByLabel("The device may renew by itself").UncheckAsync();
