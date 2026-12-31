@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
-            samba-ad-dc samba-dsdb-modules samba-vfs-modules winbind python3-samba python3-ldb python3-markdown
+            samba-ad-dc samba-ad-provision samba-dsdb-modules samba-vfs-modules winbind python3-samba python3-ldb python3-markdown
           sudo bash tests/domain.sh
           echo AEGISEST_DOMAIN=127.0.0.1 >> "$GITHUB_ENV"
       - run: dotnet test --solution AegisEST.slnx --no-build --configuration Release
