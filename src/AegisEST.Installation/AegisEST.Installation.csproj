@@ -8,6 +8,7 @@
 ==============================================================================================================-->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="System.DirectoryServices" />
     <PackageReference Include="System.ServiceProcess.ServiceController" />
     <InternalsVisibleTo Include="AegisEST.Tests.Integration" />
   </ItemGroup>
