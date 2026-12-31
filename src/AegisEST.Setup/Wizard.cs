@@ -59,6 +59,9 @@ internal abstract class Wizard : Form
         StartPosition = FormStartPosition.CenterScreen;
     }
 
+    /// <summary>Folder of the programs. This one is in the folder <c>setup</c>, next to those of the others.</summary>
+    internal static string Programs { get; } = Path.GetDirectoryName(AppContext.BaseDirectory.TrimEnd('\\'))!;
+
     /// <summary>Steps of the installation of this role.</summary>
     protected abstract IReadOnlyList<InstallationStep> Steps { get; }
 
@@ -226,12 +229,9 @@ internal abstract class Wizard : Form
         Go(_pages.IndexOf(_progress));
         _result.Text = "";
         SetBusy(true);
-
-        // This program is in the folder "setup", next to those of the other programs.
-        var programs = Path.GetDirectoryName(AppContext.BaseDirectory.TrimEnd('\\'))!;
         try
         {
-            await Task.Run(Installation(programs, new Progress<InstallationStep>(s => ShowSteps(s))));
+            await Task.Run(Installation(Programs, new Progress<InstallationStep>(s => ShowSteps(s))));
             SetBusy(false);
             ShowDone();
         }

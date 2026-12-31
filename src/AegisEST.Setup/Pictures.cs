@@ -36,6 +36,8 @@ internal static class Pictures
         Operators = [@"EXAMPLE\network-team", @"EXAMPLE\pki-operators"],
     };
 
+    private static readonly (string Programs, string Configuration) Places = (@"D:\AegisEST", @"D:\AegisEST-data");
+
     private static readonly PublisherSettings Publisher = new()
     {
         PublisherAccount = @"EXAMPLE\est-publish$",
@@ -50,7 +52,7 @@ internal static class Pictures
         {
             CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
             Directory.CreateDirectory(Path.Combine(folder, language));
-            using var window = new ServerWindow(Settings, default, exists: false, Certificates);
+            using var window = new ServerWindow(Settings, default, exists: false, Certificates, Places);
             window.Show();
             if (JsonSerializer.Serialize(window.Collect()) != JsonSerializer.Serialize(Settings))
             {
@@ -84,7 +86,7 @@ internal static class Pictures
             window.Pages[0].Show(new ServerSettings().Check());
             Save(window, Path.Combine(folder, language, "problems.png"));
 
-            using var publisher = new PublisherWindow(Publisher, [Publisher.Authority]);
+            using var publisher = new PublisherWindow(Publisher, [Publisher.Authority], Places);
             publisher.Show();
             if (publisher.Collect() != Publisher)
             {

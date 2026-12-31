@@ -64,6 +64,20 @@ public class ServerSettingsTests
     public void Each_program_has_folders_of_its_own() =>
         Refused(Valid with { GatewayLogs = Valid.DataFolder + @"\logs" }, "GatewayLogs", "SharedFolder");
 
+    [Theory]
+    [InlineData(@"C:\Program Files\AegisEST", @"C:\ProgramData\AegisEST")]
+    [InlineData(@"D:\AegisEST", @"D:\AegisEST-data")]
+    [InlineData(@"e:\Programs\AegisEST", @"e:\AegisEST-data")]
+    [InlineData(@"\\server\share\AegisEST", @"C:\ProgramData\AegisEST")]
+    public void Data_goes_to_the_disk_of_the_programs(string programs, string expected)
+    {
+        var folder = ServerSettings.FolderFor(programs);
+        Assert.Equal(expected, folder);
+        var settings = ServerConfiguration.Parse(null, null).Read(folder);
+        Assert.All([settings.Database, settings.ControlLogs, settings.GatewayLogs], p => Assert.StartsWith(expected + @"\", p, StringComparison.Ordinal));
+        Assert.Empty((Valid with { Database = settings.Database, ControlLogs = settings.ControlLogs, GatewayLogs = settings.GatewayLogs }).Check());
+    }
+
     [Fact]
     public void Two_addresses_can_share_a_port() =>
         Assert.Empty((Valid with { GatewayListen = "192.0.2.1:443", WebListen = "192.0.2.2:443" }).Check());

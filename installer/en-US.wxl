@@ -15,5 +15,9 @@
   <String Id="PublisherText" Value="For the server of the authority only. Publishes the CRL as soon as a certificate is revoked." />
   <String Id="Culture" Value="en-US" />
   <String Id="Setup" Value="Configure AegisEST" />
+  <String Id="WholeDisk" Value="Choose a folder of its own for AegisEST, not a whole disk: the installer closes it to the other users." />
+  <!-- These two replace the texts of WiX. -->
+  <String Id="InvalidDirDlgText" Value="Choose a local folder that is only for AegisEST. A whole disk is not accepted." />
+  <String Id="InstallDirDlgDescription" Value="Folder of the programs, only for AegisEST." />
   <String Id="OpenSetup" Value="Configure AegisEST now" />
 </WixLocalization>

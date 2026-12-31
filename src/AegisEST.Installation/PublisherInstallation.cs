@@ -58,7 +58,7 @@ public sealed class PublisherInstallation
             {
                 PublisherAccount = WindowsServices.Find(Publisher)?.Account ?? "",
                 Authority = JsonFile.Text(_configuration["authority"]?["adcs"]) ?? "",
-                PublisherLogs = JsonFile.Text(_configuration["logs"]?["folder"]) ?? new PublisherSettings().PublisherLogs,
+                PublisherLogs = JsonFile.Text(_configuration["logs"]?["folder"]) ?? folder + @"\logs\publisher",
             };
         }
         catch (InvalidOperationException e)
@@ -70,6 +70,9 @@ public sealed class PublisherInstallation
     /// <summary>Whether a configuration exists already.</summary>
     public bool Exists { get; }
 
+    /// <summary>Folder of the configuration file.</summary>
+    public string Folder => _folder;
+
     /// <summary>Settings in use, or the usual ones.</summary>
     public PublisherSettings Settings { get; }
 
@@ -77,7 +80,7 @@ public sealed class PublisherInstallation
     /// <param name="folder">Folder of the configuration file.</param>
     /// <exception cref="InvalidDataException">The configuration file is not valid.</exception>
     public static PublisherInstallation Find(string folder = ServerSettings.DefaultFolder) =>
-        new(folder, InstallationRun.ReadConfiguration(Publisher, Path.Combine(folder, "publisher.json")));
+        new(folder, InstallationRun.ReadConfiguration(Publisher, folder, "publisher.json"));
 
     /// <summary>Lists the authorities of this server.</summary>
     public static IReadOnlyList<string> ListAuthorities()

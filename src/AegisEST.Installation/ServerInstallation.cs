@@ -31,7 +31,7 @@ public sealed class ServerInstallation
         _folder = folder;
         _configuration = configuration;
         Exists = exists;
-        Settings = configuration.Read() with
+        Settings = configuration.Read(folder) with
         {
             GatewayNetworks = WindowsFirewall.Networks(GatewayRule) ?? "",
             WebNetworks = WindowsFirewall.Networks(WebRule) ?? "",
@@ -42,6 +42,9 @@ public sealed class ServerInstallation
     /// Whether a configuration exists already. Its folders cannot be changed here, because the database would not follow.
     /// </summary>
     public bool Exists { get; }
+
+    /// <summary>Folder of the configuration files.</summary>
+    public string Folder => _folder;
 
     /// <summary>Settings in use, or the usual ones.</summary>
     public ServerSettings Settings { get; }
@@ -54,8 +57,8 @@ public sealed class ServerInstallation
     /// <exception cref="InvalidDataException">A configuration file is not valid.</exception>
     public static ServerInstallation Find(string folder = ServerSettings.DefaultFolder)
     {
-        var control = InstallationRun.ReadConfiguration(Control, Path.Combine(folder, "control.json"));
-        var gateway = InstallationRun.ReadConfiguration(Gateway, Path.Combine(folder, "gateway.json"));
+        var control = InstallationRun.ReadConfiguration(Control, folder, "control.json");
+        var gateway = InstallationRun.ReadConfiguration(Gateway, folder, "gateway.json");
         return new(folder, ServerConfiguration.Parse(control, gateway), control is not null || gateway is not null);
     }
 

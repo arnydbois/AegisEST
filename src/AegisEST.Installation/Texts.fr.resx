@@ -58,6 +58,10 @@
   <data name="Hint.Operators" xml:space="preserve"><value>Ils gèrent les équipements : codes, bannissements et leur fin.</value></data>
   <data name="Field.Readers" xml:space="preserve"><value>Lecteurs</value></data>
   <data name="Hint.Readers" xml:space="preserve"><value>Ils voient tout et ne modifient rien.</value></data>
+  <data name="Field.Programs" xml:space="preserve"><value>Programmes</value></data>
+  <data name="Hint.Programs" xml:space="preserve"><value>Dossier des services, choisi dans l’installeur. Pour le changer, désinstallez AegisEST puis réinstallez-le.</value></data>
+  <data name="Field.Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="Hint.Configuration" xml:space="preserve"><value>Dossier des fichiers de configuration, sur le même disque que les programmes.</value></data>
   <data name="Field.Database" xml:space="preserve"><value>Base de données</value></data>
   <data name="Hint.Database" xml:space="preserve"><value>Dossier des équipements, des certificats et du journal d’audit.</value></data>
   <data name="Field.ControlLogs" xml:space="preserve"><value>Journal du programme de contrôle</value></data>

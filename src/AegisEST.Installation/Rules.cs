@@ -85,6 +85,9 @@ internal static partial class Rules
         || (value.Contains('/', StringComparison.Ordinal) ? IPNetwork.TryParse(value, out _) : IsAddress(value))
         || (value.Split('-') is [var first, var last] && IsAddress(first) && IsAddress(last));
 
+    /// <summary>Whether this is a folder of a partition, and not a share or the partition itself.</summary>
+    public static bool IsLocal(string path) => LocalFolder().IsMatch(path);
+
     /// <summary>Whether this is a whole address. .NET also reads <c>10</c> as 0.0.0.10.</summary>
     private static bool IsAddress(string value) =>
         IPAddress.TryParse(value, out var address) && (value.Contains(':', StringComparison.Ordinal) || address.ToString() == value);

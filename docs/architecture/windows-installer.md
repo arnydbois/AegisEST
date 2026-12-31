@@ -41,7 +41,7 @@ The MSI only writes the programs. An assistant, opened at the end, does what dep
 | Update | Finds the folder and the role again, stops the services, replaces every program, then starts the services again. Their account and their settings do not change |
 | Older version | Refused: it could not read the database |
 | Failure | Puts the previous version back |
-| Removal | Removes the programs and the services. Never touches `C:\ProgramData\AegisEST` |
+| Removal | Removes the programs and the services. Never touches the configuration, the data or the logs |
 
 After a first installation, its last page offers to open the assistant. It stays in the Start menu, as *Configure AegisEST*.
 
@@ -81,7 +81,7 @@ Before it changes anything, it checks the values, then what the other administra
 
 It cannot check the right *Issue and Manage Certificates* of the control program, and reminds of it at the end.
 
-**On a server already configured**, it finds the configuration files from the services, and shows their values. What it does not know, such as the CRLs or the syslog server, is kept. The new files go to `C:\ProgramData\AegisEST`. The folders of the data and of the logs cannot be changed there, because the database would not follow.
+**On a server already configured**, it finds the configuration files from the services, and shows their values. What it does not know, such as the CRLs or the syslog server, is kept. The new files go to the folder of the configuration. The folders of the data and of the logs cannot be changed there, because the database would not follow.
 
 After a failure, it names the step and its cause. The administrator corrects it and starts the installation again: each step can be repeated.
 
@@ -90,7 +90,9 @@ The CRLs, the profiles and the devices are then added in the web interface.
 ## Rules
 
 - AegisEST never gives itself a right on the domain or on the authority. An administrator gives it, and the installer checks it.
-- Programs go to `C:\Program Files\AegisEST`. Configuration, data and logs go to `C:\ProgramData\AegisEST`, or to other folders chosen during the installation.
+- Programs go to `C:\Program Files\AegisEST`. Configuration, data and logs go to `C:\ProgramData\AegisEST`.
+- Nothing has to stay on the disk of Windows. A page of the installer chooses the folder of the programs, such as `D:\AegisEST`. The assistant then proposes `D:\AegisEST-data` for the configuration, the data and the logs. The database and the logs can also go elsewhere.
+- The folder of the programs is only for AegisEST. The installer closes it: only the system and the administrators write in it, because any user could otherwise replace the program of a service. A whole disk is refused.
 - An update keeps the configuration and the data. It will make a backup of the database first: this is not done yet, so make one on the *Backup* page.
 - Each configuration file can only be read by the program that uses it. The previous one is kept next to it, with the end `.old`.
 - Removing the program also removes its services and its rules in the firewall. It keeps the database and the audit log.

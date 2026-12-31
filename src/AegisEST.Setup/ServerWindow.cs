@@ -38,7 +38,7 @@ internal sealed class ServerWindow : Wizard
 
     /// <summary>Opens the assistant with the settings of this server.</summary>
     public ServerWindow(ServerInstallation installation)
-        : this(installation.Settings, installation.KeepsFiles, installation.Exists, ServerCertificates.List())
+        : this(installation.Settings, installation.KeepsFiles, installation.Exists, ServerCertificates.List(), (Programs, installation.Folder))
     {
         _installation = installation;
         Load += async (_, _) => await ListAuthorities();
@@ -46,7 +46,8 @@ internal sealed class ServerWindow : Wizard
 
     /// <summary>Creates the window with some values. Without an installation, it can only be drawn.</summary>
     internal ServerWindow(
-        ServerSettings current, (bool Gateway, bool Web) keepsFiles, bool exists, IReadOnlyList<ServerCertificate> certificates)
+        ServerSettings current, (bool Gateway, bool Web) keepsFiles, bool exists, IReadOnlyList<ServerCertificate> certificates,
+        (string Programs, string Configuration) places)
         : base("Title")
     {
         _current = current;
@@ -70,6 +71,7 @@ internal sealed class ServerWindow : Wizard
         access.AddField(nameof(ServerSettings.Operators), _operators);
         access.AddField(nameof(ServerSettings.Readers), _readers);
         var folders = new Page("Folders", exists ? "Intro.FixedFolders" : null);
+        folders.AddPlaces(places.Programs, places.Configuration);
         folders.AddField(nameof(ServerSettings.Database), _data).ReadOnly = exists;
         folders.AddField(nameof(ServerSettings.ControlLogs), _controlLogs).ReadOnly = exists;
         folders.AddField(nameof(ServerSettings.GatewayLogs), _gatewayLogs).ReadOnly = exists;
