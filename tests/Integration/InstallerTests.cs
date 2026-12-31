@@ -10,6 +10,9 @@
 
 using System.Diagnostics;
 using System.Net.Sockets;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json;
 
 namespace AegisEST.Tests.Integration;
@@ -83,22 +86,47 @@ public sealed class InstallerTests
     }
 
     [Fact]
+    [SupportedOSPlatform("windows")]
     public async Task Publisher_role_is_installed_alone_in_a_chosen_folder()
     {
         Assert.SkipUnless(Installers is not null, "Needs the installer and a disposable Windows server.");
-        var chosen = Path.Combine(Path.GetTempPath(), "AegisEST chosen");
+        var chosen = Path.Combine(@"C:\", "AegisEST chosen");
+        Assert.NotEqual(0, await Msi("/i", "old.msi", "ADDLOCAL=Publisher", @"INSTALLFOLDER=C:\"));
         await Install("old.msi", "ADDLOCAL=Publisher", $"INSTALLFOLDER={chosen}");
         var program = Path.Combine(chosen, "publisher", "AegisEST.CrlPublisher.exe");
         Assert.True(File.Exists(program));
         Assert.True(File.Exists(Path.Combine(chosen, Setup)));
         Assert.False(Directory.Exists(Path.Combine(chosen, "gateway")));
 
+        // The folder could be open to everyone: nobody else may replace the program of a service.
+        Assert.Equal([], Writers(chosen));
+        Assert.Equal([], Writers(program));
+
         // The update keeps the folder and the role without being told.
         await Install("new.msi");
         Assert.True(File.Exists(program));
+        Assert.Equal([], Writers(program));
         Assert.False(Directory.Exists(Folder));
         Assert.Equal(0, await Msi("/x", "new.msi"));
         Assert.False(File.Exists(program));
+    }
+
+    /// <summary>Lists the accounts that can change a file or a folder, besides the system and the administrators.</summary>
+    [SupportedOSPlatform("windows")]
+    private static List<string> Writers(string path)
+    {
+        const FileSystemRights reading = FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize;
+        FileSystemSecurity rights = Directory.Exists(path)
+            ? new DirectoryInfo(path).GetAccessControl() : new FileInfo(path).GetAccessControl();
+        return
+        [
+            .. rights.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+                .Cast<FileSystemAccessRule>()
+                .Where(r => r.AccessControlType == AccessControlType.Allow && (r.FileSystemRights & ~reading) != 0)
+                .Select(r => (SecurityIdentifier)r.IdentityReference)
+                .Where(s => !s.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid) && !s.IsWellKnown(WellKnownSidType.LocalSystemSid))
+                .Select(s => s.Value),
+        ];
     }
 
     private static async Task Install(string file, params string[] properties) =>

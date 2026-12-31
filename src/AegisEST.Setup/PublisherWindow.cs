@@ -20,16 +20,17 @@ internal sealed class PublisherWindow : Wizard
 
     /// <summary>Opens the assistant with the settings of this server.</summary>
     public PublisherWindow(PublisherInstallation installation)
-        : this(installation.Settings, PublisherInstallation.ListAuthorities()) => _installation = installation;
+        : this(installation.Settings, PublisherInstallation.ListAuthorities(), (Programs, installation.Folder)) => _installation = installation;
 
     /// <summary>Creates the window with some values. Without an installation, it can only be drawn.</summary>
-    internal PublisherWindow(PublisherSettings current, IReadOnlyList<string> authorities)
+    internal PublisherWindow(PublisherSettings current, IReadOnlyList<string> authorities, (string Programs, string Configuration) places)
         : base("PublisherTitle")
     {
         var page = new Page("Publisher");
         page.AddField(nameof(PublisherSettings.PublisherAccount), _account).Text = current.PublisherAccount;
         page.AddField(nameof(PublisherSettings.Authority), _authority, "PublisherAuthority").Items.AddRange([.. authorities]);
         _authority.Text = current.Authority.Length == 0 && authorities is [var only] ? only : current.Authority;
+        page.AddPlaces(places.Programs, places.Configuration);
         page.AddField(nameof(PublisherSettings.PublisherLogs), _logs).Text = current.PublisherLogs;
         Build(page);
     }

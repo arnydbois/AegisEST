@@ -58,6 +58,10 @@
   <data name="Hint.Operators" xml:space="preserve"><value>They manage the devices: codes, bans and their end.</value></data>
   <data name="Field.Readers" xml:space="preserve"><value>Readers</value></data>
   <data name="Hint.Readers" xml:space="preserve"><value>They see everything and change nothing.</value></data>
+  <data name="Field.Programs" xml:space="preserve"><value>Programs</value></data>
+  <data name="Hint.Programs" xml:space="preserve"><value>Folder of the services, chosen in the installer. To change it, remove AegisEST and install it again.</value></data>
+  <data name="Field.Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="Hint.Configuration" xml:space="preserve"><value>Folder of the configuration files, on the same disk as the programs.</value></data>
   <data name="Field.Database" xml:space="preserve"><value>Database</value></data>
   <data name="Hint.Database" xml:space="preserve"><value>Folder of the devices, certificates and audit log.</value></data>
   <data name="Field.ControlLogs" xml:space="preserve"><value>Log of the control program</value></data>

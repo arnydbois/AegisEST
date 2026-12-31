@@ -15,5 +15,6 @@
   <String Id="PublisherText" Value="Seulement pour le serveur de l’autorité. Publie la CRL dès qu’un certificat est révoqué." />
   <String Id="Culture" Value="fr-FR" />
   <String Id="Setup" Value="Configurer AegisEST" />
+  <String Id="WholeDisk" Value="Choisissez un dossier réservé à AegisEST, et non un disque entier : l’installeur le ferme aux autres utilisateurs." />
   <String Id="OpenSetup" Value="Configurer AegisEST maintenant" />
 </WixLocalization>

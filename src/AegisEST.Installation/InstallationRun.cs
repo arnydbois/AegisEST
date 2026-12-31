@@ -76,11 +76,16 @@ internal static class InstallationRun
 
     /// <summary>
     /// Reads the configuration of a service, wherever it is. Without the service, the file of a previous installation can
-    /// be left in the usual place.
+    /// be left in the usual place, or on the disk of Windows if the programs have moved to another one.
     /// </summary>
-    public static string? ReadConfiguration(string service, string usual)
+    public static string? ReadConfiguration(string service, string folder, string file)
     {
-        string?[] places = [WindowsServices.Find(service)?.ConfigurationFile, usual];
+        string?[] places =
+        [
+            WindowsServices.Find(service)?.ConfigurationFile,
+            Path.Combine(folder, file),
+            Path.Combine(ServerSettings.DefaultFolder, file),
+        ];
         return places.FirstOrDefault(File.Exists) is { } found ? File.ReadAllText(found) : null;
     }
 

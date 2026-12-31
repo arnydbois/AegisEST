@@ -75,6 +75,15 @@ internal sealed class Page : TableLayoutPanel
         return control;
     }
 
+    /// <summary>Shows where the programs and the configuration are. Neither is chosen here.</summary>
+    /// <param name="programs">Folder of the programs, chosen in the installer.</param>
+    /// <param name="configuration">Folder of the configuration files.</param>
+    public void AddPlaces(string programs, string configuration)
+    {
+        AddField("Programs", new TextBox { ReadOnly = true, Text = programs });
+        AddField("Configuration", new TextBox { ReadOnly = true, Text = configuration });
+    }
+
     /// <summary>Shows the problems of the fields of this page.</summary>
     /// <returns>Whether there is none.</returns>
     public bool Show(IReadOnlyList<Problem> problems)

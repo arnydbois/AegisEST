@@ -70,7 +70,8 @@ internal static class Program
             publisher = chosen == authority;
         }
 
-        return publisher ? new PublisherWindow(PublisherInstallation.Find()) : new ServerWindow(ServerInstallation.Find());
+        var folder = ServerSettings.FolderFor(Wizard.Programs);
+        return publisher ? new PublisherWindow(PublisherInstallation.Find(folder)) : new ServerWindow(ServerInstallation.Find(folder));
 
         static bool IsInstalled(string folder) => Directory.Exists(Path.Combine(AppContext.BaseDirectory, "..", folder));
     }

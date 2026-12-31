@@ -35,12 +35,13 @@ public sealed class ServerConfiguration
         new(JsonFile.Read(control, "control.json"), JsonFile.Read(gateway, "gateway.json"));
 
     /// <summary>Values to show in the assistant. What the files do not say keeps its usual value.</summary>
+    /// <param name="folder">Folder of the configuration files.</param>
     /// <exception cref="InvalidDataException">A setting has not the right type.</exception>
-    public ServerSettings Read()
+    public ServerSettings Read(string folder = ServerSettings.DefaultFolder)
     {
         try
         {
-            var usual = new ServerSettings();
+            var usual = ServerSettings.In(folder);
             var web = _control["administration"];
             return usual with
             {

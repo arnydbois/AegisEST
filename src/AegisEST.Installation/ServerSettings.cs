@@ -16,6 +16,29 @@ public sealed record ServerSettings
     /// <summary>Folder of the configuration files, of the data and of the logs, unless others are chosen.</summary>
     public const string DefaultFolder = @"C:\ProgramData\AegisEST";
 
+    /// <summary>
+    /// Chooses the usual folder on the disk of the programs: an administrator who puts them on another disk than Windows
+    /// does not want the database to fill the disk of Windows.
+    /// </summary>
+    /// <param name="programs">Folder of the programs, as <c>D:\AegisEST</c>.</param>
+    public static string FolderFor(string programs)
+    {
+        ArgumentNullException.ThrowIfNull(programs);
+
+        // At the root of the disk, because any user can often rename a folder that is not closed.
+        return programs.StartsWith(DefaultFolder[..2], StringComparison.OrdinalIgnoreCase) || !Rules.IsLocal(programs)
+            ? DefaultFolder : programs[..2] + @"\AegisEST-data";
+    }
+
+    /// <summary>Gives the usual settings, with every folder in another one.</summary>
+    /// <param name="folder">Folder of the configuration files.</param>
+    public static ServerSettings In(string folder) => new()
+    {
+        Database = folder + @"\data\aegisest.db",
+        ControlLogs = folder + @"\logs\control",
+        GatewayLogs = folder + @"\logs\gateway",
+    };
+
     /// <summary>gMSA of the control program, as <c>EXAMPLE\est-control$</c>.</summary>
     public string ControlAccount { get; init; } = "";
 
