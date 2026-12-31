@@ -1,6 +1,6 @@
 # Allied Telesis (AlliedWare Plus)
 
-Read [Before you start](../README.md#before-you-start) first. EST exists from version 5.5.5-2.1, according to the [release note](https://www.alliedtelesis.com/wp-content/uploads/2026/06/555-2-awplus-relnote.pdf). All the commands below were used on an IE340 with AlliedWare Plus 5.5.6-2.1. On December 29, 2026 this switch enrolled with AegisEST and renewed its certificate twice by command, on an enterprise AD CS authority with a root and a subordinate authority. The renewal without a command was seen with another EST server only. Only the names were changed.
+Read [Before you start](../README.md#before-you-start) first. EST exists from version 5.5.5-2.1, according to the [release note](https://www.alliedtelesis.com/wp-content/uploads/2026/06/555-2-awplus-relnote.pdf). All the commands below were used on an IE340 with AlliedWare Plus 5.5.6-2.1. On December 29, 2026 this switch enrolled with AegisEST and renewed its certificate twice by command, on an enterprise AD CS authority with a root and a subordinate authority. It did **not** renew without a command there, because a subordinate authority signs: see [below](#with-a-subordinate-authority). It did with another EST server, whose root signs directly. Only the names were changed.
 
 ## 1. Prepare AegisEST
 
@@ -105,7 +105,19 @@ Enrollment failed: server responded with HTTP code 400
 
 Do not open another enrollment because of this message. Check the trustpoint as below, and look for the certificate on the page of the device in AegisEST. In the test, the switch then renewed twice with a certificate received this way. The answer of AegisEST only holds the issued certificate, as RFC 7030 requires (section 4.2.3): the switch has to find the subordinate authority by itself.
 
-Whether the switch still renews without a command after this message has not been tested. Until then, look at the late list.
+**The switch then never renews by itself.** It logs `Command [crypto pki enroll AEGISEST] failed`, and lets the certificate expire without sending any request. This was seen on December 30 and 31, 2026, with certificates of four hours. None of these changes helped:
+
+- the root and the subordinate authority both in the trustpoint;
+- the fingerprint of the subordinate authority in the trustpoint, instead of that of the root;
+- the subordinate authority added to the answer of the server, in a trial version of AegisEST.
+
+Renew by command, before the end of the certificate:
+
+```
+crypto pki enroll AEGISEST
+```
+
+No code is needed as long as the current certificate is valid. The same error is displayed, and the new certificate appears on the page of the device. AegisEST reports the certificate as late from 80 % of its validity: with one year, this leaves more than two months. Choose a validity that makes this command rare. Once the certificate has expired, a new code is needed.
 
 ## 5. Check
 
@@ -121,7 +133,7 @@ Then save the configuration with `write`. The tests were made without saving, so
 
 ## Renewal
 
-There is nothing to configure: the switch renews by itself, with the certificate that it has. The code is not used again.
+When the root signs the certificates directly, there is nothing to configure: the switch renews by itself, with the certificate that it has. The code is not used again. With a subordinate authority, [renew by command](#with-a-subordinate-authority).
 
 | Point | Result |
 |---|---|
@@ -141,7 +153,7 @@ Changing `eckeypair` in the same trustpoint fails: the switch can no longer use 
 | `Timeout was reached` | The connection does not reach the gateway: address, route or firewall |
 | `SSL peer certificate or SSH remote key was not OK` | The root is not in `default-system`, or the address is not in the HTTPS certificate |
 | `certificate is not yet valid` | The clock of the switch is behind |
-| `unable to get local issuer certificate` | A subordinate authority signs the certificates, see [above](#with-a-subordinate-authority) |
+| `unable to get local issuer certificate` | A subordinate authority signs the certificates. The certificate is installed, but must be renewed by command, see [above](#with-a-subordinate-authority) |
 | `HTTP code 400` at attempts 2 and 3 only | Only the first attempt counts. AegisEST refuses the next two before it checks the identity, probably because the switch does not send its request again in full. Read the code of attempt 1, then enter `crypto pki enroll AEGISEST` again |
 | `HTTP code 401` for both keys | Wrong name or code, or expired code |
 | `HTTP code 400` for the P-384 key at attempt 1 | The key, the signature or an extension is not accepted by the profile |
