@@ -113,9 +113,3 @@ jobs:
             Select-String -Path $_.FullName -Pattern 'value 3|^Error |Product: |WIX_|Feature: |RemoveExistingProducts|FindRelated|\.exe;|Component: (Folder|\w+(Events|Start));|Property\(S\): (INSTALLFOLDER|REMOVE|ProductCode|UPGRADINGPRODUCTCODE|\w+SERVICE) ' |
               ForEach-Object Line | Select-Object -First 70
           }
-      - name: TEMPORARY pictures
-        if: always()
-        run: |
-          Get-ChildItem "$env:RUNNER_TEMP\installers\pictures" -Recurse -Filter *.png | ForEach-Object {
-            "PNG $($_.Directory.Name)/$($_.Name) " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
-          }

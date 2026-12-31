@@ -435,7 +435,14 @@ internal sealed class ServerWindow : Form
     /// <summary>Creates a list with a mark in front of each line.</summary>
     private static TableLayoutPanel List()
     {
-        var list = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 2, Margin = new(0) };
+        var list = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Top,
+            ColumnCount = 2,
+            Margin = new(0),
+        };
         list.ColumnStyles.Add(new(SizeType.Absolute, 26));
         list.ColumnStyles.Add(new(SizeType.Percent, 100));
         return list;

@@ -17,7 +17,6 @@
   <data name="Install" xml:space="preserve"><value>Installer</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
-  <data name="CheckAgain" xml:space="preserve"><value>Vérifier à nouveau</value></data>
   <data name="Page.Accounts" xml:space="preserve"><value>Comptes</value></data>
   <data name="Page.Devices" xml:space="preserve"><value>Équipements</value></data>
   <data name="Page.Web" xml:space="preserve"><value>Interface web</value></data>
