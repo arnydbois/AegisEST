@@ -170,7 +170,8 @@ internal sealed class Programs : IAsyncDisposable
 
     /// <summary>Creates the client of a device. It only trusts the authority of this test.</summary>
     public HttpClient Client(
-        Uri address, X509Certificate2? identity = null, ICredentials? credentials = null, IPAddress? source = null) => new(new SocketsHttpHandler
+        Uri address, X509Certificate2? identity = null, ICredentials? credentials = null, IPAddress? source = null) =>
+        new(new Reconnection(new SocketsHttpHandler
         {
             ConnectCallback = source is null ? null : (context, _) => SilentConnections.Connect(source, context.DnsEndPoint.Port),
             Credentials = credentials,
@@ -179,8 +180,31 @@ internal sealed class Programs : IAsyncDisposable
                 ClientCertificates = identity is null ? null : [identity],
                 RemoteCertificateValidationCallback = (_, certificate, _, _) => IsFromAuthority(certificate),
             },
-        })
+        }))
         { BaseAddress = address };
+
+    /// <summary>
+    /// Connects again after a mistake of .NET on Windows. Its TLS cache is cleaned each time 32 more certificates are in
+    /// it, and can then close a key that another connection has just taken. Only these tests, which run together, use so
+    /// many certificates in one program. Nothing was sent yet: the request can be sent again.
+    /// </summary>
+    private sealed class Reconnection(HttpMessageHandler next) : DelegatingHandler(next)
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return await base.SendAsync(request, cancellationToken);
+                }
+                catch (HttpRequestException e) when (e.InnerException is ObjectDisposedException && attempt < 3)
+                {
+                    // The next connection takes another key.
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// Whether the authority of this test signed the certificate of a server. The chain that the server sends is not used:
