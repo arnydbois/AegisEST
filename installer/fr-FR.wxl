@@ -1,0 +1,16 @@
+<!--=============================================================================================================
+ Name        : fr-FR.wxl
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Texts of the installer in French.
+ Description : WiX gives those of its own pages.
+==============================================================================================================-->
+<WixLocalization Culture="fr-FR" Language="1036" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="Language" Value="1036" />
+  <String Id="Description" Value="Passerelle EST pour AD CS" />
+  <String Id="Downgrade" Value="Une version plus récente d’AegisEST est déjà installée." />
+  <String Id="Server" Value="Serveur EST" />
+  <String Id="ServerText" Value="Passerelle, programme de contrôle, interface web et commande d’administration. Pour le serveur que les équipements contactent." />
+  <String Id="Publisher" Value="Publication de la CRL" />
+  <String Id="PublisherText" Value="Seulement pour le serveur de l’autorité. Publie la CRL dès qu’un certificat est révoqué." />
+</WixLocalization>

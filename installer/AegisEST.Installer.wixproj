@@ -1,0 +1,34 @@
+<!--=============================================================================================================
+ Name        : AegisEST.Installer.wixproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the Windows installer.
+ Description : Publishes the programs, then puts them in one MSI for each language. Only builds on Windows, so it is not
+               in the solution.
+ Usage       : dotnet build installer -c Release -p:ProductVersion=0.1.42
+==============================================================================================================-->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <!-- Windows only compares these three numbers. Each build given to someone needs a higher one, to be an update. -->
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.1.0</ProductVersion>
+    <OutputName>AegisEST</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>en-US;fr-FR</Cultures>
+    <DefineConstants>ProductVersion=$(ProductVersion)</DefineConstants>
+    <Programs>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)programs</Programs>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <BindPath Include="$(Programs)" BindName="Programs" />
+    <Program Include="control" Project="AegisEST.Service" />
+    <Program Include="gateway" Project="AegisEST.Gateway" />
+    <Program Include="cli" Project="AegisEST.CLI" />
+    <Program Include="publisher" Project="AegisEST.CrlPublisher" />
+  </ItemGroup>
+  <!-- Old files must not stay in the folder: everything in it goes to the MSI. With Republish=false, the programs of
+       the last build are used again. -->
+  <Target Name="PublishPrograms" BeforeTargets="BeforeBuild" Condition="'$(Republish)' != 'false'">
+    <RemoveDir Directories="$(Programs)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\src\%(Program.Project)&quot; -c Release -r win-x64 --self-contained -p:DebugType=none -o &quot;$(Programs)\%(Program.Identity)&quot;" />
+  </Target>
+</Project>

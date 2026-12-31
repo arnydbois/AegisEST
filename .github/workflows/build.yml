@@ -5,6 +5,7 @@
 # Function    : Builds and tests each change.
 # Description : - On Linux and on Windows, for each pull request and each change of the main branch.
 #               - A second job installs a disposable AD CS authority and runs the tests that need a real one.
+#               - A third one builds the Windows installer, then installs, updates and removes it.
 #               - Actions are designated by their commit, so that nobody can change them behind a version name.
 #================================================================================================================
 
@@ -74,3 +75,33 @@ jobs:
           "AEGISEST_DISPOSABLE_ADCS=$env:COMPUTERNAME\AegisEST Lab" >> $env:GITHUB_ENV
       - name: Test
         run: tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.AdcsTests -showLiveOutput
+
+  # Two versions of the installer, to try an update. The runner is thrown away.
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet restore AegisEST.slnx --locked-mode
+      - run: dotnet restore installer/AegisEST.Installer.wixproj --locked-mode
+      - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.1 -p:OutputPath=bin\old\
+      - run: dotnet build installer/AegisEST.Installer.wixproj --no-restore --configuration Release -p:ProductVersion=0.1.2 -p:OutputPath=bin\new\ -p:Republish=false
+      - run: dotnet build tests/Integration --no-restore --configuration Release
+      - name: Test
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem installer\bin -Recurse -Filter *.msi | Format-Table FullName, Length -AutoSize | Out-String -Width 200
+          $env:AEGISEST_INSTALLERS = (New-Item -ItemType Directory "$env:RUNNER_TEMP\installers").FullName
+          # The update changes the language on purpose: both files are the same product.
+          Copy-Item installer\bin\old\en-US\AegisEST.msi "$env:AEGISEST_INSTALLERS\old.msi"
+          Copy-Item installer\bin\new\fr-FR\AegisEST.msi "$env:AEGISEST_INSTALLERS\new.msi"
+          tests\Integration\bin\Release\net10.0\AegisEST.Tests.Integration.exe -class AegisEST.Tests.Integration.InstallerTests -showLiveOutput -diagnostics

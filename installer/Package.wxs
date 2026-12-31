@@ -1,0 +1,130 @@
+<!--=============================================================================================================
+ Name        : Package.wxs
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Content of the Windows installer.
+ Description : Two roles: the EST server, and the publisher for the server of the authority. The MSI writes the programs
+               only. It creates no account, right, configuration or service: these depend on the domain. It never touches
+               C:\ProgramData\AegisEST.
+==============================================================================================================-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- The upgrade code must never change: Windows finds the installed version with it. -->
+  <Package Name="AegisEST" Manufacturer="AegisEST contributors" Version="$(ProductVersion)" Language="!(loc.Language)"
+           UpgradeCode="C72BEA3E-1923-40CF-A8ED-35ECD1C2DC33" Scope="perMachine">
+    <SummaryInformation Description="!(loc.Description)" />
+    <!-- The old version is removed first, so that no old file stays next to the new ones. A failure restores it. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="!(loc.Downgrade)" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- An update uses the folder of the installed version. -->
+    <Property Id="INSTALLFOLDER" Secure="yes">
+      <RegistrySearch Id="PreviousFolder" Root="HKLM" Key="SOFTWARE\AegisEST" Name="InstallFolder" Type="raw" />
+    </Property>
+    <Property Id="CONTROLSERVICE" Secure="yes">
+      <RegistrySearch Id="ControlService" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\AegisEST.Service" Name="ImagePath" Type="raw" />
+    </Property>
+    <Property Id="GATEWAYSERVICE" Secure="yes">
+      <RegistrySearch Id="GatewayService" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\AegisEST.Gateway" Name="ImagePath" Type="raw" />
+    </Property>
+    <Property Id="PUBLISHERSERVICE" Secure="yes">
+      <RegistrySearch Id="PublisherService" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\AegisEST.CrlPublisher" Name="ImagePath" Type="raw" />
+    </Property>
+
+    <Feature Id="Server" Title="!(loc.Server)" Description="!(loc.ServerText)" ConfigurableDirectory="INSTALLFOLDER" AllowAdvertise="no">
+      <ComponentRef Id="Folder" />
+      <ComponentGroupRef Id="Control" />
+      <ComponentGroupRef Id="Gateway" />
+      <ComponentGroupRef Id="Cli" />
+    </Feature>
+    <!-- Not chosen by default: it goes to another server. -->
+    <Feature Id="Publisher" Title="!(loc.Publisher)" Description="!(loc.PublisherText)" Level="2" AllowAdvertise="no">
+      <ComponentRef Id="Folder" />
+      <ComponentGroupRef Id="Publisher" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+
+    <!-- An uninstallation removes the services, which would have no program any more. An update keeps them, with their
+         account and their rights. -->
+    <CustomAction Id="DeleteControl" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.Service" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="DeleteGateway" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.Gateway" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="DeletePublisher" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.CrlPublisher" Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="DeleteControl" After="StopServices" Condition="&amp;Server = 2 AND CONTROLSERVICE AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="DeleteGateway" After="StopServices" Condition="&amp;Server = 2 AND GATEWAYSERVICE AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="DeletePublisher" After="StopServices" Condition="&amp;Publisher = 2 AND PUBLISHERSERVICE AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="AegisEST">
+        <Directory Id="ControlFolder" Name="control" />
+        <Directory Id="GatewayFolder" Name="gateway" />
+        <Directory Id="CliFolder" Name="cli" />
+        <Directory Id="PublisherFolder" Name="publisher" />
+      </Directory>
+    </StandardDirectory>
+    <Component Id="Folder" Directory="INSTALLFOLDER" Guid="ED2F8DBA-44BF-4B4F-8388-3DD63970AA1F">
+      <RegistryValue Root="HKLM" Key="SOFTWARE\AegisEST" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+    </Component>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="Control" Directory="ControlFolder">
+      <Files Include="!(bindpath.Programs)\control\**" />
+      <ComponentRef Id="ControlEvents" />
+      <ComponentRef Id="ControlStart" />
+    </ComponentGroup>
+    <ComponentGroup Id="Gateway" Directory="GatewayFolder">
+      <Files Include="!(bindpath.Programs)\gateway\**" />
+      <ComponentRef Id="GatewayEvents" />
+      <ComponentRef Id="GatewayStart" />
+    </ComponentGroup>
+    <ComponentGroup Id="Cli" Directory="CliFolder">
+      <Files Include="!(bindpath.Programs)\cli\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="Publisher" Directory="PublisherFolder">
+      <Files Include="!(bindpath.Programs)\publisher\**" />
+      <ComponentRef Id="PublisherEvents" />
+      <ComponentRef Id="PublisherStart" />
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- For each service: its source in the event log, which its account could not create, and its stop while the files
+       change. It is only started again if it existed before. -->
+  <?foreach Service in Control;Gateway;Publisher?>
+    <?if $(Service) = Control?>
+      <?define Name = AegisEST.Service?>
+      <?define Found = CONTROLSERVICE?>
+      <?define EventsId = CEB37736-7F95-46D4-B826-88C0139282E2?>
+      <?define StartId = CBDEE7E1-CA9C-4532-943A-B7BC3232BE7B?>
+    <?elseif $(Service) = Gateway?>
+      <?define Name = AegisEST.Gateway?>
+      <?define Found = GATEWAYSERVICE?>
+      <?define EventsId = 289E35A6-9A49-48C0-A5CC-BB9581C282C3?>
+      <?define StartId = 68F9D969-092F-4DB4-90FE-1BDFF8BD38DB?>
+    <?else?>
+      <?define Name = AegisEST.CrlPublisher?>
+      <?define Found = PUBLISHERSERVICE?>
+      <?define EventsId = 687BAB85-5302-41CB-B5FA-BE7EE1F1C409?>
+      <?define StartId = 7C3C7E3C-6674-407C-B3FD-7A2BBE8A067F?>
+    <?endif?>
+    <Fragment>
+      <Component Id="$(Service)Events" Directory="$(Service)Folder" Guid="$(EventsId)">
+        <RegistryValue Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\EventLog\Application\$(Name)" Name="EventMessageFile" Type="expandable"
+                       Value="%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll" KeyPath="yes" />
+        <ServiceControl Id="$(Service)Stop" Name="$(Name)" Stop="both" Wait="yes" />
+      </Component>
+      <Component Id="$(Service)Start" Directory="$(Service)Folder" Guid="$(StartId)" Condition="$(Found)">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\AegisEST" Name="$(Service)Updated" Type="string" Value="[ProductVersion]" KeyPath="yes" />
+        <ServiceControl Id="$(Service)Start" Name="$(Name)" Start="install" Wait="no" />
+      </Component>
+    </Fragment>
+    <?undef Name?>
+    <?undef Found?>
+    <?undef EventsId?>
+    <?undef StartId?>
+  <?endforeach?>
+</Wix>
