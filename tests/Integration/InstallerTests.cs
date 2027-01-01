@@ -32,6 +32,7 @@ public sealed class InstallerTests
     private const string Setup = @"setup\AegisEST.Setup.exe";
 
     private static int _runs;
+    private static string _log = "";
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -96,9 +97,11 @@ public sealed class InstallerTests
         // An installation by hand was deleted, but Windows still knows its service.
         await Check("sc.exe", "create", Gateway, "binPath=", Command(@"C:\AegisEST deleted", configuration));
         await Install("old.msi");
+        Assert.False(await ReportsService());
 
         // The same after an update, when the assistant was never used.
         await Install("new.msi");
+        Assert.False(await ReportsService());
         Assert.Equal(0, await Msi("/x", "new.msi"));
         Assert.NotEqual(0, (await Run("sc.exe", "query", Gateway)).Code);
 
@@ -201,6 +204,7 @@ public sealed class InstallerTests
     private static async Task<int> Msi(string action, string file, params string[] properties)
     {
         var log = Path.Combine(Installers!, $"{Interlocked.Increment(ref _runs)}{action[1]}-{file}.log");
+        _log = log;
 
         // msiexec wants the quotes inside each property, which the usual way to give arguments does not do.
         var line = $"{action} \"{Path.Combine(Installers!, file)}\" /qn /norestart /l*v \"{log}\" "
@@ -209,6 +213,11 @@ public sealed class InstallerTests
         await process.WaitForExitAsync(Cancellation);
         return process.ExitCode;
     }
+
+    /// <summary>Whether the last run could not start a service. Without a window, Windows Installer ignores this error, which
+    /// only its log shows. With a window, the administrator must answer it.</summary>
+    private static async Task<bool> ReportsService() =>
+        (await File.ReadAllTextAsync(_log, Cancellation)).Contains(" 1920.", StringComparison.Ordinal);
 
     /// <summary>Waits until the gateway accepts connections.</summary>
     private static async Task Answers()

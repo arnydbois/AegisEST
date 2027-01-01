@@ -106,11 +106,6 @@
     <CustomAction Id="DeleteControl" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.Service" Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="DeleteGateway" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.Gateway" Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="DeletePublisher" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe delete AegisEST.CrlPublisher" Execute="deferred" Impersonate="no" Return="ignore" />
-    <!-- An installation by hand, in another folder, was stopped too. It starts again until the assistant moves it. Its
-         programs can be gone, while Windows still knows its services: a failure is not one of this installation. -->
-    <CustomAction Id="StartOtherControl" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe start AegisEST.Service" Execute="deferred" Impersonate="no" Return="ignore" />
-    <CustomAction Id="StartOtherGateway" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe start AegisEST.Gateway" Execute="deferred" Impersonate="no" Return="ignore" />
-    <CustomAction Id="StartOtherPublisher" Directory="System64Folder" ExeCommand="[System64Folder]sc.exe start AegisEST.CrlPublisher" Execute="deferred" Impersonate="no" Return="ignore" />
     <!-- Rules that the assistant adds to the firewall. -->
     <CustomAction Id="DeleteGatewayRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST EST&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="DeleteWebRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST Web&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
@@ -118,9 +113,6 @@
       <Custom Action="DeleteControl" After="StopServices" Condition="&amp;Server = 2 AND CONTROLSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteGateway" After="StopServices" Condition="&amp;Server = 2 AND GATEWAYSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeletePublisher" After="StopServices" Condition="&amp;Publisher = 2 AND PUBLISHERSERVICE AND NOT UPGRADINGPRODUCTCODE" />
-      <Custom Action="StartOtherControl" After="StartServices" Condition="&amp;Server = 3 AND CONTROLSERVICE AND NOT (PREVIOUSFOLDER AND CONTROLSERVICE ~&gt;&lt; PREVIOUSFOLDER)" />
-      <Custom Action="StartOtherGateway" After="StartOtherControl" Condition="&amp;Server = 3 AND GATEWAYSERVICE AND NOT (PREVIOUSFOLDER AND GATEWAYSERVICE ~&gt;&lt; PREVIOUSFOLDER)" />
-      <Custom Action="StartOtherPublisher" After="StartOtherGateway" Condition="&amp;Publisher = 3 AND PUBLISHERSERVICE AND NOT (PREVIOUSFOLDER AND PUBLISHERSERVICE ~&gt;&lt; PREVIOUSFOLDER)" />
       <Custom Action="DeleteGatewayRule" After="StopServices" Condition="&amp;Server = 2 AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteWebRule" After="StopServices" Condition="&amp;Server = 2 AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
@@ -188,8 +180,7 @@
   </Fragment>
 
   <!-- For each service: its source in the event log, which its account could not create, and its stop while the files
-       change. It is only started again if it existed before, with the programs of this folder. A failure then restores
-       the previous version. -->
+       change. It is only started again if it existed before. -->
   <?foreach Service in Control;Gateway;Publisher?>
     <?if $(Service) = Control?>
       <?define Name = AegisEST.Service?>
@@ -213,7 +204,7 @@
                        Value="%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll" KeyPath="yes" />
         <ServiceControl Id="$(Service)Stop" Name="$(Name)" Stop="both" Wait="yes" />
       </Component>
-      <Component Id="$(Service)Start" Directory="$(Service)Folder" Guid="$(StartId)" Condition="PREVIOUSFOLDER AND $(Found) ~&gt;&lt; PREVIOUSFOLDER">
+      <Component Id="$(Service)Start" Directory="$(Service)Folder" Guid="$(StartId)" Condition="$(Found)">
         <RegistryValue Root="HKLM" Key="SOFTWARE\AegisEST" Name="$(Service)Updated" Type="string" Value="[ProductVersion]" KeyPath="yes" />
         <ServiceControl Id="$(Service)Start" Name="$(Name)" Start="install" Wait="no" />
       </Component>
