@@ -127,7 +127,7 @@
 3. Add a profile, then the devices.</value></data>
   <data name="Failed" xml:space="preserve"><value>The step "{0}" failed: {1}
 
-Correct the cause, then choose Install again. The event log of Windows can give more details.</value></data>
+Correct the cause, then choose {2} again. The event log of Windows can give more details.</value></data>
   <data name="Unreadable" xml:space="preserve"><value>The current configuration cannot be read. Correct it, then open the assistant again.
 
 {0}</value></data>
@@ -152,4 +152,73 @@ Correct the cause, then choose Install again. The event log of Windows can give 
   <data name="Finding.TooManyRights" xml:space="preserve"><value>The account {0} may also issue and manage certificates. It only needs Manage CA: remove the other right.</value></data>
   <data name="Finding.RemoteAuthority" xml:space="preserve"><value>The authority {0} is not on this server. The publisher must run on the server of the authority.</value></data>
   <data name="PublisherDone" xml:space="preserve"><value>The publisher is installed. It compares the CRL with the revoked certificates every 30 seconds, and writes what it does in the event log of Windows.</value></data>
+  <data name="DomainTitle" xml:space="preserve"><value>AegisEST: preparation of the domain</value></data>
+  <data name="Prepare" xml:space="preserve"><value>Prepare</value></data>
+  <data name="Page.Servers" xml:space="preserve"><value>Servers</value></data>
+  <data name="Page.ManagedAccounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Page.Groups" xml:space="preserve"><value>Access groups</value></data>
+  <data name="Page.Preparation" xml:space="preserve"><value>Preparation</value></data>
+  <data name="Intro.Servers" xml:space="preserve"><value>This assistant creates in the domain what AegisEST needs. Open it as a domain administrator, on any computer of the domain. Nothing is installed on the domain controllers.</value></data>
+  <data name="Intro.ManagedAccounts" xml:space="preserve"><value>Each program has its own managed account (gMSA). Windows chooses and changes its password, which only the server of the program can retrieve.</value></data>
+  <data name="Intro.Groups" xml:space="preserve"><value>The members of these groups can sign in to the web interface. An existing group is never changed.</value></data>
+  <data name="Intro.Plan" xml:space="preserve"><value>What exists is kept, and what is marked with + will be created or completed. Nothing is changed in the domain before you choose Prepare.</value></data>
+  <data name="Intro.Preparation" xml:space="preserve"><value>You can run the assistant again: it only adds what is missing.</value></data>
+  <data name="Hint.EstServer" xml:space="preserve"><value>Name of the computer in the domain, as EST1. Its computer account must exist.</value></data>
+  <data name="Field.EstServer" xml:space="preserve"><value>EST server</value></data>
+  <data name="Field.WebAddress" xml:space="preserve"><value>Address of the EST server</value></data>
+  <data name="Hint.WebAddress" xml:space="preserve"><value>IPv4 address for the DNS name of the web interface, as 192.0.2.10.</value></data>
+  <data name="Field.AuthorityServer" xml:space="preserve"><value>Server of the authority</value></data>
+  <data name="Hint.AuthorityServer" xml:space="preserve"><value>Name of the computer where AD CS runs, for the CRL publisher.</value></data>
+  <data name="Field.ControlName" xml:space="preserve"><value>Control program</value></data>
+  <data name="Hint.ControlName" xml:space="preserve"><value>15 characters at most, without the domain and the dollar sign.</value></data>
+  <data name="Field.GatewayName" xml:space="preserve"><value>Gateway</value></data>
+  <data name="Hint.GatewayName" xml:space="preserve"><value>It receives the requests of the devices, and may only enroll.</value></data>
+  <data name="Field.PublisherName" xml:space="preserve"><value>CRL publisher</value></data>
+  <data name="Hint.PublisherName" xml:space="preserve"><value>It is used on the server of the authority.</value></data>
+  <data name="Field.ReaderGroup" xml:space="preserve"><value>Readers</value></data>
+  <data name="Hint.ReaderGroup" xml:space="preserve"><value>They see everything and change nothing.</value></data>
+  <data name="Field.OperatorGroup" xml:space="preserve"><value>Operators</value></data>
+  <data name="Hint.OperatorGroup" xml:space="preserve"><value>They manage the devices: codes, bans and their end.</value></data>
+  <data name="Field.AdministratorGroup" xml:space="preserve"><value>Administrators</value></data>
+  <data name="Hint.AdministratorGroup" xml:space="preserve"><value>They manage the profiles and the settings.</value></data>
+  <data name="ExistingGroup" xml:space="preserve"><value>Use an existing group</value></data>
+  <data name="Problem.BadHostName" xml:space="preserve"><value>Write the whole name, as pki-admin.example.com.</value></data>
+  <data name="Problem.BadAddress" xml:space="preserve"><value>Write an IPv4 address, as 192.0.2.10.</value></data>
+  <data name="Problem.BadComputer" xml:space="preserve"><value>Write the name of the computer without its domain, 15 characters at most.</value></data>
+  <data name="Problem.BadManagedName" xml:space="preserve"><value>Use letters, digits, - and _ only, 15 characters at most.</value></data>
+  <data name="Problem.SharedAccount" xml:space="preserve"><value>Each program needs its own account.</value></data>
+  <data name="Problem.BadGroup" xml:space="preserve"><value>Write the name of a group, with letters, digits, spaces, dots, - and _.</value></data>
+  <data name="Finding.NoDomain" xml:space="preserve"><value>The domain does not answer. This computer must be in the domain, and the session must be the one of a domain administrator. ({0})</value></data>
+  <data name="Finding.KnownKdsKey" xml:space="preserve"><value>The domain can manage the passwords of the accounts (KDS root key).</value></data>
+  <data name="Finding.NoKdsKey" xml:space="preserve"><value>No KDS root key is visible, and the domain cannot create managed accounts without it. Open the assistant as a domain administrator. If the key does not exist, Windows only creates it with Add-KdsRootKey -EffectiveImmediately on a domain controller. The accounts can be created ten hours later.</value></data>
+  <data name="Finding.UnknownComputer" xml:space="preserve"><value>The domain does not know the computer {0}. Join it to the domain first.</value></data>
+  <data name="Finding.NewAccount" xml:space="preserve"><value>The account {0} will be created, for the server {1} only.</value></data>
+  <data name="Finding.OtherAccount" xml:space="preserve"><value>{0} exists, but is not a managed account (gMSA). Choose another name.</value></data>
+  <data name="Finding.KeptAccount" xml:space="preserve"><value>The account {0} exists, and the server {1} can use it.</value></data>
+  <data name="Finding.ExtendedAccount" xml:space="preserve"><value>The account {0} exists. The server {1} will also be able to use it.</value></data>
+  <data name="Finding.TakenPrincipal" xml:space="preserve"><value>The Kerberos name {0} belongs to {1}. Choose another DNS name for AegisEST.</value></data>
+  <data name="Finding.NewPrincipal" xml:space="preserve"><value>The Kerberos name {0} will be given to {1}.</value></data>
+  <data name="Finding.OtherDomain" xml:space="preserve"><value>{0} is not in the domain {1}. Prepare a group of this domain.</value></data>
+  <data name="Finding.UnknownGroup" xml:space="preserve"><value>The group {0} does not exist.</value></data>
+  <data name="Finding.NewGroup" xml:space="preserve"><value>The group {0} will be created, without any member.</value></data>
+  <data name="Finding.NotAGroup" xml:space="preserve"><value>{0} is not a security group. Choose another name.</value></data>
+  <data name="Finding.EmptyGroup" xml:space="preserve"><value>The group {0} exists and has no member.</value></data>
+  <data name="Finding.KeptGroup" xml:space="preserve"><value>The group {0} exists. Its members ({1}) will receive the role: {2}</value></data>
+  <data name="Finding.NoZone" xml:space="preserve"><value>The domain does not hold the DNS zone of {0}. Create a host record there with the address {1}, and not an alias.</value></data>
+  <data name="Finding.KeptAddress" xml:space="preserve"><value>The DNS name {0} exists, with the address {1}.</value></data>
+  <data name="Finding.OtherAddress" xml:space="preserve"><value>The DNS name {0} exists, but not as a host record with only the address {1}. Correct it in the DNS console, or choose another name.</value></data>
+  <data name="Finding.NewAddress" xml:space="preserve"><value>The DNS name {0} will be created, with the address {1}.</value></data>
+  <data name="CheckResult.Planned" xml:space="preserve"><value>Choose Prepare to create what is marked with +.</value></data>
+  <data name="Step.Accounts" xml:space="preserve"><value>Create the managed accounts</value></data>
+  <data name="Step.Principal" xml:space="preserve"><value>Register the Kerberos name</value></data>
+  <data name="Step.Groups" xml:space="preserve"><value>Create the access groups</value></data>
+  <data name="Step.Address" xml:space="preserve"><value>Create the DNS name</value></data>
+  <data name="Error.AccessDenied" xml:space="preserve"><value>The domain refuses this change to your account. Open the assistant as a domain administrator.</value></data>
+  <data name="Error.Directory" xml:space="preserve"><value>The domain refuses this change: {0} {1}</value></data>
+  <data name="DomainDone" xml:space="preserve"><value>The domain is ready. What remains to be done:
+
+1. An administrator of AD CS gives Read and Enroll on the template to {0}, then "Issue and Manage Certificates" to {1} and "Manage CA" to {2} on the authority. Nothing else.
+2. Add the administrators, the operators and the readers to the new groups.
+3. Restart {3} and {4} if they do not see their accounts yet. The DNS name answers after a few minutes.
+4. Install the role CRL publisher on {4}, then the role EST server on {3}.</value></data>
 </root>

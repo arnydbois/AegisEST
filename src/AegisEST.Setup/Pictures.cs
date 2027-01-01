@@ -44,6 +44,15 @@ internal static class Pictures
         Authority = @"ca.example.com\Example CA",
     };
 
+    private static readonly DomainSettings Domain = new()
+    {
+        WebName = "pki-admin.example.com",
+        WebAddress = "192.0.2.10",
+        EstServer = "EST1",
+        AuthorityServer = "CA1",
+        OperatorGroup = new("network-team", true),
+    };
+
     /// <summary>Draws every page.</summary>
     /// <returns>0, or 1 if a value was lost.</returns>
     public static int Draw(string folder)
@@ -104,6 +113,36 @@ internal static class Pictures
             publisher.ShowDone();
             publisher.Go(2);
             Save(publisher, Path.Combine(folder, language, "publisher-3.png"));
+
+            using var domain = new DomainWindow(Domain);
+            domain.Show();
+            if (domain.Collect() != Domain)
+            {
+                return 1;
+            }
+
+            domain.ShowFindings(
+            [
+                new(FindingLevel.Good, "KnownKdsKey"),
+                new(FindingLevel.Planned, "NewAccount", @"EXAMPLE\est-gateway$", Domain.EstServer),
+                new(FindingLevel.Planned, "NewAccount", @"EXAMPLE\est-control$", Domain.EstServer),
+                new(FindingLevel.Planned, "NewAccount", @"EXAMPLE\est-publish$", Domain.AuthorityServer),
+                new(FindingLevel.Planned, "NewPrincipal", "HTTP/" + Domain.WebName, @"EXAMPLE\est-control$"),
+                new(FindingLevel.Planned, "NewGroup", @"EXAMPLE\AegisEST-Readers"),
+                new(FindingLevel.Good, "KeptGroup", @"EXAMPLE\network-team", 2, "Alice, Bob"),
+                new(FindingLevel.Planned, "NewGroup", @"EXAMPLE\AegisEST-Administrators"),
+                new(FindingLevel.Planned, "NewAddress", Domain.WebName, Domain.WebAddress),
+            ]);
+            for (var i = 0; i < domain.Pages.Count; i++)
+            {
+                if (i == domain.Pages.Count - 1)
+                {
+                    domain.ShowDone();
+                }
+
+                domain.Go(i);
+                Save(domain, Path.Combine(folder, language, $"domain-{i + 1}.png"));
+            }
         }
 
         return 0;

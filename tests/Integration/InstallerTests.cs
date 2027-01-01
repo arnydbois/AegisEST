@@ -111,6 +111,18 @@ public sealed class InstallerTests
         Assert.False(File.Exists(program));
     }
 
+    [Fact]
+    public async Task Preparation_of_the_domain_is_installed_alone()
+    {
+        Assert.SkipUnless(Installers is not null, "Needs the installer and a disposable Windows server.");
+        await Install("old.msi", "ADDLOCAL=Domain");
+        Assert.Equal(["setup"], Directory.GetDirectories(Folder).Select(Path.GetFileName));
+        var menu = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
+        Assert.Equal(["Prepare the domain for AegisEST.lnk"], Directory.GetFiles(menu, "*AegisEST*").Select(Path.GetFileName));
+        Assert.Equal(0, await Msi("/x", "old.msi"));
+        Assert.False(Directory.Exists(Folder));
+    }
+
     /// <summary>Lists the accounts that can change a file or a folder, besides the system and the administrators.</summary>
     [SupportedOSPlatform("windows")]
     private static List<string> Writers(string path)

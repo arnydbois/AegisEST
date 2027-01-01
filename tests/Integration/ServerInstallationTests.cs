@@ -88,7 +88,7 @@ public sealed class ServerInstallationTests : IDisposable
             GatewayLogs = Path.Combine(Root, @"logs\gateway"),
         };
         var steps = await Apply(first, settings);
-        Assert.Equal(Enum.GetValues<InstallationStep>(), steps);
+        Assert.Equal(ServerInstallation.Steps, steps);
 
         // Each program shows its own certificate: its account can read the key.
         Assert.Equal(devices, await Certificate(18446));

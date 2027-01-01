@@ -48,6 +48,12 @@
       <ComponentGroupRef Id="Publisher" />
       <ComponentGroupRef Id="Setup" />
     </Feature>
+    <!-- For any computer of the domain. It adds no service. -->
+    <Feature Id="Domain" Title="!(loc.Domain)" Description="!(loc.DomainText)" Level="2" AllowAdvertise="no">
+      <ComponentRef Id="Folder" />
+      <ComponentGroupRef Id="SetupFiles" />
+      <ComponentRef Id="DomainShortcut" />
+    </Feature>
 
     <ui:WixUI Id="WixUI_FeatureTree" />
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
@@ -80,9 +86,15 @@
 
     <!-- The last page offers to open the assistant after a first installation, also if services installed by hand
          exist: they still name their old programs. An update keeps the configuration. The assistant asks for the rights of an administrator, which this page does not have: Windows must open it. -->
-    <SetProperty Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenSetup)" After="ExecuteAction" Sequence="ui" Condition="(&amp;Server = 3 AND NOT (CONTROLSERVICE AND PREVIOUSFOLDER)) OR (&amp;Publisher = 3 AND NOT (PUBLISHERSERVICE AND PREVIOUSFOLDER))" />
+    <SetProperty Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenSetup)" After="ExecuteAction" Sequence="ui" Condition="(&amp;Server = 3 AND NOT (CONTROLSERVICE AND PREVIOUSFOLDER)) OR (&amp;Publisher = 3 AND NOT (PUBLISHERSERVICE AND PREVIOUSFOLDER)) OR (&amp;Domain = 3 AND NOT PREVIOUSFOLDER)" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
-    <SetProperty Id="WixShellExecTarget" Value="[ProgramMenuFolder]!(loc.Setup).lnk" After="ExecuteAction" Sequence="ui" />
+    <!-- The domain comes first: the other assistants check it. -->
+    <CustomAction Id="ChooseSetup" Property="WixShellExecTarget" Value="[ProgramMenuFolder]!(loc.Setup).lnk" />
+    <CustomAction Id="ChooseDomain" Property="WixShellExecTarget" Value="[ProgramMenuFolder]!(loc.PrepareDomain).lnk" />
+    <InstallUISequence>
+      <Custom Action="ChooseSetup" After="ExecuteAction" />
+      <Custom Action="ChooseDomain" After="ChooseSetup" Condition="&amp;Domain = 3 AND NOT PREVIOUSFOLDER" />
+    </InstallUISequence>
     <CustomAction Id="OpenSetup" DllEntry="WixShellExec" BinaryRef="Wix4UtilCA_X64" Impersonate="yes" Return="ignore" />
     <UI>
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenSetup" Order="1"
@@ -141,8 +153,11 @@
     <ComponentGroup Id="Cli" Directory="CliFolder">
       <Files Include="!(bindpath.Programs)\cli\**" />
     </ComponentGroup>
-    <ComponentGroup Id="Setup" Directory="SetupFolder">
+    <ComponentGroup Id="SetupFiles" Directory="SetupFolder">
       <Files Include="!(bindpath.Programs)\setup\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="Setup">
+      <ComponentGroupRef Id="SetupFiles" />
       <ComponentRef Id="SetupShortcut" />
     </ComponentGroup>
     <ComponentGroup Id="Publisher" Directory="PublisherFolder">
@@ -157,6 +172,10 @@
     <Component Id="SetupShortcut" Directory="SetupFolder" Guid="5D0B7C0C-0B5E-4F6B-9E0B-7B1C1C0D4B52">
       <RegistryValue Root="HKLM" Key="SOFTWARE\AegisEST" Name="Setup" Type="integer" Value="1" KeyPath="yes" />
       <Shortcut Id="SetupMenu" Directory="ProgramMenuFolder" Name="!(loc.Setup)" Target="[SetupFolder]AegisEST.Setup.exe" Arguments="--language !(loc.Culture)" WorkingDirectory="SetupFolder" />
+    </Component>
+    <Component Id="DomainShortcut" Directory="SetupFolder" Guid="A6E2C4F1-6B0D-4C52-9E57-3D1F8A7B2C90">
+      <RegistryValue Root="HKLM" Key="SOFTWARE\AegisEST" Name="Domain" Type="integer" Value="1" KeyPath="yes" />
+      <Shortcut Id="DomainMenu" Directory="ProgramMenuFolder" Name="!(loc.PrepareDomain)" Target="[SetupFolder]AegisEST.Setup.exe" Arguments="--domain --language !(loc.Culture)" WorkingDirectory="SetupFolder" />
     </Component>
   </Fragment>
 

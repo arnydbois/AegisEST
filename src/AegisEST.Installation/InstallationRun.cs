@@ -7,13 +7,14 @@
 //===============================================================================================================
 
 using System.ComponentModel;
+using System.DirectoryServices.Protocols;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 
 namespace AegisEST.Installation;
 
-/// <summary>Steps of the installation, in their order. The publisher has no key and no port.</summary>
+/// <summary>Steps of an installation or of the preparation of the domain, in their order. Each assistant has some of them.</summary>
 public enum InstallationStep
 {
     /// <summary>Stops the services.</summary>
@@ -36,6 +37,18 @@ public enum InstallationStep
 
     /// <summary>Starts the services.</summary>
     Start,
+
+    /// <summary>Creates the gMSAs in the domain.</summary>
+    Accounts,
+
+    /// <summary>Gives its Kerberos name to the account of the control program.</summary>
+    Principal,
+
+    /// <summary>Creates the access groups.</summary>
+    Groups,
+
+    /// <summary>Creates the DNS name.</summary>
+    Address,
 }
 
 /// <summary>A step failed. The message is for the administrator.</summary>
@@ -48,7 +61,6 @@ public sealed class InstallationException(InstallationStep step, Exception cause
 }
 
 /// <summary>Runs the steps of an installation.</summary>
-[SupportedOSPlatform("windows")]
 internal static class InstallationRun
 {
     /// <summary>Runs the steps, and tells which one failed.</summary>
@@ -67,7 +79,8 @@ internal static class InstallationRun
             }).ConfigureAwait(false);
         }
         catch (Exception e) when (e is Win32Exception or COMException or IOException or UnauthorizedAccessException
-            or InvalidDataException or InvalidOperationException or CryptographicException or System.ServiceProcess.TimeoutException)
+            or InvalidDataException or InvalidOperationException or CryptographicException or System.ServiceProcess.TimeoutException
+            or DirectoryException)
         {
             // The message about a service only names it. Windows gives the reason below.
             throw new InstallationException(step, e is InvalidOperationException { InnerException: Win32Exception inner } ? inner : e);
@@ -78,6 +91,7 @@ internal static class InstallationRun
     /// Reads the configuration of a service, wherever it is. Without the service, the file of a previous installation can
     /// be left in the usual place, or on the disk of Windows if the programs have moved to another one.
     /// </summary>
+    [SupportedOSPlatform("windows")]
     public static string? ReadConfiguration(string service, string folder, string file)
     {
         string?[] places =

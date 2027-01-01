@@ -40,6 +40,15 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore AegisEST.slnx --locked-mode
       - run: dotnet build AegisEST.slnx --no-restore --configuration Release
+      # A disposable Active Directory domain, for the assistant that prepares one.
+      - name: Create the domain
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
+            samba-ad-dc samba-ad-provision samba-dsdb-modules samba-vfs-modules winbind python3-samba python3-ldb python3-markdown
+          sudo bash tests/domain.sh
+          echo AEGISEST_DOMAIN=127.0.0.1 >> "$GITHUB_ENV"
       - run: dotnet test --solution AegisEST.slnx --no-build --configuration Release
         env:
           # The runner is thrown away: the tests can install the real services on it.

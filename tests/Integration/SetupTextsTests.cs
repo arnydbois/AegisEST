@@ -39,7 +39,10 @@ public partial class SetupTextsTests
         var code = string.Concat(Projects.SelectMany(
             p => Directory.EnumerateFiles(Path.Combine(Sources(), p), "*.cs").Select(File.ReadAllText)));
         var used = Names(ProblemName(), "Problem.").Concat(Names(FindingName(), "Finding.")).Concat(Names(TextName(), ""))
-            .Concat(Enum.GetNames<InstallationStep>().Select(s => $"Step.{s}")).ToList();
+            .Concat(Enum.GetNames<InstallationStep>().Select(s => $"Step.{s}"))
+            .Concat(Enum.GetNames<FindingLevel>().Select(l => $"CheckResult.{l}"))
+            .Concat(Names(PageName(), "Page."))
+            .Concat(typeof(DomainSettings).GetProperties().SelectMany(p => new[] { $"Field.{p.Name}", $"Hint.{p.Name}" })).ToList();
         Assert.True(used.Count > 60, "The names are not found any more.");
         Assert.All(used, n => Assert.Contains(n, texts.Keys));
 
@@ -61,6 +64,9 @@ public partial class SetupTextsTests
 
     [GeneratedRegex(@"FindingLevel\.\w+, ""(\w+)""")]
     private static partial Regex FindingName();
+
+    [GeneratedRegex(@"new Page\(""(\w+)""")]
+    private static partial Regex PageName();
 
     [GeneratedRegex(@"Texts\.Get\(""([\w.]+)""")]
     private static partial Regex TextName();
