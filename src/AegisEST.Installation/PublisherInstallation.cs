@@ -122,6 +122,29 @@ public sealed class PublisherInstallation
         return findings;
     }
 
+    /// <summary>Lists the steps that have something to change, without changing anything.</summary>
+    /// <param name="settings">Settings, without any problem.</param>
+    /// <param name="programs">Folder that holds the folder <c>publisher</c>.</param>
+    /// <returns>Nothing if this server already has these settings, and its service runs.</returns>
+    public IReadOnlyList<InstallationStep> Pending(PublisherSettings settings, string programs) =>
+        PendingIn(Path.Combine(programs, "publisher"), settings);
+
+    /// <summary>Does the same with the folder of the program itself.</summary>
+    internal IReadOnlyList<InstallationStep> PendingIn(string program, PublisherSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var file = Path.Combine(_folder, "publisher.json");
+        var account = WindowsRights.Resolve(settings.PublisherAccount);
+        return InstallationRun.Complete(
+            [
+                (InstallationStep.Folders, !WindowsRights.IsClosed(_folder) || !WindowsRights.IsClosed(settings.PublisherLogs, account)),
+                (InstallationStep.Configuration, !JsonFile.Says(file, Write(settings)) || !WindowsRights.IsReadOnlyFor(file, account)),
+                (InstallationStep.Services, !WindowsServices.IsInstalled(
+                    Publisher, InstallationRun.Command(Path.Combine(program, Publisher + ".exe"), file), settings.PublisherAccount)),
+            ],
+            WindowsServices.IsRunning(Publisher));
+    }
+
     /// <summary>Applies the settings.</summary>
     /// <param name="settings">Settings, without any problem.</param>
     /// <param name="programs">Folder that holds the folder <c>publisher</c>.</param>

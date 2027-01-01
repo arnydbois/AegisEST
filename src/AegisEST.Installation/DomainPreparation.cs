@@ -71,7 +71,7 @@ public sealed class DomainPreparation : IDisposable
 
     /// <summary>Shows what would be done, without changing anything.</summary>
     /// <param name="settings">Settings, without any problem.</param>
-    internal IReadOnlyList<Finding> Plan(DomainSettings settings) => [.. Prepare(settings).Select(c => c.Finding)];
+    internal IReadOnlyList<Finding> Plan(DomainSettings settings) => [.. Prepare(settings).Select(c => c.Finding with { Step = c.Step })];
 
     /// <summary>Shows what would be done, or why the directory cannot tell.</summary>
     /// <param name="settings">Settings, without any problem.</param>

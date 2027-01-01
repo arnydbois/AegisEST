@@ -221,4 +221,12 @@ Corrigez la cause, puis choisissez à nouveau {2}. Le journal des événements d
 2. Ajoutez les administrateurs, les opérateurs et les lecteurs aux nouveaux groupes.
 3. Redémarrez {3} et {4} s’ils ne voient pas encore leurs comptes. Le nom DNS répond après quelques minutes.
 4. Installez le rôle Publication de la CRL sur {4}, puis le rôle Serveur EST sur {3}.</value></data>
+  <data name="Problem.FixedFolder" xml:space="preserve"><value>Ce dossier ne peut plus changer une fois AegisEST installé, car les fichiers ne suivraient pas : {0}</value></data>
+  <data name="Problem.UnreadableSettings" xml:space="preserve"><value>Le fichier de réglages est illisible : {0}</value></data>
+  <data name="Problem.UnknownSetting" xml:space="preserve"><value>Aucun réglage ne porte ce nom.</value></data>
+  <data name="Problem.BadType" xml:space="preserve"><value>La valeur n’a pas la forme attendue : {0}</value></data>
+  <data name="Problem.BadRole" xml:space="preserve"><value>Écrivez l’un de ces rôles : server, publisher, domain.</value></data>
+  <data name="Finding.ServerName" xml:space="preserve"><value>Le nom {0} est celui de ce serveur, qui a aussi IIS. Un autre site d’ici, comme NDES, peut déjà utiliser son nom Kerberos. Choisissez un nom DNS propre à AegisEST.</value></data>
+  <data name="Finding.MissingProgram" xml:space="preserve"><value>Le programme {0} est absent. Installez d’abord ce rôle avec le MSI.</value></data>
+  <data name="Finding.UnreadableConfiguration" xml:space="preserve"><value>La configuration actuelle est illisible : {0}</value></data>
 </root>

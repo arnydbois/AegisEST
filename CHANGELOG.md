@@ -28,6 +28,7 @@ Notable changes to the project are recorded in this file.
 - First part of the Windows installer: an MSI with the *EST server* and *Publisher* roles, which writes, updates and removes the programs.
 - Assistant that configures the EST server, in English and in French: accounts, certificates, ports, firewall, access groups, folders with their rights, and services. It checks what the domain must provide before it changes anything. A second one configures the CRL publisher on the server of the authority.
 - Assistant that prepares the domain: managed accounts, Kerberos name, access groups, new or existing, and DNS name. It shows what it will create, and keeps what exists.
+- [Installation without a window](docs/installation/unattended.md), for a deployment tool: settings in a JSON file, check alone, report and documented exit codes. The same settings can be applied again without any change or restart.
 - The programs, the configuration, the data and the logs can all be on another disk than Windows. The installer closes the folder of the programs to the other users.
 - Tabs on the page of a device: certificates in use, old certificates, authorized identity and history. The menu stays in the window on a long page, with Administration at the same place.
 - Hour of the start and the end of each certificate on the page of a device, with its content, to copy or download.
@@ -56,6 +57,7 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- The assistant of the EST server refuses a port that another program uses, such as IIS. It only warned before, and the services then failed to start.
 - When the authority refuses a request, the device receives the HTTP status 502, and no longer 403. A wrong setting of the authority no longer looks like a ban of every device.
 - In the audit log of the web interface, a failed revocation is no longer called "Certificate revoked", nor a refusal "Certificate issued".
 - In French, the web interface also translates the explanation of a mistake, the problems of the CRLs and the details of the audit log. The log itself stays in English, as does its copy sent to a syslog server.

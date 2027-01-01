@@ -103,6 +103,18 @@ internal static class InstallationRun
         return places.FirstOrDefault(File.Exists) is { } found ? File.ReadAllText(found) : null;
     }
 
+    /// <summary>Completes the steps that are needed with the stop and the start of the services, in their order.</summary>
+    /// <param name="steps">Steps, each with whether it has something to change.</param>
+    /// <param name="running">Whether each service runs.</param>
+    public static IReadOnlyList<InstallationStep> Complete(
+        IEnumerable<(InstallationStep Step, bool Needed)> steps, params bool[] running)
+    {
+        var needed = steps.Where(s => s.Needed).Select(s => s.Step).ToList();
+        return needed.Count == 0
+            ? running.All(r => r) ? [] : [InstallationStep.Start]
+            : [.. running.Any(r => r) ? [InstallationStep.Stop] : Array.Empty<InstallationStep>(), .. needed, InstallationStep.Start];
+    }
+
     /// <summary>
     /// Command of a service. The quotes matter: without them, Windows would first look for <c>C:\Program.exe</c>.
     /// </summary>

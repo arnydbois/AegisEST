@@ -221,4 +221,12 @@ Correct the cause, then choose {2} again. The event log of Windows can give more
 2. Add the administrators, the operators and the readers to the new groups.
 3. Restart {3} and {4} if they do not see their accounts yet. The DNS name answers after a few minutes.
 4. Install the role CRL publisher on {4}, then the role EST server on {3}.</value></data>
+  <data name="Problem.FixedFolder" xml:space="preserve"><value>This folder cannot change once AegisEST is installed, because the files would not follow: {0}</value></data>
+  <data name="Problem.UnreadableSettings" xml:space="preserve"><value>The settings file cannot be read: {0}</value></data>
+  <data name="Problem.UnknownSetting" xml:space="preserve"><value>No setting has this name.</value></data>
+  <data name="Problem.BadType" xml:space="preserve"><value>The value has not the expected form: {0}</value></data>
+  <data name="Problem.BadRole" xml:space="preserve"><value>Write one of these roles: server, publisher, domain.</value></data>
+  <data name="Finding.ServerName" xml:space="preserve"><value>The name {0} is the one of this server, which also has IIS. Another website here, such as NDES, can already use its Kerberos name. Choose a DNS name of its own for AegisEST.</value></data>
+  <data name="Finding.MissingProgram" xml:space="preserve"><value>The program {0} is missing. Install this role with the MSI first.</value></data>
+  <data name="Finding.UnreadableConfiguration" xml:space="preserve"><value>The current configuration cannot be read: {0}</value></data>
 </root>

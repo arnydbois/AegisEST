@@ -1,0 +1,13 @@
+{
+  "role": "domain",
+  "webName": "pki-admin.example.com",
+  "webAddress": "192.0.2.10",
+  "estServer": "EST1",
+  "authorityServer": "CA1",
+  "controlName": "est-control",
+  "gatewayName": "est-gateway",
+  "publisherName": "est-publish",
+  "administratorGroup": { "name": "AegisEST-Administrators", "exists": false },
+  "operatorGroup": { "name": "AegisEST-Operators", "exists": false },
+  "readerGroup": { "name": "AegisEST-Readers", "exists": false }
+}

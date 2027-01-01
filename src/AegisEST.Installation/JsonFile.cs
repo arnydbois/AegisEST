@@ -38,6 +38,19 @@ internal static class JsonFile
     /// <summary>Gives the content of a file.</summary>
     public static string Write(JsonObject file) => file.ToJsonString(Writing);
 
+    /// <summary>Whether a file already says the same. Its comments and its layout do not count.</summary>
+    public static bool Says(string path, string content)
+    {
+        try
+        {
+            return File.Exists(path) && JsonNode.DeepEquals(Read(File.ReadAllText(path), path), Read(content, path));
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Finds a part of a file, or adds it.</summary>
     public static JsonObject Part(JsonObject parent, string name)
     {

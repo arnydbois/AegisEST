@@ -3,8 +3,10 @@
 // Version     : 0.1.0-dev
 // Author      : GASTIGER Arnaud
 // Function    : Entry point of the installation assistant.
-// Description : Opens the window, or draws its pages for the tests.
-// Usage       : AegisEST.Setup [--language <culture> | --pictures <folder>]
+// Description : Opens the window, draws its pages for the tests, or works without a window for a deployment tool.
+// Usage       : AegisEST.Setup [--domain] [--language <culture>]
+//               AegisEST.Setup --pictures <folder>
+//               AegisEST.Setup --unattended <settings> --report <file> [--check] [--strict] [--language <culture>]
 //===============================================================================================================
 
 using System.Globalization;
@@ -17,6 +19,11 @@ internal static class Program
     [STAThread]
     private static int Main(string[] arguments)
     {
+        if (arguments.Contains(Unattended.Option))
+        {
+            return Unattended.RunAsync(arguments, Wizard.Programs, Console.Error).GetAwaiter().GetResult();
+        }
+
         ApplicationConfiguration.Initialize();
         if (arguments is ["--pictures", var folder])
         {
