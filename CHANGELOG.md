@@ -37,6 +37,7 @@ Notable changes to the project are recorded in this file.
 - Delta CRLs, with the setting `deltaCrls`. A certificate revoked at the authority is refused without waiting for the next complete CRL.
 - Folder of the technical log, chosen for each program on any partition, with one file a day.
 - Retention period of the audit log. A removal is recorded, waits for the syslog server, and leaves a log that can still be checked.
+- Test server: the two programs with a simulated authority, on Linux and Windows, for the automated tests of EST clients.
 - First interoperability results, for two vendors.
 - Guides to configure EST on Cisco and Allied Telesis switches.
 - Contribution rules, security policy and code of conduct.

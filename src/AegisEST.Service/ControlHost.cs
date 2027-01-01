@@ -66,8 +66,10 @@ public static class ControlHost
     /// <param name="options">Configuration.</param>
     /// <param name="revoker">Authority to use instead of the configured one, for tests.</param>
     /// <param name="reader">Records to use instead of those of the configured authority, for tests.</param>
+    /// <param name="settings">Durations and limits to use instead of the documented ones, for tests.</param>
     public static WebApplication Build(
-        ControlOptions options, ICertificateRevoker? revoker = null, IAuthorityReader? reader = null)
+        ControlOptions options, ICertificateRevoker? revoker = null, IAuthorityReader? reader = null,
+        EnrollmentSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (options.Crls.Concat(options.DeltaCrls).FirstOrDefault(a => !CrlReader.IsSupported(a)) is { } address)
@@ -97,7 +99,7 @@ public static class ControlHost
         var store = SqliteStore.Open(options.Database, TimeProvider.System);
         try
         {
-            return Build(builder, options, store, revoker, reader);
+            return Build(builder, options, store, revoker, reader, settings ?? new());
         }
         catch
         {
@@ -109,7 +111,7 @@ public static class ControlHost
     /// <summary>Prepares the program with the settings of the database.</summary>
     private static WebApplication Build(
         WebApplicationBuilder builder, ControlOptions file, SqliteStore store, ICertificateRevoker? revoker,
-        IAuthorityReader? reader)
+        IAuthorityReader? reader, EnrollmentSettings settings)
     {
         var (options, messages) = store.ChangeAsync(s => ControlSettings.Merge(file, s), CancellationToken.None)
             .GetAwaiter().GetResult();
@@ -118,7 +120,7 @@ public static class ControlHost
         // memory, and must be shared by every request.
         builder.Services
             .AddSingleton(TimeProvider.System)
-            .AddSingleton(new EnrollmentSettings())
+            .AddSingleton(settings)
             .AddSingleton(options)
             .AddSingleton<RevocationLists>()
             .AddSingleton<IRevocationStatus>(s => s.GetRequiredService<RevocationLists>())

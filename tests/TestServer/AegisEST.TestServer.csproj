@@ -1,0 +1,21 @@
+<!--=============================================================================================================
+ Name        : AegisEST.TestServer.csproj
+ Version     : 0.1.0-dev
+ Author      : GASTIGER Arnaud
+ Function    : Project of the test server.
+ Description : The gateway and the control program with a simulated authority, for the tests of EST clients. It is
+               never packaged nor installed.
+==============================================================================================================-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\AegisEST.CLI\AegisEST.CLI.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.Gateway\AegisEST.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\AegisEST.Service\AegisEST.Service.csproj" />
+    <Compile Include="..\Unit\LabAuthority.cs" LinkBase="Unit" />
+  </ItemGroup>
+</Project>

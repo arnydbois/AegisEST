@@ -12,6 +12,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -22,6 +23,7 @@
     <ProjectReference Include="..\..\src\AegisEST.Installation\AegisEST.Installation.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Service\AegisEST.Service.csproj" />
     <ProjectReference Include="..\..\src\AegisEST.Storage\AegisEST.Storage.csproj" />
+    <ProjectReference Include="..\TestServer\AegisEST.TestServer.csproj" />
     <!-- The enrollment and renewal tests run a second time here, on a real database. -->
     <Compile Include="..\Unit\*Tests.cs;..\Unit\World.cs;..\Unit\StoreData.cs;..\Unit\LabAuthority.cs;..\Unit\SilentConnections.cs"
              Exclude="..\Unit\DependencyTests.cs;..\Unit\CrlTests.cs" LinkBase="Unit" />

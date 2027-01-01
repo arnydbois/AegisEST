@@ -31,6 +31,7 @@
     <Project Path="tests/Integration/AegisEST.Tests.Integration.csproj" />
     <Project Path="tests/Protocol/AegisEST.Tests.Protocol.csproj" />
     <Project Path="tests/Security/AegisEST.Tests.Security.csproj" />
+    <Project Path="tests/TestServer/AegisEST.TestServer.csproj" />
     <Project Path="tests/Unit/AegisEST.Tests.Unit.csproj" />
     <Project Path="tests/Web/AegisEST.Tests.Web.csproj" />
   </Folder>
