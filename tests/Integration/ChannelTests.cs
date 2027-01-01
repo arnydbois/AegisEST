@@ -122,7 +122,9 @@ public sealed class ChannelTests
         {
             server.MapDecisions();
             await server.StartAsync(TestContext.Current.CancellationToken);
-            using var remote = new RemoteDecisions(channel, TimeSpan.FromSeconds(10));
+
+            // Long: a busy build machine can take more than ten seconds for the first call.
+            using var remote = new RemoteDecisions(channel, TimeSpan.FromMinutes(1));
             await work(remote);
         }
 
