@@ -14,6 +14,7 @@ using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace AegisEST.Tests.Integration;
 
@@ -47,6 +48,13 @@ public sealed class InstallerTests
 
         // The assistant opens in both languages, and gives back the values that it shows.
         Assert.Equal(0, (await Run(Path.Combine(Folder, Setup), "--pictures", Path.Combine(Installers!, "pictures"))).Code);
+
+        // Without a window, it gives an exit code and a report. This server has no domain, so it stops before any change.
+        Assert.Equal((2, "settingsRefused", "NoCertificate"), await Unattend("server", "problems", ("webCertificate", "")));
+        Assert.Equal((3, "prerequisiteMissing", "UnknownAccount"), await Unattend("server", "findings"));
+        Assert.Equal((3, "prerequisiteMissing", "MissingProgram"), await Unattend("publisher", "findings"));
+        Assert.Equal((3, "prerequisiteMissing", "NoDomain"), await Unattend("domain", "findings"));
+        Assert.False(Directory.Exists(@"C:\ProgramData\AegisEST"));
 
         // The other role is for another server, and the services wait for their account.
         Assert.False(Directory.Exists(Path.Combine(Folder, "publisher")));
@@ -173,6 +181,26 @@ public sealed class InstallerTests
                 await Task.Delay(500, Cancellation);
             }
         }
+    }
+
+    /// <summary>Runs the real program with a sample, as a deployment tool does.</summary>
+    /// <param name="role">Role of the sample.</param>
+    /// <param name="list">List of the report to read.</param>
+    /// <param name="changes">Settings to change in the sample.</param>
+    /// <returns>Exit code, result, and the first code of the list.</returns>
+    private static async Task<(int Code, string? Result, string? First)> Unattend(string role, string list, params (string Name, string Value)[] changes)
+    {
+        var settings = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "samples", $"setup-{role}.json"), Cancellation))!;
+        foreach (var (name, value) in changes)
+        {
+            settings[name] = value;
+        }
+
+        var (file, report) = (Path.Combine(Installers!, "settings.json"), Path.Combine(Installers!, "report.json"));
+        await File.WriteAllTextAsync(file, settings.ToJsonString(), Cancellation);
+        var (code, _) = await Run(Path.Combine(Folder, Setup), "--unattended", file, "--report", report);
+        var content = JsonNode.Parse(await File.ReadAllTextAsync(report, Cancellation))!;
+        return (code, (string?)content["result"], (string?)content[list]!.AsArray().First(f => (string?)f!["level"] is null or "error")!["code"]);
     }
 
     private static async Task Check(string program, params string[] arguments)

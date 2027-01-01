@@ -76,10 +76,60 @@ public sealed class ServerInstallation
         return
         [
             .. settings.Check(KeepsFiles),
+            .. Exists ? CheckFixed(settings) : [],
             .. Rules.CheckContent(nameof(ServerSettings.Database), settings.DataFolder, Settings.DataFolder),
             .. Rules.CheckContent(nameof(ServerSettings.ControlLogs), settings.ControlLogs, Settings.ControlLogs),
             .. Rules.CheckContent(nameof(ServerSettings.GatewayLogs), settings.GatewayLogs, Settings.GatewayLogs),
         ];
+    }
+
+    /// <summary>Lists the steps that have something to change, without changing anything.</summary>
+    /// <param name="settings">Settings, without any problem.</param>
+    /// <param name="programs">Folder that holds the folders <c>control</c> and <c>gateway</c>.</param>
+    /// <returns>Nothing if this server already has these settings, and its services run.</returns>
+    /// <exception cref="InstallationException">The key of a certificate cannot be used.</exception>
+    public IReadOnlyList<InstallationStep> Pending(ServerSettings settings, string programs) =>
+        Pending(settings, Path.Combine(programs, "control"), Path.Combine(programs, "gateway"));
+
+    /// <summary>Does the same with the folder of each program.</summary>
+    internal IReadOnlyList<InstallationStep> Pending(ServerSettings settings, string control, string gateway)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var (controlFile, gatewayFile) = (Path.Combine(_folder, "control.json"), Path.Combine(_folder, "gateway.json"));
+        var (controlProgram, gatewayProgram) = (Path.Combine(control, Control + ".exe"), Path.Combine(gateway, Gateway + ".exe"));
+        var controlAccount = WindowsRights.Resolve(settings.ControlAccount);
+        var gatewayAccount = WindowsRights.Resolve(settings.GatewayAccount);
+        var (controlContent, gatewayContent) = _configuration.Write(settings);
+
+        // The right to log on as a service is not read: a running service proves it, and a group policy can manage it.
+        return InstallationRun.Complete(
+            [
+                (InstallationStep.Folders, !WindowsRights.IsClosed(_folder) || !WindowsRights.IsClosed(settings.DataFolder, controlAccount)
+                    || !WindowsRights.IsClosed(settings.ControlLogs, controlAccount) || !WindowsRights.IsClosed(settings.GatewayLogs, gatewayAccount)),
+                (InstallationStep.Configuration, !JsonFile.Says(controlFile, controlContent) || !JsonFile.Says(gatewayFile, gatewayContent)
+                    || !WindowsRights.IsReadOnlyFor(controlFile, controlAccount) || !WindowsRights.IsReadOnlyFor(gatewayFile, gatewayAccount)),
+                (InstallationStep.Keys, !IsAllowed(settings.WebCertificate, controlAccount) || !IsAllowed(settings.GatewayCertificate, gatewayAccount)),
+                (InstallationStep.Services,
+                    !WindowsServices.IsInstalled(Control, InstallationRun.Command(controlProgram, controlFile), settings.ControlAccount)
+                    || !WindowsServices.IsInstalled(Gateway, InstallationRun.Command(gatewayProgram, gatewayFile), settings.GatewayAccount)
+                    || !WindowsServices.RestartsAfterFailure(Control) || !WindowsServices.MayRestart(Gateway, controlAccount)),
+                (InstallationStep.Firewall,
+                    !WindowsFirewall.IsAllowed(GatewayRule, gatewayProgram, IPEndPoint.Parse(settings.GatewayListen).Port, settings.GatewayNetworks)
+                    || !WindowsFirewall.IsAllowed(WebRule, controlProgram, IPEndPoint.Parse(settings.WebListen).Port, settings.WebNetworks)),
+            ],
+            WindowsServices.IsRunning(Control), WindowsServices.IsRunning(Gateway));
+
+        static bool IsAllowed(string thumbprint, System.Security.Principal.SecurityIdentifier account)
+        {
+            try
+            {
+                return thumbprint.Length == 0 || WindowsRights.IsKeyAllowed(thumbprint, account);
+            }
+            catch (Exception e) when (e is InvalidDataException or System.Security.Cryptography.CryptographicException)
+            {
+                throw new InstallationException(InstallationStep.Keys, e);
+            }
+        }
     }
 
     /// <summary>Applies the settings.</summary>
@@ -96,6 +146,24 @@ public sealed class ServerInstallation
         return Check(settings).Count == 0
             ? ApplyAsync(settings, Path.Combine(programs, "control"), Path.Combine(programs, "gateway"), progress, cancellationToken)
             : throw new ArgumentException("The settings have a problem.", nameof(settings));
+    }
+
+    /// <summary>The database and the logs would not follow a change of their folders.</summary>
+    private IEnumerable<Problem> CheckFixed(ServerSettings settings)
+    {
+        (string Setting, string New, string Current)[] folders =
+        [
+            (nameof(ServerSettings.Database), settings.Database, Settings.Database),
+            (nameof(ServerSettings.ControlLogs), settings.ControlLogs, Settings.ControlLogs),
+            (nameof(ServerSettings.GatewayLogs), settings.GatewayLogs, Settings.GatewayLogs),
+        ];
+        foreach (var (setting, path, current) in folders)
+        {
+            if (!path.TrimEnd('\\').Equals(current.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+            {
+                yield return new(setting, "FixedFolder", current);
+            }
+        }
     }
 
     /// <summary>Applies the settings, with the folder of each program.</summary>

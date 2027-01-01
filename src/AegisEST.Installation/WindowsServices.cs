@@ -53,6 +53,13 @@ internal static class WindowsServices
     private const int FailureActions = 2;
     private const int RestartAction = 1;
     private const int Dacl = 4;
+
+    /// <summary>Delay before a restart, in milliseconds.</summary>
+    private const int RestartDelay = 5000;
+
+    /// <summary>Time without a failure after which Windows counts from zero again, in seconds.</summary>
+    private const int ResetPeriod = 86400;
+
     private const int DoesNotExist = 1060;
 
     /// <summary>To read the state, start and stop, and nothing else.</summary>
@@ -107,10 +114,42 @@ internal static class WindowsServices
         }
     }
 
+    /// <summary>Whether a service already has this program and this account, and starts with Windows.</summary>
+    public static bool IsInstalled(string name, string command, string account)
+    {
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{name}");
+        return Find(name) is { } found && key?.GetValue("Start") is Automatic
+            && found.Command.Equals(command, StringComparison.OrdinalIgnoreCase)
+            && found.Account.Equals(account, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Whether a service runs, or is starting.</summary>
+    public static bool IsRunning(string name)
+    {
+        if (Find(name) is null)
+        {
+            return false;
+        }
+
+        using var controller = new ServiceController(name);
+        return controller.Status is ServiceControllerStatus.Running or ServiceControllerStatus.StartPending;
+    }
+
+    /// <summary>Whether Windows already starts a service again after each failure.</summary>
+    public static bool RestartsAfterFailure(string name)
+    {
+        // SERVICE_FAILURE_ACTIONS as Windows keeps it: five numbers, then the type and the delay of each action.
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{name}");
+        return key?.GetValue("FailureActions") is byte[] { Length: >= 44 } content
+            && BitConverter.ToInt32(content, 0) == ResetPeriod && BitConverter.ToInt32(content, 12) == 3
+            && Enumerable.Range(0, 3).All(i => BitConverter.ToInt32(content, 20 + (8 * i)) == RestartAction
+                && BitConverter.ToInt32(content, 24 + (8 * i)) == RestartDelay);
+    }
+
     /// <summary>Has Windows start a service again after each failure, 5 seconds later.</summary>
     public static void RestartAfterFailure(string name) => WithService(name, service =>
     {
-        var action = new RecoveryAction { Type = RestartAction, Delay = 5000 };
+        var action = new RecoveryAction { Type = RestartAction, Delay = RestartDelay };
         var size = Marshal.SizeOf<RecoveryAction>();
         var actions = Marshal.AllocHGlobal(3 * size);
         try
@@ -120,7 +159,7 @@ internal static class WindowsServices
                 Marshal.StructureToPtr(action, actions + (i * size), fDeleteOld: false);
             }
 
-            var recovery = new Recovery { ResetPeriod = 86400, Count = 3, Actions = actions };
+            var recovery = new Recovery { ResetPeriod = ResetPeriod, Count = 3, Actions = actions };
             Check(ChangeServiceConfig2(service, FailureActions, ref recovery));
         }
         finally
@@ -132,10 +171,7 @@ internal static class WindowsServices
     /// <summary>Lets one account start and stop a service. The same right of a previous account is removed.</summary>
     public static void AllowRestart(string name, SecurityIdentifier account) => WithService(name, service =>
     {
-        QueryServiceObjectSecurity(service, Dacl, null, 0, out var size);
-        var current = new byte[size];
-        Check(QueryServiceObjectSecurity(service, Dacl, current, size, out _));
-        var descriptor = new RawSecurityDescriptor(current, 0);
+        var descriptor = Rights(service);
         var rights = descriptor.DiscretionaryAcl!;
         for (var i = rights.Count - 1; i >= 0; i--)
         {
@@ -151,6 +187,25 @@ internal static class WindowsServices
         descriptor.GetBinaryForm(changed, 0);
         Check(SetServiceObjectSecurity(service, Dacl, changed));
     });
+
+    /// <summary>Whether this account, and no other one, was already let in by <see cref="AllowRestart"/>.</summary>
+    public static bool MayRestart(string name, SecurityIdentifier account)
+    {
+        var allowed = false;
+        WithService(name, service => allowed = Rights(service).DiscretionaryAcl!.OfType<CommonAce>()
+            .Where(a => a is { AceQualifier: AceQualifier.AccessAllowed, AccessMask: QueryStartStop })
+            .Select(a => a.SecurityIdentifier).SequenceEqual([account]));
+        return allowed;
+    }
+
+    /// <summary>Reads the rights on a service.</summary>
+    private static RawSecurityDescriptor Rights(nint service)
+    {
+        QueryServiceObjectSecurity(service, Dacl, null, 0, out var size);
+        var current = new byte[size];
+        Check(QueryServiceObjectSecurity(service, Dacl, current, size, out _));
+        return new(current, 0);
+    }
 
     /// <summary>Lets an account run a service, as the Services console does.</summary>
     public static void AllowLogOn(SecurityIdentifier account)

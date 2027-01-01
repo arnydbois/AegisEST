@@ -75,6 +75,20 @@ internal static partial class Rules
         return length == 32 ? address : $"{address}/{length}";
     }
 
+    /// <summary>Whether two lists name the same networks, whatever their order and their form.</summary>
+    public static bool SameNetworks(string first, string second)
+    {
+        return Read(first).SetEquals(Read(second));
+
+        static HashSet<string> Read(string value) => [.. SplitNetworks(value).Select(n =>
+        {
+            var network = Shorten(n);
+            return (IPNetwork.TryParse(network, out var found)
+                ? found.PrefixLength == (found.BaseAddress.GetAddressBytes().Length * 8) ? found.BaseAddress.ToString() : found.ToString()
+                : IPAddress.TryParse(network, out var address) ? address.ToString() : network).ToUpperInvariant();
+        })];
+    }
+
     /// <summary>Folder that holds a file.</summary>
     public static string Parent(string path) => path.LastIndexOf('\\') is > 0 and var end ? path[..end] : "";
 

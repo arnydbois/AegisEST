@@ -3,8 +3,8 @@
 // Version     : 0.1.0-dev
 // Author      : GASTIGER Arnaud
 // Function    : Checks what other administrators had to prepare for the EST server.
-// Description : Accounts, access groups, DNS and Kerberos names, certificates, ports and template. Only an account that
-//               does not exist prevents the installation: the rest can be corrected later.
+// Description : Accounts, access groups, DNS and Kerberos names, certificates, ports and template. Only what would
+//               prevent the services from starting is refused: the rest can be corrected later.
 //===============================================================================================================
 
 using System.Net;
@@ -36,7 +36,11 @@ public enum FindingLevel
 /// <param name="Level">Gravity.</param>
 /// <param name="Text">Key of the explanation, in the texts of the assistants.</param>
 /// <param name="Values">Values to put in the explanation.</param>
-public sealed record Finding(FindingLevel Level, string Text, params object[] Values);
+public sealed record Finding(FindingLevel Level, string Text, params object[] Values)
+{
+    /// <summary>Step that will make a planned change, if it is known.</summary>
+    public InstallationStep? Step { get; init; }
+}
 
 /// <summary>Checks made before the installation.</summary>
 [SupportedOSPlatform("windows")]
@@ -63,8 +67,9 @@ public static class ServerChecks
 
         Certificate(settings.GatewayCertificate, "");
         Certificate(settings.WebCertificate, webName);
-        Port(settings.GatewayListen, installed?.GatewayListen);
-        Port(settings.WebListen, installed?.WebListen);
+        HashSet<int> own = [.. Own("AegisEST.Gateway", installed?.GatewayListen), .. Own("AegisEST.Service", installed?.WebListen)];
+        Port(settings.GatewayListen);
+        Port(settings.WebListen);
         if (webName.Length > 0)
         {
             Try(() => Name(webName));
@@ -81,6 +86,10 @@ public static class ServerChecks
 
         return findings;
 
+        // When AegisEST is stopped, something else can have taken its port.
+        static int[] Own(string service, string? listen) =>
+            IPEndPoint.TryParse(listen ?? "", out var used) && WindowsServices.IsRunning(service) ? [used.Port] : [];
+
         void Try(Func<Finding> check) => ServerChecks.Try(findings, check);
 
         void Certificate(string thumbprint, string name)
@@ -91,13 +100,14 @@ public static class ServerChecks
             }
         }
 
-        void Port(string listen, string? current)
+        void Port(string listen)
         {
+            // A port can go from one program to the other: both stop before they start again.
             var wanted = IPEndPoint.Parse(listen);
-            if (current is null || !IPEndPoint.TryParse(current, out var used) || used.Port != wanted.Port)
+            if (!own.Contains(wanted.Port))
             {
                 Try(() => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(l => Overlaps(l, wanted))
-                    ? new(FindingLevel.Warning, "UsedPort", wanted.Port)
+                    ? new(FindingLevel.Error, "UsedPort", wanted.Port)
                     : new(FindingLevel.Good, "FreePort", wanted.Port));
             }
         }
@@ -175,7 +185,17 @@ public static class ServerChecks
             // With an alias, a browser can ask Kerberos for the name of the server instead.
             : !found.HostName.Equals(name, StringComparison.OrdinalIgnoreCase) && found.HostName.Contains('.', StringComparison.Ordinal)
                 ? new(FindingLevel.Warning, "AliasName", name, found.HostName)
+                // The Kerberos name of the server cannot belong to the website and to AegisEST.
+                : IsServer(name) && WindowsServices.Find("W3SVC") is not null ? new(FindingLevel.Warning, "ServerName", name)
                 : new(FindingLevel.Good, "GoodName", name);
+    }
+
+    /// <summary>Whether this is the name of this server itself, with or without its domain.</summary>
+    private static bool IsServer(string name)
+    {
+        var own = IPGlobalProperties.GetIPGlobalProperties();
+        return name.Equals(own.HostName, StringComparison.OrdinalIgnoreCase)
+            || name.Equals($"{own.HostName}.{own.DomainName}", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Checks that the Kerberos name of the web interface belongs to the control program.</summary>

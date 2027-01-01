@@ -8,6 +8,7 @@ Design of the installer. **It is not complete**: the MSI and the three assistant
 | Assistant of the *EST server* role | Written. Its work on Windows is tried at each change on a disposable server, without a domain. Not tried yet with gMSAs and in a domain |
 | Assistant of the *Publisher* role | Written, and tried in the same way |
 | Assistant that prepares the domain | Written. Its work is tried at each change on a disposable Samba domain. Not tried yet with a domain controller of Windows |
+| The same work [without a window](../installation/unattended.md), for a deployment tool | Written, and tried in the same way |
 | Signature | To do, for the first public release. Until then, an installer is only given for trials |
 
 ## Three steps
@@ -78,8 +79,9 @@ Before it changes anything, it checks the values, then what the other administra
 | Accounts and access groups exist, certificates are on the server | The installation is refused, because the services could not start |
 | This server can use both gMSAs | Warning |
 | The certificates are valid, and the one of the web interface contains its name | Warning |
-| The ports are free | Warning |
+| The ports are free | The installation is refused, for the same reason |
 | The DNS name leads to this server, and is not an alias | Warning |
+| The DNS name is not the one of the server itself, if IIS is there | Warning |
 | `HTTP/<name>` belongs to the account of the control program | Warning |
 | The authority is in the domain, and the gateway may enroll with at least one of its templates | Warning |
 

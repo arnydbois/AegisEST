@@ -21,5 +21,6 @@
 These guides will be written along with the features they describe:
 
 - [Installation](installation/README.md)
+  - [Installation without a window](installation/unattended.md)
 - [Configuration](configuration/README.md)
 - [Administration](administration/README.md)

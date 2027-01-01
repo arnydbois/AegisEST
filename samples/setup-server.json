@@ -1,0 +1,16 @@
+{
+  "role": "server",
+  "controlAccount": "EXAMPLE\\est-control$",
+  "gatewayAccount": "EXAMPLE\\est-gateway$",
+  "authority": "ca.example.com\\Example CA",
+  "gatewayListen": "0.0.0.0:8443",
+  "gatewayCertificate": "0123456789ABCDEF0123456789ABCDEF01234567",
+  "gatewayNetworks": ["192.0.2.0/24", "198.51.100.7"],
+  "webName": "pki-admin.example.com",
+  "webListen": "0.0.0.0:8444",
+  "webCertificate": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+  "webNetworks": ["203.0.113.0/24"],
+  "administrators": ["EXAMPLE\\AegisEST-Administrators"],
+  "operators": ["EXAMPLE\\AegisEST-Operators"],
+  "readers": ["EXAMPLE\\AegisEST-Readers"]
+}

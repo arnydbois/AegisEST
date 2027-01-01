@@ -87,8 +87,12 @@ public sealed class ServerInstallationTests : IDisposable
             ControlLogs = Path.Combine(Root, @"logs\control"),
             GatewayLogs = Path.Combine(Root, @"logs\gateway"),
         };
+        Assert.Equal(ServerInstallation.Steps.Skip(1), Pending(first, settings));
         var steps = await Apply(first, settings);
         Assert.Equal(ServerInstallation.Steps, steps);
+
+        // The same settings have nothing to change, whatever the form of the networks.
+        Assert.Equal([], Pending(ServerInstallation.Find(Root), settings with { GatewayNetworks = "198.51.100.7/32, 192.0.2.0/24" }));
 
         // Each program shows its own certificate: its account can read the key.
         Assert.Equal(devices, await Certificate(18446));
@@ -110,7 +114,11 @@ public sealed class ServerInstallationTests : IDisposable
         var second = ServerInstallation.Find(Root);
         Assert.True(second.Exists);
         Assert.Equivalent(settings with { GatewayNetworks = "192.0.2.0/24, 198.51.100.7" }, second.Settings, strict: true);
-        await Apply(second, second.Settings with { GatewayListen = "127.0.0.1:18448", WebNetworks = "192.0.2.0/24" });
+        var changed = second.Settings with { GatewayListen = "127.0.0.1:18448", WebNetworks = "192.0.2.0/24" };
+        Assert.Equal(
+            [InstallationStep.Stop, InstallationStep.Configuration, InstallationStep.Firewall, InstallationStep.Start], Pending(second, changed));
+        await Apply(second, changed);
+        Assert.Equal([], Pending(ServerInstallation.Find(Root), changed));
         Assert.Equal(devices, await Certificate(18448));
         Assert.Equal("192.0.2.0/24", ServerInstallation.Find(Root).Settings.WebNetworks);
         Assert.Single(Run("sc.exe", "sdshow", Gateway).Split("(A;;LCRPWP;;;NS)")[1..]);
@@ -121,8 +129,19 @@ public sealed class ServerInstallationTests : IDisposable
         Assert.Contains("nobody$", wrong.Message, StringComparison.Ordinal);
         Assert.Equal(devices, await Certificate(18448));
 
+        // A change made by hand is found, and so is a service that does not run.
+        var logs = new DirectoryInfo(settings.GatewayLogs);
+        var rights = logs.GetAccessControl();
+        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.WorldSid, null), FileSystemRights.Read, AccessControlType.Allow));
+        logs.SetAccessControl(rights);
+        Assert.Equal([InstallationStep.Stop, InstallationStep.Folders, InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
+        await Apply(ServerInstallation.Find(Root), changed);
+        WindowsServices.Stop(Gateway);
+        Assert.Equal([InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
+
         // The assistant never changes the rights of a folder that something else uses.
         Assert.Contains(second.Check(second.Settings with { ControlLogs = Environment.SystemDirectory }), p => p.Text == "UsedFolder");
+        Assert.Contains(second.Check(second.Settings with { Database = @"D:\other\aegisest.db" }), p => p.Text == "FixedFolder");
     }
 
     [Fact]
@@ -139,6 +158,9 @@ public sealed class ServerInstallationTests : IDisposable
         try
         {
             var steps = new Steps();
+            Assert.Equal(
+                [InstallationStep.Folders, InstallationStep.Configuration, InstallationStep.Services, InstallationStep.Start],
+                PublisherInstallation.Find(Root).PendingIn(AppContext.BaseDirectory, settings));
             await PublisherInstallation.Find(Root).ApplyInAsync(AppContext.BaseDirectory, settings, steps, Cancellation);
             Assert.Equal(steps.Order(), steps);
             Assert.Contains("RUNNING", Run("sc.exe", "query", Publisher), StringComparison.Ordinal);
@@ -150,6 +172,7 @@ public sealed class ServerInstallationTests : IDisposable
 
             var second = PublisherInstallation.Find(Root);
             Assert.Equal(settings, second.Settings);
+            Assert.Equal([], second.PendingIn(AppContext.BaseDirectory, settings));
             await second.ApplyInAsync(
                 AppContext.BaseDirectory, second.Settings with { PublisherAccount = ControlAccount }, new Steps(), Cancellation);
             Assert.Equal(ControlAccount, PublisherInstallation.Find(Root).Settings.PublisherAccount, ignoreCase: true);
@@ -165,6 +188,10 @@ public sealed class ServerInstallationTests : IDisposable
             await Task.Delay(2000, CancellationToken.None);
         }
     }
+
+    [SupportedOSPlatform("windows")]
+    private static IReadOnlyList<InstallationStep> Pending(ServerInstallation installation, ServerSettings settings) =>
+        installation.Pending(settings, AppContext.BaseDirectory, AppContext.BaseDirectory);
 
     /// <summary>Applies settings with the programs of these tests, which are all in one folder.</summary>
     [SupportedOSPlatform("windows")]

@@ -11,6 +11,7 @@
 
 using System.DirectoryServices.Protocols;
 using System.Net;
+using System.Text.Json.Nodes;
 using AegisEST.Installation;
 
 namespace AegisEST.Tests.Integration;
@@ -125,7 +126,12 @@ public sealed class DomainPreparationTests
 
         // The plan alone changes nothing.
         Assert.Equal(plan.Select(f => f.Text), preparation.Plan(settings).Select(f => f.Text));
-        await DomainPreparation.ApplyAsync(Open, settings, new Progress<InstallationStep>());
+
+        // Without a window: a check announces the changes, a first run makes them, and a second one has nothing to do.
+        Assert.Equal((0, true), await Unattend("--check"));
+        Assert.Equal(plan.Select(f => f.Text), preparation.Plan(settings).Select(f => f.Text));
+        Assert.Equal((0, true), await Unattend());
+        Assert.Equal((0, false), await Unattend());
         Assert.DoesNotContain(preparation.Plan(settings), f => f.Level is FindingLevel.Planned or FindingLevel.Error);
 
         var control = Assert.Single(Search(connection, "(sAMAccountName=est-control$)"));
@@ -154,6 +160,30 @@ public sealed class DomainPreparationTests
         var refused = await Assert.ThrowsAsync<InstallationException>(() => DomainPreparation.ApplyAsync(
             () => new(Connect(new("reader", "Disposable-2", "LAB"))), settings with { ReaderGroup = new("New readers", false) }, new Progress<InstallationStep>()));
         Assert.Equal((InstallationStep.Groups, Texts.Get("Error.AccessDenied")), (refused.Step, refused.Message));
+
+        async Task<(int Exit, bool Changed)> Unattend(params string[] options)
+        {
+            var folder = Directory.CreateTempSubdirectory("aegisest-");
+            try
+            {
+                var (file, report) = (Path.Combine(folder.FullName, "settings.json"), Path.Combine(folder.FullName, "report.json"));
+                await File.WriteAllTextAsync(file, """
+                    {
+                      "role": "domain", "webName": "pki-admin.lab.example.com", "webAddress": "192.0.2.10", "estServer": "EST1",
+                      "authorityServer": "CA1", "operatorGroup": { "name": "LAB\\Network team", "exists": true }
+                    }
+                    """, TestContext.Current.CancellationToken);
+                var exit = await Unattended.RunAsync(["--unattended", file, "--report", report, .. options], TextWriter.Null, f => Unattended.Domain(
+                    f, wanted => DomainPreparation.Check(Open, wanted), (wanted, progress) => DomainPreparation.ApplyAsync(Open, wanted, progress)));
+                var content = JsonNode.Parse(await File.ReadAllTextAsync(report, TestContext.Current.CancellationToken))!;
+                Assert.Equal((bool)content["changed"]! ? ["accounts", "principal", "groups", "address"] : [], content["changes"]!.AsArray().Select(c => (string?)c));
+                return (exit, (bool)content["changed"]!);
+            }
+            finally
+            {
+                folder.Delete(recursive: true);
+            }
+        }
 
         IEnumerable<string> Planned(DomainSettings wanted) =>
             preparation.Plan(wanted).Where(f => f.Level == FindingLevel.Planned).Select(f => f.Text);
