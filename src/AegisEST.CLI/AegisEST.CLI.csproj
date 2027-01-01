@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AegisEST.Tests.Integration" />
+    <InternalsVisibleTo Include="AegisEST.TestServer" />
     <ProjectReference Include="..\AegisEST.Channel\AegisEST.Channel.csproj" />
     <ProjectReference Include="..\AegisEST.Enrollment\AegisEST.Enrollment.csproj" />
     <ProjectReference Include="..\AegisEST.Lifecycle\AegisEST.Lifecycle.csproj" />

@@ -128,7 +128,7 @@ Rules that apply to any adapter:
 - The adapter returns the authority's own message to the operator, never to the device.
 - The reason sent to the authority is always `unspecified`; the reason given by the operator stays in AegisEST. `certificateHold` is excluded because it is reversible, whereas a revoked certificate must never be restored.
 
-A second adapter, a disposable lab authority, is planned for automated tests. It verifies that the abstraction does not hide AD CS assumptions, and lets protocol tests run on any system. It is never shipped in a release.
+A second adapter, a disposable lab authority, serves the automated tests. It verifies that the abstraction does not hide AD CS assumptions, and lets protocol tests run on any system. The [test server](../../tests/TestServer/README.md) also uses it, so that other projects can test an EST client against AegisEST. It is never shipped in a release.
 
 ## AD CS adapter
 

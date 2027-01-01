@@ -37,6 +37,7 @@ Notable changes to the project are recorded in this file.
 - Delta CRLs, with the setting `deltaCrls`. A certificate revoked at the authority is refused without waiting for the next complete CRL.
 - Folder of the technical log, chosen for each program on any partition, with one file a day.
 - Retention period of the audit log. A removal is recorded, waits for the syslog server, and leaves a log that can still be checked.
+- Test server: the two programs with a simulated authority, on Linux and Windows, for the automated tests of EST clients.
 - First interoperability results, for two vendors.
 - Guides to configure EST on Cisco and Allied Telesis switches.
 - Contribution rules, security policy and code of conduct.
@@ -55,6 +56,7 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- When the authority refuses a request, the device receives the HTTP status 502, and no longer 403. A wrong setting of the authority no longer looks like a ban of every device.
 - In the audit log of the web interface, a failed revocation is no longer called "Certificate revoked", nor a refusal "Certificate issued".
 - In French, the web interface also translates the explanation of a mistake, the problems of the CRLs and the details of the audit log. The log itself stays in English, as does its copy sent to a syslog server.
 - A name of a device that is not valid is named in the refusal, without a message from the system.

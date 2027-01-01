@@ -152,6 +152,7 @@ Some clients treat 202 as a failure. AegisEST still supports 202 in full. For th
 | 429 | Too many attempts, with `Retry-After` |
 | 500 | The authority issued a certificate that may not be delivered |
 | 501 | Known optional operation that is not implemented |
+| 502 | The authority refused the request, for example because of its policy or of a wrong setting. This says nothing against the device |
 | 503 | Authority or control process unavailable, issuance stopped, with `Retry-After` |
 
 The body is short plain text, as RFC 8951 specifies. It never says whether a device is banned rather than disabled, nor whether a device identifier exists.
