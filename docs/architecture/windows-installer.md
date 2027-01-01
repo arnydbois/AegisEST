@@ -8,7 +8,7 @@ Design of the installer. **It is not complete**: the MSI and the three assistant
 | Assistant of the *EST server* role | Written. Its work on Windows is tried at each change on a disposable server, without a domain. Not tried yet with gMSAs and in a domain |
 | Assistant of the *Publisher* role | Written, and tried in the same way |
 | Assistant that prepares the domain | Written. Its work is tried at each change on a disposable Samba domain. Not tried yet with a domain controller of Windows |
-| Signature | To do |
+| Signature | To do, for the first public release. Until then, an installer is only given for trials |
 
 ## Three steps
 
@@ -97,6 +97,6 @@ The CRLs, the profiles and the devices are then added in the web interface.
 - Programs go to `C:\Program Files\AegisEST`. Configuration, data and logs go to `C:\ProgramData\AegisEST`.
 - Nothing has to stay on the disk of Windows. A page of the installer chooses the folder of the programs, such as `D:\AegisEST`. The assistant then proposes `D:\AegisEST-data` for the configuration, the data and the logs. The database and the logs can also go elsewhere.
 - The folder of the programs is only for AegisEST. The installer closes it: only the system and the administrators write in it, because any user could otherwise replace the program of a service. A whole disk is refused.
-- An update keeps the configuration and the data. It will make a backup of the database first: this is not done yet, so make one on the *Backup* page.
+- An update keeps the configuration and the data. If the new version changes the tables of the database, the control program first copies it to the same folder, with the end `.bak`. An older version cannot open the changed database: to go back, restore this copy.
 - Each configuration file can only be read by the program that uses it. The previous one is kept next to it, with the end `.old`.
 - Removing the program also removes its services and its rules in the firewall. It keeps the database and the audit log.
