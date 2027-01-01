@@ -60,6 +60,17 @@ public sealed class DomainPreparationTests
         Assert.Equal((setting, problem), (found.Setting, found.Text));
     }
 
+    [Theory]
+    [InlineData("192.0.2.10", "192.0.2.10")]
+    [InlineData("127.0.0.1 2001:db8::1 169.254.7.7 192.0.2.10", "192.0.2.10")]
+    [InlineData("192.0.2.10 198.51.100.4*", "198.51.100.4")]
+    [InlineData("192.0.2.10 198.51.100.4", "")]
+    [InlineData("192.0.2.10* 198.51.100.4*", "")]
+    [InlineData("169.254.7.7", "")]
+    public void Address_of_the_server_is_only_proposed_without_a_doubt(string addresses, string expected) =>
+        // The star marks the address of a card with a gateway.
+        Assert.Equal(expected, LocalAddress.Choose(addresses.Split(' ').Select(a => (IPAddress.Parse(a.TrimEnd('*')), a.EndsWith('*')))));
+
     [Fact]
     public void Dns_record_has_the_form_of_the_directory()
     {

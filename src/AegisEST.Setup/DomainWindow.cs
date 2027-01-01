@@ -30,7 +30,7 @@ internal sealed class DomainWindow : Wizard
 
     /// <summary>Opens the assistant with a name in the domain of this computer.</summary>
     public DomainWindow()
-        : this(new() { WebName = Propose(IPGlobalProperties.GetIPGlobalProperties().DomainName) })
+        : this(Fill(new() { WebName = Propose(IPGlobalProperties.GetIPGlobalProperties().DomainName) }))
     {
         _live = true;
         Load += async (_, _) => await ListServers();
@@ -57,6 +57,10 @@ internal sealed class DomainWindow : Wizard
         _readers = AddGroup(groups, nameof(DomainSettings.ReaderGroup), current.ReaderGroup);
         Build(servers, accounts, groups);
     }
+
+    /// <summary>Adds the name and the address of this computer, if it is the EST server.</summary>
+    private static DomainSettings Fill(DomainSettings settings) => Directory.Exists(Path.Combine(Programs, "control"))
+        ? settings with { EstServer = Environment.MachineName, WebAddress = LocalAddress.Find() } : settings;
 
     protected override IReadOnlyList<InstallationStep> Steps => DomainPreparation.Steps;
 
