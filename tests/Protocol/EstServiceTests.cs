@@ -272,6 +272,18 @@ public sealed class EstServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Refusal_of_the_authority_does_not_look_like_a_refused_device()
+    {
+        await using var server = await EstServer.Start(_world);
+        using var client = server.Client();
+        _world.Authority.Answer = new AuthorityOutcome.Denied("internal rule");
+        var response = await client.SendAsync(
+            EstServer.Post("simpleenroll", World.Request(_key), await _world.Open()), Cancellation);
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+        Assert.DoesNotContain("internal", await response.Content.ReadAsStringAsync(Cancellation), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Without_the_control_process_nothing_is_submitted()
     {
         await using var server = await EstServer.Start(_world, decisions: new BrokenDecisions());

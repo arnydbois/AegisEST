@@ -97,6 +97,10 @@ public sealed record Refusal(RefusalReason Reason, TimeSpan? RetryAfter = null)
         RefusalReason.UnknownLabel or RefusalReason.UnsupportedOperation => 404,
         RefusalReason.TooManyFailures or RefusalReason.TooManyCertificates => 429,
         RefusalReason.CertificateWithheld => 500,
+
+        // Not 403, which tells a client that its device is refused: a wrong setting of the authority would then look
+        // like a ban of every device.
+        RefusalReason.AuthorityDenied => 502,
         RefusalReason.RevocationUnknown or RefusalReason.AuthorityUnavailable or RefusalReason.IssuanceStopped => 503,
         _ => 403,
     };

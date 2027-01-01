@@ -55,6 +55,7 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- When the authority refuses a request, the device receives the HTTP status 502, and no longer 403. A wrong setting of the authority no longer looks like a ban of every device.
 - In the audit log of the web interface, a failed revocation is no longer called "Certificate revoked", nor a refusal "Certificate issued".
 - In French, the web interface also translates the explanation of a mistake, the problems of the CRLs and the details of the audit log. The log itself stays in English, as does its copy sent to a syslog server.
 - A name of a device that is not valid is named in the refusal, without a message from the system.
