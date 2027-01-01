@@ -98,24 +98,25 @@ public sealed class TestServerTests : IDisposable
     [Fact]
     public async Task Lost_answer_is_given_again_until_the_end_of_the_window()
     {
-        await StartAsync("--repeat-window", "4");
+        await StartAsync("--repeat-window", "8");
         using var client = Client();
         using var identity = Join(await EnrollAsync(client));
         using var renewing = Client(identity);
         using var newKey = World.NewKey();
 
-        // The client stops waiting, but the certificate is issued all the same.
-        Assert.Equal(0, (await RunAsync("delay 1")).Code);
+        // The client stops waiting once the authority has the request: the certificate is issued all the same.
+        Assert.Equal(0, (await RunAsync("delay 3")).Code);
         using (var stop = CancellationTokenSource.CreateLinkedTokenSource(Cancellation))
         {
-            stop.CancelAfter(TimeSpan.FromMilliseconds(500));
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => SendAsync(renewing, "simplereenroll", newKey, cancellation: stop.Token));
+            var lost = SendAsync(renewing, "simplereenroll", newKey, cancellation: stop.Token);
+            await WaitForAsync("requests", "2");
+            await stop.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lost);
         }
 
         await WaitForAsync("status srv-lab-01", "replaced");
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(renewing, "simplereenroll", newKey)).Status);
-        await Task.Delay(TimeSpan.FromSeconds(4), Cancellation);
+        await Task.Delay(TimeSpan.FromSeconds(8), Cancellation);
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(renewing, "simplereenroll", newKey)).Status);
     }
 
@@ -133,7 +134,7 @@ public sealed class TestServerTests : IDisposable
     public async Task Unknown_command_is_refused_and_the_server_continues()
     {
         await StartAsync();
-        foreach (var command in new[] { "answer maybe", "answer 7", "delay -1", "validity 0", "nothing", "" })
+        foreach (var command in new[] { "answer maybe", "answer 7", "delay -1", "validity 0", "requests 1", "nothing", "" })
         {
             Assert.Equal((command, 2), (command, (await RunAsync(command)).Code));
         }

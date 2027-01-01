@@ -53,6 +53,9 @@ internal sealed class SimulatedAuthority(string crl) : ICertificateIssuer, ICert
     /// <summary>Validity of the next certificates.</summary>
     public TimeSpan Validity { get; set; } = TimeSpan.FromDays(730);
 
+    /// <summary>Number of requests received, also while their answer is delayed.</summary>
+    public int Requests => Volatile.Read(ref _requests);
+
     /// <summary>Issuing authority, then root.</summary>
     public IReadOnlyList<byte[]> Chain => _authority.Chain;
 

@@ -99,10 +99,14 @@ internal sealed class LabServer : IAsyncDisposable
             case ["validity", var text] when TryReadSeconds(text, out var validity) && validity > TimeSpan.Zero:
                 _authority.Validity = validity;
                 return 0;
-            case ["answer" or "delay" or "validity", ..] or []:
+            case ["requests"]:
+                await output.WriteLineAsync(_authority.Requests.ToString(CultureInfo.InvariantCulture))
+                    .ConfigureAwait(false);
+                return 0;
+            case ["answer" or "delay" or "validity" or "requests", ..] or []:
                 await output.WriteLineAsync(
-                    "answer issue|pending|deny|unavailable|withhold, delay <seconds>, validity <seconds>, or a command "
-                    + "of aegisest without its database.").ConfigureAwait(false);
+                    "answer issue|pending|deny|unavailable|withhold, delay <seconds>, validity <seconds>, requests, or a "
+                    + "command of aegisest without its database.").ConfigureAwait(false);
                 return 2;
             default:
                 return await Commands.RunAsync([words[0], Database, .. words[1..]], output, output)

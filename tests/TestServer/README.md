@@ -46,8 +46,9 @@ Write one command in each line of the standard input. The answer can have severa
 | `answer <answer>` | Chooses what the authority does from now on, see below |
 | `delay <seconds>` | Time that the authority takes to answer. A client that stops waiting loses the answer, but the certificate exists |
 | `validity <seconds>` | Validity of the next certificates. AegisEST still refuses more than the limit of the profile |
+| `requests` | Shows how many requests the authority received. With `delay`, a test can wait for the request to arrive before it stops the client |
 
-Except for the last three, these are the [commands of `aegisest`](../../docs/administration/README.md), without the database.
+Except for the last four, these are the [commands of `aegisest`](../../docs/administration/README.md), without the database.
 
 | Answer | The client receives |
 |---|---|
