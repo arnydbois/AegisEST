@@ -51,7 +51,7 @@
   <data name="Field.GatewayNetworks" xml:space="preserve"><value>Networks of the devices</value></data>
   <data name="Hint.GatewayNetworks" xml:space="preserve"><value>For the Windows firewall: a network with its mask in CIDR form (192.0.2.0/24) or a single address (198.51.100.7), separated by commas. A star (*) allows every address.</value></data>
   <data name="Field.WebNetworks" xml:space="preserve"><value>Networks of the administrators</value></data>
-  <data name="Hint.WebNetworks" xml:space="preserve"><value>For the Windows firewall: a network with its mask in CIDR form (192.0.2.0/24) or a single address (198.51.100.7), separated by commas.</value></data>
+  <data name="Hint.WebNetworks" xml:space="preserve"><value>For the Windows firewall: a network with its mask in CIDR form (192.0.2.0/24) or a single address (198.51.100.7), separated by commas. A star (*) allows every address, which is not advised here.</value></data>
   <data name="Field.Administrators" xml:space="preserve"><value>Administrators</value></data>
   <data name="Hint.Administrators" xml:space="preserve"><value>They manage the profiles and the settings. At least one is needed.</value></data>
   <data name="Field.Operators" xml:space="preserve"><value>Operators</value></data>

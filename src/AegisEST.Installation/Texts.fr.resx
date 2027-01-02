@@ -51,7 +51,7 @@
   <data name="Field.GatewayNetworks" xml:space="preserve"><value>Réseaux des équipements</value></data>
   <data name="Hint.GatewayNetworks" xml:space="preserve"><value>Pour le pare-feu Windows : un réseau avec son masque en notation CIDR (192.0.2.0/24) ou une adresse seule (198.51.100.7), séparés par des virgules. Une étoile (*) autorise toutes les adresses.</value></data>
   <data name="Field.WebNetworks" xml:space="preserve"><value>Réseaux des administrateurs</value></data>
-  <data name="Hint.WebNetworks" xml:space="preserve"><value>Pour le pare-feu Windows : un réseau avec son masque en notation CIDR (192.0.2.0/24) ou une adresse seule (198.51.100.7), séparés par des virgules.</value></data>
+  <data name="Hint.WebNetworks" xml:space="preserve"><value>Pour le pare-feu Windows : un réseau avec son masque en notation CIDR (192.0.2.0/24) ou une adresse seule (198.51.100.7), séparés par des virgules. Une étoile (*) autorise toutes les adresses, ce qui est déconseillé ici.</value></data>
   <data name="Field.Administrators" xml:space="preserve"><value>Administrateurs</value></data>
   <data name="Hint.Administrators" xml:space="preserve"><value>Ils gèrent les profils et les paramètres. Il en faut au moins un.</value></data>
   <data name="Field.Operators" xml:space="preserve"><value>Opérateurs</value></data>
