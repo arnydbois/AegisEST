@@ -110,7 +110,18 @@ else
         OpenAsync(() => Api.PostAsync<SignInRequest, Caller>("session", new(_name ?? "", _password ?? "")));
 
     /// <summary>Signs in with the Windows session, which the browser gives by itself or after a question.</summary>
-    private Task UseWindowsAsync() => OpenAsync(() => Api.PostAsync<Caller>("session/windows"));
+    private Task UseWindowsAsync() => OpenAsync(async () =>
+    {
+        try
+        {
+            return await Api.PostAsync<Caller>("session/windows");
+        }
+        catch (ApiException e) when (e.Code == "authentication-required")
+        {
+            // The browser gave nothing: the usual message would not tell that it does not trust this site.
+            throw new ApiException("windows-session-missing", e.Message);
+        }
+    });
 
     /// <summary>Opens a session. Whatever happens, the password does not stay in the page.</summary>
     private async Task OpenAsync(Func<Task<Caller>> signIn)

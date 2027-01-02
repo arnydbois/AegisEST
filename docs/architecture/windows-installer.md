@@ -48,7 +48,7 @@ The MSI only writes the programs. An assistant, opened at the end, does what dep
 | Services of an installation by hand, in another folder | Tries to start them again, until the assistant moves them. If their programs are gone, the installation goes on |
 | Older version | Refused: it could not read the database |
 | Failure | Puts the previous version back |
-| Removal | Removes the programs and the services. Never touches the configuration, the data or the logs |
+| Removal | Removes the programs, the services, the shortcut on the desktop and the trusted site of the browsers. Never touches the configuration, the data or the logs |
 
 After a first installation, its last page offers to open the assistant. It stays in the Start menu, as *Configure AegisEST*. The one of the domain is there as *Prepare the domain for AegisEST*, if it was chosen.
 

@@ -71,7 +71,21 @@ internal sealed class SettingsFile
     /// <summary>Reads the settings of the EST server.</summary>
     /// <param name="current">Settings in use, or the usual ones.</param>
     /// <returns>The settings, and the DNS name of the web interface.</returns>
-    public (ServerSettings Settings, string WebName) Server(ServerSettings current) => (new()
+    public (ServerSettings Settings, string WebName) Server(ServerSettings current)
+    {
+        var name = Text("WebName", "");
+        var shortcut = Read(nameof(current.DesktopShortcut), current.DesktopShortcut.Length > 0, "true", node => node.GetValue<bool>());
+        var signIn = Read(nameof(current.WindowsSignIn), current.WindowsSignIn.Length > 0, "true", node => node.GetValue<bool>());
+        var settings = ServerOnly(current);
+        return (settings with
+        {
+            DesktopShortcut = shortcut ? WebShortcut.Address(name, settings.WebListen) : "",
+            WindowsSignIn = signIn ? name : "",
+        }, name);
+    }
+
+    /// <summary>Reads the settings that do not depend on each other.</summary>
+    private ServerSettings ServerOnly(ServerSettings current) => new()
     {
         ControlAccount = Text(nameof(current.ControlAccount), current.ControlAccount),
         GatewayAccount = Text(nameof(current.GatewayAccount), current.GatewayAccount),
@@ -88,7 +102,7 @@ internal sealed class SettingsFile
         Database = Text(nameof(current.Database), current.Database),
         ControlLogs = Text(nameof(current.ControlLogs), current.ControlLogs),
         GatewayLogs = Text(nameof(current.GatewayLogs), current.GatewayLogs),
-    }, Text("WebName", ""));
+    };
 
     /// <summary>Reads the settings of the publisher.</summary>
     public PublisherSettings Publisher(PublisherSettings current) => new()

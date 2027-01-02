@@ -191,6 +191,17 @@ public sealed class InterfaceTests(Chrome chrome) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Browser_that_keeps_the_windows_session_tells_what_to_do()
+    {
+        // The real answer needs a domain. This one is what the browser gives when it does not trust the site.
+        var page = await _site.OpenAsync(chrome, identity: null, language: "fr-FR");
+        await page.RouteAsync("**/session/windows", route => route.FulfillAsync(
+            new() { Status = 401, ContentType = "application/problem+json", Body = """{"code":"authentication-required","title":"x"}""" }));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Utiliser ma session Windows" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("zone Intranet local");
+    }
+
+    [Fact]
     public async Task Server_without_windows_accounts_asks_for_no_password()
     {
         await using var site = await Site.StartAsync(windowsAccounts: false);

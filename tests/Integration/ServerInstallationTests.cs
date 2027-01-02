@@ -52,6 +52,8 @@ public sealed class ServerInstallationTests : IDisposable
 
             Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST EST");
             Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST Web");
+            IntranetZone.Write("");
+            File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url"));
             using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine, OpenFlags.ReadWrite);
             _certificates.ForEach(store.Remove);
 
@@ -82,6 +84,8 @@ public sealed class ServerInstallationTests : IDisposable
             WebListen = "127.0.0.1:18447",
             WebCertificate = web,
             WebNetworks = "*",
+            DesktopShortcut = "https://est.example.com:18447/",
+            WindowsSignIn = "est.example.com",
             Administrators = [@"BUILTIN\Administrators"],
             Database = Path.Combine(Root, @"data\aegisest.db"),
             ControlLogs = Path.Combine(Root, @"logs\control"),
@@ -122,6 +126,26 @@ public sealed class ServerInstallationTests : IDisposable
         Assert.Equal(devices, await Certificate(18448));
         Assert.Equal("192.0.2.0/24", ServerInstallation.Find(Root).Settings.WebNetworks);
         Assert.Single(Run("sc.exe", "sdshow", Gateway).Split("(A;;LCRPWP;;;NS)")[1..]);
+
+        // The shortcut is on the desktop of every user, and can be removed.
+        var shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url");
+        Assert.Contains("URL=https://est.example.com:18447/", await File.ReadAllLinesAsync(shortcut, Cancellation));
+        changed = changed with { DesktopShortcut = "" };
+        Assert.Equal([InstallationStep.Stop, InstallationStep.Shortcut, InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
+        await Apply(ServerInstallation.Find(Root), changed);
+        Assert.False(File.Exists(shortcut));
+
+        // So are the sites to which the browsers give the Windows session.
+        Assert.Equal(1, Zone("est.example.com"));
+        foreach (var site in (string[])["est.lab.EXAMPLE.com", "est.example.co.uk", "example.net", ""])
+        {
+            changed = changed with { WindowsSignIn = site };
+            Assert.Equal([InstallationStep.Stop, InstallationStep.Trust, InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
+            await Apply(ServerInstallation.Find(Root), changed);
+            Assert.Equal(site, ServerInstallation.Find(Root).Settings.WindowsSignIn);
+            Assert.True(site.Length == 0 || Zone(site) == 1, site);
+            Assert.NotEqual(1, Zone("est.example.com"));
+        }
 
         // A mistake is told with its step, before anything stops.
         var wrong = await Assert.ThrowsAsync<InstallationException>(
@@ -266,5 +290,39 @@ public sealed class ServerInstallationTests : IDisposable
     private sealed class Steps : List<InstallationStep>, IProgress<InstallationStep>
     {
         public void Report(InstallationStep value) => Add(value);
+    }
+
+    /// <summary>
+    /// Asks Windows for the zone of a site, as the browsers do. The local intranet is 1. A program reads the zones once:
+    /// each question needs a new one, as a browser must be opened again.
+    /// </summary>
+    private static int Zone(string site)
+    {
+        var script = $$"""
+            Add-Type -TypeDefinition @'
+            using System;
+            using System.Runtime.InteropServices;
+            [ComImport, Guid("79eac9ee-baf9-11ce-8c82-00aa004ba90b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+            public interface IManager
+            {
+                [PreserveSig] int SetSecuritySite(IntPtr site);
+                [PreserveSig] int GetSecuritySite(out IntPtr site);
+                [PreserveSig] int MapUrlToZone([MarshalAs(UnmanagedType.LPWStr)] string url, out int zone, int flags);
+            }
+            public static class Zones
+            {
+                public static int Of(string url)
+                {
+                    int zone;
+                    var type = Type.GetTypeFromCLSID(new Guid("7b8a2d94-0ac9-11d1-896c-00c04fb6bfc4"));
+                    Marshal.ThrowExceptionForHR(((IManager)Activator.CreateInstance(type)).MapUrlToZone(url, out zone, 0));
+                    return zone;
+                }
+            }
+            '@
+            "zone=" + [Zones]::Of("https://{{site}}:18447/")
+            """;
+        var output = Run("powershell.exe", "-NoProfile", "-EncodedCommand", Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)));
+        return int.Parse(output.Split("zone=")[1].Trim(), System.Globalization.CultureInfo.InvariantCulture);
     }
 }

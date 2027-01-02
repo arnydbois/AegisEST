@@ -29,6 +29,8 @@ internal sealed class ServerWindow : Wizard
     private readonly TextBox _webListen = new();
     private readonly ComboBox _webCertificate = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly ComboBox _webName = new();
+    private readonly CheckBox _shortcut = new();
+    private readonly CheckBox _signIn = new();
     private readonly TextBox _webNetworks = new();
     private readonly TextBox _administrators = Lines();
     private readonly TextBox _operators = Lines();
@@ -72,6 +74,8 @@ internal sealed class ServerWindow : Wizard
             ? name : DomainWindow.Propose(Computer.DomainName));
         web.AddField("WebName", _webName);
         web.AddField(nameof(ServerSettings.WebNetworks), _webNetworks);
+        web.AddOption(nameof(ServerSettings.DesktopShortcut), _shortcut);
+        web.AddOption(nameof(ServerSettings.WindowsSignIn), _signIn);
         var access = new Page("Access");
         access.AddField(nameof(ServerSettings.Administrators), _administrators);
         access.AddField(nameof(ServerSettings.Operators), _operators);
@@ -99,6 +103,8 @@ internal sealed class ServerWindow : Wizard
         WebListen = _webListen.Text.Trim(),
         WebCertificate = Chosen(_webCertificate),
         WebNetworks = _webNetworks.Text.Trim(),
+        DesktopShortcut = _shortcut.Checked ? Address() : "",
+        WindowsSignIn = _signIn.Checked ? _webName.Text.Trim() : "",
         Administrators = Split(_administrators),
         Operators = Split(_operators),
         Readers = Split(_readers),
@@ -118,6 +124,12 @@ internal sealed class ServerWindow : Wizard
         _gatewayNetworks.Text = _current.GatewayNetworks;
         _webListen.Text = _current.WebListen;
         _webNetworks.Text = _current.WebNetworks;
+        _shortcut.Checked = _current.DesktopShortcut.Length > 0;
+
+        _signIn.Checked = _current.WindowsSignIn.Length > 0;
+
+        // A certificate can have several names: these options tell which one is used.
+        _webName.Text = _current.WindowsSignIn.Length > 0 ? _current.WindowsSignIn : WebShortcut.NameOf(_current.DesktopShortcut);
         Join(_administrators, _current.Administrators);
         Join(_operators, _current.Operators);
         Join(_readers, _current.Readers);
@@ -206,10 +218,10 @@ internal sealed class ServerWindow : Wizard
 
     protected override (string Text, string? Address) Farewell()
     {
-        var name = _webName.Text.Trim();
-        var port = _webListen.Text[(_webListen.Text.LastIndexOf(':') + 1)..].Trim();
-        return (Texts.Get("Done", _controlAccount.Text.Trim()), name.Length > 0 ? $"https://{name}:{port}/" : null);
+        return (Texts.Get("Done", _controlAccount.Text.Trim()), _webName.Text.Trim().Length > 0 ? Address() : null);
     }
+
+    private string Address() => WebShortcut.Address(_webName.Text.Trim(), _webListen.Text.Trim());
 
     /// <summary>Lists the authorities of the domain. Without an answer, the address can still be typed.</summary>
     private async Task ListAuthorities()

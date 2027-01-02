@@ -166,8 +166,8 @@ public static class Unattended
             () =>
             [
                 .. installation.Check(settings),
-                // Without this name, neither the DNS nor Kerberos can be checked, and nobody would know.
-                .. Rules.HostName().IsMatch(name) ? Array.Empty<Problem>() : [new(nameof(DomainSettings.WebName), "BadHostName")],
+                // Without this name, neither the DNS nor Kerberos can be checked, and nobody would know. With an option that holds it, the settings already check it.
+                .. Rules.HostName().IsMatch(name) || settings.DesktopShortcut.Length + settings.WindowsSignIn.Length > 0 ? Array.Empty<Problem>() : [new(nameof(DomainSettings.WebName), "BadHostName")],
             ],
             () => Programs(programs, @"control\AegisEST.Service.exe", @"gateway\AegisEST.Gateway.exe") is { Count: > 0 } missing
                 ? missing : ServerChecks.Run(settings, name, installation.Exists ? installation.Settings : null),

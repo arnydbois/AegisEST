@@ -20,7 +20,7 @@ public sealed class ServerInstallation
     public static IReadOnlyList<InstallationStep> Steps { get; } =
     [
         InstallationStep.Stop, InstallationStep.Folders, InstallationStep.Configuration, InstallationStep.Keys,
-        InstallationStep.Services, InstallationStep.Firewall, InstallationStep.Start,
+        InstallationStep.Services, InstallationStep.Firewall, InstallationStep.Shortcut, InstallationStep.Trust, InstallationStep.Start,
     ];
 
     private const string Control = "AegisEST.Service";
@@ -42,6 +42,8 @@ public sealed class ServerInstallation
         {
             GatewayNetworks = WindowsFirewall.Networks(GatewayRule) ?? "",
             WebNetworks = WindowsFirewall.Networks(WebRule) ?? "",
+            DesktopShortcut = WebShortcut.Read(),
+            WindowsSignIn = IntranetZone.Read(),
         };
     }
 
@@ -116,6 +118,8 @@ public sealed class ServerInstallation
                 (InstallationStep.Firewall,
                     !WindowsFirewall.IsAllowed(GatewayRule, gatewayProgram, IPEndPoint.Parse(settings.GatewayListen).Port, settings.GatewayNetworks)
                     || !WindowsFirewall.IsAllowed(WebRule, controlProgram, IPEndPoint.Parse(settings.WebListen).Port, settings.WebNetworks)),
+                (InstallationStep.Shortcut, WebShortcut.Read() != settings.DesktopShortcut),
+                (InstallationStep.Trust, IntranetZone.Read() != settings.WindowsSignIn),
             ],
             WindowsServices.IsRunning(Control), WindowsServices.IsRunning(Gateway));
 
@@ -224,6 +228,12 @@ public sealed class ServerInstallation
                 GatewayRule, gatewayProgram, IPEndPoint.Parse(settings.GatewayListen).Port, Rules.SplitNetworks(settings.GatewayNetworks));
             WindowsFirewall.Allow(
                 WebRule, controlProgram, IPEndPoint.Parse(settings.WebListen).Port, Rules.SplitNetworks(settings.WebNetworks));
+
+            begin(InstallationStep.Shortcut);
+            WebShortcut.Write(settings.DesktopShortcut, Path.Combine(Path.GetDirectoryName(control)!, "setup", "AegisEST.Setup.exe"));
+
+            begin(InstallationStep.Trust);
+            IntranetZone.Write(settings.WindowsSignIn);
 
             begin(InstallationStep.Start);
             await WindowsServices.StartAsync(Control, cancellationToken).ConfigureAwait(false);
