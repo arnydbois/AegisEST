@@ -56,7 +56,7 @@ internal static class Pictures
     };
 
     /// <summary>Draws every page.</summary>
-    /// <returns>0, or 1 if a value was lost.</returns>
+    /// <returns>0, or 1 if a value was lost or a text was cut.</returns>
     public static int Draw(string folder)
     {
         foreach (var language in new[] { "en", "fr" })
@@ -90,6 +90,13 @@ internal static class Pictures
 
                 window.Go(i);
                 Save(window, Path.Combine(folder, language, $"{i + 1}.png"));
+
+                // Unlike a label, a checkbox does not go to the next line: its text would be cut.
+                var page = window.Pages[i];
+                if (page.Controls.OfType<CheckBox>().Any(c => c.PreferredSize.Width > page.ClientSize.Width - page.Padding.Horizontal))
+                {
+                    return 1;
+                }
             }
 
             using var request = new CertificateWindow("pki-admin.example.com", [new("WebServerP384", "Web server P-384", "ECDSA", 384)]);
