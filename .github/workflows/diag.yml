@@ -1,0 +1,17 @@
+name: diag
+on:
+  push:
+    branches: [claude/project-thread-a7bhom]
+permissions: {}
+jobs:
+  pictures:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet build src/AegisEST.Setup -c Release -o out
+      - run: |
+          $p = Start-Process out\AegisEST.Setup.exe -ArgumentList '--pictures',"$pwd\pictures" -Wait -PassThru
+          "exit $($p.ExitCode)"
+      - uses: actions/upload-artifact@v4
+        with: { name: pictures, path: pictures, retention-days: 1 }
