@@ -49,8 +49,9 @@ Start from a sample: [`setup-server.json`](../../samples/setup-server.json), [`s
 | `webListen` | Address and port of the web interface | `0.0.0.0:8444` |
 | `gatewayCertificate`, `webCertificate` | Thumbprint | Required |
 | `gatewayNetworks`, `webNetworks` | List of networks for the Windows firewall. `["*"]` is every address | Required |
-| `webName` | DNS name of the web interface, for the checks. It is not stored, except in the shortcut | Required at each run |
+| `webName` | DNS name of the web interface, for the checks. It is not stored, except for the two options below | Required at each run |
 | `desktopShortcut` | `true` for a shortcut to the web interface on the desktop of every user of this server, `false` to remove it | No shortcut |
+| `windowsSignIn` | `true` to let the browsers of this server sign in with the Windows session of their user, `false` to stop it. It puts `webName` in the *Local intranet* zone, for every user of this server | Not changed |
 | `administrators`, `operators`, `readers` | Lists of groups or accounts, as `EXAMPLE\\group` | One administrator at least |
 | `database` | Path of the database | `C:\ProgramData\AegisEST\data\aegisest.db` |
 | `controlLogs`, `gatewayLogs` | Folders of the technical logs | In `C:\ProgramData\AegisEST\logs` |
@@ -93,7 +94,7 @@ As an administrator of the server, or as a domain administrator for the role `do
 
 `AegisEST.Setup.exe` is a program with windows, so an interactive console does not wait for its end. Ansible (`win_command`) does. In PowerShell, use `Start-Process -Wait -PassThru` and read `ExitCode`.
 
-**It can be run again.** The configuration files, the rights on the folders and the keys, the services, the firewall rules and the shortcut are compared with the settings. If nothing differs and the services run, nothing is changed and no service restarts. Otherwise all the steps are done again, and the services restart once. What the file does not know, such as the CRLs or the syslog server, is kept.
+**It can be run again.** The configuration files, the rights on the folders and the keys, the services, the firewall rules, the shortcut and the trusted site are compared with the settings. If nothing differs and the services run, nothing is changed and no service restarts. Otherwise all the steps are done again, and the services restart once. What the file does not know, such as the CRLs or the syslog server, is kept.
 
 ### Exit codes
 
@@ -135,7 +136,7 @@ With a wrong command or a report that cannot be written, the code is 2 and there
 |---|---|
 | `result`, `exitCode` | As above. Both are `null` while the program works, or if it was stopped |
 | `changed` | Whether something was changed. With `--check`, whether something would be. After a failure, `true` as soon as a step began |
-| `changes` | What had to change: `stop`, `folders`, `configuration`, `keys`, `services`, `firewall`, `shortcut`, `start`, and for the domain `accounts`, `principal`, `groups`, `address`. `stop` means that running services restart |
+| `changes` | What had to change: `stop`, `folders`, `configuration`, `keys`, `services`, `firewall`, `shortcut`, `trust`, `start`, and for the domain `accounts`, `principal`, `groups`, `address`. `stop` means that running services restart |
 | `problems` | Refused settings: `setting`, `code`, `value`, `message` |
 | `findings` | Results of the checks: `level` (`good`, `planned`, `warning`, `error`), `code`, `values`, `message` |
 | `failure` | `step` and `message`. `step` is `null` if the failure is not in a step |

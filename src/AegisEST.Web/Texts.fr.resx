@@ -398,6 +398,7 @@
   <data name="Problem_kerberos-required" xml:space="preserve"><value>Windows a utilisé NTLM au lieu de Kerberos. Ouvrez cette page avec le nom complet du serveur.</value></data>
   <data name="Problem_sign-in-refused" xml:space="preserve"><value>Le nom ou le mot de passe est faux, ou ce compte ne peut pas être utilisé.</value></data>
   <data name="Problem_too-many-attempts" xml:space="preserve"><value>Trop d’essais refusés. Attendez 15 minutes avant de réessayer.</value></data>
+  <data name="Problem_windows-session-missing" xml:space="preserve"><value>Le navigateur n’a pas donné votre session Windows. Connectez-vous avec votre mot de passe, ou demandez à votre administrateur d’ajouter ce site à la zone Intranet local.</value></data>
   <data name="Problem_windows-not-used" xml:space="preserve"><value>Aucun compte Windows n’a de rôle dans AegisEST. Utilisez un certificat accepté.</value></data>
   <data name="Problem_domain-unavailable" xml:space="preserve"><value>AegisEST n’a pas pu vérifier le mot de passe auprès du domaine. Ouvrez cette page avec le nom complet du serveur. Si le message reste, le journal du serveur en donne la raison.</value></data>
   <data name="Problem_unknown-device" xml:space="preserve"><value>Cet équipement n’existe pas.</value></data>

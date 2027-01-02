@@ -30,6 +30,7 @@ internal sealed class ServerWindow : Wizard
     private readonly ComboBox _webCertificate = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly ComboBox _webName = new();
     private readonly CheckBox _shortcut = new() { Text = Texts.Get("DesktopShortcut"), AutoSize = true, Margin = new(0, 10, 0, 6) };
+    private readonly CheckBox _signIn = new() { Text = Texts.Get("WindowsSignIn"), AutoSize = true, Margin = new(0, 0, 0, 6) };
     private readonly TextBox _webNetworks = new();
     private readonly TextBox _administrators = Lines();
     private readonly TextBox _operators = Lines();
@@ -74,6 +75,7 @@ internal sealed class ServerWindow : Wizard
         web.AddField("WebName", _webName);
         web.AddField(nameof(ServerSettings.WebNetworks), _webNetworks);
         web.Add(_shortcut);
+        web.Add(_signIn);
         var access = new Page("Access");
         access.AddField(nameof(ServerSettings.Administrators), _administrators);
         access.AddField(nameof(ServerSettings.Operators), _operators);
@@ -102,6 +104,7 @@ internal sealed class ServerWindow : Wizard
         WebCertificate = Chosen(_webCertificate),
         WebNetworks = _webNetworks.Text.Trim(),
         DesktopShortcut = _shortcut.Checked ? Address() : "",
+        WindowsSignIn = _signIn.Checked ? _webName.Text.Trim() : "",
         Administrators = Split(_administrators),
         Operators = Split(_operators),
         Readers = Split(_readers),
@@ -123,8 +126,10 @@ internal sealed class ServerWindow : Wizard
         _webNetworks.Text = _current.WebNetworks;
         _shortcut.Checked = _current.DesktopShortcut.Length > 0;
 
-        // A certificate can have several names: the shortcut tells which one is used.
-        _webName.Text = WebShortcut.NameOf(_current.DesktopShortcut);
+        _signIn.Checked = _current.WindowsSignIn.Length > 0;
+
+        // A certificate can have several names: these options tell which one is used.
+        _webName.Text = _current.WindowsSignIn.Length > 0 ? _current.WindowsSignIn : WebShortcut.NameOf(_current.DesktopShortcut);
         Join(_administrators, _current.Administrators);
         Join(_operators, _current.Operators);
         Join(_readers, _current.Readers);

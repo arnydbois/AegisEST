@@ -75,8 +75,13 @@ internal sealed class SettingsFile
     {
         var name = Text("WebName", "");
         var shortcut = Read(nameof(current.DesktopShortcut), current.DesktopShortcut.Length > 0, "true", node => node.GetValue<bool>());
+        var signIn = Read(nameof(current.WindowsSignIn), current.WindowsSignIn.Length > 0, "true", node => node.GetValue<bool>());
         var settings = ServerOnly(current);
-        return (settings with { DesktopShortcut = shortcut ? WebShortcut.Address(name, settings.WebListen) : "" }, name);
+        return (settings with
+        {
+            DesktopShortcut = shortcut ? WebShortcut.Address(name, settings.WebListen) : "",
+            WindowsSignIn = signIn ? name : "",
+        }, name);
     }
 
     /// <summary>Reads the settings that do not depend on each other.</summary>

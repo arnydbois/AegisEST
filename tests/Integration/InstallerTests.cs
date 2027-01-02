@@ -15,6 +15,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using AegisEST.Installation;
 
 namespace AegisEST.Tests.Integration;
 
@@ -36,7 +37,7 @@ public sealed class InstallerTests
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    [Fact]
+    [Fact, SupportedOSPlatform("windows")]
     public async Task Server_role_is_installed_updated_and_removed()
     {
         Assert.SkipUnless(Installers is not null, "Needs the installer and a disposable Windows server.");
@@ -71,6 +72,7 @@ public sealed class InstallerTests
         // The assistant creates this file. An update keeps it, and the removal deletes it.
         var shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url");
         await File.WriteAllTextAsync(shortcut, "[InternetShortcut]", Cancellation);
+        IntranetZone.Write("est.example.com");
 
         // The update stops the service, keeps its settings, and starts it again.
         await Install("new.msi");
@@ -81,6 +83,7 @@ public sealed class InstallerTests
         Assert.False(Directory.Exists(Path.Combine(Folder, "publisher")));
 
         Assert.True(File.Exists(shortcut));
+        Assert.Equal("est.example.com", IntranetZone.Read());
 
         // Going back to an older version could damage the database.
         Assert.NotEqual(0, await Msi("/i", "old.msi"));
@@ -92,6 +95,10 @@ public sealed class InstallerTests
         Assert.NotEqual(0, (await Run("reg.exe", "query", EventLog + Gateway)).Code);
         Assert.True(File.Exists(configuration));
         Assert.False(File.Exists(shortcut));
+        foreach (var map in (string[])["Domains", "EscDomains"])
+        {
+            Assert.NotEqual(0, (await Run("reg.exe", "query", IntranetZone.Map + map + @"\example.com\est", "/v", "https")).Code);
+        }
     }
 
     [Fact]

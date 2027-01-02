@@ -12,6 +12,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
@@ -52,6 +53,7 @@ public sealed class ServerInstallationTests : IDisposable
 
             Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST EST");
             Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST Web");
+            IntranetZone.Write("");
             File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url"));
             using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine, OpenFlags.ReadWrite);
             _certificates.ForEach(store.Remove);
@@ -84,6 +86,7 @@ public sealed class ServerInstallationTests : IDisposable
             WebCertificate = web,
             WebNetworks = "*",
             DesktopShortcut = "https://est.example.com:18447/",
+            WindowsSignIn = "est.example.com",
             Administrators = [@"BUILTIN\Administrators"],
             Database = Path.Combine(Root, @"data\aegisest.db"),
             ControlLogs = Path.Combine(Root, @"logs\control"),
@@ -132,6 +135,18 @@ public sealed class ServerInstallationTests : IDisposable
         Assert.Equal([InstallationStep.Stop, InstallationStep.Shortcut, InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
         await Apply(ServerInstallation.Find(Root), changed);
         Assert.False(File.Exists(shortcut));
+
+        // So are the sites to which the browsers give the Windows session.
+        Assert.Equal(1, Zone("est.example.com"));
+        foreach (var site in (string[])["est.lab.EXAMPLE.com", "est.example.co.uk", "example.net", ""])
+        {
+            changed = changed with { WindowsSignIn = site };
+            Assert.Equal([InstallationStep.Stop, InstallationStep.Trust, InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
+            await Apply(ServerInstallation.Find(Root), changed);
+            Assert.Equal(site, ServerInstallation.Find(Root).Settings.WindowsSignIn);
+            Assert.True(site.Length == 0 || Zone(site) == 1, site);
+            Assert.NotEqual(1, Zone("est.example.com"));
+        }
 
         // A mistake is told with its step, before anything stops.
         var wrong = await Assert.ThrowsAsync<InstallationException>(
@@ -276,5 +291,29 @@ public sealed class ServerInstallationTests : IDisposable
     private sealed class Steps : List<InstallationStep>, IProgress<InstallationStep>
     {
         public void Report(InstallationStep value) => Add(value);
+    }
+
+    /// <summary>Asks Windows for the zone of a site, as the browsers do. The local intranet is 1.</summary>
+    [SupportedOSPlatform("windows")]
+    private static int Zone(string site)
+    {
+        var manager = (ISecurityManager)Activator.CreateInstance(
+            Type.GetTypeFromCLSID(new("7b8a2d94-0ac9-11d1-896c-00c04fb6bfc4"), throwOnError: true)!)!;
+        Marshal.ThrowExceptionForHR(manager.MapUrlToZone($"https://{site}:18447/", out var zone, 0));
+        return zone;
+    }
+
+    /// <summary>Beginning of <c>IInternetSecurityManager</c>, in the order of Windows.</summary>
+    [ComImport, Guid("79eac9ee-baf9-11ce-8c82-00aa004ba90b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface ISecurityManager
+    {
+        [PreserveSig]
+        int SetSecuritySite(nint site);
+
+        [PreserveSig]
+        int GetSecuritySite(out nint site);
+
+        [PreserveSig]
+        int MapUrlToZone([MarshalAs(UnmanagedType.LPWStr)] string url, out int zone, int flags);
     }
 }

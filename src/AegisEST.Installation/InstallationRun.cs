@@ -38,6 +38,9 @@ public enum InstallationStep
     /// <summary>Creates or removes the shortcut to the web interface.</summary>
     Shortcut,
 
+    /// <summary>Lets the browsers of this server give the Windows session to the web interface.</summary>
+    Trust,
+
     /// <summary>Starts the services.</summary>
     Start,
 

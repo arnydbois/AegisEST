@@ -8,6 +8,7 @@
   "gatewayNetworks": ["192.0.2.0/24", "198.51.100.7"],
   "webName": "pki-admin.example.com",
   "desktopShortcut": true,
+  "windowsSignIn": true,
   "webListen": "0.0.0.0:8444",
   "webCertificate": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
   "webNetworks": ["203.0.113.0/24"],

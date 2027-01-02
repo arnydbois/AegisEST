@@ -87,6 +87,12 @@ public sealed record ServerSettings
     /// <summary>Address that the shortcut on the desktop opens. Empty if there is no shortcut.</summary>
     public string DesktopShortcut { get; init; } = "";
 
+    /// <summary>
+    /// DNS name of the web interface, to which the browsers of this server give the Windows session of their user. Empty
+    /// if the usual rules of Windows apply.
+    /// </summary>
+    public string WindowsSignIn { get; init; } = "";
+
     /// <summary>Folder of the database.</summary>
     public string DataFolder => Rules.Parent(Database);
 
@@ -118,9 +124,10 @@ public sealed record ServerSettings
         CheckNetworks(nameof(GatewayNetworks), GatewayNetworks);
         CheckNetworks(nameof(WebNetworks), WebNetworks);
 
-        if (DesktopShortcut.Length > 0 && !Rules.IsWebAddress(DesktopShortcut))
+        if ((DesktopShortcut.Length > 0 && !Rules.IsWebAddress(DesktopShortcut))
+            || (WindowsSignIn.Length > 0 && !Rules.HostName().IsMatch(WindowsSignIn)))
         {
-            // The address holds the name that the administrator typed: this field is the one to correct.
+            // Both options hold the name that the administrator typed: this field is the one to correct.
             problems.Add(new("WebName", "BadHostName"));
         }
 

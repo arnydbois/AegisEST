@@ -33,6 +33,7 @@ internal static class Pictures
         WebCertificate = Certificates[1].Thumbprint,
         WebNetworks = "203.0.113.0/24",
         DesktopShortcut = "https://pki-admin.example.com:8444/",
+        WindowsSignIn = "pki-admin.example.com",
         Administrators = [@"EXAMPLE\pki-admins"],
         Operators = [@"EXAMPLE\network-team", @"EXAMPLE\pki-operators"],
     };

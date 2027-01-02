@@ -74,6 +74,25 @@ public sealed class UnattendedTests : IDisposable
         Assert.Equal(expected, WebShortcut.ReadAddress(WebShortcut.Content(expected, "icon.exe").Split("\r\n")));
     }
 
+    [Theory]
+    [InlineData("", "true", "pki.example.com")]
+    [InlineData("old.example.com", null, "pki.example.com")]
+    [InlineData("old.example.com", "false", "")]
+    [InlineData("", null, "")]
+    public void Windows_sign_in_follows_the_name(string current, string? setting, string expected)
+    {
+        var file = new SettingsFile($$"""{ "role": "server", "webName": "pki.example.com"{{(setting is null ? "" : $", \"windowsSignIn\": {setting}")}} }""");
+        Assert.Equal(expected, file.Server(new() { WindowsSignIn = current }).Settings.WindowsSignIn);
+        Assert.Empty(file.Problems);
+    }
+
+    [Theory]
+    [InlineData("est.example.com", @"example.com\est")]
+    [InlineData("est.lab.EXAMPLE.com", @"EXAMPLE.com\est.lab")]
+    [InlineData("example.net", "example.net")]
+    public void Trusted_site_is_found_again(string name, string path) =>
+        Assert.Equal((path, name), (IntranetZone.PathOf(name), IntranetZone.NameOf(path)));
+
     [Fact]
     public void Shortcut_keeps_the_name_as_typed() =>
         Assert.Equal(("pki.EXAMPLE.com", ""), (WebShortcut.NameOf(WebShortcut.Address("pki.EXAMPLE.com", "[::]:8444")), WebShortcut.NameOf("")));

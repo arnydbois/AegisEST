@@ -34,6 +34,10 @@
     <Property Id="PUBLISHERSERVICE" Secure="yes">
       <RegistrySearch Id="PublisherService" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\AegisEST.CrlPublisher" Name="ImagePath" Type="raw" />
     </Property>
+    <!-- Site that the assistant put in the local intranet zone. -->
+    <Property Id="TRUSTEDSITE" Secure="yes">
+      <RegistrySearch Id="TrustedSite" Root="HKLM" Key="SOFTWARE\AegisEST" Name="TrustedSite" Type="raw" />
+    </Property>
 
     <Feature Id="Server" Title="!(loc.Server)" Description="!(loc.ServerText)" AllowAdvertise="no">
       <ComponentRef Id="Folder" />
@@ -116,7 +120,14 @@
     <CustomAction Id="DeleteWebRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST Web&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
     <!-- Shortcut to the web interface, that the assistant creates on the desktop of every user. -->
     <CustomAction Id="DeleteShortcut" Directory="System64Folder" ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c del /q &quot;[DesktopFolder]AegisEST.url&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- Zone of the web interface, that the assistant sets for the browsers of this server. -->
+    <CustomAction Id="DeleteTrust" Directory="System64Folder" ExeCommand="[System64Folder]reg.exe delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\[TRUSTEDSITE]&quot; /v https /f" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="DeleteEscTrust" Directory="System64Folder" ExeCommand="[System64Folder]reg.exe delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\EscDomains\[TRUSTEDSITE]&quot; /v https /f" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="DeleteTrustedSite" Directory="System64Folder" ExeCommand="[System64Folder]reg.exe delete HKLM\SOFTWARE\AegisEST /v TrustedSite /f" Execute="deferred" Impersonate="no" Return="ignore" />
     <InstallExecuteSequence>
+      <Custom Action="DeleteTrust" After="StopServices" Condition="&amp;Server = 2 AND TRUSTEDSITE AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="DeleteEscTrust" After="StopServices" Condition="&amp;Server = 2 AND TRUSTEDSITE AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="DeleteTrustedSite" After="StopServices" Condition="&amp;Server = 2 AND TRUSTEDSITE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteShortcut" After="StopServices" Condition="&amp;Server = 2 AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteControl" After="StopServices" Condition="&amp;Server = 2 AND CONTROLSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteGateway" After="StopServices" Condition="&amp;Server = 2 AND GATEWAYSERVICE AND NOT UPGRADINGPRODUCTCODE" />
