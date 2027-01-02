@@ -123,8 +123,9 @@
   <data name="Done" xml:space="preserve"><value>AegisEST est installé. Ce qu’il reste à faire :
 
 1. Un administrateur d’AD CS donne au compte {0} le droit « Émettre et gérer des certificats » sur l’autorité, et aucun autre.
-2. Dans l’interface web, page Paramètres, ajoutez les adresses des CRL de l’autorité. Sans elles, tous les renouvellements sont refusés.
-3. Ajoutez un profil, puis les équipements.</value></data>
+2. Dans l’interface web, page Profils, ajoutez un profil avec les certificats de l’autorité.
+3. Dans la page Paramètres, ajoutez les adresses des CRL de l’autorité. Sans elles, tous les renouvellements sont refusés. Elles ne sont acceptées qu’après l’étape 2, car le profil indique quelle autorité les signe.
+4. Ajoutez les équipements.</value></data>
   <data name="Failed" xml:space="preserve"><value>L’étape « {0} » a échoué : {1}
 
 Corrigez la cause, puis choisissez à nouveau {2}. Le journal des événements de Windows peut donner plus de détails.</value></data>

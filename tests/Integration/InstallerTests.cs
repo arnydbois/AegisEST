@@ -32,6 +32,7 @@ public sealed class InstallerTests
     private const string Setup = @"setup\AegisEST.Setup.exe";
 
     private static int _runs;
+    private static string _log = "";
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -61,15 +62,8 @@ public sealed class InstallerTests
         Assert.NotEqual(0, (await Run("sc.exe", "query", Gateway)).Code);
         Assert.Equal(0, (await Run("reg.exe", "query", EventLog + Gateway, "/v", "EventMessageFile")).Code);
 
-        var configuration = programs.In("gateway.json");
-        await File.WriteAllTextAsync(configuration, JsonSerializer.Serialize(new
-        {
-            listen = "127.0.0.1:18445",
-            certificate = new { certificateFile = programs.In("server.pem"), keyFile = programs.In("server.key") },
-            authority = new { adcs = @"unused\unused" },
-            channel = new { address = programs.Channel.Address },
-        }), Cancellation);
-        var command = $"\"{Path.Combine(Folder, "gateway", Gateway + ".exe")}\" --config \"{configuration}\"";
+        var configuration = await Configure(programs);
+        var command = Command(Folder, configuration);
         await Check("sc.exe", "create", Gateway, "binPath=", command, "DisplayName=", "Chosen by an administrator");
         await Check("sc.exe", "start", Gateway);
         await Answers();
@@ -91,6 +85,42 @@ public sealed class InstallerTests
         Assert.NotEqual(0, (await Run("sc.exe", "query", Gateway)).Code);
         Assert.NotEqual(0, (await Run("reg.exe", "query", EventLog + Gateway)).Code);
         Assert.True(File.Exists(configuration));
+    }
+
+    [Fact]
+    public async Task A_service_of_another_folder_does_not_stop_the_installation()
+    {
+        Assert.SkipUnless(Installers is not null, "Needs the installer and a disposable Windows server.");
+        await using var programs = new Programs();
+        var configuration = await Configure(programs);
+
+        // An installation by hand was deleted, but Windows still knows its service.
+        await Check("sc.exe", "create", Gateway, "binPath=", Command(@"C:\AegisEST deleted", configuration));
+        await Install("old.msi");
+        Assert.False(await ReportsService());
+
+        // The same after an update, when the assistant was never used.
+        await Install("new.msi");
+        Assert.False(await ReportsService());
+        Assert.Equal(0, await Msi("/x", "new.msi"));
+        Assert.NotEqual(0, (await Run("sc.exe", "query", Gateway)).Code);
+
+        // An installation by hand that works keeps working, until the assistant moves it.
+        await Install("old.msi");
+        var other = programs.In("by hand");
+        Directory.CreateDirectory(Path.Combine(other, "gateway"));
+        foreach (var file in Directory.GetFiles(Path.Combine(Folder, "gateway")))
+        {
+            File.Copy(file, Path.Combine(other, "gateway", Path.GetFileName(file)));
+        }
+
+        await Check("sc.exe", "create", Gateway, "binPath=", Command(other, configuration));
+        await Check("sc.exe", "start", Gateway);
+        await Answers();
+        await Install("new.msi");
+        await Answers();
+        Assert.Contains(other, (await Run("sc.exe", "qc", Gateway)).Output, StringComparison.Ordinal);
+        Assert.Equal(0, await Msi("/x", "new.msi"));
     }
 
     [Fact]
@@ -131,6 +161,24 @@ public sealed class InstallerTests
         Assert.False(Directory.Exists(Folder));
     }
 
+    /// <summary>Writes the configuration of a gateway that can start on this server.</summary>
+    private static async Task<string> Configure(Programs programs)
+    {
+        var configuration = programs.In("gateway.json");
+        await File.WriteAllTextAsync(configuration, JsonSerializer.Serialize(new
+        {
+            listen = "127.0.0.1:18445",
+            certificate = new { certificateFile = programs.In("server.pem"), keyFile = programs.In("server.key") },
+            authority = new { adcs = @"unused\unused" },
+            channel = new { address = programs.Channel.Address },
+        }), Cancellation);
+        return configuration;
+    }
+
+    /// <summary>Command of the service of the gateway, for the programs of a folder.</summary>
+    private static string Command(string folder, string configuration) =>
+        $"\"{Path.Combine(folder, "gateway", Gateway + ".exe")}\" --config \"{configuration}\"";
+
     /// <summary>Lists the accounts that can change a file or a folder, besides the system and the administrators.</summary>
     [SupportedOSPlatform("windows")]
     private static List<string> Writers(string path)
@@ -156,6 +204,7 @@ public sealed class InstallerTests
     private static async Task<int> Msi(string action, string file, params string[] properties)
     {
         var log = Path.Combine(Installers!, $"{Interlocked.Increment(ref _runs)}{action[1]}-{file}.log");
+        _log = log;
 
         // msiexec wants the quotes inside each property, which the usual way to give arguments does not do.
         var line = $"{action} \"{Path.Combine(Installers!, file)}\" /qn /norestart /l*v \"{log}\" "
@@ -164,6 +213,11 @@ public sealed class InstallerTests
         await process.WaitForExitAsync(Cancellation);
         return process.ExitCode;
     }
+
+    /// <summary>Whether the last run could not start a service. Without a window, Windows Installer ignores this error, which
+    /// only its log shows. With a window, the administrator must answer it.</summary>
+    private static async Task<bool> ReportsService() =>
+        (await File.ReadAllTextAsync(_log, Cancellation)).Contains(" 1920.", StringComparison.Ordinal);
 
     /// <summary>Waits until the gateway accepts connections.</summary>
     private static async Task Answers()

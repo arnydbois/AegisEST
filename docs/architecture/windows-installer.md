@@ -29,6 +29,7 @@ In the MSI, choose *Preparation of the domain* and nothing else. It adds no serv
 
 It shows everything that it will create, and waits for a confirmation. It can be run again: what already exists is kept, and what is missing is added. If one point is refused, nothing is created.
 
+- **EST server**: its name and its IPv4 address. The assistant fills them in when the role *EST server* is installed on the same computer.
 - **DNS name** of the web interface, as a host record. With an alias (CNAME), a browser can ask Kerberos for the name of the server instead. If the domain does not hold the zone, the assistant says which record to create.
 - **gMSAs**: gateway, control program and CRL publisher. Only the server that uses an account may retrieve its password. If the account exists, the server is added to the ones that can use it. The domain needs a KDS root key: Windows has no window to create it, so `Add-KdsRootKey -EffectiveImmediately` must be typed once on a domain controller if no gMSA was ever used.
 - **SPN** `HTTP/<name>` on the account of the control program. The assistant refuses a name that another account already has.
@@ -44,6 +45,7 @@ The MSI only writes the programs. An assistant, opened at the end, does what dep
 |---|---|
 | Installation | Writes the programs of the chosen role, and declares their sources in the event log. Creates no service |
 | Update | Finds the folder and the role again, stops the services, replaces every program, then starts the services again. Their account and their settings do not change |
+| Services of an installation by hand, in another folder | Tries to start them again, until the assistant moves them. If their programs are gone, the installation goes on |
 | Older version | Refused: it could not read the database |
 | Failure | Puts the previous version back |
 | Removal | Removes the programs and the services. Never touches the configuration, the data or the logs |

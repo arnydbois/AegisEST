@@ -123,8 +123,9 @@
   <data name="Done" xml:space="preserve"><value>AegisEST is installed. What remains to be done:
 
 1. An administrator of AD CS gives the account {0} the right "Issue and Manage Certificates" on the authority, and no other.
-2. In the web interface, page Settings, add the addresses of the CRLs of the authority. Without them, every renewal is refused.
-3. Add a profile, then the devices.</value></data>
+2. In the web interface, page Profiles, add a profile with the certificates of the authority.
+3. In the page Settings, add the addresses of the CRLs of the authority. Without them, every renewal is refused. They are only accepted after step 2, because the profile tells which authority signs them.
+4. Add the devices.</value></data>
   <data name="Failed" xml:space="preserve"><value>The step "{0}" failed: {1}
 
 Correct the cause, then choose {2} again. The event log of Windows can give more details.</value></data>
