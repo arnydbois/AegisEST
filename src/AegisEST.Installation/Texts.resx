@@ -49,9 +49,9 @@
   <data name="Field.WebName" xml:space="preserve"><value>DNS name of the web interface</value></data>
   <data name="Hint.WebName" xml:space="preserve"><value>Name that the administrators type, contained in the certificate.</value></data>
   <data name="Field.GatewayNetworks" xml:space="preserve"><value>Networks of the devices</value></data>
-  <data name="Hint.GatewayNetworks" xml:space="preserve"><value>For the Windows firewall, as 192.0.2.0/24, 198.51.100.7. A star (*) allows every address.</value></data>
+  <data name="Hint.GatewayNetworks" xml:space="preserve"><value>For the Windows firewall: a network with its mask in CIDR form (192.0.2.0/24) or a single address (198.51.100.7), separated by commas. A star (*) allows every address.</value></data>
   <data name="Field.WebNetworks" xml:space="preserve"><value>Networks of the administrators</value></data>
-  <data name="Hint.WebNetworks" xml:space="preserve"><value>For the Windows firewall, written the same way.</value></data>
+  <data name="Hint.WebNetworks" xml:space="preserve"><value>For the Windows firewall: a network with its mask in CIDR form (192.0.2.0/24) or a single address (198.51.100.7), separated by commas. A star (*) allows every address, which is not advised here.</value></data>
   <data name="Field.Administrators" xml:space="preserve"><value>Administrators</value></data>
   <data name="Hint.Administrators" xml:space="preserve"><value>They manage the profiles and the settings. At least one is needed.</value></data>
   <data name="Field.Operators" xml:space="preserve"><value>Operators</value></data>
@@ -78,7 +78,7 @@
   <data name="Problem.SamePort" xml:space="preserve"><value>The devices already use this port. Choose another one.</value></data>
   <data name="Problem.NoCertificate" xml:space="preserve"><value>Choose a certificate.</value></data>
   <data name="Problem.NoNetwork" xml:space="preserve"><value>Write at least one network, or a star (*) for every address.</value></data>
-  <data name="Problem.BadNetwork" xml:space="preserve"><value>This is not a network: {0}</value></data>
+  <data name="Problem.BadNetwork" xml:space="preserve"><value>This is not a network: {0}. Write an address alone, or a network with its mask, as 192.0.2.0/24.</value></data>
   <data name="Problem.NoAdministrator" xml:space="preserve"><value>Write at least one group or account.</value></data>
   <data name="Problem.BadMember" xml:space="preserve"><value>Write the name with its domain, as EXAMPLE\group: {0}</value></data>
   <data name="Problem.BadFolder" xml:space="preserve"><value>Choose a folder of a local disk, as D:\AegisEST\data.</value></data>
@@ -230,4 +230,19 @@ Correct the cause, then choose {2} again. The event log of Windows can give more
   <data name="Finding.ServerName" xml:space="preserve"><value>The name {0} is the one of this server, which also has IIS. Another website here, such as NDES, can already use its Kerberos name. Choose a DNS name of its own for AegisEST.</value></data>
   <data name="Finding.MissingProgram" xml:space="preserve"><value>The program {0} is missing. Install this role with the MSI first.</value></data>
   <data name="Finding.UnreadableConfiguration" xml:space="preserve"><value>The current configuration cannot be read: {0}</value></data>
+  <data name="RequestCertificate" xml:space="preserve"><value>Request a certificate...</value></data>
+  <data name="CertificateTitle" xml:space="preserve"><value>Request a certificate</value></data>
+  <data name="Intro.Certificate" xml:space="preserve"><value>The request is sent at once to the authority {0}, under your account. The private key is created on this server and cannot be exported. The certificate goes to the store of the computer.</value></data>
+  <data name="Field.CertificateName" xml:space="preserve"><value>DNS name</value></data>
+  <data name="Hint.CertificateName" xml:space="preserve"><value>Name that the devices or the browsers use to reach this server.</value></data>
+  <data name="Field.CertificateTemplate" xml:space="preserve"><value>Template</value></data>
+  <data name="Hint.CertificateTemplate" xml:space="preserve"><value>Templates of this authority for a server, where the request gives the name and where your account may enroll.</value></data>
+  <data name="CertificateTemplate" xml:space="preserve"><value>{0} ({1}, {2} bits)</value></data>
+  <data name="Request" xml:space="preserve"><value>Request</value></data>
+  <data name="Requesting" xml:space="preserve"><value>The authority is answering...</value></data>
+  <data name="SearchingTemplates" xml:space="preserve"><value>Reading the templates...</value></data>
+  <data name="NoAuthority" xml:space="preserve"><value>Choose the authority first, in the page Accounts.</value></data>
+  <data name="NoTemplate" xml:space="preserve"><value>No template can be used. An administrator of AD CS must publish on this authority a template for a server authentication, where the name is supplied in the request, without approval by a manager, and give your account the right Enroll.</value></data>
+  <data name="Error.RefusedCertificate" xml:space="preserve"><value>The authority refused the request: {0} {1}</value></data>
+  <data name="Error.PendingCertificate" xml:space="preserve"><value>The authority holds the request {0} until a manager approves it. The assistant cannot wait for it: choose another template, or have this request refused and use the Certificates console.</value></data>
 </root>

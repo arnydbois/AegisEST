@@ -90,6 +90,10 @@ internal static class Pictures
                 Save(window, Path.Combine(folder, language, $"{i + 1}.png"));
             }
 
+            using var request = new CertificateWindow("pki-admin.example.com", [new("WebServerP384", "Web server P-384", "ECDSA", 384)]);
+            request.Show();
+            Save(request, Path.Combine(folder, language, "certificate.png"));
+
             // The same page with its mistakes, which take more room.
             window.Go(0);
             window.Pages[0].Show(new ServerSettings().Check());

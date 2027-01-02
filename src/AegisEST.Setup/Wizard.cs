@@ -3,7 +3,8 @@
 // Version     : 0.1.0-dev
 // Author      : GASTIGER Arnaud
 // Function    : What the assistants have in common.
-// Description : List of the pages, buttons, checks, then installation step by step. Nothing changes before "Install". An
+// Description : List of the pages, buttons, checks, then installation step by step. Nothing changes before "Install",
+//               except a certificate that the administrator requests. An
 //               assistant can be opened again to change the settings.
 //===============================================================================================================
 
