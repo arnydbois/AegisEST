@@ -29,8 +29,8 @@ internal sealed class ServerWindow : Wizard
     private readonly TextBox _webListen = new();
     private readonly ComboBox _webCertificate = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly ComboBox _webName = new();
-    private readonly CheckBox _shortcut = new() { Text = Texts.Get("DesktopShortcut"), AutoSize = true, Margin = new(0, 10, 0, 6) };
-    private readonly CheckBox _signIn = new() { Text = Texts.Get("WindowsSignIn"), AutoSize = true, Margin = new(0, 0, 0, 6) };
+    private readonly CheckBox _shortcut = new();
+    private readonly CheckBox _signIn = new();
     private readonly TextBox _webNetworks = new();
     private readonly TextBox _administrators = Lines();
     private readonly TextBox _operators = Lines();
@@ -74,8 +74,8 @@ internal sealed class ServerWindow : Wizard
             ? name : DomainWindow.Propose(Computer.DomainName));
         web.AddField("WebName", _webName);
         web.AddField(nameof(ServerSettings.WebNetworks), _webNetworks);
-        web.Add(_shortcut);
-        web.Add(_signIn);
+        web.AddOption(nameof(ServerSettings.DesktopShortcut), _shortcut);
+        web.AddOption(nameof(ServerSettings.WindowsSignIn), _signIn);
         var access = new Page("Access");
         access.AddField(nameof(ServerSettings.Administrators), _administrators);
         access.AddField(nameof(ServerSettings.Operators), _operators);

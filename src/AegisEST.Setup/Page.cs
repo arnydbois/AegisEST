@@ -75,6 +75,17 @@ internal sealed class Page : TableLayoutPanel
         return control;
     }
 
+    /// <summary>Adds an option, with its hint.</summary>
+    /// <param name="setting">Name of the setting, and of its texts.</param>
+    /// <param name="box">Box that holds the choice.</param>
+    public void AddOption(string setting, CheckBox box)
+    {
+        (box.Text, box.AccessibleDescription) = (Texts.Get(setting), Texts.Get($"Hint.{setting}"));
+        (box.AutoSize, box.Margin) = (true, new(0, 10, 0, 0));
+        Add(box);
+        Add(new Label { Text = box.AccessibleDescription, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new(16, 0, 0, 0) });
+    }
+
     /// <summary>Shows where the programs and the configuration are. Neither is chosen here.</summary>
     /// <param name="programs">Folder of the programs, chosen in the installer.</param>
     /// <param name="configuration">Folder of the configuration files.</param>
