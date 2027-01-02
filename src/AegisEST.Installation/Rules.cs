@@ -106,11 +106,17 @@ internal static partial class Rules
     public static bool IsAddress(string value) =>
         IPAddress.TryParse(value, out var address) && (value.Contains(':', StringComparison.Ordinal) || address.ToString() == value);
 
+    /// <summary>Whether this is the address of a web interface, with its port.</summary>
+    public static bool IsWebAddress(string value) => HostName().IsMatch(WebShortcut.NameOf(value));
+
     private static bool Contains(string folder, string other) =>
         (other.TrimEnd('\\') + '\\').StartsWith(folder.TrimEnd('\\') + '\\', StringComparison.OrdinalIgnoreCase);
 
     [GeneratedRegex(@"^[^\\/""\p{C}]+\\[^\\/""\p{C}]+\z")]
     public static partial Regex Member();
+
+    [GeneratedRegex(@"^https://([^:/]+):[0-9]+/\z")]
+    internal static partial Regex WebAddress();
 
     [GeneratedRegex(@"^[0-9A-Fa-f]{40}\z")]
     public static partial Regex Thumbprint();

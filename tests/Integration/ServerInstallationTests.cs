@@ -52,6 +52,7 @@ public sealed class ServerInstallationTests : IDisposable
 
             Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST EST");
             Run("netsh.exe", "advfirewall", "firewall", "delete", "rule", "name=AegisEST Web");
+            File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url"));
             using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine, OpenFlags.ReadWrite);
             _certificates.ForEach(store.Remove);
 
@@ -82,6 +83,7 @@ public sealed class ServerInstallationTests : IDisposable
             WebListen = "127.0.0.1:18447",
             WebCertificate = web,
             WebNetworks = "*",
+            DesktopShortcut = "https://est.example.com:18447/",
             Administrators = [@"BUILTIN\Administrators"],
             Database = Path.Combine(Root, @"data\aegisest.db"),
             ControlLogs = Path.Combine(Root, @"logs\control"),
@@ -122,6 +124,14 @@ public sealed class ServerInstallationTests : IDisposable
         Assert.Equal(devices, await Certificate(18448));
         Assert.Equal("192.0.2.0/24", ServerInstallation.Find(Root).Settings.WebNetworks);
         Assert.Single(Run("sc.exe", "sdshow", Gateway).Split("(A;;LCRPWP;;;NS)")[1..]);
+
+        // The shortcut is on the desktop of every user, and can be removed.
+        var shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url");
+        Assert.Contains("URL=https://est.example.com:18447/", await File.ReadAllLinesAsync(shortcut, Cancellation));
+        changed = changed with { DesktopShortcut = "" };
+        Assert.Equal([InstallationStep.Stop, InstallationStep.Shortcut, InstallationStep.Start], Pending(ServerInstallation.Find(Root), changed));
+        await Apply(ServerInstallation.Find(Root), changed);
+        Assert.False(File.Exists(shortcut));
 
         // A mistake is told with its step, before anything stops.
         var wrong = await Assert.ThrowsAsync<InstallationException>(

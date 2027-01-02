@@ -114,7 +114,10 @@
     <!-- Rules that the assistant adds to the firewall. -->
     <CustomAction Id="DeleteGatewayRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST EST&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="DeleteWebRule" Directory="System64Folder" ExeCommand="[System64Folder]netsh.exe advfirewall firewall delete rule name=&quot;AegisEST Web&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- Shortcut to the web interface, that the assistant creates on the desktop of every user. -->
+    <CustomAction Id="DeleteShortcut" Directory="System64Folder" ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c del /q &quot;[DesktopFolder]AegisEST.url&quot;" Execute="deferred" Impersonate="no" Return="ignore" />
     <InstallExecuteSequence>
+      <Custom Action="DeleteShortcut" After="StopServices" Condition="&amp;Server = 2 AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteControl" After="StopServices" Condition="&amp;Server = 2 AND CONTROLSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeleteGateway" After="StopServices" Condition="&amp;Server = 2 AND GATEWAYSERVICE AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="DeletePublisher" After="StopServices" Condition="&amp;Publisher = 2 AND PUBLISHERSERVICE AND NOT UPGRADINGPRODUCTCODE" />

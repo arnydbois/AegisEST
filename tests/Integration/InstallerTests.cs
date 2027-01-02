@@ -68,6 +68,10 @@ public sealed class InstallerTests
         await Check("sc.exe", "start", Gateway);
         await Answers();
 
+        // The assistant creates this file. An update keeps it, and the removal deletes it.
+        var shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AegisEST.url");
+        await File.WriteAllTextAsync(shortcut, "[InternetShortcut]", Cancellation);
+
         // The update stops the service, keeps its settings, and starts it again.
         await Install("new.msi");
         await Answers();
@@ -75,6 +79,8 @@ public sealed class InstallerTests
         Assert.Contains("Chosen by an administrator", service.Output, StringComparison.Ordinal);
         Assert.Contains(configuration, service.Output, StringComparison.Ordinal);
         Assert.False(Directory.Exists(Path.Combine(Folder, "publisher")));
+
+        Assert.True(File.Exists(shortcut));
 
         // Going back to an older version could damage the database.
         Assert.NotEqual(0, await Msi("/i", "old.msi"));
@@ -85,6 +91,7 @@ public sealed class InstallerTests
         Assert.NotEqual(0, (await Run("sc.exe", "query", Gateway)).Code);
         Assert.NotEqual(0, (await Run("reg.exe", "query", EventLog + Gateway)).Code);
         Assert.True(File.Exists(configuration));
+        Assert.False(File.Exists(shortcut));
     }
 
     [Fact]

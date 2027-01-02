@@ -245,4 +245,6 @@ Correct the cause, then choose {2} again. The event log of Windows can give more
   <data name="NoTemplate" xml:space="preserve"><value>No template can be used. An administrator of AD CS must publish on this authority a template for a server authentication, where the name is supplied in the request, without approval by a manager, and give your account the right Enroll.</value></data>
   <data name="Error.RefusedCertificate" xml:space="preserve"><value>The authority refused the request: {0} {1}</value></data>
   <data name="Error.PendingCertificate" xml:space="preserve"><value>The authority holds the request {0} until a manager approves it. The assistant cannot wait for it: choose another template, or have this request refused and use the Certificates console.</value></data>
+  <data name="Step.Shortcut" xml:space="preserve"><value>Update the shortcut on the desktop</value></data>
+  <data name="DesktopShortcut" xml:space="preserve"><value>Create a shortcut to the web interface on the desktop of every user of this server</value></data>
 </root>

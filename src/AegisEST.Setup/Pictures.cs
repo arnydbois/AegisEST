@@ -32,6 +32,7 @@ internal static class Pictures
         GatewayNetworks = "192.0.2.0/24, 198.51.100.7",
         WebCertificate = Certificates[1].Thumbprint,
         WebNetworks = "203.0.113.0/24",
+        DesktopShortcut = "https://pki-admin.example.com:8444/",
         Administrators = [@"EXAMPLE\pki-admins"],
         Operators = [@"EXAMPLE\network-team", @"EXAMPLE\pki-operators"],
     };

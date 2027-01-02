@@ -35,6 +35,9 @@ public enum InstallationStep
     /// <summary>Opens the ports.</summary>
     Firewall,
 
+    /// <summary>Creates or removes the shortcut to the web interface.</summary>
+    Shortcut,
+
     /// <summary>Starts the services.</summary>
     Start,
 

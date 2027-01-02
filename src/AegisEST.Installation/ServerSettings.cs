@@ -84,6 +84,9 @@ public sealed record ServerSettings
     /// <summary>Folder of the technical log of the gateway.</summary>
     public string GatewayLogs { get; init; } = DefaultFolder + @"\logs\gateway";
 
+    /// <summary>Address that the shortcut on the desktop opens. Empty if there is no shortcut.</summary>
+    public string DesktopShortcut { get; init; } = "";
+
     /// <summary>Folder of the database.</summary>
     public string DataFolder => Rules.Parent(Database);
 
@@ -114,6 +117,12 @@ public sealed record ServerSettings
         CheckCertificate(nameof(WebCertificate), WebCertificate, keepsFiles.Web);
         CheckNetworks(nameof(GatewayNetworks), GatewayNetworks);
         CheckNetworks(nameof(WebNetworks), WebNetworks);
+
+        if (DesktopShortcut.Length > 0 && !Rules.IsWebAddress(DesktopShortcut))
+        {
+            // The address holds the name that the administrator typed: this field is the one to correct.
+            problems.Add(new("WebName", "BadHostName"));
+        }
 
         CheckMembers(nameof(Readers), Readers);
         CheckMembers(nameof(Operators), Operators);

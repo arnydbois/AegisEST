@@ -60,6 +60,31 @@ public sealed class UnattendedTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("", "true", "https://pki.example.com:8444/")]
+    [InlineData("", "false", "")]
+    [InlineData("", null, "")]
+    [InlineData("https://old.example.com:8444/", null, "https://pki.example.com:8444/")]
+    [InlineData("https://old.example.com:8444/", "false", "")]
+    public void Shortcut_opens_the_web_interface(string current, string? setting, string expected)
+    {
+        var file = new SettingsFile($$"""{ "role": "server", "webName": "pki.example.com"{{(setting is null ? "" : $", \"desktopShortcut\": {setting}")}} }""");
+        Assert.Equal(expected, file.Server(new() { DesktopShortcut = current }).Settings.DesktopShortcut);
+        Assert.Empty(file.Problems);
+        Assert.Equal(expected, WebShortcut.ReadAddress(WebShortcut.Content(expected, "icon.exe").Split("\r\n")));
+    }
+
+    [Fact]
+    public void Shortcut_keeps_the_name_as_typed() =>
+        Assert.Equal(("pki.EXAMPLE.com", ""), (WebShortcut.NameOf(WebShortcut.Address("pki.EXAMPLE.com", "[::]:8444")), WebShortcut.NameOf("")));
+
+    [Theory]
+    [InlineData("pki", false)]
+    [InlineData("pki.example.com/\r\nIconFile=x", false)]
+    [InlineData("pki.example.com", true)]
+    public void Shortcut_needs_a_whole_name(string name, bool accepted) => Assert.Equal(
+        accepted, !new ServerSettings { DesktopShortcut = WebShortcut.Address(name, "0.0.0.0:8444") }.Check().Any(p => p.Setting == "WebName"));
+
     [Fact]
     public void Missing_settings_keep_their_value()
     {

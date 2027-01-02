@@ -245,4 +245,6 @@ Corrigez la cause, puis choisissez à nouveau {2}. Le journal des événements d
   <data name="NoTemplate" xml:space="preserve"><value>Aucun modèle n’est utilisable. Un administrateur d’AD CS doit publier sur cette autorité un modèle d’authentification de serveur, où le nom est fourni dans la demande, sans approbation par un gestionnaire, et donner à votre compte le droit « Inscrire ».</value></data>
   <data name="Error.RefusedCertificate" xml:space="preserve"><value>L’autorité a refusé la demande : {0} {1}</value></data>
   <data name="Error.PendingCertificate" xml:space="preserve"><value>L’autorité garde la demande {0} en attente de l’approbation d’un gestionnaire. L’assistant ne peut pas l’attendre : choisissez un autre modèle, ou faites refuser cette demande et utilisez la console Certificats.</value></data>
+  <data name="Step.Shortcut" xml:space="preserve"><value>Mettre à jour le raccourci du bureau</value></data>
+  <data name="DesktopShortcut" xml:space="preserve"><value>Créer un raccourci vers l’interface web sur le bureau de tous les utilisateurs de ce serveur</value></data>
 </root>
