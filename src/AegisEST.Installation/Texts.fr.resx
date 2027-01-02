@@ -49,9 +49,9 @@
   <data name="Field.WebName" xml:space="preserve"><value>Nom DNS de l’interface web</value></data>
   <data name="Hint.WebName" xml:space="preserve"><value>Nom que tapent les administrateurs, contenu dans le certificat.</value></data>
   <data name="Field.GatewayNetworks" xml:space="preserve"><value>Réseaux des équipements</value></data>
-  <data name="Hint.GatewayNetworks" xml:space="preserve"><value>Pour le pare-feu Windows, comme 192.0.2.0/24, 198.51.100.7. Une étoile (*) autorise toutes les adresses.</value></data>
+  <data name="Hint.GatewayNetworks" xml:space="preserve"><value>Pour le pare-feu Windows : un réseau avec son masque en notation CIDR (192.0.2.0/24) ou une adresse seule (198.51.100.7), séparés par des virgules. Une étoile (*) autorise toutes les adresses.</value></data>
   <data name="Field.WebNetworks" xml:space="preserve"><value>Réseaux des administrateurs</value></data>
-  <data name="Hint.WebNetworks" xml:space="preserve"><value>Pour le pare-feu Windows, écrits de la même façon.</value></data>
+  <data name="Hint.WebNetworks" xml:space="preserve"><value>Pour le pare-feu Windows : un réseau avec son masque en notation CIDR (192.0.2.0/24) ou une adresse seule (198.51.100.7), séparés par des virgules.</value></data>
   <data name="Field.Administrators" xml:space="preserve"><value>Administrateurs</value></data>
   <data name="Hint.Administrators" xml:space="preserve"><value>Ils gèrent les profils et les paramètres. Il en faut au moins un.</value></data>
   <data name="Field.Operators" xml:space="preserve"><value>Opérateurs</value></data>
@@ -78,7 +78,7 @@
   <data name="Problem.SamePort" xml:space="preserve"><value>Les équipements utilisent déjà ce port. Choisissez-en un autre.</value></data>
   <data name="Problem.NoCertificate" xml:space="preserve"><value>Choisissez un certificat.</value></data>
   <data name="Problem.NoNetwork" xml:space="preserve"><value>Écrivez au moins un réseau, ou une étoile (*) pour toutes les adresses.</value></data>
-  <data name="Problem.BadNetwork" xml:space="preserve"><value>Ce n’est pas un réseau : {0}</value></data>
+  <data name="Problem.BadNetwork" xml:space="preserve"><value>Ce n’est pas un réseau : {0}. Écrivez une adresse seule, ou un réseau avec son masque, comme 192.0.2.0/24.</value></data>
   <data name="Problem.NoAdministrator" xml:space="preserve"><value>Écrivez au moins un groupe ou un compte.</value></data>
   <data name="Problem.BadMember" xml:space="preserve"><value>Écrivez le nom avec son domaine, comme EXAMPLE\groupe : {0}</value></data>
   <data name="Problem.BadFolder" xml:space="preserve"><value>Choisissez un dossier d’un disque local, comme D:\AegisEST\data.</value></data>
@@ -230,4 +230,19 @@ Corrigez la cause, puis choisissez à nouveau {2}. Le journal des événements d
   <data name="Finding.ServerName" xml:space="preserve"><value>Le nom {0} est celui de ce serveur, qui a aussi IIS. Un autre site d’ici, comme NDES, peut déjà utiliser son nom Kerberos. Choisissez un nom DNS propre à AegisEST.</value></data>
   <data name="Finding.MissingProgram" xml:space="preserve"><value>Le programme {0} est absent. Installez d’abord ce rôle avec le MSI.</value></data>
   <data name="Finding.UnreadableConfiguration" xml:space="preserve"><value>La configuration actuelle est illisible : {0}</value></data>
+  <data name="RequestCertificate" xml:space="preserve"><value>Demander un certificat...</value></data>
+  <data name="CertificateTitle" xml:space="preserve"><value>Demander un certificat</value></data>
+  <data name="Intro.Certificate" xml:space="preserve"><value>La demande est envoyée tout de suite à l’autorité {0}, sous votre compte. La clé privée est créée sur ce serveur et ne peut pas être exportée. Le certificat va dans le magasin de l’ordinateur.</value></data>
+  <data name="Field.CertificateName" xml:space="preserve"><value>Nom DNS</value></data>
+  <data name="Hint.CertificateName" xml:space="preserve"><value>Nom que les équipements ou les navigateurs utilisent pour joindre ce serveur.</value></data>
+  <data name="Field.CertificateTemplate" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Hint.CertificateTemplate" xml:space="preserve"><value>Modèles de cette autorité prévus pour un serveur, où la demande donne le nom et où votre compte a le droit « Inscrire ».</value></data>
+  <data name="CertificateTemplate" xml:space="preserve"><value>{0} ({1}, {2} bits)</value></data>
+  <data name="Request" xml:space="preserve"><value>Demander</value></data>
+  <data name="Requesting" xml:space="preserve"><value>Réponse de l’autorité en cours...</value></data>
+  <data name="SearchingTemplates" xml:space="preserve"><value>Lecture des modèles...</value></data>
+  <data name="NoAuthority" xml:space="preserve"><value>Choisissez d’abord l’autorité, à la page Comptes.</value></data>
+  <data name="NoTemplate" xml:space="preserve"><value>Aucun modèle n’est utilisable. Un administrateur d’AD CS doit publier sur cette autorité un modèle d’authentification de serveur, où le nom est fourni dans la demande, sans approbation par un gestionnaire, et donner à votre compte le droit « Inscrire ».</value></data>
+  <data name="Error.RefusedCertificate" xml:space="preserve"><value>L’autorité a refusé la demande : {0} {1}</value></data>
+  <data name="Error.PendingCertificate" xml:space="preserve"><value>L’autorité garde la demande {0} en attente de l’approbation d’un gestionnaire. L’assistant ne peut pas l’attendre : choisissez un autre modèle, ou faites refuser cette demande et utilisez la console Certificats.</value></data>
 </root>

@@ -16,6 +16,7 @@ using System.Security.Cryptography.X509Certificates;
 using AegisEST.CA;
 using AegisEST.CA.ADCS;
 using AegisEST.CrlPublisher;
+using AegisEST.Installation;
 using AegisEST.Security;
 using AegisEST.Tests.Unit;
 using Microsoft.Extensions.Hosting;
@@ -209,6 +210,53 @@ public sealed class AdcsTests : IAsyncDisposable
         await publication.RunOnceAsync(Cancellation);
         Assert.Equal(last, await adapter.ReadCrlAsync(Cancellation));
         await publisher.StopAsync(Cancellation);
+    }
+
+    [Theory]
+    [InlineData("ECDSA", 384)]
+    [InlineData("RSA", 3072)]
+    public async Task Assistant_obtains_the_certificate_of_the_server(string algorithm, int size)
+    {
+        // This authority has no template, and ignores the one of the request.
+        await Decide(Decision.Issue);
+        var template = new ServerTemplate("WebServer", "Web server", algorithm, size);
+        var thumbprint = CertificateEnrollment.Request(Authority!, template, "est.example.com");
+        using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+        store.Open(OpenFlags.ReadWrite);
+        using var certificate = Assert.Single(store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint, validOnly: false));
+        try
+        {
+            Assert.Equal(["est.example.com"], Assert.Single(ServerCertificates.List(), c => c.Thumbprint == thumbprint).Names);
+            using AsymmetricAlgorithm key = certificate.GetECDsaPrivateKey() ?? (AsymmetricAlgorithm)certificate.GetRSAPrivateKey()!;
+            Assert.Equal(size, key.KeySize);
+            Assert.ThrowsAny<CryptographicException>(key.ExportPkcs8PrivateKey);
+
+            // The installation then gives the key to the account of the service.
+            var account = new System.Security.Principal.SecurityIdentifier("S-1-5-19");
+            WindowsRights.AllowKey(thumbprint, account);
+            Assert.True(WindowsRights.IsKeyAllowed(thumbprint, account));
+        }
+        finally
+        {
+            store.Remove(certificate);
+        }
+    }
+
+    [Fact]
+    public async Task Assistant_gives_the_reason_of_a_refusal_and_keeps_no_key()
+    {
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Microsoft", "Crypto", "Keys");
+        var before = Directory.GetFiles(folder).Order();
+        var template = new ServerTemplate("WebServer", "Web server", "ECDSA", 384);
+        await Decide(Decision.Refuse);
+        Fails(Authority!);
+        await Decide(Decision.Hold);
+        Fails(Authority!);
+        Fails("missing.invalid\\Lab");
+        Assert.Equal(before, Directory.GetFiles(folder).Order());
+
+        void Fails(string authority) => TestContext.Current.TestOutputHelper!.WriteLine(
+            Assert.Throws<InvalidDataException>(() => CertificateEnrollment.Request(authority, template, "est.example.com")).Message);
     }
 
     [Fact]

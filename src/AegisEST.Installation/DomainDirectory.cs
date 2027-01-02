@@ -70,6 +70,35 @@ public static class DomainDirectory
         ];
     }
 
+    /// <summary>Lists the templates of an authority that can give a certificate to this server at once, under the account of
+    /// the administrator. Those with an elliptic curve come first.</summary>
+    /// <param name="authority">Authority, as <c>server\name of the authority</c>.</param>
+    /// <exception cref="COMException">The directory does not answer.</exception>
+    public static IReadOnlyList<ServerTemplate> ListServerTemplates(string authority)
+    {
+        var published = ListAuthorities().FirstOrDefault(a => a.Address.Equals(authority, StringComparison.OrdinalIgnoreCase))?.Templates ?? [];
+        using var user = WindowsIdentity.GetCurrent();
+        var allowed = ListAllowed(published, user.User!);
+        using var results = Search(
+            "Certificate Templates", "(objectClass=pKICertificateTemplate)", "cn", "displayName", "pKIExtendedKeyUsage",
+            "msPKI-Certificate-Name-Flag", "msPKI-Enrollment-Flag", "msPKI-RA-Signature", "msPKI-Minimal-Key-Size", "msPKI-RA-Application-Policies");
+        return
+        [
+            .. results.Cast<SearchResult>()
+                .Where(r => allowed.Contains(Text(r, "cn"), StringComparer.OrdinalIgnoreCase))
+                .Select(r => CertificateEnrollment.Read(
+                    Text(r, "cn"), Text(r, "displayName"), [.. r.Properties["pKIExtendedKeyUsage"].Cast<string>()],
+                    Number(r, "msPKI-Certificate-Name-Flag"), Number(r, "msPKI-Enrollment-Flag"), Number(r, "msPKI-RA-Signature"),
+                    Number(r, "msPKI-Minimal-Key-Size"), Text(r, "msPKI-RA-Application-Policies")))
+                .OfType<ServerTemplate>()
+                .OrderBy(t => t.Algorithm, StringComparer.Ordinal).ThenBy(t => t.Title, StringComparer.CurrentCulture),
+        ];
+
+        static string Text(SearchResult result, string name) => result.Properties[name] is { Count: > 0 } values ? (string)values[0] : "";
+
+        static int Number(SearchResult result, string name) => result.Properties[name] is { Count: > 0 } values ? (int)values[0] : 0;
+    }
+
     /// <summary>Whether the rights of a template let one of these identities enroll.</summary>
     internal static bool CanEnroll(byte[] descriptor, IReadOnlySet<SecurityIdentifier> identities)
     {

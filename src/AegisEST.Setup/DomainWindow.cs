@@ -100,7 +100,7 @@ internal sealed class DomainWindow : Wizard
             "DomainDone", settings.GatewayName + "$", settings.ControlName + "$", settings.PublisherName + "$", settings.EstServer, settings.AuthorityServer), null);
     }
 
-    private static string Propose(string domain) => domain.Length == 0 ? "" : $"aegisest.{domain}";
+    internal static string Propose(string domain) => domain.Length == 0 ? "" : $"aegisest.{domain}";
 
     private static AccessGroup Read((TextBox Name, CheckBox Exists) group) => new(group.Name.Text.Trim(), group.Exists.Checked);
 

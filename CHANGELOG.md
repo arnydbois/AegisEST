@@ -22,6 +22,7 @@ Notable changes to the project are recorded in this file.
 - Installation guide for Windows services with one gMSA each, tried on an enterprise AD CS authority in a lab.
 - `AegisEST.CrlPublisher`: program for the server of the authority, which publishes the CRL when it lacks a revoked certificate. AegisEST reads the CRL every minute while it waits for one.
 - Page of the settings in the web interface. An administrator changes the addresses of the CRLs, the syslog server and the retention of the audit log there. Each value is tried before it is saved, and used after a restart of the control program.
+- The assistant of the EST server can request its HTTPS certificates from the authority, under the account of the administrator.
 - On the EST server, the assistant that prepares the domain fills in the name and the address of the server.
 - Backup of the database, check and export of the audit log in the web interface.
 - State of the services in the web interface, with their restart by an administrator.
@@ -58,6 +59,7 @@ Notable changes to the project are recorded in this file.
 
 ### Fixed
 
+- The assistant explains how to write a network, with its mask in CIDR form.
 - The installer no longer fails when Windows still knows the services of an installation by hand, whose programs were deleted.
 - The last page of the assistant asks for a profile before the addresses of the CRLs, which are refused without one.
 - The assistant of the EST server refuses a port that another program uses, such as IIS. It only warned before, and the services then failed to start.

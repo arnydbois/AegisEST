@@ -68,7 +68,7 @@ If both roles are on the same server, the assistant asks which one to configure.
 
 The assistant creates the folders with their rights and both services with their gMSAs. It then sets:
 
-- the HTTPS certificates, chosen among those of the server, and the right to read their private key;
+- the HTTPS certificates, chosen among those of the server or [requested from the authority](#https-certificates), and the right to read their private key;
 - the rights on the files, so that each program only reads its own configuration;
 - the ports and the Windows firewall, limited to the networks entered;
 - the names of the access groups from step 1;
@@ -94,6 +94,14 @@ It cannot check the right *Issue and Manage Certificates* of the control program
 After a failure, it names the step and its cause. The administrator corrects it and starts the installation again: each step can be repeated.
 
 The CRLs, the profiles and the devices are then added in the web interface.
+
+### HTTPS certificates
+
+On a new server, the button *Request a certificate* asks the authority for it. The request is sent at once, before the installation, under the account of the administrator who opened the assistant. Neither AegisEST nor its accounts get a right on these templates.
+
+- **Templates:** only those that this authority publishes, for the authentication of a server, where the request supplies the name, without approval by a manager, and where the administrator may enroll. Those with an elliptic curve come first.
+- **Key:** created on the server, in the store of the computer, and not exportable. Its algorithm and its size are those of the template, with 3072 bits at least for RSA.
+- **Refusal:** the reason of the authority is shown, and the key is deleted.
 
 ## Rules
 

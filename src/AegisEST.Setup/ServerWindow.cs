@@ -3,9 +3,10 @@
 // Version     : 0.1.0-dev
 // Author      : GASTIGER Arnaud
 // Function    : Assistant that configures the EST server.
-// Description : Five pages of settings. The checks and the installation are in Wizard.cs.
+// Description : Five pages of settings, and a button to request a certificate. The checks and the installation are in Wizard.cs.
 //===============================================================================================================
 
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using AegisEST.Installation;
 
@@ -17,7 +18,7 @@ internal sealed class ServerWindow : Wizard
     private readonly ServerInstallation? _installation;
     private readonly ServerSettings _current;
     private readonly (bool Gateway, bool Web) _keepsFiles;
-    private readonly IReadOnlyList<ServerCertificate> _certificates;
+    private IReadOnlyList<ServerCertificate> _certificates;
 
     private readonly TextBox _controlAccount = new();
     private readonly TextBox _gatewayAccount = new();
@@ -35,6 +36,8 @@ internal sealed class ServerWindow : Wizard
     private readonly TextBox _data = new();
     private readonly TextBox _controlLogs = new();
     private readonly TextBox _gatewayLogs = new();
+
+    private static IPGlobalProperties Computer => IPGlobalProperties.GetIPGlobalProperties();
 
     /// <summary>Opens the assistant with the settings of this server.</summary>
     public ServerWindow(ServerInstallation installation)
@@ -60,10 +63,13 @@ internal sealed class ServerWindow : Wizard
         var devices = new Page("Devices");
         devices.AddField(nameof(ServerSettings.GatewayListen), _gatewayListen);
         devices.AddField(nameof(ServerSettings.GatewayCertificate), _gatewayCertificate);
+        AddRequest(devices, _gatewayCertificate, () => $"{Computer.HostName}.{Computer.DomainName}".Trim('.'));
         devices.AddField(nameof(ServerSettings.GatewayNetworks), _gatewayNetworks);
         var web = new Page("Web");
         web.AddField(nameof(ServerSettings.WebListen), _webListen);
         web.AddField(nameof(ServerSettings.WebCertificate), _webCertificate);
+        AddRequest(web, _webCertificate, () => _webName.Text.Trim() is { Length: > 0 } name
+            ? name : DomainWindow.Propose(Computer.DomainName));
         web.AddField("WebName", _webName);
         web.AddField(nameof(ServerSettings.WebNetworks), _webNetworks);
         var access = new Page("Access");
@@ -123,9 +129,33 @@ internal sealed class ServerWindow : Wizard
         ProposeName();
     }
 
+    /// <summary>Adds the button that requests a certificate. It opens a window, because the request is sent at once.</summary>
+    /// <param name="page">Page of the certificate.</param>
+    /// <param name="list">List that receives the new certificate.</param>
+    /// <param name="propose">Gives the name to propose.</param>
+    private void AddRequest(Page page, ComboBox list, Func<string> propose)
+    {
+        var button = page.Add(new Button { Text = Texts.Get("RequestCertificate"), AutoSize = true, Margin = new(0, 2, 0, 4) });
+        button.Click += (_, _) =>
+        {
+            using var request = new CertificateWindow(_authority.Text.Trim(), propose());
+            if (request.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            // The other list shows the new certificate too, and keeps its choice.
+            _certificates = ServerCertificates.List();
+            var (gateway, web) = (Chosen(_gatewayCertificate), Chosen(_webCertificate));
+            Offer(_gatewayCertificate, list == _gatewayCertificate ? request.Thumbprint : gateway, _keepsFiles.Gateway);
+            Offer(_webCertificate, list == _webCertificate ? request.Thumbprint : web, _keepsFiles.Web);
+        };
+    }
+
     /// <summary>Lists the certificates, with the one in use even if it cannot be used any more.</summary>
     private void Offer(ComboBox list, string current, bool keepsFiles)
     {
+        list.Items.Clear();
         list.DisplayMember = nameof(Choice.Text);
         if (keepsFiles)
         {
