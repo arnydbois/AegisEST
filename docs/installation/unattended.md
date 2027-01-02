@@ -51,7 +51,7 @@ Start from a sample: [`setup-server.json`](../../samples/setup-server.json), [`s
 | `gatewayNetworks`, `webNetworks` | List of networks for the Windows firewall. `["*"]` is every address | Required |
 | `webName` | DNS name of the web interface, for the checks. It is not stored, except for the two options below | Required at each run |
 | `desktopShortcut` | `true` for a shortcut to the web interface on the desktop of every user of this server, `false` to remove it | No shortcut |
-| `windowsSignIn` | `true` to let the browsers of this server sign in with the Windows session of their user, `false` to stop it. It puts `webName` in the *Local intranet* zone, for every user of this server | Not changed |
+| `windowsSignIn` | `true` to let the browsers of this server sign in with the Windows session of their user, `false` to stop it. It puts `webName` in the *Local intranet* zone, for every user of this server. An open browser must be closed first. A name of two labels, as `example.com`, also covers the names below it | Not changed |
 | `administrators`, `operators`, `readers` | Lists of groups or accounts, as `EXAMPLE\\group` | One administrator at least |
 | `database` | Path of the database | `C:\ProgramData\AegisEST\data\aegisest.db` |
 | `controlLogs`, `gatewayLogs` | Folders of the technical logs | In `C:\ProgramData\AegisEST\logs` |

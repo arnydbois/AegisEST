@@ -12,7 +12,6 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
-using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
@@ -293,27 +292,37 @@ public sealed class ServerInstallationTests : IDisposable
         public void Report(InstallationStep value) => Add(value);
     }
 
-    /// <summary>Asks Windows for the zone of a site, as the browsers do. The local intranet is 1.</summary>
-    [SupportedOSPlatform("windows")]
+    /// <summary>
+    /// Asks Windows for the zone of a site, as the browsers do. The local intranet is 1. A program reads the zones once:
+    /// each question needs a new one, as a browser must be opened again.
+    /// </summary>
     private static int Zone(string site)
     {
-        var manager = (ISecurityManager)Activator.CreateInstance(
-            Type.GetTypeFromCLSID(new("7b8a2d94-0ac9-11d1-896c-00c04fb6bfc4"), throwOnError: true)!)!;
-        Marshal.ThrowExceptionForHR(manager.MapUrlToZone($"https://{site}:18447/", out var zone, 0));
-        return zone;
-    }
-
-    /// <summary>Beginning of <c>IInternetSecurityManager</c>, in the order of Windows.</summary>
-    [ComImport, Guid("79eac9ee-baf9-11ce-8c82-00aa004ba90b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface ISecurityManager
-    {
-        [PreserveSig]
-        int SetSecuritySite(nint site);
-
-        [PreserveSig]
-        int GetSecuritySite(out nint site);
-
-        [PreserveSig]
-        int MapUrlToZone([MarshalAs(UnmanagedType.LPWStr)] string url, out int zone, int flags);
+        var script = $$"""
+            Add-Type -TypeDefinition @'
+            using System;
+            using System.Runtime.InteropServices;
+            [ComImport, Guid("79eac9ee-baf9-11ce-8c82-00aa004ba90b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+            public interface IManager
+            {
+                [PreserveSig] int SetSecuritySite(IntPtr site);
+                [PreserveSig] int GetSecuritySite(out IntPtr site);
+                [PreserveSig] int MapUrlToZone([MarshalAs(UnmanagedType.LPWStr)] string url, out int zone, int flags);
+            }
+            public static class Zones
+            {
+                public static int Of(string url)
+                {
+                    int zone;
+                    var type = Type.GetTypeFromCLSID(new Guid("7b8a2d94-0ac9-11d1-896c-00c04fb6bfc4"));
+                    Marshal.ThrowExceptionForHR(((IManager)Activator.CreateInstance(type)).MapUrlToZone(url, out zone, 0));
+                    return zone;
+                }
+            }
+            '@
+            "zone=" + [Zones]::Of("https://{{site}}:18447/")
+            """;
+        var output = Run("powershell.exe", "-NoProfile", "-EncodedCommand", Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)));
+        return int.Parse(output.Split("zone=")[1].Trim(), System.Globalization.CultureInfo.InvariantCulture);
     }
 }
